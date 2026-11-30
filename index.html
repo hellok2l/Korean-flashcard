@@ -48,6 +48,16 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Blur self-test helper for All Word List mode */
+    .blur-test {
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .blur-test:hover,
+    .blur-test:focus {
+      filter: blur(0);
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
@@ -114,13 +124,41 @@
     <section class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex items-center gap-2.5">
-          <h2 id="deck-title" class="text-base sm:text-lg font-bold text-slate-900">Weather (날씨)</h2>
+          <h2 id="deck-title" class="text-base sm:text-lg font-bold text-slate-900">🌤️ Weather (날씨)</h2>
           <span id="deck-count-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700">
-            15 cards
+            20 cards
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Study Mode Switcher: Flashcards vs All Word List -->
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70" role="tablist" aria-label="Study view mode">
+            <button
+              id="btn-mode-flashcards"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span>Flashcards</span>
+            </button>
+            <button
+              id="btn-mode-list"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+              </svg>
+              <span>All Word List</span>
+            </button>
+          </div>
+
           <!-- Add More Words to Current Tab -->
           <button
             id="btn-add-to-current"
@@ -130,10 +168,10 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            <span>Add Words to Tab</span>
+            <span>+ Add Words</span>
           </button>
 
-          <!-- Filter Toggle (All vs Still Learning) -->
+          <!-- Filter Toggle (All vs Still Learning - shown in Flashcard mode) -->
           <button
             id="btn-filter-unmastered"
             type="button"
@@ -160,8 +198,8 @@
       <!-- Progress Bar -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-medium text-slate-600">
-          <span id="card-position-text">Card 1 of 15</span>
-          <span id="mastery-text" class="text-emerald-700 font-semibold">0 / 15 Mastered (0%)</span>
+          <span id="card-position-text">Card 1 of 20</span>
+          <span id="mastery-text" class="text-emerald-700 font-semibold">0 / 20 Mastered (0%)</span>
         </div>
         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
           <div id="mastery-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -169,191 +207,300 @@
       </div>
     </section>
 
-    <!-- 3D Interactive Flashcard Stage -->
-    <section class="flex-1 flex flex-col items-center justify-center my-1">
-      <div id="flashcard-stage" class="w-full max-w-2xl perspective-1000">
-        <div
-          id="flashcard-inner"
-          role="button"
-          tabindex="0"
-          aria-label="Flashcard. Click or press Space to flip."
-          class="relative w-full min-h-[290px] sm:min-h-[340px] preserve-3d cursor-pointer select-none focus:outline-none"
-        >
-          <!-- FRONT FACE (Korean Term) -->
-          <div class="absolute inset-0 backface-hidden bg-white border border-slate-200 rounded-3xl shadow-md hover:shadow-lg transition-shadow p-6 sm:p-10 flex flex-col justify-between">
-            <!-- Top Row: Language Tag, Mastered Badge & Audio Button -->
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-600 rounded-lg">
-                  Korean
-                </span>
-                <span id="front-mastered-pill" class="hidden px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-lg">
-                  Mastered
-                </span>
+    <!-- VIEW 1: 3D Interactive Flashcard Workspace -->
+    <div id="flashcard-workspace" class="flex-1 flex flex-col justify-between gap-6">
+      <section class="flex-1 flex flex-col items-center justify-center my-1">
+        <div id="flashcard-stage" class="w-full max-w-2xl perspective-1000">
+          <div
+            id="flashcard-inner"
+            role="button"
+            tabindex="0"
+            aria-label="Flashcard. Click or press Space to flip."
+            class="relative w-full min-h-[290px] sm:min-h-[340px] preserve-3d cursor-pointer select-none focus:outline-none"
+          >
+            <!-- FRONT FACE (Korean Term) -->
+            <div class="absolute inset-0 backface-hidden bg-white border border-slate-200 rounded-3xl shadow-md hover:shadow-lg transition-shadow p-6 sm:p-10 flex flex-col justify-between">
+              <!-- Top Row: Language Tag, Mastered Badge & Audio Button -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-600 rounded-lg">
+                    Korean
+                  </span>
+                  <span id="front-mastered-pill" class="hidden px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-lg">
+                    Mastered
+                  </span>
+                </div>
+
+                <!-- Korean TTS Speaker Button -->
+                <button
+                  id="btn-speak"
+                  type="button"
+                  title="Listen to Korean pronunciation (Shortcut: A)"
+                  class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 active:scale-95 transition cursor-pointer"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                  </svg>
+                </button>
               </div>
 
-              <!-- Korean TTS Speaker Button -->
-              <button
-                id="btn-speak"
-                type="button"
-                title="Listen to Korean pronunciation"
-                class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 active:scale-95 transition cursor-pointer"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
-                </svg>
-              </button>
-            </div>
+              <!-- Center Korean Word -->
+              <div class="my-auto text-center px-2">
+                <p id="card-front-text" class="font-korean text-4xl sm:text-6xl font-bold text-slate-900 tracking-tight break-keep">
+                  봄
+                </p>
+              </div>
 
-            <!-- Center Korean Word -->
-            <div class="my-auto text-center px-2">
-              <p id="card-front-text" class="font-korean text-4xl sm:text-6xl font-bold text-slate-900 tracking-tight break-keep">
-                봄
-              </p>
-            </div>
-
-            <!-- Bottom Hint Prompt -->
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span>Click card or press <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-sans">Space</kbd> to flip</span>
-              <button
-                id="btn-delete-card"
-                type="button"
-                title="Remove this card from deck"
-                class="text-slate-400 hover:text-rose-600 transition p-1 cursor-pointer"
-              >
-                Remove card
-              </button>
-            </div>
-          </div>
-
-          <!-- BACK FACE (English Meaning & Hint) -->
-          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigo-950 text-white border border-indigo-900 rounded-3xl shadow-md p-6 sm:p-10 flex flex-col justify-between">
-            <!-- Top Row -->
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider bg-indigo-900/90 text-indigo-200 rounded-lg">
-                Meaning &amp; Hint
-              </span>
-              <span id="back-korean-echo" class="font-korean text-sm font-medium text-indigo-300">
-                봄
-              </span>
-            </div>
-
-            <!-- Center Meaning & Pronunciation/Hint -->
-            <div class="my-auto text-center space-y-4 px-2">
-              <p id="card-back-text" class="text-2xl sm:text-3xl font-bold text-white leading-snug">
-                Spring
-              </p>
-              <div id="card-hint-box" class="inline-block max-w-lg mx-auto px-4 py-2.5 rounded-2xl bg-indigo-900/70 border border-indigo-800/80 text-indigo-200 text-xs sm:text-sm">
-                <span class="font-semibold text-indigo-100">Hint:</span>
-                <span id="card-hint-text">Sounds like "bloom" (bom)</span>
+              <!-- Bottom Hint Prompt -->
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Click card or press <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-sans">Space</kbd> to flip</span>
+                <button
+                  id="btn-delete-card"
+                  type="button"
+                  title="Remove this card from deck"
+                  class="text-slate-400 hover:text-rose-600 transition p-1 cursor-pointer"
+                >
+                  Remove card
+                </button>
               </div>
             </div>
 
-            <!-- Bottom Flip Prompt -->
-            <div class="text-center text-xs text-indigo-300/80">
-              Click or press <kbd class="px-1.5 py-0.5 bg-indigo-900 border border-indigo-700 rounded text-indigo-100 font-sans">Space</kbd> to flip back
+            <!-- BACK FACE (English Meaning & Hint) -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigo-950 text-white border border-indigo-900 rounded-3xl shadow-md p-6 sm:p-10 flex flex-col justify-between">
+              <!-- Top Row -->
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider bg-indigo-900/90 text-indigo-200 rounded-lg">
+                  Meaning &amp; Hint
+                </span>
+                <span id="back-korean-echo" class="font-korean text-sm font-medium text-indigo-300">
+                  봄
+                </span>
+              </div>
+
+              <!-- Center Meaning & Pronunciation/Hint -->
+              <div class="my-auto text-center space-y-4 px-2">
+                <p id="card-back-text" class="text-2xl sm:text-3xl font-bold text-white leading-snug">
+                  Spring
+                </p>
+                <div id="card-hint-box" class="inline-block max-w-lg mx-auto px-4 py-2.5 rounded-2xl bg-indigo-900/70 border border-indigo-800/80 text-indigo-200 text-xs sm:text-sm">
+                  <span class="font-semibold text-indigo-100">Hint:</span>
+                  <span id="card-hint-text">Sounds like "bloom" (bom)</span>
+                </div>
+              </div>
+
+              <!-- Bottom Flip Prompt -->
+              <div class="text-center text-xs text-indigo-300/80">
+                Click or press <kbd class="px-1.5 py-0.5 bg-indigo-900 border border-indigo-700 rounded text-indigo-100 font-sans">Space</kbd> to flip back
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Empty Filtered State (Shown when all cards are mastered & filter is active) -->
-      <div id="empty-filter-state" class="hidden w-full max-w-2xl bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 text-center space-y-4 shadow-xs">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">
-          ✓
+        <!-- Empty Filtered State (Shown when all cards are mastered & filter is active) -->
+        <div id="empty-filter-state" class="hidden w-full max-w-2xl bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 text-center space-y-4 shadow-xs">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">
+            ✓
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">All cards in this deck are mastered!</h3>
+          <p class="text-sm text-slate-600 max-w-md mx-auto">
+            You have marked every card in this topic as mastered. Switch back to showing all cards or reset your progress to practice again.
+          </p>
+          <div class="flex justify-center gap-3 pt-2">
+            <button
+              id="btn-show-all-empty"
+              type="button"
+              class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition cursor-pointer"
+            >
+              Show All Cards
+            </button>
+            <button
+              id="btn-reset-empty"
+              type="button"
+              class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
+            >
+              Reset Progress
+            </button>
+          </div>
         </div>
-        <h3 class="text-xl font-bold text-slate-900">All cards in this deck are mastered!</h3>
-        <p class="text-sm text-slate-600 max-w-md mx-auto">
-          You have marked every card in this topic as mastered. Switch back to showing all cards or reset your progress to practice again.
-        </p>
-        <div class="flex justify-center gap-3 pt-2">
+      </section>
+
+      <!-- Bottom Controls Bar -->
+      <section class="max-w-2xl w-full mx-auto space-y-3">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <!-- Previous Button -->
           <button
-            id="btn-show-all-empty"
+            id="btn-prev"
             type="button"
-            class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition cursor-pointer"
+            class="flex items-center justify-center gap-2 py-3.5 px-4 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-700 font-semibold text-sm border border-slate-200 rounded-2xl shadow-xs transition cursor-pointer"
           >
-            Show All Cards
-          </button>
-          <button
-            id="btn-reset-empty"
-            type="button"
-            class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
-          >
-            Reset Progress
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom Controls Bar -->
-    <section class="max-w-2xl w-full mx-auto space-y-3">
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <!-- Previous Button -->
-        <button
-          id="btn-prev"
-          type="button"
-          class="flex items-center justify-center gap-2 py-3.5 px-4 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-700 font-semibold text-sm border border-slate-200 rounded-2xl shadow-xs transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          <span>Previous</span>
-        </button>
-
-        <!-- Toggle Mastered Button -->
-        <button
-          id="btn-toggle-mastered"
-          type="button"
-          class="flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm rounded-2xl shadow-xs transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-          <span id="btn-mastered-label">Mark Mastered</span>
-        </button>
-
-        <!-- Next Button -->
-        <button
-          id="btn-next"
-          type="button"
-          class="flex items-center justify-center gap-2 py-3.5 px-4 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-700 font-semibold text-sm border border-slate-200 rounded-2xl shadow-xs transition cursor-pointer"
-        >
-          <span>Next</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Secondary Utility Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
-        <div class="flex items-center gap-2">
-          <button
-            id="btn-shuffle"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l3 3m0 10l-3 3H4m16-16h-4l-7 10H4m16 6h-4l-3-3" />
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
-            <span>Shuffle Deck</span>
+            <span>Previous</span>
           </button>
 
+          <!-- Toggle Mastered Button -->
           <button
-            id="btn-reset-progress"
+            id="btn-toggle-mastered"
             type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
+            class="flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm rounded-2xl shadow-xs transition cursor-pointer"
           >
-            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.65-3.65L20 7M20 15a9 9 0 01-14.65 3.65L4 17" />
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
-            <span>Reset Mastery</span>
+            <span id="btn-mastered-label">Got It / Mastered</span>
+          </button>
+
+          <!-- Next Button -->
+          <button
+            id="btn-next"
+            type="button"
+            class="flex items-center justify-center gap-2 py-3.5 px-4 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-700 font-semibold text-sm border border-slate-200 rounded-2xl shadow-xs transition cursor-pointer"
+          >
+            <span>Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
           </button>
         </div>
 
-        <div class="hidden sm:flex items-center gap-3 text-slate-400">
-          <span>Shortcuts: <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">Space</kbd> Flip</span>
-          <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">→</kbd> Navigate</span>
+        <!-- Secondary Utility Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-shuffle"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l3 3m0 10l-3 3H4m16-16h-4l-7 10H4m16 6h-4l-3-3" />
+              </svg>
+              <span>Shuffle Deck</span>
+            </button>
+
+            <button
+              id="btn-reset-progress"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.65-3.65L20 7M20 15a9 9 0 01-14.65 3.65L4 17" />
+              </svg>
+              <span>Reset Mastery</span>
+            </button>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-3 text-slate-400">
+            <span>Shortcuts: <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">Space</kbd> Flip</span>
+            <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">A</kbd> Audio</span>
+            <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">→</kbd> Navigate</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: All Word List Workspace -->
+    <section id="list-workspace" class="hidden flex-1 space-y-4">
+      <!-- List Toolbar: Search, Filter Pills & Self-Test Blur Toggles -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="input-list-search"
+              type="text"
+              placeholder="Search Korean word, meaning, or hint..."
+              class="w-full pl-10 pr-8 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+            <button
+              id="btn-clear-search"
+              type="button"
+              title="Clear search"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0" role="group" aria-label="Filter vocabulary list">
+            <button
+              type="button"
+              data-list-filter="all"
+              class="list-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer"
+            >
+              All (<span id="count-pill-all">20</span>)
+            </button>
+            <button
+              type="button"
+              data-list-filter="unmastered"
+              class="list-filter-pill px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              Need Practice (<span id="count-pill-unmastered">20</span>)
+            </button>
+            <button
+              type="button"
+              data-list-filter="mastered"
+              class="list-filter-pill px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              Mastered (<span id="count-pill-mastered">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Self-Test Blur Toggles & Quick Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-500 font-medium">Self-Test Blur:</span>
+            <button
+              id="btn-blur-korean"
+              type="button"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer"
+            >
+              Hide Korean: Off
+            </button>
+            <button
+              id="btn-blur-english"
+              type="button"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer"
+            >
+              Hide English: Off
+            </button>
+            <span class="text-slate-400 hidden md:inline">(Hover over blurred text to peek)</span>
+          </div>
+
+          <button
+            id="btn-list-reset-progress"
+            type="button"
+            class="text-slate-500 hover:text-slate-800 font-medium underline underline-offset-2 cursor-pointer"
+          >
+            Reset Mastery
+          </button>
+        </div>
+      </div>
+
+      <!-- Vocabulary Table / Card List -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+        <!-- Desktop Table Header -->
+        <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div class="col-span-1 text-center">Done</div>
+          <div class="col-span-3">Korean</div>
+          <div class="col-span-5">Meaning &amp; Hint</div>
+          <div class="col-span-3 text-right">Actions</div>
+        </div>
+
+        <!-- Rows Container -->
+        <div id="word-list-container" class="divide-y divide-slate-100">
+          <!-- Rendered dynamically via JS -->
+        </div>
+
+        <!-- Empty Search/Filter Result -->
+        <div id="list-empty-state" class="hidden p-10 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-700">No matching words found</p>
+          <p class="text-xs text-slate-500">Try clearing your search box or switching the filter pill above.</p>
         </div>
       </div>
     </section>
@@ -370,7 +517,7 @@
       <!-- Modal Header -->
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 id="modal-title" class="text-lg font-bold text-slate-900">+ Add Topic / Tab</h3>
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900">+ Add Tab</h3>
           <p id="modal-subtitle" class="text-xs text-slate-500">Create a new tab and paste multiple Korean words at once.</p>
         </div>
         <button
@@ -386,17 +533,31 @@
 
       <!-- Modal Body -->
       <div class="p-6 space-y-4 overflow-y-auto">
-        <!-- Topic Name Input (Shown when creating a new tab) -->
-        <div id="topic-name-group" class="space-y-1.5">
-          <label for="input-topic-name" class="block text-sm font-semibold text-slate-700">
-            Tab / Topic Name <span class="text-rose-500">*</span>
-          </label>
-          <input
-            id="input-topic-name"
-            type="text"
-            placeholder="e.g., Time & Dates (시간), Food (음식), Chapter 3"
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          />
+        <!-- Topic Name & Optional Emoji Input (Shown when creating a new tab) -->
+        <div id="topic-name-group" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-1 space-y-1.5">
+            <label for="input-topic-emoji" class="block text-sm font-semibold text-slate-700">
+              Icon (Opt.)
+            </label>
+            <input
+              id="input-topic-emoji"
+              type="text"
+              maxlength="4"
+              placeholder="📅"
+              class="w-full px-3 py-2.5 text-center text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-3 space-y-1.5">
+            <label for="input-topic-name" class="block text-sm font-semibold text-slate-700">
+              Tab / Topic Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="input-topic-name"
+              type="text"
+              placeholder="e.g., Time & Dates (시간), Food (음식), Chapter 3"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
         </div>
 
         <!-- Batch Paste Textarea -->
@@ -411,13 +572,13 @@
           </div>
 
           <p class="text-xs text-slate-500 leading-relaxed">
-            One card per line. Separate Korean and English with <code class="px-1 bg-slate-100 rounded">-</code>, <code class="px-1 bg-slate-100 rounded">:</code>, <code class="px-1 bg-slate-100 rounded">|</code>, <code class="px-1 bg-slate-100 rounded">=</code>, or <code class="px-1 bg-slate-100 rounded">Tab</code>. Add an optional 3rd part for pronunciation/hint.
+            One card per line. Separate Korean and English with <code class="px-1 bg-slate-100 rounded">-</code>, <code class="px-1 bg-slate-100 rounded">:</code>, <code class="px-1 bg-slate-100 rounded">|</code>, <code class="px-1 bg-slate-100 rounded">=</code>, <code class="px-1 bg-slate-100 rounded">,</code>, or <code class="px-1 bg-slate-100 rounded">Tab</code>. Add an optional 3rd part for pronunciation/hint.
           </p>
 
           <textarea
             id="textarea-batch-words"
             rows="7"
-            placeholder="어제 - Yesterday - eoje&#10;오늘 : Today : oneul&#10;내일 | Tomorrow | naeil&#10;오전 = AM (before noon)&#10;오후 - PM (afternoon)"
+            placeholder="어제 - Yesterday - eoje&#10;오늘 : Today : oneul&#10;내일 | Tomorrow | naeil&#10;오전 = AM (before noon)&#10;오후, PM (afternoon)"
             class="w-full px-3.5 py-3 font-korean text-sm border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 leading-relaxed"
           ></textarea>
         </div>
@@ -449,7 +610,77 @@
     </div>
   </div>
 
-  <!-- MODAL 2: Custom Confirmation Modal (Replaces browser confirm()) -->
+  <!-- MODAL 2: Edit Single Word Modal (Triggered from All Word List) -->
+  <div id="edit-card-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Edit Flashcard</h3>
+        <button
+          id="btn-close-edit-modal"
+          type="button"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="space-y-1.5">
+          <label for="edit-card-korean" class="block text-sm font-semibold text-slate-700">
+            Korean Term <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="edit-card-korean"
+            type="text"
+            class="w-full px-3.5 py-2.5 font-korean text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="edit-card-meaning" class="block text-sm font-semibold text-slate-700">
+            English Meaning <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="edit-card-meaning"
+            type="text"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="edit-card-hint" class="block text-sm font-semibold text-slate-700">
+            Pronunciation / Hint (Optional)
+          </label>
+          <input
+            id="edit-card-hint"
+            type="text"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button
+          id="btn-cancel-edit-modal"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200/70 rounded-xl transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn-save-edit-card"
+          type="button"
+          class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Custom Confirmation Modal (Replaces browser confirm()) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white border border-slate-200 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4">
       <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
@@ -476,15 +707,15 @@
   <script>
     /**
      * Korean Flashcards Study Hub
-     * Single-file application for GitHub Pages with localStorage & JSON portability.
+     * Single-file application for GitHub Pages with localStorage, Dual View (Flashcards & All Word List), & JSON portability.
      */
     (function () {
       const STORAGE_KEY = 'korean_study_hub_flashcards_v1';
 
-      // Default pre-loaded Weather (날씨) deck with 15 essential words
+      // Default pre-loaded Weather (날씨) deck with 20 essential seasons, weather & temperature cards
       const DEFAULT_DECK = {
         id: 'weather-default',
-        name: 'Weather (날씨)',
+        name: '🌤️ Weather (날씨)',
         isDefault: true,
         cards: [
           { id: 'w-1', korean: '봄', meaning: 'Spring', hint: 'Sounds like "bloom" or "balm" (bom)', mastered: false },
@@ -502,6 +733,11 @@
           { id: 'w-13', korean: '시원해요', meaning: 'It is cool / refreshing', hint: 'Pleasantly cool autumn breeze (siwonhaeyo)', mastered: false },
           { id: 'w-14', korean: '영하', meaning: 'Below zero / Sub-zero', hint: '영하 5도 = -5°C (yeongha)', mastered: false },
           { id: 'w-15', korean: '영상', meaning: 'Above zero / Plus temperature', hint: 'Opposite of 영하; 영상 10도 = +10°C (yeongsang)', mastered: false },
+          { id: 'w-16', korean: '비가 와요', meaning: 'It is raining', hint: '비 (rain) + 와요 (comes) (biga wayo)', mastered: false },
+          { id: 'w-17', korean: '눈이 와요', meaning: 'It is snowing', hint: '눈 (snow) + 와요 (comes) (nuni wayo)', mastered: false },
+          { id: 'w-18', korean: '바람이 불어요', meaning: 'It is windy / The wind is blowing', hint: '바람 (wind) + 불어요 (blows) (barami bureoyo)', mastered: false },
+          { id: 'w-19', korean: '맑아요', meaning: 'It is clear / sunny', hint: 'Dictionary form: 맑다 — clear sky (malgayo)', mastered: false },
+          { id: 'w-20', korean: '흐려요', meaning: 'It is cloudy / overcast', hint: 'Dictionary form: 흐리다 — opposite of 맑아요 (heuryeoyo)', mastered: false },
         ],
       };
 
@@ -512,10 +748,16 @@
         currentIndex: 0,
         isFlipped: false,
         filterUnmasteredOnly: false,
+        viewMode: 'flashcards', // 'flashcards' | 'list'
+        listSearchQuery: '',
+        listFilterStatus: 'all', // 'all' | 'mastered' | 'unmastered'
+        blurKoreanInList: false,
+        blurEnglishInList: false,
       };
 
-      // Modal mode: 'new-tab' or 'add-to-current'
+      // Modal states
       let modalMode = 'new-tab';
+      let editingCardId = null;
       let pendingConfirmCallback = null;
 
       // DOM References
@@ -523,6 +765,8 @@
         tabBar: document.getElementById('tab-bar'),
         deckTitle: document.getElementById('deck-title'),
         deckCountBadge: document.getElementById('deck-count-badge'),
+        btnModeFlashcards: document.getElementById('btn-mode-flashcards'),
+        btnModeList: document.getElementById('btn-mode-list'),
         btnAddToCurrent: document.getElementById('btn-add-to-current'),
         btnFilterUnmastered: document.getElementById('btn-filter-unmastered'),
         filterLabel: document.getElementById('filter-label'),
@@ -530,6 +774,8 @@
         cardPositionText: document.getElementById('card-position-text'),
         masteryText: document.getElementById('mastery-text'),
         masteryProgressBar: document.getElementById('mastery-progress-bar'),
+        // Flashcard View
+        flashcardWorkspace: document.getElementById('flashcard-workspace'),
         flashcardStage: document.getElementById('flashcard-stage'),
         flashcardInner: document.getElementById('flashcard-inner'),
         frontMasteredPill: document.getElementById('front-mastered-pill'),
@@ -549,6 +795,19 @@
         btnMasteredLabel: document.getElementById('btn-mastered-label'),
         btnShuffle: document.getElementById('btn-shuffle'),
         btnResetProgress: document.getElementById('btn-reset-progress'),
+        // All Word List View
+        listWorkspace: document.getElementById('list-workspace'),
+        inputListSearch: document.getElementById('input-list-search'),
+        btnClearSearch: document.getElementById('btn-clear-search'),
+        countPillAll: document.getElementById('count-pill-all'),
+        countPillUnmastered: document.getElementById('count-pill-unmastered'),
+        countPillMastered: document.getElementById('count-pill-mastered'),
+        btnBlurKorean: document.getElementById('btn-blur-korean'),
+        btnBlurEnglish: document.getElementById('btn-blur-english'),
+        btnListResetProgress: document.getElementById('btn-list-reset-progress'),
+        wordListContainer: document.getElementById('word-list-container'),
+        listEmptyState: document.getElementById('list-empty-state'),
+        // Export / Import
         btnExportJson: document.getElementById('btn-export-json'),
         inputImportJson: document.getElementById('input-import-json'),
         // Batch Modal
@@ -556,6 +815,7 @@
         modalTitle: document.getElementById('modal-title'),
         modalSubtitle: document.getElementById('modal-subtitle'),
         topicNameGroup: document.getElementById('topic-name-group'),
+        inputTopicEmoji: document.getElementById('input-topic-emoji'),
         inputTopicName: document.getElementById('input-topic-name'),
         textareaBatchWords: document.getElementById('textarea-batch-words'),
         liveParseBadge: document.getElementById('live-parse-badge'),
@@ -564,6 +824,14 @@
         btnCloseModal: document.getElementById('btn-close-modal'),
         btnCancelModal: document.getElementById('btn-cancel-modal'),
         btnSaveBatch: document.getElementById('btn-save-batch'),
+        // Edit Single Card Modal
+        editCardModal: document.getElementById('edit-card-modal'),
+        editCardKorean: document.getElementById('edit-card-korean'),
+        editCardMeaning: document.getElementById('edit-card-meaning'),
+        editCardHint: document.getElementById('edit-card-hint'),
+        btnCloseEditModal: document.getElementById('btn-close-edit-modal'),
+        btnCancelEditModal: document.getElementById('btn-cancel-edit-modal'),
+        btnSaveEditCard: document.getElementById('btn-save-edit-card'),
         // Confirm Modal
         confirmModal: document.getElementById('confirm-modal'),
         confirmTitle: document.getElementById('confirm-title'),
@@ -669,7 +937,7 @@
           const line = rawLine.trim();
           if (!line) continue;
 
-          // Match separators: Tab, ::, |, =, or - / – / — surrounded by spaces (or first colon/hyphen)
+          // Support separators: Tab, ::, |, =, spaced hyphen/dash, colon, comma, or hyphen
           let parts = null;
           if (line.includes('\t')) {
             parts = line.split('\t');
@@ -683,6 +951,8 @@
             parts = line.split(/\s+[-–—]\s+/);
           } else if (line.includes(':')) {
             parts = line.split(':');
+          } else if (line.includes(',')) {
+            parts = line.split(',');
           } else if (line.includes('-')) {
             parts = line.split('-');
           }
@@ -748,6 +1018,9 @@
               state.activeDeckId = deck.id;
               state.currentIndex = 0;
               state.isFlipped = false;
+              state.listSearchQuery = '';
+              els.inputListSearch.value = '';
+              els.btnClearSearch.classList.add('hidden');
               saveState();
               renderAll();
             }
@@ -756,7 +1029,7 @@
           els.tabBar.appendChild(btn);
         });
 
-        // "+ Add Topic / Tab" Button right next to tabs
+        // "+ Add Tab" Button right next to tabs
         const addTabBtn = document.createElement('button');
         addTabBtn.type = 'button';
         addTabBtn.className =
@@ -765,13 +1038,13 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          <span>Add Topic / Tab</span>
+          <span>Add Tab</span>
         `;
         addTabBtn.addEventListener('click', () => openBatchModal('new-tab'));
         els.tabBar.appendChild(addTabBtn);
       }
 
-      function renderDeckHeaderAndCard() {
+      function renderDeckHeaderAndView() {
         const deck = getActiveDeck();
         if (!deck) return;
 
@@ -784,11 +1057,30 @@
         els.masteryText.textContent = `${masteredCount} / ${totalCards} Mastered (${pct}%)`;
         els.masteryProgressBar.style.width = `${pct}%`;
 
-        // Filter button label
-        els.filterLabel.textContent = state.filterUnmasteredOnly ? 'Show: Still Learning' : 'Show: All Cards';
-        els.btnFilterUnmastered.className = state.filterUnmasteredOnly
-          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-xl transition cursor-pointer'
-          : 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer';
+        // Study Mode Switcher Styling
+        if (state.viewMode === 'flashcards') {
+          els.btnModeFlashcards.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+          els.btnModeFlashcards.setAttribute('aria-selected', 'true');
+          els.btnModeList.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          els.btnModeList.setAttribute('aria-selected', 'false');
+
+          els.flashcardWorkspace.classList.remove('hidden');
+          els.listWorkspace.classList.add('hidden');
+          els.btnFilterUnmastered.classList.remove('hidden');
+        } else {
+          els.btnModeList.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+          els.btnModeList.setAttribute('aria-selected', 'true');
+          els.btnModeFlashcards.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          els.btnModeFlashcards.setAttribute('aria-selected', 'false');
+
+          els.flashcardWorkspace.classList.add('hidden');
+          els.listWorkspace.classList.remove('hidden');
+          els.btnFilterUnmastered.classList.add('hidden');
+        }
 
         // Show delete tab button only for custom tabs (or if more than 1 deck exists)
         if (!deck.isDefault && state.decks.length > 1) {
@@ -796,6 +1088,20 @@
         } else {
           els.btnDeleteTab.classList.add('hidden');
         }
+
+        if (state.viewMode === 'flashcards') {
+          renderFlashcardMode(deck, totalCards);
+        } else {
+          renderListMode(deck, totalCards, masteredCount);
+        }
+      }
+
+      function renderFlashcardMode(deck, totalCards) {
+        // Filter button label
+        els.filterLabel.textContent = state.filterUnmasteredOnly ? 'Show: Still Learning' : 'Show: All Cards';
+        els.btnFilterUnmastered.className = state.filterUnmasteredOnly
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-xl transition cursor-pointer'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer';
 
         const visibleCards = getVisibleCards();
 
@@ -854,15 +1160,225 @@
             'flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-100 hover:bg-emerald-200 active:scale-[0.99] text-emerald-800 font-semibold text-sm border border-emerald-300 rounded-2xl transition cursor-pointer';
         } else {
           els.frontMasteredPill.classList.add('hidden');
-          els.btnMasteredLabel.textContent = 'Mark Mastered';
+          els.btnMasteredLabel.textContent = 'Got It / Mastered';
           els.btnToggleMastered.className =
             'flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm rounded-2xl shadow-xs transition cursor-pointer';
         }
       }
 
+      function renderListMode(deck, totalCards, masteredCount) {
+        const unmasteredCount = totalCards - masteredCount;
+        els.countPillAll.textContent = totalCards;
+        els.countPillUnmastered.textContent = unmasteredCount;
+        els.countPillMastered.textContent = masteredCount;
+
+        // Update filter pills active styling
+        document.querySelectorAll('.list-filter-pill').forEach((pill) => {
+          const filterVal = pill.getAttribute('data-list-filter');
+          if (filterVal === state.listFilterStatus) {
+            pill.className =
+              'list-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+          } else {
+            pill.className =
+              'list-filter-pill px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          }
+        });
+
+        // Update Self-Test Blur button styling
+        els.btnBlurKorean.textContent = `Hide Korean: ${state.blurKoreanInList ? 'On' : 'Off'}`;
+        els.btnBlurKorean.className = state.blurKoreanInList
+          ? 'px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 font-semibold transition cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer';
+
+        els.btnBlurEnglish.textContent = `Hide English: ${state.blurEnglishInList ? 'On' : 'Off'}`;
+        els.btnBlurEnglish.className = state.blurEnglishInList
+          ? 'px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 font-semibold transition cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer';
+
+        // Filter cards by status & search query
+        const query = state.listSearchQuery.trim().toLowerCase();
+        const filteredCards = deck.cards.filter((card) => {
+          if (state.listFilterStatus === 'mastered' && !card.mastered) return false;
+          if (state.listFilterStatus === 'unmastered' && card.mastered) return false;
+          if (!query) return true;
+          return (
+            card.korean.toLowerCase().includes(query) ||
+            card.meaning.toLowerCase().includes(query) ||
+            (card.hint && card.hint.toLowerCase().includes(query))
+          );
+        });
+
+        els.cardPositionText.textContent = `Showing ${filteredCards.length} of ${totalCards} words`;
+        els.wordListContainer.innerHTML = '';
+
+        if (filteredCards.length === 0) {
+          els.listEmptyState.classList.remove('hidden');
+          return;
+        }
+        els.listEmptyState.classList.add('hidden');
+
+        filteredCards.forEach((card) => {
+          const row = document.createElement('div');
+          row.className = `p-4 sm:px-5 sm:py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center transition ${
+            card.mastered ? 'bg-emerald-50/35' : 'hover:bg-slate-50/90'
+          }`;
+
+          // Col 1: Mastered Toggle Checkbox
+          const colStatus = document.createElement('div');
+          colStatus.className = 'sm:col-span-1 flex items-center justify-between sm:justify-center';
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.title = card.mastered ? 'Marked Mastered (click to undo)' : 'Mark as Mastered';
+          checkBtn.className = card.mastered
+            ? 'w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-2xs transition cursor-pointer'
+            : 'w-7 h-7 rounded-lg border-2 border-slate-300 hover:border-emerald-500 text-transparent hover:text-emerald-500 flex items-center justify-center transition cursor-pointer';
+          checkBtn.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          checkBtn.addEventListener('click', () => {
+            card.mastered = !card.mastered;
+            saveState();
+            renderAll();
+          });
+          colStatus.appendChild(checkBtn);
+
+          // Mobile-only quick actions header inside Col 1
+          const mobileActions = document.createElement('div');
+          mobileActions.className = 'flex sm:hidden items-center gap-1.5';
+          mobileActions.appendChild(createAudioBtn(card));
+          mobileActions.appendChild(createStudyCardBtn(deck, card));
+          mobileActions.appendChild(createEditBtn(card));
+          mobileActions.appendChild(createDeleteBtn(deck, card));
+          colStatus.appendChild(mobileActions);
+
+          // Col 2: Korean Term
+          const colKorean = document.createElement('div');
+          colKorean.className = 'sm:col-span-3';
+          const koreanText = document.createElement('p');
+          koreanText.tabIndex = state.blurKoreanInList ? 0 : -1;
+          koreanText.className = `font-korean text-lg sm:text-xl font-bold text-slate-900 break-keep ${
+            state.blurKoreanInList ? 'blur-test cursor-pointer' : ''
+          }`;
+          koreanText.textContent = card.korean;
+          colKorean.appendChild(koreanText);
+
+          // Col 3: Meaning & Optional Hint
+          const colMeaning = document.createElement('div');
+          colMeaning.className = 'sm:col-span-5 space-y-0.5';
+          const meaningWrapper = document.createElement('div');
+          meaningWrapper.tabIndex = state.blurEnglishInList ? 0 : -1;
+          meaningWrapper.className = state.blurEnglishInList ? 'blur-test cursor-pointer' : '';
+
+          const meaningP = document.createElement('p');
+          meaningP.className = 'text-sm sm:text-base font-semibold text-slate-800';
+          meaningP.textContent = card.meaning;
+          meaningWrapper.appendChild(meaningP);
+
+          if (card.hint && card.hint.trim()) {
+            const hintP = document.createElement('p');
+            hintP.className = 'text-xs text-slate-500';
+            hintP.textContent = card.hint;
+            meaningWrapper.appendChild(hintP);
+          }
+          colMeaning.appendChild(meaningWrapper);
+
+          // Col 4: Desktop Actions (Audio, Open Card, Edit, Delete)
+          const colActions = document.createElement('div');
+          colActions.className = 'hidden sm:flex sm:col-span-3 items-center justify-end gap-1.5';
+          colActions.appendChild(createAudioBtn(card));
+          colActions.appendChild(createStudyCardBtn(deck, card));
+          colActions.appendChild(createEditBtn(card));
+          colActions.appendChild(createDeleteBtn(deck, card));
+
+          row.appendChild(colStatus);
+          row.appendChild(colKorean);
+          row.appendChild(colMeaning);
+          row.appendChild(colActions);
+          els.wordListContainer.appendChild(row);
+        });
+      }
+
+      // Row Action Button Builders
+      function createAudioBtn(card) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = 'Listen to Korean pronunciation';
+        btn.className = 'p-2 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition cursor-pointer';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
+          </svg>
+        `;
+        btn.addEventListener('click', () => speakKorean(card.korean));
+        return btn;
+      }
+
+      function createStudyCardBtn(deck, card) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = 'Open this word in Flashcard view';
+        btn.className = 'p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+        `;
+        btn.addEventListener('click', () => {
+          state.filterUnmasteredOnly = false;
+          const idx = deck.cards.findIndex((c) => c.id === card.id);
+          state.currentIndex = idx >= 0 ? idx : 0;
+          state.isFlipped = false;
+          state.viewMode = 'flashcards';
+          renderAll();
+        });
+        return btn;
+      }
+
+      function createEditBtn(card) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = 'Edit word';
+        btn.className = 'p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        `;
+        btn.addEventListener('click', () => openEditCardModal(card));
+        return btn;
+      }
+
+      function createDeleteBtn(deck, card) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = 'Delete word';
+        btn.className = 'p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        `;
+        btn.addEventListener('click', () => {
+          openConfirmModal(
+            'Remove Flashcard?',
+            `Remove "${card.korean}" (${card.meaning}) from "${deck.name}"?`,
+            () => {
+              deck.cards = deck.cards.filter((c) => c.id !== card.id);
+              saveState();
+              renderAll();
+              showToast('Card removed.', 'info');
+            }
+          );
+        });
+        return btn;
+      }
+
       function renderAll() {
         renderTabs();
-        renderDeckHeaderAndCard();
+        renderDeckHeaderAndView();
       }
 
       // --- Navigation & Card Actions ---
@@ -870,7 +1386,7 @@
         const visible = getVisibleCards();
         if (visible.length === 0) return;
         state.isFlipped = !state.isFlipped;
-        renderDeckHeaderAndCard();
+        renderDeckHeaderAndView();
       }
 
       function nextCard() {
@@ -878,7 +1394,7 @@
         if (visible.length === 0) return;
         state.isFlipped = false;
         state.currentIndex = (state.currentIndex + 1) % visible.length;
-        renderDeckHeaderAndCard();
+        renderDeckHeaderAndView();
       }
 
       function prevCard() {
@@ -886,7 +1402,7 @@
         if (visible.length === 0) return;
         state.isFlipped = false;
         state.currentIndex = (state.currentIndex - 1 + visible.length) % visible.length;
-        renderDeckHeaderAndCard();
+        renderDeckHeaderAndView();
       }
 
       function toggleMastered() {
@@ -912,7 +1428,7 @@
         state.currentIndex = 0;
         state.isFlipped = false;
         saveState();
-        renderDeckHeaderAndCard();
+        renderDeckHeaderAndView();
         showToast('Deck shuffled!', 'info');
       }
 
@@ -972,6 +1488,47 @@
         );
       }
 
+      // --- Edit Card Modal Logic ---
+      function openEditCardModal(card) {
+        editingCardId = card.id;
+        els.editCardKorean.value = card.korean;
+        els.editCardMeaning.value = card.meaning;
+        els.editCardHint.value = card.hint || '';
+        els.editCardModal.classList.remove('hidden');
+        els.editCardModal.classList.add('flex');
+        setTimeout(() => els.editCardKorean.focus(), 50);
+      }
+
+      function closeEditCardModal() {
+        els.editCardModal.classList.add('hidden');
+        els.editCardModal.classList.remove('flex');
+        editingCardId = null;
+      }
+
+      function handleSaveEditCard() {
+        const deck = getActiveDeck();
+        if (!deck || !editingCardId) return;
+        const card = deck.cards.find((c) => c.id === editingCardId);
+        if (!card) return;
+
+        const newKorean = els.editCardKorean.value.trim();
+        const newMeaning = els.editCardMeaning.value.trim();
+        const newHint = els.editCardHint.value.trim();
+
+        if (!newKorean || !newMeaning) {
+          showToast('Both Korean term and English meaning are required.', 'error');
+          return;
+        }
+
+        card.korean = newKorean;
+        card.meaning = newMeaning;
+        card.hint = newHint;
+        saveState();
+        closeEditCardModal();
+        renderAll();
+        showToast('Card updated!', 'success');
+      }
+
       // --- Batch Modal Logic ---
       function openBatchModal(mode) {
         modalMode = mode;
@@ -979,9 +1536,10 @@
         updateBatchPreview();
 
         if (mode === 'new-tab') {
-          els.modalTitle.textContent = '+ Add Topic / Tab';
+          els.modalTitle.textContent = '+ Add Tab';
           els.modalSubtitle.textContent = 'Create a new tab and batch-paste Korean words with meanings.';
           els.topicNameGroup.classList.remove('hidden');
+          els.inputTopicEmoji.value = '';
           els.inputTopicName.value = '';
           els.btnSaveBatch.textContent = 'Create Tab & Add Cards';
           setTimeout(() => els.inputTopicName.focus(), 50);
@@ -1033,8 +1591,9 @@
         const parsedCards = parseBatchText(els.textareaBatchWords.value);
 
         if (modalMode === 'new-tab') {
-          const topicName = els.inputTopicName.value.trim();
-          if (!topicName) {
+          const rawName = els.inputTopicName.value.trim();
+          const emoji = els.inputTopicEmoji.value.trim();
+          if (!rawName) {
             showToast('Please enter a Tab / Topic Name.', 'error');
             els.inputTopicName.focus();
             return;
@@ -1045,9 +1604,10 @@
             return;
           }
 
+          const fullName = emoji ? `${emoji} ${rawName}` : rawName;
           const newDeck = {
             id: 'deck-' + Date.now(),
-            name: topicName,
+            name: fullName,
             isDefault: false,
             cards: parsedCards,
           };
@@ -1060,7 +1620,7 @@
           saveState();
           closeBatchModal();
           renderAll();
-          showToast(`Created "${topicName}" with ${parsedCards.length} cards!`, 'success');
+          showToast(`Created "${fullName}" with ${parsedCards.length} cards!`, 'success');
         } else {
           if (parsedCards.length === 0) {
             showToast('Please paste at least one valid "Korean - Meaning" line.', 'error');
@@ -1076,90 +1636,61 @@
         }
       }
 
-      function escapeHtml(str) {
-        return str
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#039;');
-      }
-
-      // --- Export / Import JSON for GitHub & Cross-Device Sync ---
-      function exportJson() {
-        const payload = {
-          app: 'Korean Flashcards Study Hub',
-          exportedAt: new Date().toISOString(),
-          decks: state.decks,
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const dateTag = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `korean-flashcards-backup-${dateTag}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Exported JSON backup file!', 'success');
-      }
-
-      function importJson(event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const data = JSON.parse(e.target.result);
-            const importedDecks = Array.isArray(data) ? data : data.decks;
-            if (!Array.isArray(importedDecks) || importedDecks.length === 0) {
-              throw new Error('Invalid deck format');
-            }
-
-            // Validate basic card structure
-            const validDecks = importedDecks
-              .filter((d) => d && typeof d.name === 'string' && Array.isArray(d.cards))
-              .map((d, idx) => ({
-                id: d.id || 'imported-' + Date.now() + '-' + idx,
-                name: d.name,
-                isDefault: Boolean(d.isDefault),
-                cards: d.cards
-                  .filter((c) => c && c.korean && c.meaning)
-                  .map((c, cIdx) => ({
-                    id: c.id || 'c-' + Date.now() + '-' + idx + '-' + cIdx,
-                    korean: String(c.korean),
-                    meaning: String(c.meaning),
-                    hint: c.hint ? String(c.hint) : '',
-                    mastered: Boolean(c.mastered),
-                  })),
-              }));
-
-            if (validDecks.length === 0) {
-              throw new Error('No valid decks found in JSON');
-            }
-
-            state.decks = validDecks;
-            state.activeDeckId = validDecks[0].id;
-            state.currentIndex = 0;
-            state.isFlipped = false;
-            state.filterUnmasteredOnly = false;
-            saveState();
-            renderAll();
-            showToast(`Imported ${validDecks.length} deck(s) successfully!`, 'success');
-          } catch (err) {
-            console.error(err);
-            showToast('Invalid JSON file. Please select a valid backup file.', 'error');
-          } finally {
-            event.target.value = '';
-          }
-        };
-        reader.readAsText(file);
-      }
-
       // --- Event Listeners ---
       function bindEvents() {
+        // View Mode Switcher (Flashcards vs All Word List)
+        els.btnModeFlashcards.addEventListener('click', () => {
+          if (state.viewMode !== 'flashcards') {
+            state.viewMode = 'flashcards';
+            renderDeckHeaderAndView();
+          }
+        });
+
+        els.btnModeList.addEventListener('click', () => {
+          if (state.viewMode !== 'list') {
+            state.viewMode = 'list';
+            renderDeckHeaderAndView();
+          }
+        });
+
+        // List Mode Search & Filters
+        els.inputListSearch.addEventListener('input', (e) => {
+          state.listSearchQuery = e.target.value;
+          if (state.listSearchQuery) {
+            els.btnClearSearch.classList.remove('hidden');
+          } else {
+            els.btnClearSearch.classList.add('hidden');
+          }
+          renderDeckHeaderAndView();
+        });
+
+        els.btnClearSearch.addEventListener('click', () => {
+          state.listSearchQuery = '';
+          els.inputListSearch.value = '';
+          els.btnClearSearch.classList.add('hidden');
+          renderDeckHeaderAndView();
+          els.inputListSearch.focus();
+        });
+
+        document.querySelectorAll('.list-filter-pill').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            state.listFilterStatus = pill.getAttribute('data-list-filter');
+            renderDeckHeaderAndView();
+          });
+        });
+
+        els.btnBlurKorean.addEventListener('click', () => {
+          state.blurKoreanInList = !state.blurKoreanInList;
+          renderDeckHeaderAndView();
+        });
+
+        els.btnBlurEnglish.addEventListener('click', () => {
+          state.blurEnglishInList = !state.blurEnglishInList;
+          renderDeckHeaderAndView();
+        });
+
+        els.btnListResetProgress.addEventListener('click', resetProgress);
+
         // Card Flip
         els.flashcardInner.addEventListener('click', (e) => {
           if (e.target.closest('#btn-speak') || e.target.closest('#btn-delete-card')) return;
@@ -1189,19 +1720,19 @@
         els.btnResetProgress.addEventListener('click', resetProgress);
         els.btnDeleteTab.addEventListener('click', deleteActiveTab);
 
-        // Filter Toggle
+        // Filter Toggle (Flashcard mode)
         els.btnFilterUnmastered.addEventListener('click', () => {
           state.filterUnmasteredOnly = !state.filterUnmasteredOnly;
           state.currentIndex = 0;
           state.isFlipped = false;
-          renderDeckHeaderAndCard();
+          renderDeckHeaderAndView();
         });
 
         els.btnShowAllEmpty.addEventListener('click', () => {
           state.filterUnmasteredOnly = false;
           state.currentIndex = 0;
           state.isFlipped = false;
-          renderDeckHeaderAndCard();
+          renderDeckHeaderAndView();
         });
 
         els.btnResetEmpty.addEventListener('click', resetProgress);
@@ -1216,6 +1747,14 @@
         els.btnSaveBatch.addEventListener('click', handleSaveBatch);
         els.batchModal.addEventListener('click', (e) => {
           if (e.target === els.batchModal) closeBatchModal();
+        });
+
+        // Edit Single Card Modal Events
+        els.btnCloseEditModal.addEventListener('click', closeEditCardModal);
+        els.btnCancelEditModal.addEventListener('click', closeEditCardModal);
+        els.btnSaveEditCard.addEventListener('click', handleSaveEditCard);
+        els.editCardModal.addEventListener('click', (e) => {
+          if (e.target === els.editCardModal) closeEditCardModal();
         });
 
         // Confirm Modal Events
@@ -1234,18 +1773,23 @@
         els.btnExportJson.addEventListener('click', exportJson);
         els.inputImportJson.addEventListener('change', importJson);
 
-        // Keyboard Shortcuts (Disabled while typing inside inputs/modals)
+        // Keyboard Shortcuts (Disabled while typing inside inputs/modals or in All Word List mode)
         document.addEventListener('keydown', (e) => {
           const isModalOpen =
-            !els.batchModal.classList.contains('hidden') || !els.confirmModal.classList.contains('hidden');
+            !els.batchModal.classList.contains('hidden') ||
+            !els.editCardModal.classList.contains('hidden') ||
+            !els.confirmModal.classList.contains('hidden');
           const tag = document.activeElement && document.activeElement.tagName;
           if (isModalOpen || tag === 'INPUT' || tag === 'TEXTAREA') {
             if (e.key === 'Escape') {
               closeBatchModal();
+              closeEditCardModal();
               closeConfirmModal();
             }
             return;
           }
+
+          if (state.viewMode !== 'flashcards') return;
 
           if (e.code === 'Space') {
             e.preventDefault();
@@ -1256,6 +1800,12 @@
           } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
             prevCard();
+          } else if (e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            const visible = getVisibleCards();
+            if (visible[state.currentIndex]) {
+              speakKorean(visible[state.currentIndex].korean);
+            }
           }
         });
       }
