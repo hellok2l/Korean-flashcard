@@ -155,7 +155,7 @@
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
               </svg>
-              <span>All Word List</span>
+              <span>List Words</span>
             </button>
           </div>
 
@@ -365,142 +365,187 @@
         </div>
 
         <!-- Secondary Utility Actions -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
-          <div class="flex items-center gap-2">
-            <button
-              id="btn-shuffle"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l3 3m0 10l-3 3H4m16-16h-4l-7 10H4m16 6h-4l-3-3" />
-              </svg>
-              <span>Shuffle Deck</span>
-            </button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-shuffle"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l3 3m0 10l-3 3H4m16-16h-4l-7 10H4m16 6h-4l-3-3" />
+            </svg>
+            <span>Shuffle Deck</span>
+          </button>
 
-            <button
-              id="btn-reset-progress"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.65-3.65L20 7M20 15a9 9 0 01-14.65 3.65L4 17" />
-              </svg>
-              <span>Reset Mastery</span>
-            </button>
-          </div>
-
-          <div class="hidden sm:flex items-center gap-3 text-slate-400">
-            <span>Shortcuts: <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">Space</kbd> Flip</span>
-            <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">A</kbd> Audio</span>
-            <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">→</kbd> Navigate</span>
-          </div>
+          <button
+            id="btn-reset-progress"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 rounded-xl transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.65-3.65L20 7M20 15a9 9 0 01-14.65 3.65L4 17" />
+            </svg>
+            <span>Reset Mastery</span>
+          </button>
         </div>
+
+        <div class="hidden sm:flex items-center gap-3 text-slate-400">
+          <span>Shortcuts: <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">Space</kbd> Flip</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">A</kbd> Audio</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">→</kbd> Navigate</span>
+        </div>
+      </div>
       </section>
     </div>
 
-    <!-- VIEW 2: All Word List Workspace -->
+    <!-- VIEW 2: Tab Browser & Word List Workspace -->
     <section id="list-workspace" class="hidden flex-1 space-y-4">
-      <!-- List Toolbar: Search, Filter Pills & Self-Test Blur Toggles -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
-        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <!-- Search Input -->
-          <div class="relative flex-1">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+      <!-- Step 1: Tab / Topic Browser (Shown when entering List Words before selecting a tab) -->
+      <div id="list-tab-browser" class="space-y-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">All Tabs / Topics</h3>
+            <p class="text-xs text-slate-500">Click any tab below to view and manage its full word list.</p>
+          </div>
+          <button
+            id="btn-browser-add-tab"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            <input
-              id="input-list-search"
-              type="text"
-              placeholder="Search Korean word, meaning, or hint..."
-              class="w-full pl-10 pr-8 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            />
-            <button
-              id="btn-clear-search"
-              type="button"
-              title="Clear search"
-              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-
-          <!-- Filter Pills -->
-          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0" role="group" aria-label="Filter vocabulary list">
-            <button
-              type="button"
-              data-list-filter="all"
-              class="list-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer"
-            >
-              All (<span id="count-pill-all">20</span>)
-            </button>
-            <button
-              type="button"
-              data-list-filter="unmastered"
-              class="list-filter-pill px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
-            >
-              Need Practice (<span id="count-pill-unmastered">20</span>)
-            </button>
-            <button
-              type="button"
-              data-list-filter="mastered"
-              class="list-filter-pill px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
-            >
-              Mastered (<span id="count-pill-mastered">0</span>)
-            </button>
-          </div>
+            <span>+ Add Tab</span>
+          </button>
         </div>
 
-        <!-- Self-Test Blur Toggles & Quick Reset -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-slate-500 font-medium">Self-Test Blur:</span>
-            <button
-              id="btn-blur-korean"
-              type="button"
-              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer"
-            >
-              Hide Korean: Off
-            </button>
-            <button
-              id="btn-blur-english"
-              type="button"
-              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer"
-            >
-              Hide English: Off
-            </button>
-            <span class="text-slate-400 hidden md:inline">(Hover over blurred text to peek)</span>
-          </div>
-
-          <button
-            id="btn-list-reset-progress"
-            type="button"
-            class="text-slate-500 hover:text-slate-800 font-medium underline underline-offset-2 cursor-pointer"
-          >
-            Reset Mastery
-          </button>
+        <!-- Tab Cards Grid -->
+        <div id="list-tab-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Rendered dynamically via JS -->
         </div>
       </div>
 
-      <!-- Vocabulary Table / Card List -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <!-- Desktop Table Header -->
-        <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          <div class="col-span-1 text-center">Done</div>
-          <div class="col-span-3">Korean</div>
-          <div class="col-span-5">Meaning &amp; Hint</div>
-          <div class="col-span-3 text-right">Actions</div>
+      <!-- Step 2: Selected Tab Word List View -->
+      <div id="list-tab-words-panel" class="hidden space-y-4">
+        <!-- Back to All Tabs + Quick Tab Switcher Strip -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-xs flex flex-wrap items-center gap-2">
+          <button
+            id="btn-back-to-tabs"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer shrink-0"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>← All Tabs</span>
+          </button>
+          <div id="list-quick-tab-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1">
+            <!-- Quick tab pills rendered dynamically -->
+          </div>
         </div>
 
-        <!-- Rows Container -->
-        <div id="word-list-container" class="divide-y divide-slate-100">
-          <!-- Rendered dynamically via JS -->
+        <!-- List Toolbar: Search, Filter Pills & Self-Test Blur Toggles -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <!-- Search Input -->
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+              <input
+                id="input-list-search"
+                type="text"
+                placeholder="Search Korean word, meaning, or hint..."
+                class="w-full pl-10 pr-8 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              />
+              <button
+                id="btn-clear-search"
+                type="button"
+                title="Clear search"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0" role="group" aria-label="Filter vocabulary list">
+              <button
+                type="button"
+                data-list-filter="all"
+                class="list-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer"
+              >
+                All (<span id="count-pill-all">20</span>)
+              </button>
+              <button
+                type="button"
+                data-list-filter="unmastered"
+                class="list-filter-pill px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+              >
+                Need Practice (<span id="count-pill-unmastered">20</span>)
+              </button>
+              <button
+                type="button"
+                data-list-filter="mastered"
+                class="list-filter-pill px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+              >
+                Mastered (<span id="count-pill-mastered">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Self-Test Blur Toggles & Quick Reset -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-slate-500 font-medium">Self-Test Blur:</span>
+              <button
+                id="btn-blur-korean"
+                type="button"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer"
+              >
+                Hide Korean: Off
+              </button>
+              <button
+                id="btn-blur-english"
+                type="button"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer"
+              >
+                Hide English: Off
+              </button>
+              <span class="text-slate-400 hidden md:inline">(Hover over blurred text to peek)</span>
+            </div>
+
+            <button
+              id="btn-list-reset-progress"
+              type="button"
+              class="text-slate-500 hover:text-slate-800 font-medium underline underline-offset-2 cursor-pointer"
+            >
+              Reset Mastery
+            </button>
+          </div>
         </div>
 
-        <!-- Empty Search/Filter Result -->
-        <div id="list-empty-state" class="hidden p-10 text-center space-y-2">
-          <p class="text-sm font-semibold text-slate-700">No matching words found</p>
-          <p class="text-xs text-slate-500">Try clearing your search box or switching the filter pill above.</p>
+        <!-- Vocabulary Table / Card List -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+          <!-- Desktop Table Header -->
+          <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div class="col-span-1 text-center">Done</div>
+            <div class="col-span-3">Korean</div>
+            <div class="col-span-5">Meaning &amp; Hint</div>
+            <div class="col-span-3 text-right">Actions</div>
+          </div>
+
+          <!-- Rows Container -->
+          <div id="word-list-container" class="divide-y divide-slate-100">
+            <!-- Rendered dynamically via JS -->
+          </div>
+
+          <!-- Empty Search/Filter Result -->
+          <div id="list-empty-state" class="hidden p-10 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-700">No matching words found</p>
+            <p class="text-xs text-slate-500">Try clearing your search box or switching the filter pill above.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -572,7 +617,7 @@
           </div>
 
           <p class="text-xs text-slate-500 leading-relaxed">
-            One card per line. Separate Korean and English with <code class="px-1 bg-slate-100 rounded">-</code>, <code class="px-1 bg-slate-100 rounded">:</code>, <code class="px-1 bg-slate-100 rounded">|</code>, <code class="px-1 bg-slate-100 rounded">=</code>, <code class="px-1 bg-slate-100 rounded">,</code>, or <code class="px-1 bg-slate-100 rounded">Tab</code>. Add an optional 3rd part for pronunciation/hint.
+            One card per line. Separate Korean and English with <code class="px-1 bg-slate-100 rounded">-</code>, <code class="px-1 bg-slate-100 rounded">:</code>, <code class="px-1 bg-slate-100 rounded">|</code>, <code class="px-1 bg-slate-100 rounded">=</code>, <code class="px-1 bg-slate-100 rounded">,</code>, <code class="px-1 bg-slate-100 rounded">/</code>, or <code class="px-1 bg-slate-100 rounded">Tab</code>. Korean is auto-detected even if written on the right side, and an optional 3rd part becomes the hint.
           </p>
 
           <textarea
@@ -749,6 +794,7 @@
         isFlipped: false,
         filterUnmasteredOnly: false,
         viewMode: 'flashcards', // 'flashcards' | 'list'
+        listSelectedTab: false, // false shows Tab Browser first when clicking List Words; true shows words in active tab
         listSearchQuery: '',
         listFilterStatus: 'all', // 'all' | 'mastered' | 'unmastered'
         blurKoreanInList: false,
@@ -797,6 +843,12 @@
         btnResetProgress: document.getElementById('btn-reset-progress'),
         // All Word List View
         listWorkspace: document.getElementById('list-workspace'),
+        listTabBrowser: document.getElementById('list-tab-browser'),
+        btnBrowserAddTab: document.getElementById('btn-browser-add-tab'),
+        listTabCardsGrid: document.getElementById('list-tab-cards-grid'),
+        listTabWordsPanel: document.getElementById('list-tab-words-panel'),
+        btnBackToTabs: document.getElementById('btn-back-to-tabs'),
+        listQuickTabPills: document.getElementById('list-quick-tab-pills'),
         inputListSearch: document.getElementById('input-list-search'),
         btnClearSearch: document.getElementById('btn-clear-search'),
         countPillAll: document.getElementById('count-pill-all'),
@@ -849,9 +901,18 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
             state.decks = parsed.decks;
-            state.activeDeckId = parsed.activeDeckId || parsed.decks[0].id;
-            if (!state.decks.some((d) => d.id === state.activeDeckId)) {
-              state.activeDeckId = state.decks[0].id;
+            state.activeDeckId =
+              parsed.activeDeckId && state.decks.some((d) => d.id === parsed.activeDeckId)
+                ? parsed.activeDeckId
+                : state.decks[0].id;
+            if (typeof parsed.filterUnmasteredOnly === 'boolean') {
+              state.filterUnmasteredOnly = parsed.filterUnmasteredOnly;
+            }
+            if (typeof parsed.blurKoreanInList === 'boolean') {
+              state.blurKoreanInList = parsed.blurKoreanInList;
+            }
+            if (typeof parsed.blurEnglishInList === 'boolean') {
+              state.blurEnglishInList = parsed.blurEnglishInList;
             }
           }
         } catch (err) {
@@ -866,54 +927,16 @@
             JSON.stringify({
               decks: state.decks,
               activeDeckId: state.activeDeckId,
+              filterUnmasteredOnly: state.filterUnmasteredOnly,
+              blurKoreanInList: state.blurKoreanInList,
+              blurEnglishInList: state.blurEnglishInList,
             })
           );
         } catch (err) {
           console.error('Failed to save flashcards to localStorage:', err);
-          showToast('Could not save to localStorage (storage full).', 'error');
         }
       }
 
-      // --- Toast Notification Helper ---
-      function showToast(message, type = 'info') {
-        const toast = document.createElement('div');
-        const bgClass =
-          type === 'success'
-            ? 'bg-emerald-800 text-white'
-            : type === 'error'
-            ? 'bg-rose-700 text-white'
-            : 'bg-slate-900 text-white';
-
-        toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
-        toast.textContent = message;
-        els.toastContainer.appendChild(toast);
-
-        requestAnimationFrame(() => {
-          toast.classList.remove('translate-y-2', 'opacity-0');
-        });
-
-        setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => toast.remove(), 300);
-        }, 2800);
-      }
-
-      // --- Custom Confirm Modal Helper ---
-      function openConfirmModal(title, message, onConfirm) {
-        els.confirmTitle.textContent = title;
-        els.confirmMessage.textContent = message;
-        pendingConfirmCallback = onConfirm;
-        els.confirmModal.classList.remove('hidden');
-        els.confirmModal.classList.add('flex');
-      }
-
-      function closeConfirmModal() {
-        els.confirmModal.classList.add('hidden');
-        els.confirmModal.classList.remove('flex');
-        pendingConfirmCallback = null;
-      }
-
-      // --- Active Deck & Filtered Cards Helpers ---
       function getActiveDeck() {
         return state.decks.find((d) => d.id === state.activeDeckId) || state.decks[0];
       }
@@ -927,7 +950,110 @@
         return deck.cards;
       }
 
-      // --- Smart Batch Parser ---
+      // --- Toast Notification Helper ---
+      function showToast(message, type = 'info') {
+        const colors = {
+          success: 'bg-emerald-700 text-white',
+          error: 'bg-rose-700 text-white',
+          info: 'bg-slate-900 text-white',
+        };
+        const toast = document.createElement('div');
+        toast.className = `px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${
+          colors[type] || colors.info
+        }`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2600);
+      }
+
+      // --- Custom Confirm Modal Helpers ---
+      function openConfirmModal(title, message, onConfirm) {
+        pendingConfirmCallback = onConfirm;
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      // --- HTML Escaping & JSON Portability Helpers ---
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function containsHangul(text) {
+        return /[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/.test(text);
+      }
+
+      function exportJson() {
+        try {
+          const payload = {
+            app: 'Korean Flashcards Study Hub',
+            exportedAt: new Date().toISOString(),
+            decks: state.decks,
+            activeDeckId: state.activeDeckId,
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'korean-flashcards-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON backup!', 'success');
+        } catch (err) {
+          console.error('Export failed:', err);
+          showToast('Could not export JSON file.', 'error');
+        }
+      }
+
+      function importJson(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (!data || !Array.isArray(data.decks) || data.decks.length === 0) {
+              showToast('Invalid JSON deck format.', 'error');
+              return;
+            }
+            state.decks = data.decks;
+            state.activeDeckId =
+              data.activeDeckId && state.decks.some((d) => d.id === data.activeDeckId)
+                ? data.activeDeckId
+                : state.decks[0].id;
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            saveState();
+            renderAll();
+            showToast(`Imported ${state.decks.length} tab(s)!`, 'success');
+          } catch (err) {
+            console.error('Import failed:', err);
+            showToast('Could not parse JSON file.', 'error');
+          } finally {
+            event.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // --- Smart Batch Parser (with Korean auto-detection & slash support) ---
       function parseBatchText(rawText) {
         if (!rawText || !rawText.trim()) return [];
         const lines = rawText.split(/\r?\n/);
@@ -937,7 +1063,7 @@
           const line = rawLine.trim();
           if (!line) continue;
 
-          // Support separators: Tab, ::, |, =, spaced hyphen/dash, colon, comma, or hyphen
+          // Support separators: Tab, ::, |, =, spaced hyphen/dash, colon, comma, slash, or hyphen
           let parts = null;
           if (line.includes('\t')) {
             parts = line.split('\t');
@@ -953,14 +1079,24 @@
             parts = line.split(':');
           } else if (line.includes(',')) {
             parts = line.split(',');
+          } else if (line.includes('/')) {
+            parts = line.split('/');
           } else if (line.includes('-')) {
             parts = line.split('-');
           }
 
           if (parts && parts.length >= 2) {
-            const korean = parts[0].trim();
-            const meaning = parts[1].trim();
-            const hint = parts.slice(2).join(' - ').trim();
+            let first = parts[0].trim();
+            let second = parts[1].trim();
+            let hint = parts.slice(2).join(' - ').trim();
+
+            // Auto-detect Korean if the user pasted "English - Korean"
+            let korean = first;
+            let meaning = second;
+            if (!containsHangul(first) && containsHangul(second)) {
+              korean = second;
+              meaning = first;
+            }
 
             if (korean && meaning) {
               results.push({
@@ -1167,6 +1303,19 @@
       }
 
       function renderListMode(deck, totalCards, masteredCount) {
+        // Show Tab Browser first unless a tab has been clicked in List Words mode
+        if (!state.listSelectedTab) {
+          els.listTabBrowser.classList.remove('hidden');
+          els.listTabWordsPanel.classList.add('hidden');
+          els.cardPositionText.textContent = `${state.decks.length} ${state.decks.length === 1 ? 'tab' : 'tabs'} available`;
+          renderListTabBrowser();
+          return;
+        }
+
+        els.listTabBrowser.classList.add('hidden');
+        els.listTabWordsPanel.classList.remove('hidden');
+        renderQuickTabPills();
+
         const unmasteredCount = totalCards - masteredCount;
         els.countPillAll.textContent = totalCards;
         els.countPillUnmastered.textContent = unmasteredCount;
@@ -1297,6 +1446,94 @@
           row.appendChild(colMeaning);
           row.appendChild(colActions);
           els.wordListContainer.appendChild(row);
+        });
+      }
+
+      function renderListTabBrowser() {
+        els.listTabCardsGrid.innerHTML = '';
+
+        state.decks.forEach((tDeck) => {
+          const total = tDeck.cards.length;
+          const mastered = tDeck.cards.filter((c) => c.mastered).length;
+          const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+          const cardBtn = document.createElement('button');
+          cardBtn.type = 'button';
+          cardBtn.className =
+            'w-full text-left bg-white hover:bg-indigo-50/40 border border-slate-200 hover:border-indigo-300 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition flex flex-col justify-between gap-3 cursor-pointer group';
+
+          const previewWords = tDeck.cards
+            .slice(0, 3)
+            .map((c) => c.korean)
+            .join(' · ');
+
+          cardBtn.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h4 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-indigo-700 transition">
+                  ${escapeHtml(tDeck.name)}
+                </h4>
+                <p class="font-korean text-xs text-slate-500 mt-1 truncate max-w-[240px]">
+                  ${previewWords ? escapeHtml(previewWords) : 'No words yet'}
+                </p>
+              </div>
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 shrink-0">
+                ${total} ${total === 1 ? 'word' : 'words'}
+              </span>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-medium">${mastered} / ${total} mastered</span>
+                <span class="font-semibold text-emerald-700">${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+
+          cardBtn.addEventListener('click', () => {
+            state.activeDeckId = tDeck.id;
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            state.listSelectedTab = true;
+            state.listSearchQuery = '';
+            els.inputListSearch.value = '';
+            els.btnClearSearch.classList.add('hidden');
+            saveState();
+            renderAll();
+          });
+
+          els.listTabCardsGrid.appendChild(cardBtn);
+        });
+      }
+
+      function renderQuickTabPills() {
+        els.listQuickTabPills.innerHTML = '';
+
+        state.decks.forEach((tDeck) => {
+          const isCurrent = tDeck.id === state.activeDeckId;
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = isCurrent
+            ? 'shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer'
+            : 'shrink-0 px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+          pill.textContent = `${tDeck.name} (${tDeck.cards.length})`;
+
+          pill.addEventListener('click', () => {
+            state.activeDeckId = tDeck.id;
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            state.listSelectedTab = true;
+            state.listSearchQuery = '';
+            els.inputListSearch.value = '';
+            els.btnClearSearch.classList.add('hidden');
+            saveState();
+            renderAll();
+          });
+
+          els.listQuickTabPills.appendChild(pill);
         });
       }
 
@@ -1632,13 +1869,13 @@
           saveState();
           closeBatchModal();
           renderAll();
-          showToast(`Added ${parsedCards.length} cards to "${deck.name}"!`, 'success');
+          showToast(`Added ${parsedCards.length} card(s) to "${deck.name}"!`, 'success');
         }
       }
 
-      // --- Event Listeners ---
+      // --- Event Bindings ---
       function bindEvents() {
-        // View Mode Switcher (Flashcards vs All Word List)
+        // View Mode Switcher (Flashcards vs List Words)
         els.btnModeFlashcards.addEventListener('click', () => {
           if (state.viewMode !== 'flashcards') {
             state.viewMode = 'flashcards';
@@ -1647,10 +1884,16 @@
         });
 
         els.btnModeList.addEventListener('click', () => {
-          if (state.viewMode !== 'list') {
-            state.viewMode = 'list';
-            renderDeckHeaderAndView();
-          }
+          state.viewMode = 'list';
+          state.listSelectedTab = false;
+          renderDeckHeaderAndView();
+        });
+
+        els.btnBrowserAddTab.addEventListener('click', () => openBatchModal('new-tab'));
+
+        els.btnBackToTabs.addEventListener('click', () => {
+          state.listSelectedTab = false;
+          renderDeckHeaderAndView();
         });
 
         // List Mode Search & Filters
