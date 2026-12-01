@@ -227,6 +227,16 @@
       kr = en;
       en = temp;
     }
+
+    return {
+      id: rawCard.id || `card-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      kr,
+      en,
+      note,
+      mastered: Boolean(rawCard.mastered)
+    };
+  }
+
   function titleStartsWithEmoji(str) {
     if (!str) return false;
     return /^[\p{Extended_Pictographic}\u2600-\u27BF]/u.test(str.trim());
@@ -1357,14 +1367,6 @@
       saveState();
       renderAll();
       showToast(`Added ${addedCount} new items (${skippedCount} already existed).`);
-    });
-
-      els.inputNewKr.value = '';
-      els.inputNewEn.value = '';
-      els.inputNewNote.value = '';
-      saveState();
-      renderAll();
-      showToast('Added item!');
     });
 
     els.selectGrammarPractice.addEventListener('change', (e) => {
