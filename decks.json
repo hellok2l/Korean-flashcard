@@ -1,2030 +1,2344 @@
 {
-  "app": "Korean Flashcards Study Hub",
-  "exportedAt": "2026-12-01T04:54:20.119Z",
   "decks": [
     {
       "id": "weather-default",
-      "name": "🌤️ Weather (날씨)",
-      "isDefault": true,
+      "category": "main-words",
+      "title": "🌤️ Weather (날씨)",
+      "emoji": "",
       "cards": [
         {
           "id": "w-1",
-          "korean": "봄",
-          "meaning": "Spring",
-          "hint": "Sounds like \"bloom\" or \"balm\" (bom)",
+          "kr": "봄",
+          "en": "Spring",
+          "note": "Sounds like \"bloom\" or \"balm\" (bom)",
           "mastered": false
         },
         {
           "id": "w-2",
-          "korean": "여름",
-          "meaning": "Summer",
-          "hint": "Sounds like \"your room\" (yeoreum)",
+          "kr": "여름",
+          "en": "Summer",
+          "note": "Sounds like \"your room\" (yeoreum)",
           "mastered": false
         },
         {
           "id": "w-3",
-          "korean": "가을",
-          "meaning": "Autumn / Fall",
-          "hint": "Sounds like cool autumn \"gale\" (ga-eul)",
+          "kr": "가을",
+          "en": "Autumn / Fall",
+          "note": "Sounds like cool autumn \"gale\" (ga-eul)",
           "mastered": false
         },
         {
           "id": "w-4",
-          "korean": "겨울",
-          "meaning": "Winter",
-          "hint": "Pairs with 가을; ends in -울 (gyeo-ul)",
+          "kr": "겨울",
+          "en": "Winter",
+          "note": "Pairs with 가을; ends in -울 (gyeo-ul)",
           "mastered": false
         },
         {
           "id": "w-5",
-          "korean": "계절",
-          "meaning": "Season",
-          "hint": "Used in 사계절 = four seasons (gyejeol)",
+          "kr": "계절",
+          "en": "Season",
+          "note": "Used in 사계절 = four seasons (gyejeol)",
           "mastered": false
         },
         {
           "id": "w-6",
-          "korean": "사계절",
-          "meaning": "The four seasons",
-          "hint": "사 (four) + 계절 (seasons) (sagyejeol)",
+          "kr": "사계절",
+          "en": "The four seasons",
+          "note": "사 (four) + 계절 (seasons) (sagyejeol)",
           "mastered": false
         },
         {
           "id": "w-7",
-          "korean": "날씨",
-          "meaning": "Weather",
-          "hint": "오늘 날씨가 좋아요 = The weather is good today (nalssi)",
+          "kr": "날씨",
+          "en": "Weather",
+          "note": "오늘 날씨가 좋아요 = The weather is good today (nalssi)",
           "mastered": false
         },
         {
           "id": "w-8",
-          "korean": "온도",
-          "meaning": "Temperature (general)",
-          "hint": "General heat/cold measurement (ondo)",
+          "kr": "온도",
+          "en": "Temperature (general)",
+          "note": "General heat/cold measurement (ondo)",
           "mastered": false
         },
         {
           "id": "w-9",
-          "korean": "기온",
-          "meaning": "Air temperature",
-          "hint": "Used in outdoor weather forecasts (gi-on)",
+          "kr": "기온",
+          "en": "Air temperature",
+          "note": "Used in outdoor weather forecasts (gi-on)",
           "mastered": false
         },
         {
           "id": "w-10",
-          "korean": "더워요",
-          "meaning": "It is hot",
-          "hint": "Dictionary form: 덥다 — summer weather (deowoyo)",
+          "kr": "더워요",
+          "en": "It is hot",
+          "note": "Dictionary form: 덥다 — summer weather (deowoyo)",
           "mastered": false
         },
         {
           "id": "w-11",
-          "korean": "추워요",
-          "meaning": "It is cold",
-          "hint": "Dictionary form: 춥다 — winter weather (chuwoyo)",
+          "kr": "추워요",
+          "en": "It is cold",
+          "note": "Dictionary form: 춥다 — winter weather (chuwoyo)",
           "mastered": false
         },
         {
           "id": "w-12",
-          "korean": "따뜻해요",
-          "meaning": "It is warm",
-          "hint": "Pleasantly warm spring weather (ttatteuthaeyo)",
+          "kr": "따뜻해요",
+          "en": "It is warm",
+          "note": "Pleasantly warm spring weather (ttatteuthaeyo)",
           "mastered": false
         },
         {
           "id": "w-13",
-          "korean": "시원해요",
-          "meaning": "It is cool / refreshing",
-          "hint": "Pleasantly cool autumn breeze (siwonhaeyo)",
+          "kr": "시원해요",
+          "en": "It is cool / refreshing",
+          "note": "Pleasantly cool autumn breeze (siwonhaeyo)",
           "mastered": false
         },
         {
           "id": "w-14",
-          "korean": "영하",
-          "meaning": "Below zero / Sub-zero",
-          "hint": "영하 5도 = -5°C (yeongha)",
+          "kr": "영하",
+          "en": "Below zero / Sub-zero",
+          "note": "영하 5도 = -5°C (yeongha)",
           "mastered": false
         },
         {
           "id": "w-15",
-          "korean": "영상",
-          "meaning": "Above zero / Plus temperature",
-          "hint": "Opposite of 영하; 영상 10도 = +10°C (yeongsang)",
+          "kr": "영상",
+          "en": "Above zero / Plus temperature",
+          "note": "Opposite of 영하; 영상 10도 = +10°C (yeongsang)",
           "mastered": false
         },
         {
           "id": "w-16",
-          "korean": "비가 와요",
-          "meaning": "It is raining",
-          "hint": "비 (rain) + 와요 (comes) (biga wayo)",
+          "kr": "비가 와요",
+          "en": "It is raining",
+          "note": "비 (rain) + 와요 (comes) (biga wayo)",
           "mastered": false
         },
         {
           "id": "w-17",
-          "korean": "눈이 와요",
-          "meaning": "It is snowing",
-          "hint": "눈 (snow) + 와요 (comes) (nuni wayo)",
+          "kr": "눈이 와요",
+          "en": "It is snowing",
+          "note": "눈 (snow) + 와요 (comes) (nuni wayo)",
           "mastered": false
         },
         {
           "id": "w-18",
-          "korean": "바람이 불어요",
-          "meaning": "It is windy / The wind is blowing",
-          "hint": "바람 (wind) + 불어요 (blows) (barami bureoyo)",
+          "kr": "바람이 불어요",
+          "en": "It is windy / The wind is blowing",
+          "note": "바람 (wind) + 불어요 (blows) (barami bureoyo)",
           "mastered": false
         },
         {
           "id": "w-19",
-          "korean": "맑아요",
-          "meaning": "It is clear / sunny",
-          "hint": "Dictionary form: 맑다 — clear sky (malgayo)",
+          "kr": "맑아요",
+          "en": "It is clear / sunny",
+          "note": "Dictionary form: 맑다 — clear sky (malgayo)",
           "mastered": false
         },
         {
           "id": "w-20",
-          "korean": "흐려요",
-          "meaning": "It is cloudy / overcast",
-          "hint": "Dictionary form: 흐리다 — opposite of 맑아요 (heuryeoyo)",
+          "kr": "흐려요",
+          "en": "It is cloudy / overcast",
+          "note": "Dictionary form: 흐리다 — opposite of 맑아요 (heuryeoyo)",
           "mastered": false
         }
       ]
     },
     {
       "id": "deck-1796024399261",
-      "name": "😜 Taste",
-      "isDefault": false,
+      "category": "main-words",
+      "title": "😜 Taste",
+      "emoji": "",
       "cards": [
         {
           "id": "card-1796024399261-hv68v",
-          "korean": "맛",
-          "meaning": "Taste / Flavor",
-          "hint": "mat",
+          "kr": "맛",
+          "en": "Taste / Flavor",
+          "note": "mat",
           "mastered": false
         },
         {
           "id": "card-1796024399261-z9zpj",
-          "korean": "단맛",
-          "meaning": "Sweet taste",
-          "hint": "danmat",
+          "kr": "단맛",
+          "en": "Sweet taste",
+          "note": "danmat",
           "mastered": false
         },
         {
           "id": "card-1796024399261-v5wdw",
-          "korean": "달다",
-          "meaning": "Sweet (base form)",
-          "hint": "dalda",
+          "kr": "달다",
+          "en": "Sweet (base form)",
+          "note": "dalda",
           "mastered": false
         },
         {
           "id": "card-1796024399261-1p8i3",
-          "korean": "쓴맛",
-          "meaning": "Bitter taste",
-          "hint": "sseunmat",
+          "kr": "쓴맛",
+          "en": "Bitter taste",
+          "note": "sseunmat",
           "mastered": false
         },
         {
           "id": "card-1796024399261-6l8c3",
-          "korean": "쓰다",
-          "meaning": "Bitter (base form)",
-          "hint": "sseuda",
+          "kr": "쓰다",
+          "en": "Bitter (base form)",
+          "note": "sseuda",
           "mastered": false
         },
         {
           "id": "card-1796024399261-1sot2",
-          "korean": "신맛",
-          "meaning": "Sour taste",
-          "hint": "sinmat",
+          "kr": "신맛",
+          "en": "Sour taste",
+          "note": "sinmat",
           "mastered": false
         },
         {
           "id": "card-1796024399261-xs9st",
-          "korean": "시다",
-          "meaning": "Sour (base form)",
-          "hint": "sida",
+          "kr": "시다",
+          "en": "Sour (base form)",
+          "note": "sida",
           "mastered": false
         },
         {
           "id": "card-1796024399261-cogfp",
-          "korean": "짠맛",
-          "meaning": "Salty taste",
-          "hint": "jjanmat",
+          "kr": "짠맛",
+          "en": "Salty taste",
+          "note": "jjanmat",
           "mastered": false
         },
         {
           "id": "card-1796024399261-m9gfa",
-          "korean": "짜다",
-          "meaning": "Salty (base form)",
-          "hint": "jjada",
+          "kr": "짜다",
+          "en": "Salty (base form)",
+          "note": "jjada",
           "mastered": false
         },
         {
           "id": "card-1796024399261-stx3s",
-          "korean": "매운맛",
-          "meaning": "Spicy / Hot taste",
-          "hint": "maeunmat",
+          "kr": "매운맛",
+          "en": "Spicy / Hot taste",
+          "note": "maeunmat",
           "mastered": false
         },
         {
           "id": "card-1796024399261-tonyl",
-          "korean": "맵다",
-          "meaning": "Spicy / Hot (base form)",
-          "hint": "maepda",
+          "kr": "맵다",
+          "en": "Spicy / Hot (base form)",
+          "note": "maepda",
           "mastered": false
         },
         {
           "id": "card-1796024399261-8ilaj",
-          "korean": "싱겁다",
-          "meaning": "Bland / Not salty enough (base form)",
-          "hint": "singgeopda",
+          "kr": "싱겁다",
+          "en": "Bland / Not salty enough (base form)",
+          "note": "singgeopda",
           "mastered": false
         },
         {
           "id": "card-1796024399261-xggks",
-          "korean": "고소하다",
-          "meaning": "Nutty / Savory / Toasty (base form)",
-          "hint": "gosohada",
+          "kr": "고소하다",
+          "en": "Nutty / Savory / Toasty (base form)",
+          "note": "gosohada",
           "mastered": false
         },
         {
           "id": "card-1796024399261-wtfem",
-          "korean": "담백하다",
-          "meaning": "Light / Clean / Un-greasy taste (base form)",
-          "hint": "dambaekhada",
+          "kr": "담백하다",
+          "en": "Light / Clean / Un-greasy taste (base form)",
+          "note": "dambaekhada",
           "mastered": false
         },
         {
           "id": "card-1796024399261-a4unx",
-          "korean": "감칠맛",
-          "meaning": "Umami / Savoury richness",
-          "hint": "gamchillmat",
+          "kr": "감칠맛",
+          "en": "Umami / Savoury richness",
+          "note": "gamchillmat",
           "mastered": false
         },
         {
           "id": "card-1796024399261-v1ps8",
-          "korean": "느끼하다",
-          "meaning": "Greasy / Rich / Cloying (base form)",
-          "hint": "neukkihada",
+          "kr": "느끼하다",
+          "en": "Greasy / Rich / Cloying (base form)",
+          "note": "neukkihada",
           "mastered": false
         },
         {
           "id": "card-1796024399261-r07d8",
-          "korean": "비리다",
-          "meaning": "Fishy smell or taste (base form)",
-          "hint": "birida",
+          "kr": "비리다",
+          "en": "Fishy smell or taste (base form)",
+          "note": "birida",
           "mastered": false
         },
         {
           "id": "card-1796024399261-55u60",
-          "korean": "시큼하다",
-          "meaning": "Tangy / Slightly sour (base form)",
-          "hint": "sikeumhada",
+          "kr": "시큼하다",
+          "en": "Tangy / Slightly sour (base form)",
+          "note": "sikeumhada",
           "mastered": false
         },
         {
           "id": "card-1796024399261-zgibg",
-          "korean": "달콤하다",
-          "meaning": "Sweet and pleasant (base form)",
-          "hint": "dalkomhada",
+          "kr": "달콤하다",
+          "en": "Sweet and pleasant (base form)",
+          "note": "dalkomhada",
           "mastered": false
         },
         {
           "id": "card-1796024399261-556qg",
-          "korean": "씁쓸하다",
-          "meaning": "Bittersweet (base form)",
-          "hint": "sseupsseulhada",
+          "kr": "씁쓸하다",
+          "en": "Bittersweet (base form)",
+          "note": "sseupsseulhada",
           "mastered": false
         },
         {
           "id": "card-1796024399261-hhb24",
-          "korean": "얼큰하다",
-          "meaning": "Spicy and refreshing, often soup/stew (base form)",
-          "hint": "eolkeunhada",
+          "kr": "얼큰하다",
+          "en": "Spicy and refreshing, often soup/stew (base form)",
+          "note": "eolkeunhada",
           "mastered": false
         }
       ]
     },
     {
       "id": "deck-1796099346777",
-      "name": "❤️ Color",
-      "isDefault": false,
+      "category": "main-words",
+      "title": "❤️ Color",
+      "emoji": "",
       "cards": [
         {
           "id": "card-1796099346777-4dqzk",
-          "korean": "색 / 색깔",
-          "meaning": "Color",
-          "hint": "saek / saekkkal",
+          "kr": "색 / 색깔",
+          "en": "Color",
+          "note": "saek / saekkkal",
           "mastered": false
         },
         {
           "id": "card-1796099346777-14iv1",
-          "korean": "빨간색",
-          "meaning": "Red (noun)",
-          "hint": "ppalgansaek",
+          "kr": "빨간색",
+          "en": "Red (noun)",
+          "note": "ppalgansaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-zhpga",
-          "korean": "빨갛다",
-          "meaning": "Red (base form)",
-          "hint": "ppalgata",
+          "kr": "빨갛다",
+          "en": "Red (base form)",
+          "note": "ppalgata",
           "mastered": false
         },
         {
           "id": "card-1796099346777-01p23",
-          "korean": "파란색",
-          "meaning": "Blue (noun)",
-          "hint": "paransaek",
+          "kr": "파란색",
+          "en": "Blue (noun)",
+          "note": "paransaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-vaoja",
-          "korean": "파랗다",
-          "meaning": "Blue (base form)",
-          "hint": "parata",
+          "kr": "파랗다",
+          "en": "Blue (base form)",
+          "note": "parata",
           "mastered": false
         },
         {
           "id": "card-1796099346777-saiw4",
-          "korean": "노란색",
-          "meaning": "Yellow (noun)",
-          "hint": "noransaek",
+          "kr": "노란색",
+          "en": "Yellow (noun)",
+          "note": "noransaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-u08eo",
-          "korean": "노랗다",
-          "meaning": "Yellow (base form)",
-          "hint": "norata",
+          "kr": "노랗다",
+          "en": "Yellow (base form)",
+          "note": "norata",
           "mastered": false
         },
         {
           "id": "card-1796099346777-4q2wq",
-          "korean": "초록색 / 녹색",
-          "meaning": "Green (noun)",
-          "hint": "choroksaek / noksaek",
+          "kr": "초록색 / 녹색",
+          "en": "Green (noun)",
+          "note": "choroksaek / noksaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-ovc1i",
-          "korean": "검은색 / 검정색",
-          "meaning": "Black (noun)",
-          "hint": "geomeunsaek / geomjeongsaek",
+          "kr": "검은색 / 검정색",
+          "en": "Black (noun)",
+          "note": "geomeunsaek / geomjeongsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-4qhqm",
-          "korean": "까맣다",
-          "meaning": "Black (base form)",
-          "hint": "kkamata",
+          "kr": "까맣다",
+          "en": "Black (base form)",
+          "note": "kkamata",
           "mastered": false
         },
         {
           "id": "card-1796099346777-argn2",
-          "korean": "하얀색 / 흰색",
-          "meaning": "White (noun)",
-          "hint": "hayansaek / huinsaek",
+          "kr": "하얀색 / 흰색",
+          "en": "White (noun)",
+          "note": "hayansaek / huinsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-6vzjb",
-          "korean": "하얗다",
-          "meaning": "White (base form)",
-          "hint": "hayata",
+          "kr": "하얗다",
+          "en": "White (base form)",
+          "note": "hayata",
           "mastered": false
         },
         {
           "id": "card-1796099346777-aydfi",
-          "korean": "주황색",
-          "meaning": "Orange (noun)",
-          "hint": "juhwangsaek",
+          "kr": "주황색",
+          "en": "Orange (noun)",
+          "note": "juhwangsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-91pjp",
-          "korean": "보라색",
-          "meaning": "Purple / Violet (noun)",
-          "hint": "borasaek",
+          "kr": "보라색",
+          "en": "Purple / Violet (noun)",
+          "note": "borasaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-8xubt",
-          "korean": "분홍색 / 핑크색",
-          "meaning": "Pink (noun)",
-          "hint": "bunhongsaek / pingkeusaek",
+          "kr": "분홍색 / 핑크색",
+          "en": "Pink (noun)",
+          "note": "bunhongsaek / pingkeusaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-1d97e",
-          "korean": "갈색",
-          "meaning": "Brown (noun)",
-          "hint": "galsaek",
+          "kr": "갈색",
+          "en": "Brown (noun)",
+          "note": "galsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-4vzwm",
-          "korean": "회색",
-          "meaning": "Gray / Grey (noun)",
-          "hint": "hoesaek",
+          "kr": "회색",
+          "en": "Gray / Grey (noun)",
+          "note": "hoesaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-2rb45",
-          "korean": "하늘색",
-          "meaning": "Sky blue (noun)",
-          "hint": "haneulsaek",
+          "kr": "하늘색",
+          "en": "Sky blue (noun)",
+          "note": "haneulsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-6r7ao",
-          "korean": "남색",
-          "meaning": "Navy blue (noun)",
-          "hint": "namsaek",
+          "kr": "남색",
+          "en": "Navy blue (noun)",
+          "note": "namsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-2d6xo",
-          "korean": "연두색",
-          "meaning": "Light green / Yellow-green (noun)",
-          "hint": "yeondusaek",
+          "kr": "연두색",
+          "en": "Light green / Yellow-green (noun)",
+          "note": "yeondusaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-w84h9",
-          "korean": "베이지색",
-          "meaning": "Beige (noun)",
-          "hint": "beijisaek",
+          "kr": "베이지색",
+          "en": "Beige (noun)",
+          "note": "beijisaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-m4e9w",
-          "korean": "금색",
-          "meaning": "Gold (noun)",
-          "hint": "geumsaek",
+          "kr": "금색",
+          "en": "Gold (noun)",
+          "note": "geumsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-o77k2",
-          "korean": "은색",
-          "meaning": "Silver (noun)",
-          "hint": "eunsaek",
+          "kr": "은색",
+          "en": "Silver (noun)",
+          "note": "eunsaek",
           "mastered": false
         },
         {
           "id": "card-1796099346777-evsb6",
-          "korean": "투명하다",
-          "meaning": "Transparent / Clear (base form)",
-          "hint": "tumyeonghada",
+          "kr": "투명하다",
+          "en": "Transparent / Clear (base form)",
+          "note": "tumyeonghada",
           "mastered": false
         },
         {
           "id": "card-1796099346777-rwngs",
-          "korean": "밝다",
-          "meaning": "Bright / Light in shade (base form)",
-          "hint": "bakda",
+          "kr": "밝다",
+          "en": "Bright / Light in shade (base form)",
+          "note": "bakda",
           "mastered": false
         },
         {
           "id": "card-1796099346777-dtxan",
-          "korean": "어둡다",
-          "meaning": "Dark in shade (base form)",
-          "hint": "eodupda",
+          "kr": "어둡다",
+          "en": "Dark in shade (base form)",
+          "note": "eodupda",
           "mastered": false
         },
         {
           "id": "card-1796099346777-d2dt1",
-          "korean": "진하다",
-          "meaning": "Deep / Rich / Dark color (base form)",
-          "hint": "jinhada",
+          "kr": "진하다",
+          "en": "Deep / Rich / Dark color (base form)",
+          "note": "jinhada",
           "mastered": false
         },
         {
           "id": "card-1796099346777-lxmd3",
-          "korean": "연하다",
-          "meaning": "Light / Pale / Soft color (base form)",
-          "hint": "yeonhada",
+          "kr": "연하다",
+          "en": "Light / Pale / Soft color (base form)",
+          "note": "yeonhada",
           "mastered": false
         }
       ]
     },
     {
       "id": "deck-1796099489563",
-      "name": "⌚ Time",
-      "isDefault": false,
+      "category": "main-words",
+      "title": "⌚ Time",
+      "emoji": "",
       "cards": [
         {
           "id": "card-1796099489563-00q8v",
-          "korean": "시간",
-          "meaning": "Time / Hour",
-          "hint": "sigan",
+          "kr": "시간",
+          "en": "Time / Hour",
+          "note": "sigan",
           "mastered": false
         },
         {
           "id": "card-1796099489563-dzd0d",
-          "korean": "날짜",
-          "meaning": "Date",
-          "hint": "naljja",
+          "kr": "날짜",
+          "en": "Date",
+          "note": "naljja",
           "mastered": false
         },
         {
           "id": "card-1796099489563-joynr",
-          "korean": "달력",
-          "meaning": "Calendar",
-          "hint": "dallyeok",
+          "kr": "달력",
+          "en": "Calendar",
+          "note": "dallyeok",
           "mastered": false
         },
         {
           "id": "card-1796099489563-6lxqs",
-          "korean": "그저께 / 그제",
-          "meaning": "The day before yesterday",
-          "hint": "geujeokke / geuje",
+          "kr": "그저께 / 그제",
+          "en": "The day before yesterday",
+          "note": "geujeokke / geuje",
           "mastered": false
         },
         {
           "id": "card-1796099489563-wl6hb",
-          "korean": "어제",
-          "meaning": "Yesterday",
-          "hint": "eoje",
+          "kr": "어제",
+          "en": "Yesterday",
+          "note": "eoje",
           "mastered": false
         },
         {
           "id": "card-1796099489563-qttqg",
-          "korean": "오늘",
-          "meaning": "Today",
-          "hint": "oneul",
+          "kr": "오늘",
+          "en": "Today",
+          "note": "oneul",
           "mastered": false
         },
         {
           "id": "card-1796099489563-526mw",
-          "korean": "내일",
-          "meaning": "Tomorrow",
-          "hint": "naeil",
+          "kr": "내일",
+          "en": "Tomorrow",
+          "note": "naeil",
           "mastered": false
         },
         {
           "id": "card-1796099489563-sj89z",
-          "korean": "모레",
-          "meaning": "The day after tomorrow",
-          "hint": "more",
+          "kr": "모레",
+          "en": "The day after tomorrow",
+          "note": "more",
           "mastered": false
         },
         {
           "id": "card-1796099489563-thbg0",
-          "korean": "글피",
-          "meaning": "Two days after tomorrow (three days from today)",
-          "hint": "geulpi",
+          "kr": "글피",
+          "en": "Two days after tomorrow (three days from today)",
+          "note": "geulpi",
           "mastered": false
         },
         {
           "id": "card-1796099489563-g2vjr",
-          "korean": "새벽",
-          "meaning": "Dawn / Early morning (midnight to sunrise)",
-          "hint": "saebyeok",
+          "kr": "새벽",
+          "en": "Dawn / Early morning (midnight to sunrise)",
+          "note": "saebyeok",
           "mastered": false
         },
         {
           "id": "card-1796099489563-sk6zj",
-          "korean": "아침",
-          "meaning": "Morning",
-          "hint": "achim",
+          "kr": "아침",
+          "en": "Morning",
+          "note": "achim",
           "mastered": false
         },
         {
           "id": "card-1796099489563-jp0ek",
-          "korean": "오전",
-          "meaning": "AM / Before noon",
-          "hint": "ojeon",
+          "kr": "오전",
+          "en": "AM / Before noon",
+          "note": "ojeon",
           "mastered": false
         },
         {
           "id": "card-1796099489563-rrwn0",
-          "korean": "정오",
-          "meaning": "Noon (12:00 PM)",
-          "hint": "jeong-o",
+          "kr": "정오",
+          "en": "Noon (12:00 PM)",
+          "note": "jeong-o",
           "mastered": false
         },
         {
           "id": "card-1796099489563-8vevt",
-          "korean": "낮",
-          "meaning": "Daytime",
-          "hint": "nat",
+          "kr": "낮",
+          "en": "Daytime",
+          "note": "nat",
           "mastered": false
         },
         {
           "id": "card-1796099489563-x81tt",
-          "korean": "오후",
-          "meaning": "PM / Afternoon",
-          "hint": "ohu",
+          "kr": "오후",
+          "en": "PM / Afternoon",
+          "note": "ohu",
           "mastered": false
         },
         {
           "id": "card-1796099489563-8jebq",
-          "korean": "저녁",
-          "meaning": "Evening",
-          "hint": "jeonyeok",
+          "kr": "저녁",
+          "en": "Evening",
+          "note": "jeonyeok",
           "mastered": false
         },
         {
           "id": "card-1796099489563-7imt0",
-          "korean": "밤",
-          "meaning": "Night",
-          "hint": "bam",
+          "kr": "밤",
+          "en": "Night",
+          "note": "bam",
           "mastered": false
         },
         {
           "id": "card-1796099489563-ysz8y",
-          "korean": "자정",
-          "meaning": "Midnight (12:00 AM)",
-          "hint": "jajeong",
+          "kr": "자정",
+          "en": "Midnight (12:00 AM)",
+          "note": "jajeong",
           "mastered": false
         },
         {
           "id": "card-1796099489563-lt88u",
-          "korean": "평일 / 주중",
-          "meaning": "Weekday",
-          "hint": "pyeongil / jujung",
+          "kr": "평일 / 주중",
+          "en": "Weekday",
+          "note": "pyeongil / jujung",
           "mastered": false
         },
         {
           "id": "card-1796099489563-vsvbh",
-          "korean": "주말",
-          "meaning": "Weekend",
-          "hint": "jumal",
+          "kr": "주말",
+          "en": "Weekend",
+          "note": "jumal",
           "mastered": false
         },
         {
           "id": "card-1796099489563-yn3jm",
-          "korean": "지난주",
-          "meaning": "Last week",
-          "hint": "jinanju",
+          "kr": "지난주",
+          "en": "Last week",
+          "note": "jinanju",
           "mastered": false
         },
         {
           "id": "card-1796099489563-9ti6e",
-          "korean": "이번 주",
-          "meaning": "This week",
-          "hint": "ibeon ju",
+          "kr": "이번 주",
+          "en": "This week",
+          "note": "ibeon ju",
           "mastered": false
         },
         {
           "id": "card-1796099489563-tgv5u",
-          "korean": "다음 주",
-          "meaning": "Next week",
-          "hint": "daeum ju",
+          "kr": "다음 주",
+          "en": "Next week",
+          "note": "daeum ju",
           "mastered": false
         },
         {
           "id": "card-1796099489563-04lhc",
-          "korean": "다다음 주",
-          "meaning": "The week after next",
-          "hint": "dadaeum ju",
+          "kr": "다다음 주",
+          "en": "The week after next",
+          "note": "dadaeum ju",
           "mastered": false
         },
         {
           "id": "card-1796099489563-eyjg5",
-          "korean": "지난달",
-          "meaning": "Last month",
-          "hint": "jinandal",
+          "kr": "지난달",
+          "en": "Last month",
+          "note": "jinandal",
           "mastered": false
         },
         {
           "id": "card-1796099489563-itgu8",
-          "korean": "이번 달",
-          "meaning": "This month",
-          "hint": "ibeon dal",
+          "kr": "이번 달",
+          "en": "This month",
+          "note": "ibeon dal",
           "mastered": false
         },
         {
           "id": "card-1796099489563-e4w8u",
-          "korean": "다음 달",
-          "meaning": "Next month",
-          "hint": "daeum dal",
+          "kr": "다음 달",
+          "en": "Next month",
+          "note": "daeum dal",
           "mastered": false
         },
         {
           "id": "card-1796099489563-szkpl",
-          "korean": "다다음 달",
-          "meaning": "The month after next",
-          "hint": "dadaeum dal",
+          "kr": "다다음 달",
+          "en": "The month after next",
+          "note": "dadaeum dal",
           "mastered": false
         },
         {
           "id": "card-1796099489563-iddzc",
-          "korean": "작년",
-          "meaning": "Last year",
-          "hint": "jangnyeon",
+          "kr": "작년",
+          "en": "Last year",
+          "note": "jangnyeon",
           "mastered": false
         },
         {
           "id": "card-1796099489563-sl3wb",
-          "korean": "올해",
-          "meaning": "This year",
-          "hint": "olhae",
+          "kr": "올해",
+          "en": "This year",
+          "note": "olhae",
           "mastered": false
         },
         {
           "id": "card-1796099489563-v0fxa",
-          "korean": "내년",
-          "meaning": "Next year",
-          "hint": "naenyeon",
+          "kr": "내년",
+          "en": "Next year",
+          "note": "naenyeon",
           "mastered": false
         },
         {
           "id": "card-1796099489563-vs7ve",
-          "korean": "내후년",
-          "meaning": "The year after next",
-          "hint": "naehunyeon",
+          "kr": "내후년",
+          "en": "The year after next",
+          "note": "naehunyeon",
           "mastered": false
         },
         {
           "id": "card-1796099489563-9dx3j",
-          "korean": "매일",
-          "meaning": "Every day",
-          "hint": "maeil",
+          "kr": "매일",
+          "en": "Every day",
+          "note": "maeil",
           "mastered": false
         },
         {
           "id": "card-1796099489563-mnw4j",
-          "korean": "매주",
-          "meaning": "Every week",
-          "hint": "maeju",
+          "kr": "매주",
+          "en": "Every week",
+          "note": "maeju",
           "mastered": false
         },
         {
           "id": "card-1796099489563-3gnc1",
-          "korean": "매달 / 매월",
-          "meaning": "Every month",
-          "hint": "maedal / maewol",
+          "kr": "매달 / 매월",
+          "en": "Every month",
+          "note": "maedal / maewol",
           "mastered": false
         },
         {
           "id": "card-1796099489563-nnvvb",
-          "korean": "매년",
-          "meaning": "Every year",
-          "hint": "maenyeon",
+          "kr": "매년",
+          "en": "Every year",
+          "note": "maenyeon",
           "mastered": false
         },
         {
           "id": "card-1796099489563-wo4g3",
-          "korean": "지금",
-          "meaning": "Now",
-          "hint": "jigeum",
+          "kr": "지금",
+          "en": "Now",
+          "note": "jigeum",
           "mastered": false
         },
         {
           "id": "card-1796099489563-qzl5h",
-          "korean": "방금",
-          "meaning": "Just now / A moment ago",
-          "hint": "banggeum",
+          "kr": "방금",
+          "en": "Just now / A moment ago",
+          "note": "banggeum",
           "mastered": false
         },
         {
           "id": "card-1796099489563-92olk",
-          "korean": "아까",
-          "meaning": "Earlier / A little while ago",
-          "hint": "akka",
+          "kr": "아까",
+          "en": "Earlier / A little while ago",
+          "note": "akka",
           "mastered": false
         },
         {
           "id": "card-1796099489563-zeh9n",
-          "korean": "나중에",
-          "meaning": "Later",
-          "hint": "najunge",
+          "kr": "나중에",
+          "en": "Later",
+          "note": "najunge",
           "mastered": false
         },
         {
           "id": "card-1796099489563-fa1dt",
-          "korean": "곧",
-          "meaning": "Soon",
-          "hint": "got",
+          "kr": "곧",
+          "en": "Soon",
+          "note": "got",
           "mastered": false
         }
       ]
     },
     {
       "id": "deck-1796099589405",
-      "name": "🌞 Adverbs of Frequency",
-      "isDefault": false,
+      "category": "main-words",
+      "title": "🌞 Adverbs of Frequency",
+      "emoji": "",
       "cards": [
         {
           "id": "card-1796099589405-2z4jq",
-          "korean": "항상",
-          "meaning": "Always",
-          "hint": "hangsang",
+          "kr": "항상",
+          "en": "Always",
+          "note": "hangsang",
           "mastered": false
         },
         {
           "id": "card-1796099589405-u5ymx",
-          "korean": "늘",
-          "meaning": "Always / All the time",
-          "hint": "neul",
+          "kr": "늘",
+          "en": "Always / All the time",
+          "note": "neul",
           "mastered": false
         },
         {
           "id": "card-1796099589405-f8cbe",
-          "korean": "언제나",
-          "meaning": "Always / At all times",
-          "hint": "eonjena",
+          "kr": "언제나",
+          "en": "Always / At all times",
+          "note": "eonjena",
           "mastered": false
         },
         {
           "id": "card-1796099589405-vk55u",
-          "korean": "자주",
-          "meaning": "Often / Frequently",
-          "hint": "jaju",
+          "kr": "자주",
+          "en": "Often / Frequently",
+          "note": "jaju",
           "mastered": false
         },
         {
           "id": "card-1796099589405-bly6a",
-          "korean": "종종",
-          "meaning": "Often / Now and then",
-          "hint": "jongjong",
+          "kr": "종종",
+          "en": "Often / Now and then",
+          "note": "jongjong",
           "mastered": false
         },
         {
           "id": "card-1796099589405-ru1xi",
-          "korean": "흔히",
-          "meaning": "Commonly / Frequently",
-          "hint": "heunhi",
+          "kr": "흔히",
+          "en": "Commonly / Frequently",
+          "note": "heunhi",
           "mastered": false
         },
         {
           "id": "card-1796099589405-6436x",
-          "korean": "보통",
-          "meaning": "Usually / Normally",
-          "hint": "botong",
+          "kr": "보통",
+          "en": "Usually / Normally",
+          "note": "botong",
           "mastered": false
         },
         {
           "id": "card-1796099589405-ayjb9",
-          "korean": "주로",
-          "meaning": "Mainly / Mostly / Usually",
-          "hint": "juro",
+          "kr": "주로",
+          "en": "Mainly / Mostly / Usually",
+          "note": "juro",
           "mastered": false
         },
         {
           "id": "card-1796099589405-6gscw",
-          "korean": "대개",
-          "meaning": "Generally / Mostly",
-          "hint": "daegae",
+          "kr": "대개",
+          "en": "Generally / Mostly",
+          "note": "daegae",
           "mastered": false
         },
         {
           "id": "card-1796099589405-85kdn",
-          "korean": "대체로",
-          "meaning": "Generally / On the whole",
-          "hint": "daechero",
+          "kr": "대체로",
+          "en": "Generally / On the whole",
+          "note": "daechero",
           "mastered": false
         },
         {
           "id": "card-1796099589405-58xre",
-          "korean": "가끔",
-          "meaning": "Sometimes / Occasionally",
-          "hint": "gakkeum",
+          "kr": "가끔",
+          "en": "Sometimes / Occasionally",
+          "note": "gakkeum",
           "mastered": false
         },
         {
           "id": "card-1796099589405-kgbb7",
-          "korean": "때때로",
-          "meaning": "From time to time / Occasionally",
-          "hint": "ttaettaero",
+          "kr": "때때로",
+          "en": "From time to time / Occasionally",
+          "note": "ttaettaero",
           "mastered": false
         },
         {
           "id": "card-1796099589405-hvv74",
-          "korean": "간혹",
-          "meaning": "Once in a while / Rarely",
-          "hint": "ganhok",
+          "kr": "간혹",
+          "en": "Once in a while / Rarely",
+          "note": "ganhok",
           "mastered": false
         },
         {
           "id": "card-1796099589405-am7ac",
-          "korean": "드물게",
-          "meaning": "Rarely / Seldom",
-          "hint": "deumulge",
+          "kr": "드물게",
+          "en": "Rarely / Seldom",
+          "note": "deumulge",
           "mastered": false
         },
         {
           "id": "card-1796099589405-wpf8m",
-          "korean": "거의",
-          "meaning": "Almost / Hardly (with negative)",
-          "hint": "geoui",
+          "kr": "거의",
+          "en": "Almost / Hardly (with negative)",
+          "note": "geoui",
           "mastered": false
         },
         {
           "id": "card-1796099589405-y1jle",
-          "korean": "거의 안",
-          "meaning": "Hardly ever / Almost never (before verb)",
-          "hint": "geoui an",
+          "kr": "거의 안",
+          "en": "Hardly ever / Almost never (before verb)",
+          "note": "geoui an",
           "mastered": false
         },
         {
           "id": "card-1796099589405-p2muu",
-          "korean": "별로",
-          "meaning": "Not really / Rarely (used with negative)",
-          "hint": "byeollo",
+          "kr": "별로",
+          "en": "Not really / Rarely (used with negative)",
+          "note": "byeollo",
           "mastered": false
         },
         {
           "id": "card-1796099589405-3lzxm",
-          "korean": "전혀",
-          "meaning": "Not at all / Never (used with negative)",
-          "hint": "jeonhyeo",
+          "kr": "전혀",
+          "en": "Not at all / Never (used with negative)",
+          "note": "jeonhyeo",
           "mastered": false
         },
         {
           "id": "card-1796099589405-8qrj8",
-          "korean": "절대 / 절대로",
-          "meaning": "Never / Absolutely not (used with negative)",
-          "hint": "jeoldae / jeoldaero",
+          "kr": "절대 / 절대로",
+          "en": "Never / Absolutely not (used with negative)",
+          "note": "jeoldae / jeoldaero",
           "mastered": false
         },
         {
           "id": "card-1796099589405-58tmd",
-          "korean": "결코",
-          "meaning": "Never / By no means (used with negative)",
-          "hint": "gyeolko",
+          "kr": "결코",
+          "en": "Never / By no means (used with negative)",
+          "note": "gyeolko",
           "mastered": false
         },
         {
           "id": "card-1796099589405-j6e76",
-          "korean": "매번",
-          "meaning": "Every time",
-          "hint": "maebeon",
+          "kr": "매번",
+          "en": "Every time",
+          "note": "maebeon",
           "mastered": false
         },
         {
           "id": "card-1796099589405-l1c2k",
-          "korean": "매일",
-          "meaning": "Every day",
-          "hint": "maeil",
+          "kr": "매일",
+          "en": "Every day",
+          "note": "maeil",
           "mastered": false
         },
         {
           "id": "card-1796099589405-vncy7",
-          "korean": "자꾸",
-          "meaning": "Repeatedly / Keep doing (often unwanted)",
-          "hint": "jakku",
+          "kr": "자꾸",
+          "en": "Repeatedly / Keep doing (often unwanted)",
+          "note": "jakku",
           "mastered": false
         },
         {
           "id": "card-1796099589405-n4bvr",
-          "korean": "계속",
-          "meaning": "Continuously / Keep on",
-          "hint": "gyesok",
+          "kr": "계속",
+          "en": "Continuously / Keep on",
+          "note": "gyesok",
           "mastered": false
         },
         {
           "id": "card-1796099589405-pcnje",
-          "korean": "다시",
-          "meaning": "Again",
-          "hint": "dasi",
+          "kr": "다시",
+          "en": "Again",
+          "note": "dasi",
           "mastered": false
         },
         {
           "id": "card-1796099589405-lhql8",
-          "korean": "또",
-          "meaning": "Again / Once more",
-          "hint": "tto",
+          "kr": "또",
+          "en": "Again / Once more",
+          "note": "tto",
           "mastered": false
         }
       ]
     },
     {
       "id": "deck-1796099695391",
-      "name": "😒 Adjective",
-      "isDefault": false,
+      "category": "main-words",
+      "title": "😒 Adjective",
+      "emoji": "",
       "cards": [
         {
           "id": "card-1796099695391-jms2r",
-          "korean": "크다",
-          "meaning": "Big / Large",
-          "hint": "keuda",
+          "kr": "크다",
+          "en": "Big / Large",
+          "note": "keuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-t2acg",
-          "korean": "작다",
-          "meaning": "Small / Little",
-          "hint": "jakda",
+          "kr": "작다",
+          "en": "Small / Little",
+          "note": "jakda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-lxx4m",
-          "korean": "많다",
-          "meaning": "Many / Much / A lot",
-          "hint": "manta",
+          "kr": "많다",
+          "en": "Many / Much / A lot",
+          "note": "manta",
           "mastered": false
         },
         {
           "id": "card-1796099695391-3jvj7",
-          "korean": "적다",
-          "meaning": "Few / Little (in quantity)",
-          "hint": "jeokda",
+          "kr": "적다",
+          "en": "Few / Little (in quantity)",
+          "note": "jeokda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-ez8qf",
-          "korean": "길다",
-          "meaning": "Long",
-          "hint": "gilda",
+          "kr": "길다",
+          "en": "Long",
+          "note": "gilda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-s5bme",
-          "korean": "짧다",
-          "meaning": "Short (in length)",
-          "hint": "jjalda",
+          "kr": "짧다",
+          "en": "Short (in length)",
+          "note": "jjalda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-bqiqp",
-          "korean": "높다",
-          "meaning": "High / Tall",
-          "hint": "nopda",
+          "kr": "높다",
+          "en": "High / Tall",
+          "note": "nopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-i66ao",
-          "korean": "낮다",
-          "meaning": "Low",
-          "hint": "natda",
+          "kr": "낮다",
+          "en": "Low",
+          "note": "natda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-pm17v",
-          "korean": "넓다",
-          "meaning": "Wide / Spacious",
-          "hint": "neolda",
+          "kr": "넓다",
+          "en": "Wide / Spacious",
+          "note": "neolda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-h9r0e",
-          "korean": "좁다",
-          "meaning": "Narrow / Cramped",
-          "hint": "jopda",
+          "kr": "좁다",
+          "en": "Narrow / Cramped",
+          "note": "jopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-a3bin",
-          "korean": "무겁다",
-          "meaning": "Heavy",
-          "hint": "mugeopda",
+          "kr": "무겁다",
+          "en": "Heavy",
+          "note": "mugeopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-thpac",
-          "korean": "가볍다",
-          "meaning": "Light (in weight)",
-          "hint": "gabyeopda",
+          "kr": "가볍다",
+          "en": "Light (in weight)",
+          "note": "gabyeopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-ej388",
-          "korean": "두껍다",
-          "meaning": "Thick",
-          "hint": "dukkeopda",
+          "kr": "두껍다",
+          "en": "Thick",
+          "note": "dukkeopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-hioml",
-          "korean": "얇다",
-          "meaning": "Thin",
-          "hint": "yalda",
+          "kr": "얇다",
+          "en": "Thin",
+          "note": "yalda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-xblzw",
-          "korean": "좋다",
-          "meaning": "Good / Nice",
-          "hint": "jota",
+          "kr": "좋다",
+          "en": "Good / Nice",
+          "note": "jota",
           "mastered": false
         },
         {
           "id": "card-1796099695391-x3mhr",
-          "korean": "나쁘다",
-          "meaning": "Bad",
-          "hint": "nappeuda",
+          "kr": "나쁘다",
+          "en": "Bad",
+          "note": "nappeuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-z174a",
-          "korean": "새롭다",
-          "meaning": "New",
-          "hint": "saeropda",
+          "kr": "새롭다",
+          "en": "New",
+          "note": "saeropda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-dis3b",
-          "korean": "오래되다",
-          "meaning": "Old (for objects/things)",
-          "hint": "oraedoeda",
+          "kr": "오래되다",
+          "en": "Old (for objects/things)",
+          "note": "oraedoeda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-mnwkj",
-          "korean": "깨끗하다",
-          "meaning": "Clean",
-          "hint": "kkaekkeuthada",
+          "kr": "깨끗하다",
+          "en": "Clean",
+          "note": "kkaekkeuthada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-xay8b",
-          "korean": "더럽다",
-          "meaning": "Dirty",
-          "hint": "deoreopda",
+          "kr": "더럽다",
+          "en": "Dirty",
+          "note": "deoreopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-vdeio",
-          "korean": "예쁘다",
-          "meaning": "Pretty",
-          "hint": "yeppeuda",
+          "kr": "예쁘다",
+          "en": "Pretty",
+          "note": "yeppeuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-ss9n2",
-          "korean": "아름답다",
-          "meaning": "Beautiful",
-          "hint": "areumdapda",
+          "kr": "아름답다",
+          "en": "Beautiful",
+          "note": "areumdapda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-yukdm",
-          "korean": "멋있다",
-          "meaning": "Cool / Stylish / Handsome",
-          "hint": "meositda",
+          "kr": "멋있다",
+          "en": "Cool / Stylish / Handsome",
+          "note": "meositda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-rjjaj",
-          "korean": "귀엽다",
-          "meaning": "Cute",
-          "hint": "gwiyeopda",
+          "kr": "귀엽다",
+          "en": "Cute",
+          "note": "gwiyeopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-vm58c",
-          "korean": "못생기다",
-          "meaning": "Ugly",
-          "hint": "motsaenggida",
+          "kr": "못생기다",
+          "en": "Ugly",
+          "note": "motsaenggida",
           "mastered": false
         },
         {
           "id": "card-1796099695391-ztqt6",
-          "korean": "빠르다",
-          "meaning": "Fast / Quick",
-          "hint": "ppareuda",
+          "kr": "빠르다",
+          "en": "Fast / Quick",
+          "note": "ppareuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-oqqbk",
-          "korean": "느리다",
-          "meaning": "Slow",
-          "hint": "neurida",
+          "kr": "느리다",
+          "en": "Slow",
+          "note": "neurida",
           "mastered": false
         },
         {
           "id": "card-1796099695391-mtdsx",
-          "korean": "이르다",
-          "meaning": "Early",
-          "hint": "ireuda",
+          "kr": "이르다",
+          "en": "Early",
+          "note": "ireuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-5wag9",
-          "korean": "늦다",
-          "meaning": "Late",
-          "hint": "neutda",
+          "kr": "늦다",
+          "en": "Late",
+          "note": "neutda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-fxzum",
-          "korean": "쉽다",
-          "meaning": "Easy",
-          "hint": "swipda",
+          "kr": "쉽다",
+          "en": "Easy",
+          "note": "swipda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-xbjdp",
-          "korean": "어렵다",
-          "meaning": "Difficult / Hard",
-          "hint": "eoryeopda",
+          "kr": "어렵다",
+          "en": "Difficult / Hard",
+          "note": "eoryeopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-gvb4c",
-          "korean": "같다",
-          "meaning": "Same",
-          "hint": "gatda",
+          "kr": "같다",
+          "en": "Same",
+          "note": "gatda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-2dm8c",
-          "korean": "다르다",
-          "meaning": "Different",
-          "hint": "dareuda",
+          "kr": "다르다",
+          "en": "Different",
+          "note": "dareuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-o5vur",
-          "korean": "비싸다",
-          "meaning": "Expensive",
-          "hint": "bissada",
+          "kr": "비싸다",
+          "en": "Expensive",
+          "note": "bissada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-kf91o",
-          "korean": "싸다",
-          "meaning": "Cheap / Inexpensive",
-          "hint": "ssada",
+          "kr": "싸다",
+          "en": "Cheap / Inexpensive",
+          "note": "ssada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-ixn6w",
-          "korean": "기쁘다",
-          "meaning": "Glad / Happy",
-          "hint": "gippeuda",
+          "kr": "기쁘다",
+          "en": "Glad / Happy",
+          "note": "gippeuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-au7v5",
-          "korean": "행복하다",
-          "meaning": "Happy / Blissful",
-          "hint": "haengbokhada",
+          "kr": "행복하다",
+          "en": "Happy / Blissful",
+          "note": "haengbokhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-l88nu",
-          "korean": "슬프다",
-          "meaning": "Sad",
-          "hint": "seulpeuda",
+          "kr": "슬프다",
+          "en": "Sad",
+          "note": "seulpeuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-k9q6y",
-          "korean": "즐겁다",
-          "meaning": "Enjoyable / Fun",
-          "hint": "jeulgeopda",
+          "kr": "즐겁다",
+          "en": "Enjoyable / Fun",
+          "note": "jeulgeopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-8athp",
-          "korean": "재미있다",
-          "meaning": "Fun / Interesting",
-          "hint": "jaemiitda",
+          "kr": "재미있다",
+          "en": "Fun / Interesting",
+          "note": "jaemiitda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-5vxwl",
-          "korean": "재미없다",
-          "meaning": "Boring / Not fun",
-          "hint": "jaemieopda",
+          "kr": "재미없다",
+          "en": "Boring / Not fun",
+          "note": "jaemieopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-daami",
-          "korean": "심심하다",
-          "meaning": "Bored",
-          "hint": "simsimhada",
+          "kr": "심심하다",
+          "en": "Bored",
+          "note": "simsimhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-8b4fa",
-          "korean": "피곤하다",
-          "meaning": "Tired",
-          "hint": "pigonhada",
+          "kr": "피곤하다",
+          "en": "Tired",
+          "note": "pigonhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-z20vf",
-          "korean": "바쁘다",
-          "meaning": "Busy",
-          "hint": "bappeuda",
+          "kr": "바쁘다",
+          "en": "Busy",
+          "note": "bappeuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-1zxjp",
-          "korean": "한가하다",
-          "meaning": "Free / Not busy",
-          "hint": "hangahada",
+          "kr": "한가하다",
+          "en": "Free / Not busy",
+          "note": "hangahada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-mls05",
-          "korean": "아프다",
-          "meaning": "Sick / Painful / Hurt",
-          "hint": "apeuda",
+          "kr": "아프다",
+          "en": "Sick / Painful / Hurt",
+          "note": "apeuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-hb7s6",
-          "korean": "건강하다",
-          "meaning": "Healthy",
-          "hint": "geonganghada",
+          "kr": "건강하다",
+          "en": "Healthy",
+          "note": "geonganghada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-r5r8o",
-          "korean": "배고프다",
-          "meaning": "Hungry",
-          "hint": "baegopeuda",
+          "kr": "배고프다",
+          "en": "Hungry",
+          "note": "baegopeuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-b2pr5",
-          "korean": "배부르다",
-          "meaning": "Full (from eating)",
-          "hint": "baebureuda",
+          "kr": "배부르다",
+          "en": "Full (from eating)",
+          "note": "baebureuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-72h2v",
-          "korean": "목마르다",
-          "meaning": "Thirsty",
-          "hint": "mongmareuda",
+          "kr": "목마르다",
+          "en": "Thirsty",
+          "note": "mongmareuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-2t3m6",
-          "korean": "졸리다",
-          "meaning": "Sleepy",
-          "hint": "jollida",
+          "kr": "졸리다",
+          "en": "Sleepy",
+          "note": "jollida",
           "mastered": false
         },
         {
           "id": "card-1796099695391-fsjjs",
-          "korean": "무섭다",
-          "meaning": "Scary / Scared",
-          "hint": "museopda",
+          "kr": "무섭다",
+          "en": "Scary / Scared",
+          "note": "museopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-sb86w",
-          "korean": "놀랍다",
-          "meaning": "Surprising / Amazing",
-          "hint": "nollapda",
+          "kr": "놀랍다",
+          "en": "Surprising / Amazing",
+          "note": "nollapda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-qqxeo",
-          "korean": "친절하다",
-          "meaning": "Kind / Friendly",
-          "hint": "chinjeolhada",
+          "kr": "친절하다",
+          "en": "Kind / Friendly",
+          "note": "chinjeolhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-49rrm",
-          "korean": "불친절하다",
-          "meaning": "Unkind / Unfriendly",
-          "hint": "bulchinjeolhada",
+          "kr": "불친절하다",
+          "en": "Unkind / Unfriendly",
+          "note": "bulchinjeolhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-5tq7k",
-          "korean": "착하다",
-          "meaning": "Good-hearted / Nice",
-          "hint": "chakhada",
+          "kr": "착하다",
+          "en": "Good-hearted / Nice",
+          "note": "chakhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-a6g3r",
-          "korean": "똑똑하다",
-          "meaning": "Smart / Clever",
-          "hint": "ttokttokhada",
+          "kr": "똑똑하다",
+          "en": "Smart / Clever",
+          "note": "ttokttokhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-6a2mn",
-          "korean": "성실하다",
-          "meaning": "Diligent / Sincere",
-          "hint": "seongsilhada",
+          "kr": "성실하다",
+          "en": "Diligent / Sincere",
+          "note": "seongsilhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-dz6la",
-          "korean": "게으르다",
-          "meaning": "Lazy",
-          "hint": "geeureuda",
+          "kr": "게으르다",
+          "en": "Lazy",
+          "note": "geeureuda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-6wqm3",
-          "korean": "조용하다",
-          "meaning": "Quiet",
-          "hint": "joyonghada",
+          "kr": "조용하다",
+          "en": "Quiet",
+          "note": "joyonghada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-yxdgn",
-          "korean": "시끄럽다",
-          "meaning": "Noisy / Loud",
-          "hint": "sikkeureopda",
+          "kr": "시끄럽다",
+          "en": "Noisy / Loud",
+          "note": "sikkeureopda",
           "mastered": false
         },
         {
           "id": "card-1796099695391-6cv4g",
-          "korean": "편하다",
-          "meaning": "Comfortable / Easy",
-          "hint": "pyeonhada",
+          "kr": "편하다",
+          "en": "Comfortable / Easy",
+          "note": "pyeonhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-ofiyf",
-          "korean": "불편하다",
-          "meaning": "Uncomfortable / Inconvenient",
-          "hint": "bulpyeonhada",
+          "kr": "불편하다",
+          "en": "Uncomfortable / Inconvenient",
+          "note": "bulpyeonhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-20tpv",
-          "korean": "안전하다",
-          "meaning": "Safe",
-          "hint": "anjeonhada",
+          "kr": "안전하다",
+          "en": "Safe",
+          "note": "anjeonhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-g329g",
-          "korean": "위험하다",
-          "meaning": "Dangerous",
-          "hint": "wiheomhada",
+          "kr": "위험하다",
+          "en": "Dangerous",
+          "note": "wiheomhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-4yc89",
-          "korean": "중요하다",
-          "meaning": "Important",
-          "hint": "jungyohada",
+          "kr": "중요하다",
+          "en": "Important",
+          "note": "jungyohada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-tj3fw",
-          "korean": "필요하다",
-          "meaning": "Necessary / Needed",
-          "hint": "piryohada",
+          "kr": "필요하다",
+          "en": "Necessary / Needed",
+          "note": "piryohada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-z87wx",
-          "korean": "가능하다",
-          "meaning": "Possible",
-          "hint": "ganeunghada",
+          "kr": "가능하다",
+          "en": "Possible",
+          "note": "ganeunghada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-edvvv",
-          "korean": "불가능하다",
-          "meaning": "Impossible",
-          "hint": "bulganeunghada",
+          "kr": "불가능하다",
+          "en": "Impossible",
+          "note": "bulganeunghada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-z6922",
-          "korean": "복잡하다",
-          "meaning": "Complicated / Crowded",
-          "hint": "bokjaphada",
+          "kr": "복잡하다",
+          "en": "Complicated / Crowded",
+          "note": "bokjaphada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-azedc",
-          "korean": "단순하다",
-          "meaning": "Simple",
-          "hint": "dansunhada",
+          "kr": "단순하다",
+          "en": "Simple",
+          "note": "dansunhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-lygjq",
-          "korean": "특별하다",
-          "meaning": "Special",
-          "hint": "teukbyeolhada",
+          "kr": "특별하다",
+          "en": "Special",
+          "note": "teukbyeolhada",
           "mastered": false
         },
         {
           "id": "card-1796099695391-5ltvs",
-          "korean": "평범하다",
-          "meaning": "Ordinary / Average",
-          "hint": "pyeongbeomhada",
+          "kr": "평범하다",
+          "en": "Ordinary / Average",
+          "note": "pyeongbeomhada",
           "mastered": false
         }
       ]
     },
     {
       "id": "deck-1796099804638",
-      "name": "📍 Place",
-      "isDefault": false,
+      "category": "main-words",
+      "title": "📍 Place",
+      "emoji": "",
       "cards": [
         {
           "id": "card-1796099804638-wem0x",
-          "korean": "장소",
-          "meaning": "Place / Location",
-          "hint": "jangso",
+          "kr": "장소",
+          "en": "Place / Location",
+          "note": "jangso",
           "mastered": false
         },
         {
           "id": "card-1796099804638-txc8y",
-          "korean": "집",
-          "meaning": "House / Home",
-          "hint": "jip",
+          "kr": "집",
+          "en": "House / Home",
+          "note": "jip",
           "mastered": false
         },
         {
           "id": "card-1796099804638-1doee",
-          "korean": "방",
-          "meaning": "Room",
-          "hint": "bang",
+          "kr": "방",
+          "en": "Room",
+          "note": "bang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-dne2o",
-          "korean": "아파트",
-          "meaning": "Apartment",
-          "hint": "apateu",
+          "kr": "아파트",
+          "en": "Apartment",
+          "note": "apateu",
           "mastered": false
         },
         {
           "id": "card-1796099804638-cg4mt",
-          "korean": "기숙사",
-          "meaning": "Dormitory",
-          "hint": "gisuksa",
+          "kr": "기숙사",
+          "en": "Dormitory",
+          "note": "gisuksa",
           "mastered": false
         },
         {
           "id": "card-1796099804638-w3d4l",
-          "korean": "학교",
-          "meaning": "School",
-          "hint": "hakgyo",
+          "kr": "학교",
+          "en": "School",
+          "note": "hakgyo",
           "mastered": false
         },
         {
           "id": "card-1796099804638-gjxvc",
-          "korean": "교실",
-          "meaning": "Classroom",
-          "hint": "gyosil",
+          "kr": "교실",
+          "en": "Classroom",
+          "note": "gyosil",
           "mastered": false
         },
         {
           "id": "card-1796099804638-cxvse",
-          "korean": "대학교",
-          "meaning": "University / College",
-          "hint": "daehakgyo",
+          "kr": "대학교",
+          "en": "University / College",
+          "note": "daehakgyo",
           "mastered": false
         },
         {
           "id": "card-1796099804638-qoezh",
-          "korean": "도서관",
-          "meaning": "Library",
-          "hint": "doseogwan",
+          "kr": "도서관",
+          "en": "Library",
+          "note": "doseogwan",
           "mastered": false
         },
         {
           "id": "card-1796099804638-bg7qq",
-          "korean": "학원",
-          "meaning": "Private academy / Cram school",
-          "hint": "hagwon",
+          "kr": "학원",
+          "en": "Private academy / Cram school",
+          "note": "hagwon",
           "mastered": false
         },
         {
           "id": "card-1796099804638-f0jdo",
-          "korean": "회사",
-          "meaning": "Company / Office",
-          "hint": "hoesa",
+          "kr": "회사",
+          "en": "Company / Office",
+          "note": "hoesa",
           "mastered": false
         },
         {
           "id": "card-1796099804638-jxgjh",
-          "korean": "사무실",
-          "meaning": "Office room",
-          "hint": "samusil",
+          "kr": "사무실",
+          "en": "Office room",
+          "note": "samusil",
           "mastered": false
         },
         {
           "id": "card-1796099804638-ex6cs",
-          "korean": "은행",
-          "meaning": "Bank",
-          "hint": "eunhaeng",
+          "kr": "은행",
+          "en": "Bank",
+          "note": "eunhaeng",
           "mastered": false
         },
         {
           "id": "card-1796099804638-ntrc8",
-          "korean": "우체국",
-          "meaning": "Post office",
-          "hint": "ucheguk",
+          "kr": "우체국",
+          "en": "Post office",
+          "note": "ucheguk",
           "mastered": false
         },
         {
           "id": "card-1796099804638-nniat",
-          "korean": "경찰서",
-          "meaning": "Police station",
-          "hint": "gyeongchalseo",
+          "kr": "경찰서",
+          "en": "Police station",
+          "note": "gyeongchalseo",
           "mastered": false
         },
         {
           "id": "card-1796099804638-4124l",
-          "korean": "소방서",
-          "meaning": "Fire station",
-          "hint": "sobangseo",
+          "kr": "소방서",
+          "en": "Fire station",
+          "note": "sobangseo",
           "mastered": false
         },
         {
           "id": "card-1796099804638-rv3lw",
-          "korean": "병원",
-          "meaning": "Hospital / Clinic",
-          "hint": "byeongwon",
+          "kr": "병원",
+          "en": "Hospital / Clinic",
+          "note": "byeongwon",
           "mastered": false
         },
         {
           "id": "card-1796099804638-upntn",
-          "korean": "약국",
-          "meaning": "Pharmacy",
-          "hint": "yakguk",
+          "kr": "약국",
+          "en": "Pharmacy",
+          "note": "yakguk",
           "mastered": false
         },
         {
           "id": "card-1796099804638-9nd85",
-          "korean": "식당 / 음식점",
-          "meaning": "Restaurant",
-          "hint": "sikdang / eumsikjeom",
+          "kr": "식당 / 음식점",
+          "en": "Restaurant",
+          "note": "sikdang / eumsikjeom",
           "mastered": false
         },
         {
           "id": "card-1796099804638-0c9dy",
-          "korean": "카페",
-          "meaning": "Cafe / Coffee shop",
-          "hint": "kape",
+          "kr": "카페",
+          "en": "Cafe / Coffee shop",
+          "note": "kape",
           "mastered": false
         },
         {
           "id": "card-1796099804638-t6250",
-          "korean": "빵집 / 베이커리",
-          "meaning": "Bakery",
-          "hint": "ppangjip / beikeori",
+          "kr": "빵집 / 베이커리",
+          "en": "Bakery",
+          "note": "ppangjip / beikeori",
           "mastered": false
         },
         {
           "id": "card-1796099804638-of7mk",
-          "korean": "가게 / 상점",
-          "meaning": "Store / Shop",
-          "hint": "gage / sangjeom",
+          "kr": "가게 / 상점",
+          "en": "Store / Shop",
+          "note": "gage / sangjeom",
           "mastered": false
         },
         {
           "id": "card-1796099804638-iqry5",
-          "korean": "편의점",
-          "meaning": "Convenience store",
-          "hint": "pyeonuijeom",
+          "kr": "편의점",
+          "en": "Convenience store",
+          "note": "pyeonuijeom",
           "mastered": false
         },
         {
           "id": "card-1796099804638-wffxv",
-          "korean": "마트 / 슈퍼마켓",
-          "meaning": "Supermarket / Mart",
-          "hint": "mateu / syupeomaket",
+          "kr": "마트 / 슈퍼마켓",
+          "en": "Supermarket / Mart",
+          "note": "mateu / syupeomaket",
           "mastered": false
         },
         {
           "id": "card-1796099804638-kt9fj",
-          "korean": "백화점",
-          "meaning": "Department store",
-          "hint": "baekhwajeom",
+          "kr": "백화점",
+          "en": "Department store",
+          "note": "baekhwajeom",
           "mastered": false
         },
         {
           "id": "card-1796099804638-lnann",
-          "korean": "시장",
-          "meaning": "Traditional market",
-          "hint": "sijang",
+          "kr": "시장",
+          "en": "Traditional market",
+          "note": "sijang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-ue8ct",
-          "korean": "서점",
-          "meaning": "Bookstore",
-          "hint": "seojeom",
+          "kr": "서점",
+          "en": "Bookstore",
+          "note": "seojeom",
           "mastered": false
         },
         {
           "id": "card-1796099804638-j81gz",
-          "korean": "꽃집",
-          "meaning": "Flower shop",
-          "hint": "kkotjip",
+          "kr": "꽃집",
+          "en": "Flower shop",
+          "note": "kkotjip",
           "mastered": false
         },
         {
           "id": "card-1796099804638-uzfpf",
-          "korean": "미용실",
-          "meaning": "Hair salon",
-          "hint": "miyongsil",
+          "kr": "미용실",
+          "en": "Hair salon",
+          "note": "miyongsil",
           "mastered": false
         },
         {
           "id": "card-1796099804638-ht6z6",
-          "korean": "세탁소",
-          "meaning": "Laundromat / Dry cleaner",
-          "hint": "setakso",
+          "kr": "세탁소",
+          "en": "Laundromat / Dry cleaner",
+          "note": "setakso",
           "mastered": false
         },
         {
           "id": "card-1796099804638-ts314",
-          "korean": "영화관 / 극장",
-          "meaning": "Movie theater / Cinema",
-          "hint": "yeonghwagwan / geukjang",
+          "kr": "영화관 / 극장",
+          "en": "Movie theater / Cinema",
+          "note": "yeonghwagwan / geukjang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-32h91",
-          "korean": "박물관",
-          "meaning": "Museum",
-          "hint": "bangmulgwan",
+          "kr": "박물관",
+          "en": "Museum",
+          "note": "bangmulgwan",
           "mastered": false
         },
         {
           "id": "card-1796099804638-zp8bu",
-          "korean": "미술관",
-          "meaning": "Art museum / Gallery",
-          "hint": "misulgwan",
+          "kr": "미술관",
+          "en": "Art museum / Gallery",
+          "note": "misulgwan",
           "mastered": false
         },
         {
           "id": "card-1796099804638-5asia",
-          "korean": "공연장",
-          "meaning": "Concert hall / Performance venue",
-          "hint": "gongyeonjang",
+          "kr": "공연장",
+          "en": "Concert hall / Performance venue",
+          "note": "gongyeonjang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-8qszz",
-          "korean": "노래방",
-          "meaning": "Karaoke room",
-          "hint": "noraebang",
+          "kr": "노래방",
+          "en": "Karaoke room",
+          "note": "noraebang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-4124x",
-          "korean": "PC방",
-          "meaning": "Internet cafe / PC room",
-          "hint": "PC-bang",
+          "kr": "PC방",
+          "en": "Internet cafe / PC room",
+          "note": "PC-bang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-xxnpd",
-          "korean": "찜질방",
-          "meaning": "Korean sauna / Spa",
-          "hint": "jjimjilbang",
+          "kr": "찜질방",
+          "en": "Korean sauna / Spa",
+          "note": "jjimjilbang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-bpc7m",
-          "korean": "공원",
-          "meaning": "Park",
-          "hint": "gongwon",
+          "kr": "공원",
+          "en": "Park",
+          "note": "gongwon",
           "mastered": false
         },
         {
           "id": "card-1796099804638-72ujs",
-          "korean": "놀이공원",
-          "meaning": "Amusement park",
-          "hint": "norigongwon",
+          "kr": "놀이공원",
+          "en": "Amusement park",
+          "note": "norigongwon",
           "mastered": false
         },
         {
           "id": "card-1796099804638-kjvq4",
-          "korean": "동물원",
-          "meaning": "Zoo",
-          "hint": "dongmurwon",
+          "kr": "동물원",
+          "en": "Zoo",
+          "note": "dongmurwon",
           "mastered": false
         },
         {
           "id": "card-1796099804638-qsvgo",
-          "korean": "식물원",
-          "meaning": "Botanical garden",
-          "hint": "singmurwon",
+          "kr": "식물원",
+          "en": "Botanical garden",
+          "note": "singmurwon",
           "mastered": false
         },
         {
           "id": "card-1796099804638-j0c6j",
-          "korean": "운동장",
-          "meaning": "Sports field / Playground",
-          "hint": "undongjang",
+          "kr": "운동장",
+          "en": "Sports field / Playground",
+          "note": "undongjang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-a2t1s",
-          "korean": "체육관",
-          "meaning": "Gymnasium",
-          "hint": "cheyukgwan",
+          "kr": "체육관",
+          "en": "Gymnasium",
+          "note": "cheyukgwan",
           "mastered": false
         },
         {
           "id": "card-1796099804638-2njio",
-          "korean": "수영장",
-          "meaning": "Swimming pool",
-          "hint": "suyeongjang",
+          "kr": "수영장",
+          "en": "Swimming pool",
+          "note": "suyeongjang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-f0mtn",
-          "korean": "헬스장",
-          "meaning": "Fitness center / Gym",
-          "hint": "helseujang",
+          "kr": "헬스장",
+          "en": "Fitness center / Gym",
+          "note": "helseujang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-fodqw",
-          "korean": "역 / 지하철역",
-          "meaning": "Station / Subway station",
-          "hint": "yeok / jihacheolyeok",
+          "kr": "역 / 지하철역",
+          "en": "Station / Subway station",
+          "note": "yeok / jihacheolyeok",
           "mastered": false
         },
         {
           "id": "card-1796099804638-vt4iw",
-          "korean": "버스 정류장",
-          "meaning": "Bus stop",
-          "hint": "beoseu jeongnyujang",
+          "kr": "버스 정류장",
+          "en": "Bus stop",
+          "note": "beoseu jeongnyujang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-8ec97",
-          "korean": "공항",
-          "meaning": "Airport",
-          "hint": "gonghang",
+          "kr": "공항",
+          "en": "Airport",
+          "note": "gonghang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-n9zbi",
-          "korean": "항구",
-          "meaning": "Port / Harbor",
-          "hint": "hanggu",
+          "kr": "항구",
+          "en": "Port / Harbor",
+          "note": "hanggu",
           "mastered": false
         },
         {
           "id": "card-1796099804638-tc1gn",
-          "korean": "주차장",
-          "meaning": "Parking lot",
-          "hint": "juchajang",
+          "kr": "주차장",
+          "en": "Parking lot",
+          "note": "juchajang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-4pc5a",
-          "korean": "주유소",
-          "meaning": "Gas station",
-          "hint": "juyuso",
+          "kr": "주유소",
+          "en": "Gas station",
+          "note": "juyuso",
           "mastered": false
         },
         {
           "id": "card-1796099804638-9rqgk",
-          "korean": "길 / 거리",
-          "meaning": "Road / Street",
-          "hint": "gil / geori",
+          "kr": "길 / 거리",
+          "en": "Road / Street",
+          "note": "gil / geori",
           "mastered": false
         },
         {
           "id": "card-1796099804638-zu6yn",
-          "korean": "사거리 / 교차로",
-          "meaning": "Intersection / Crossroads",
-          "hint": "sageori / gyocharo",
+          "kr": "사거리 / 교차로",
+          "en": "Intersection / Crossroads",
+          "note": "sageori / gyocharo",
           "mastered": false
         },
         {
           "id": "card-1796099804638-k84qr",
-          "korean": "횡단보도",
-          "meaning": "Crosswalk",
-          "hint": "hoengdanbodo",
+          "kr": "횡단보도",
+          "en": "Crosswalk",
+          "note": "hoengdanbodo",
           "mastered": false
         },
         {
           "id": "card-1796099804638-t5do2",
-          "korean": "다리",
-          "meaning": "Bridge",
-          "hint": "dari",
+          "kr": "다리",
+          "en": "Bridge",
+          "note": "dari",
           "mastered": false
         },
         {
           "id": "card-1796099804638-iu2xe",
-          "korean": "화장실",
-          "meaning": "Restroom / Bathroom",
-          "hint": "hwajangsil",
+          "kr": "화장실",
+          "en": "Restroom / Bathroom",
+          "note": "hwajangsil",
           "mastered": false
         },
         {
           "id": "card-1796099804638-svx9i",
-          "korean": "입구",
-          "meaning": "Entrance",
-          "hint": "ipgu",
+          "kr": "입구",
+          "en": "Entrance",
+          "note": "ipgu",
           "mastered": false
         },
         {
           "id": "card-1796099804638-htxzc",
-          "korean": "출구",
-          "meaning": "Exit",
-          "hint": "chulgu",
+          "kr": "출구",
+          "en": "Exit",
+          "note": "chulgu",
           "mastered": false
         },
         {
           "id": "card-1796099804638-lzl68",
-          "korean": "엘리베이터",
-          "meaning": "Elevator",
-          "hint": "ellibeiteo",
+          "kr": "엘리베이터",
+          "en": "Elevator",
+          "note": "ellibeiteo",
           "mastered": false
         },
         {
           "id": "card-1796099804638-x3l6g",
-          "korean": "계단",
-          "meaning": "Stairs",
-          "hint": "gyedan",
+          "kr": "계단",
+          "en": "Stairs",
+          "note": "gyedan",
           "mastered": false
         },
         {
           "id": "card-1796099804638-kj5j0",
-          "korean": "층",
-          "meaning": "Floor / Story",
-          "hint": "cheung",
+          "kr": "층",
+          "en": "Floor / Story",
+          "note": "cheung",
           "mastered": false
         },
         {
           "id": "card-1796099804638-0mwnk",
-          "korean": "옥상",
-          "meaning": "Rooftop",
-          "hint": "oksang",
+          "kr": "옥상",
+          "en": "Rooftop",
+          "note": "oksang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-ke3g9",
-          "korean": "지하",
-          "meaning": "Basement / Underground",
-          "hint": "jiha",
+          "kr": "지하",
+          "en": "Basement / Underground",
+          "note": "jiha",
           "mastered": false
         },
         {
           "id": "card-1796099804638-0j0fx",
-          "korean": "도시",
-          "meaning": "City",
-          "hint": "dosi",
+          "kr": "도시",
+          "en": "City",
+          "note": "dosi",
           "mastered": false
         },
         {
           "id": "card-1796099804638-dqkta",
-          "korean": "시내",
-          "meaning": "Downtown / City center",
-          "hint": "sinae",
+          "kr": "시내",
+          "en": "Downtown / City center",
+          "note": "sinae",
           "mastered": false
         },
         {
           "id": "card-1796099804638-nekwj",
-          "korean": "시골",
-          "meaning": "Countryside",
-          "hint": "sigol",
+          "kr": "시골",
+          "en": "Countryside",
+          "note": "sigol",
           "mastered": false
         },
         {
           "id": "card-1796099804638-0kec8",
-          "korean": "바다",
-          "meaning": "Sea / Ocean",
-          "hint": "bada",
+          "kr": "바다",
+          "en": "Sea / Ocean",
+          "note": "bada",
           "mastered": false
         },
         {
           "id": "card-1796099804638-plhf0",
-          "korean": "해변 / 바닷가",
-          "meaning": "Beach",
-          "hint": "haebyeon / badatga",
+          "kr": "해변 / 바닷가",
+          "en": "Beach",
+          "note": "haebyeon / badatga",
           "mastered": false
         },
         {
           "id": "card-1796099804638-jtgq9",
-          "korean": "산",
-          "meaning": "Mountain",
-          "hint": "san",
+          "kr": "산",
+          "en": "Mountain",
+          "note": "san",
           "mastered": false
         },
         {
           "id": "card-1796099804638-6n6ms",
-          "korean": "강",
-          "meaning": "River",
-          "hint": "gang",
+          "kr": "강",
+          "en": "River",
+          "note": "gang",
           "mastered": false
         },
         {
           "id": "card-1796099804638-76nim",
-          "korean": "호수",
-          "meaning": "Lake",
-          "hint": "hosu",
+          "kr": "호수",
+          "en": "Lake",
+          "note": "hosu",
           "mastered": false
         },
         {
           "id": "card-1796099804638-ngl1p",
-          "korean": "섬",
-          "meaning": "Island",
-          "hint": "seom",
+          "kr": "섬",
+          "en": "Island",
+          "note": "seom",
           "mastered": false
         },
         {
           "id": "card-1796099804638-425cx",
-          "korean": "숲",
-          "meaning": "Forest",
-          "hint": "sup",
+          "kr": "숲",
+          "en": "Forest",
+          "note": "sup",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "grammar-essential-particles",
+      "category": "main-grammar",
+      "title": "Essential Particles & Tenses",
+      "emoji": "📐",
+      "cards": [
+        {
+          "id": "g-1",
+          "kr": "은 / 는",
+          "en": "Topic marker (\"As for...\")",
+          "note": "저는 학생이에요. (As for me, I am a student.)",
+          "mastered": false
+        },
+        {
+          "id": "g-2",
+          "kr": "이 / 가",
+          "en": "Subject marker (identifies subject)",
+          "note": "날씨가 좋아요. (The weather is good.)",
+          "mastered": false
+        },
+        {
+          "id": "g-3",
+          "kr": "을 / 를",
+          "en": "Object marker (receives action)",
+          "note": "커피를 마셔요. (I drink coffee.)",
+          "mastered": false
+        },
+        {
+          "id": "g-4",
+          "kr": "에",
+          "en": "Destination / Time (\"to / at\")",
+          "note": "학교에 가요. (I go to school.)",
+          "mastered": false
+        },
+        {
+          "id": "g-5",
+          "kr": "에서",
+          "en": "Action location (\"at / in\")",
+          "note": "도서관에서 공부해요. (I study at the library.)",
+          "mastered": false
+        },
+        {
+          "id": "g-6",
+          "kr": "-아/어요",
+          "en": "Polite present tense",
+          "note": "오늘 날씨가 따뜻해요. (Today the weather is warm.)",
+          "mastered": false
+        },
+        {
+          "id": "g-7",
+          "kr": "-았/었어요",
+          "en": "Polite past tense",
+          "note": "어제 공원에 갔어요. (I went to the park yesterday.)",
+          "mastered": false
+        },
+        {
+          "id": "g-8",
+          "kr": "-(으)ㄹ 거예요",
+          "en": "Polite future tense (\"will / going to\")",
+          "note": "내일 공원에 갈 거예요. (I will go to the park tomorrow.)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796142313363",
+      "category": "main-words",
+      "title": "Methematic",
+      "emoji": "➗",
+      "cards": [
+        {
+          "id": "card-1796142405163-0-6o1",
+          "kr": "상수",
+          "en": "Constant",
+          "note": "sangsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405163-1-upe",
+          "kr": "변수",
+          "en": "Variable",
+          "note": "byeonsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405163-2-2ds",
+          "kr": "함수",
+          "en": "Function",
+          "note": "hamsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405163-3-dix",
+          "kr": "실수",
+          "en": "Real number",
+          "note": "silsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405163-4-li9",
+          "kr": "자연수",
+          "en": "Natural number",
+          "note": "jayeonsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405163-5-9a7",
+          "kr": "정수",
+          "en": "Integer",
+          "note": "jeongsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405163-6-2dh",
+          "kr": "방정식 / 수식",
+          "en": "Equation",
+          "note": "bangjeongsik / susik",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-7-wmh",
+          "kr": "공식",
+          "en": "Formula",
+          "note": "gongsik",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-8-irr",
+          "kr": "제곱",
+          "en": "Square",
+          "note": "jegop",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-9-3rl",
+          "kr": "제곱근",
+          "en": "Square root",
+          "note": "jegopgeun",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-10-13m",
+          "kr": "다항 함수",
+          "en": "Polynomial function",
+          "note": "dahang hamsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-11-y5u",
+          "kr": "난수",
+          "en": "Random number",
+          "note": "nansu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-12-grh",
+          "kr": "절댓값",
+          "en": "Absolute value / number",
+          "note": "jeoldaetgap",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-13-395",
+          "kr": "총합",
+          "en": "Summation (Σ)",
+          "note": "chonghap",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-14-tp4",
+          "kr": "총곱",
+          "en": "Product (Π)",
+          "note": "chonggop",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-15-ipd",
+          "kr": "삼각함수",
+          "en": "Trigonometric function",
+          "note": "samgakhamsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-16-qk2",
+          "kr": "스칼라",
+          "en": "Scalar",
+          "note": "seukalla",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-17-n4p",
+          "kr": "벡터",
+          "en": "Vector",
+          "note": "bekteo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-18-any",
+          "kr": "행렬",
+          "en": "Matrix",
+          "note": "haengnyeol",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-19-q6j",
+          "kr": "텐서",
+          "en": "Tensor",
+          "note": "tenseo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-20-fk4",
+          "kr": "선형대수",
+          "en": "Linear algebra",
+          "note": "seonhyeongdaesu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-21-esl",
+          "kr": "선형 방정식",
+          "en": "Linear equation",
+          "note": "seonhyeong bangjeongsik",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-22-jhv",
+          "kr": "선형 변환",
+          "en": "Linear transformation",
+          "note": "seonhyeong byeonhwan",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-23-uq8",
+          "kr": "선형 종속",
+          "en": "Linear dependent",
+          "note": "seonhyeong jongsok",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-24-ne1",
+          "kr": "선형 독립",
+          "en": "Linear independent",
+          "note": "seonhyeong dongnip",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-25-jqm",
+          "kr": "정사각행렬",
+          "en": "Square matrix",
+          "note": "jeongsagakhaengnyeol",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-26-w3p",
+          "kr": "역행렬",
+          "en": "Inverse matrix",
+          "note": "yeokhaengnyeol",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-27-vhf",
+          "kr": "전치행렬",
+          "en": "Transposed matrix",
+          "note": "jeonchihaengnyeol",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-28-0n5",
+          "kr": "기저 벡터",
+          "en": "Basis vector",
+          "note": "gijeo bekteo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-29-4q5",
+          "kr": "고유값",
+          "en": "Eigenvalue",
+          "note": "goyugap",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-30-hh5",
+          "kr": "고유벡터",
+          "en": "Eigenvector",
+          "note": "goyubekteo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-31-mby",
+          "kr": "노름",
+          "en": "Norm",
+          "note": "noreum",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-32-4w4",
+          "kr": "내적",
+          "en": "Inner product",
+          "note": "naejeok",
+          "mastered": false
+        },
+        {
+          "id": "card-1796142405164-33-zma",
+          "kr": "코사인 유사도",
+          "en": "Cosine similarity",
+          "note": "kosain yusado",
           "mastered": false
         }
       ]
     }
-  ],
-  "activeDeckId": "deck-1796099589405"
+  ]
 }
