@@ -141,7 +141,7 @@
           </div>
         </div>
 
-        <!-- Mode Switcher (Flashcards vs List & Add) -->
+        <!-- Mode Switcher (Flashcards vs Quiz vs List & Add) -->
         <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
           <button
             id="btn-mode-study"
@@ -149,6 +149,13 @@
             class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer"
           >
             Flashcards
+          </button>
+          <button
+            id="btn-mode-quiz"
+            type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            🧠 Quiz
           </button>
           <button
             id="btn-mode-manage"
@@ -319,7 +326,105 @@
       </div>
     </section>
 
-    <!-- VIEW 2: LIST & ADD CARDS MODE -->
+    <!-- VIEW 2: MULTIPLE-CHOICE QUIZ MODE -->
+    <section id="view-quiz" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-5">
+        <!-- Quiz Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quiz-progress-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">
+              Question 1 / 10
+            </span>
+            <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">
+              Score: 0 / 0
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              id="select-quiz-direction"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+            >
+              <option value="kr-en">Korean → English</option>
+              <option value="en-kr">English → Korean</option>
+              <option value="mixed">Mixed (Both)</option>
+            </select>
+            <button
+              id="btn-restart-quiz"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+            >
+              🔄 New Quiz
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Active Question Area -->
+        <div id="quiz-question-container" class="space-y-5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 sm:p-6 text-center space-y-3">
+            <p id="quiz-prompt-label" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+              SELECT THE MATCHING MEANING
+            </p>
+            <p id="quiz-question-text" class="font-kr text-2xl sm:text-4xl font-extrabold text-slate-900">
+              —
+            </p>
+            <div id="quiz-audio-controls" class="flex items-center justify-center gap-2 pt-1">
+              <button
+                id="btn-quiz-speak-slow"
+                type="button"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                title="Slow pronunciation (Turtle)"
+              >
+                <span>🔊</span>
+                <span>🐢</span>
+              </button>
+              <button
+                id="btn-quiz-speak-fast"
+                type="button"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                title="Fast pronunciation (Rabbit)"
+              >
+                <span>🔊</span>
+                <span>🐇</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Multiple Choice Options -->
+          <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- Explanation & Next Question Footer -->
+          <div id="quiz-feedback-footer" class="hidden flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <p id="quiz-feedback-text" class="text-xs sm:text-sm font-bold"></p>
+            <button
+              id="btn-quiz-next"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer"
+            >
+              Next Question →
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Completed Summary Area -->
+        <div id="quiz-summary-container" class="hidden py-8 text-center space-y-4">
+          <p class="text-4xl">🏆</p>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quiz Complete!</h3>
+          <p id="quiz-final-score-text" class="text-sm sm:text-base font-semibold text-slate-600"></p>
+          <div class="pt-2">
+            <button
+              id="btn-quiz-play-again"
+              type="button"
+              class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-2xs transition cursor-pointer"
+            >
+              🔄 Start Another Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LIST & ADD CARDS MODE -->
     <section id="view-manage" class="hidden space-y-4">
       <form id="form-add-card" class="bg-white border border-slate-200 rounded-3xl p-5 shadow-2xs space-y-3">
         <h3 class="text-sm font-extrabold text-slate-900">Add New Item to This Topic</h3>
@@ -365,7 +470,7 @@
       <div id="manage-cards-list" class="space-y-2"></div>
     </section>
 
-    <!-- VIEW 3: GRAMMAR SENTENCE TEST TAB -->
+    <!-- VIEW 4: GRAMMAR SENTENCE TEST TAB -->
     <section id="view-grammar-test" class="hidden space-y-5">
       <div id="practice-config-card" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-5 transition-opacity">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
