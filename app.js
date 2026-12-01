@@ -189,13 +189,21 @@
 
   function speakKorean(text, speedMode = 'fast') {
     if (!text || !('speechSynthesis' in window)) return;
-    const rate = speedMode === 'slow' ? 0.55 : 1.0;
+    // Distinct contrast: 0.42x very slow (Turtle) vs 1.15x crisp natural pace (Rabbit)
+    const rate = speedMode === 'slow' ? 0.42 : 1.15;
     try {
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ko-KR';
-      utter.rate = rate;
-      window.speechSynthesis.speak(utter);
+      const voices = window.speechSynthesis.getVoices();
+      const koVoice = voices.find((v) => /ko[-_]?KR/i.test(v.lang));
+
+      setTimeout(() => {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        if (koVoice) utter.voice = koVoice;
+        utter.rate = rate;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }, 40);
     } catch (err) {
       console.warn('Speech synthesis unavailable:', err);
     }
@@ -558,7 +566,7 @@
     const sourceCards = deck && deck.cards.length > 0 ? deck.cards : distractorPool;
     const validCards = sourceCards.filter((c) => c.kr && (c.en || c.note));
 
-    if (validCards.length < 2) {
+    if (validCards.length === 0 || distractorPool.length < 2) {
       state.quiz.questions = [];
       renderQuizView();
       return;
@@ -731,8 +739,8 @@
           ${card.en && card.note ? `<p class="text-xs text-slate-500 truncate">${card.note}</p>` : ''}
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" data-action="speak-slow" class="px-2 h-8 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center gap-1 text-xs font-bold cursor-pointer" title="Slow pronunciation (Turtle)"><span>🔊</span><span>🐢</span></button>
-          <button type="button" data-action="speak-fast" class="px-2 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 flex items-center justify-center gap-1 text-xs font-bold cursor-pointer" title="Fast pronunciation (Rabbit)"><span>🔊</span><span>🐇</span></button>
+          <button type="button" data-action="speak-slow" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-50 flex items-center justify-center text-sm cursor-pointer" title="Slow pronunciation (Turtle)">🐢</button>
+          <button type="button" data-action="speak-fast" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 flex items-center justify-center text-sm cursor-pointer" title="Fast pronunciation (Rabbit)">🐇</button>
           <button type="button" data-action="master" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 text-xs font-bold cursor-pointer">${card.mastered ? 'Unmark' : 'Master'}</button>
           <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">Delete</button>
         </div>
