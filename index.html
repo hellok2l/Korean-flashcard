@@ -84,15 +84,27 @@
       <!-- GitHub / Cross-Device JSON Backup & Restore -->
       <div class="flex items-center gap-2">
         <button
+          id="btn-sync-github"
+          type="button"
+          title="Reload latest decks.json from your GitHub repository"
+          class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.65-3.65L20 7M20 15a9 9 0 01-14.65 3.65L4 17" />
+          </svg>
+          <span>Sync GitHub</span>
+        </button>
+
+        <button
           id="btn-export-json"
           type="button"
-          title="Download all decks and progress as a JSON file for GitHub or another device"
+          title="Download all decks as decks.json to upload to your GitHub repository"
           class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
         >
           <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
           </svg>
-          <span>Export JSON</span>
+          <span>Export decks.json</span>
         </button>
 
         <label
@@ -111,8 +123,47 @@
 
     <!-- Tab Bar Strip -->
     <div class="bg-slate-50/80 border-t border-slate-100">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" id="tab-bar">
-        <!-- Tabs rendered dynamically via JS -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2" id="tab-bar-wrapper">
+        <div class="flex items-center gap-2 flex-1 min-w-0" id="tab-bar">
+          <!-- Visible tabs rendered dynamically via JS -->
+        </div>
+
+        <!-- Overflow Dropdown for tabs that exceed available horizontal space -->
+        <div class="relative shrink-0 hidden" id="tab-overflow-container">
+          <button
+            id="btn-tab-overflow"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 shadow-2xs transition cursor-pointer"
+          >
+            <span id="tab-overflow-label">More</span>
+            <span id="tab-overflow-count" class="px-1.5 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-600">+0</span>
+            <svg class="w-4 h-4 text-slate-500 transition-transform duration-150" id="tab-overflow-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Popover -->
+          <div
+            id="tab-overflow-menu"
+            class="hidden absolute right-0 mt-2 w-64 max-h-80 overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50"
+          >
+            <!-- Overflow tab items rendered dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Always-visible "+ Add Tab" Button -->
+        <button
+          id="btn-add-tab-header"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Tab</span>
+        </button>
       </div>
     </div>
   </header>
@@ -553,7 +604,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
-    Saved automatically in your browser (<code class="text-slate-700">localStorage</code>). Use <strong>Export JSON</strong> to commit your decks to GitHub or transfer to mobile/tablet.
+    Auto-loads <code class="text-slate-700">decks.json</code> from your GitHub repo if present, and saves mastery progress in <code class="text-slate-700">localStorage</code>. Click <strong>Export decks.json</strong> to save manual edits back to GitHub.
   </footer>
 
   <!-- MODAL 1: Add Topic / Batch Paste Importer -->
@@ -808,7 +859,15 @@
 
       // DOM References
       const els = {
+        tabBarWrapper: document.getElementById('tab-bar-wrapper'),
         tabBar: document.getElementById('tab-bar'),
+        tabOverflowContainer: document.getElementById('tab-overflow-container'),
+        btnTabOverflow: document.getElementById('btn-tab-overflow'),
+        tabOverflowLabel: document.getElementById('tab-overflow-label'),
+        tabOverflowCount: document.getElementById('tab-overflow-count'),
+        tabOverflowChevron: document.getElementById('tab-overflow-chevron'),
+        tabOverflowMenu: document.getElementById('tab-overflow-menu'),
+        btnAddTabHeader: document.getElementById('btn-add-tab-header'),
         deckTitle: document.getElementById('deck-title'),
         deckCountBadge: document.getElementById('deck-count-badge'),
         btnModeFlashcards: document.getElementById('btn-mode-flashcards'),
@@ -860,6 +919,7 @@
         wordListContainer: document.getElementById('word-list-container'),
         listEmptyState: document.getElementById('list-empty-state'),
         // Export / Import
+        btnSyncGithub: document.getElementById('btn-sync-github'),
         btnExportJson: document.getElementById('btn-export-json'),
         inputImportJson: document.getElementById('input-import-json'),
         // Batch Modal
@@ -1010,15 +1070,105 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'korean-flashcards-backup.json';
+          a.download = 'decks.json';
           document.body.appendChild(a);
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          showToast('Exported JSON backup!', 'success');
+          showToast('Downloaded decks.json! Upload this file to your GitHub repo.', 'success');
         } catch (err) {
           console.error('Export failed:', err);
           showToast('Could not export JSON file.', 'error');
+        }
+      }
+
+      /**
+       * Merge decks from GitHub's decks.json with local progress & any unsaved local cards/tabs
+       */
+      function mergeGitHubDecks(repoDecks) {
+        if (!Array.isArray(repoDecks) || repoDecks.length === 0) return;
+
+        // Build lookup of existing mastery status & local-only cards
+        const localMasteredById = new Map();
+        const localMasteredByKey = new Map();
+        const localDecksById = new Map();
+
+        state.decks.forEach((d) => {
+          localDecksById.set(d.id, d);
+          d.cards.forEach((c) => {
+            if (c.mastered) {
+              localMasteredById.set(c.id, true);
+              localMasteredByKey.set(`${d.name}::${c.korean}`, true);
+            }
+          });
+        });
+
+        const mergedDecks = repoDecks.map((rDeck) => {
+          const localMatch = localDecksById.get(rDeck.id);
+          const repoCardIds = new Set(rDeck.cards.map((c) => c.id));
+          const repoCardKoreans = new Set(rDeck.cards.map((c) => c.korean));
+
+          const mergedCards = rDeck.cards.map((c) => ({
+            ...c,
+            mastered: Boolean(
+              c.mastered ||
+                localMasteredById.get(c.id) ||
+                localMasteredByKey.get(`${rDeck.name}::${c.korean}`)
+            ),
+          }));
+
+          // Keep any extra cards added locally on this device that aren't in decks.json yet
+          if (localMatch) {
+            localMatch.cards.forEach((lc) => {
+              if (!repoCardIds.has(lc.id) && !repoCardKoreans.has(lc.korean)) {
+                mergedCards.push(lc);
+              }
+            });
+          }
+
+          return {
+            ...rDeck,
+            cards: mergedCards,
+          };
+        });
+
+        // Preserve any brand-new local tabs that haven't been pushed to GitHub yet
+        const repoDeckIds = new Set(repoDecks.map((d) => d.id));
+        state.decks.forEach((localDeck) => {
+          if (!repoDeckIds.has(localDeck.id) && localDeck.id !== DEFAULT_DECK.id) {
+            mergedDecks.push(localDeck);
+          }
+        });
+
+        state.decks = mergedDecks;
+        if (!state.decks.some((d) => d.id === state.activeDeckId)) {
+          state.activeDeckId = state.decks[0].id;
+        }
+      }
+
+      async function syncFromGitHubDecksJson(manualTrigger = false) {
+        if (window.location.protocol === 'file:') return;
+        try {
+          const res = await fetch(`./decks.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const repoDecks = Array.isArray(data) ? data : data && data.decks;
+          if (!Array.isArray(repoDecks) || repoDecks.length === 0) return;
+
+          mergeGitHubDecks(repoDecks);
+          saveState();
+          renderAll();
+
+          if (els.btnSyncGithub) {
+            els.btnSyncGithub.classList.remove('hidden');
+          }
+          if (manualTrigger) {
+            showToast(`Synced ${repoDecks.length} tab(s) from GitHub decks.json!`, 'success');
+          }
+        } catch (err) {
+          if (manualTrigger) {
+            showToast('Could not load decks.json from GitHub.', 'error');
+          }
         }
       }
 
@@ -1126,58 +1276,163 @@
       }
 
       // --- Render UI ---
-      function renderTabs() {
-        els.tabBar.innerHTML = '';
+      function selectDeckFromTab(deckId) {
+        if (state.activeDeckId !== deckId) {
+          state.activeDeckId = deckId;
+          state.currentIndex = 0;
+          state.isFlipped = false;
+          state.listSearchQuery = '';
+          els.inputListSearch.value = '';
+          els.btnClearSearch.classList.add('hidden');
+          saveState();
+          renderAll();
+        }
+      }
 
-        state.decks.forEach((deck) => {
-          const isActive = deck.id === state.activeDeckId;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = isActive
-            ? 'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
-            : 'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 transition cursor-pointer';
+      function createTabPillElement(deck) {
+        const isActive = deck.id === state.activeDeckId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
+          : 'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 transition cursor-pointer';
 
-          const labelSpan = document.createElement('span');
-          labelSpan.textContent = deck.name;
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = deck.name;
 
-          const countSpan = document.createElement('span');
-          countSpan.className = isActive
-            ? 'px-1.5 py-0.5 text-[11px] rounded-md bg-indigo-500 text-indigo-50'
-            : 'px-1.5 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-500';
-          countSpan.textContent = deck.cards.length;
+        const countSpan = document.createElement('span');
+        countSpan.className = isActive
+          ? 'px-1.5 py-0.5 text-[11px] rounded-md bg-indigo-500 text-indigo-50'
+          : 'px-1.5 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-500';
+        countSpan.textContent = deck.cards.length;
 
-          btn.appendChild(labelSpan);
-          btn.appendChild(countSpan);
+        btn.appendChild(labelSpan);
+        btn.appendChild(countSpan);
 
-          btn.addEventListener('click', () => {
-            if (state.activeDeckId !== deck.id) {
-              state.activeDeckId = deck.id;
-              state.currentIndex = 0;
-              state.isFlipped = false;
-              state.listSearchQuery = '';
-              els.inputListSearch.value = '';
-              els.btnClearSearch.classList.add('hidden');
-              saveState();
-              renderAll();
-            }
-          });
-
-          els.tabBar.appendChild(btn);
+        btn.addEventListener('click', () => {
+          closeTabOverflowMenu();
+          selectDeckFromTab(deck.id);
         });
 
-        // "+ Add Tab" Button right next to tabs
-        const addTabBtn = document.createElement('button');
-        addTabBtn.type = 'button';
-        addTabBtn.className =
-          'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer';
-        addTabBtn.innerHTML = `
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Add Tab</span>
-        `;
-        addTabBtn.addEventListener('click', () => openBatchModal('new-tab'));
-        els.tabBar.appendChild(addTabBtn);
+        return btn;
+      }
+
+      function closeTabOverflowMenu() {
+        els.tabOverflowMenu.classList.add('hidden');
+        els.btnTabOverflow.setAttribute('aria-expanded', 'false');
+        els.tabOverflowChevron.classList.remove('rotate-180');
+      }
+
+      function toggleTabOverflowMenu() {
+        const isHidden = els.tabOverflowMenu.classList.contains('hidden');
+        if (isHidden) {
+          els.tabOverflowMenu.classList.remove('hidden');
+          els.btnTabOverflow.setAttribute('aria-expanded', 'true');
+          els.tabOverflowChevron.classList.add('rotate-180');
+        } else {
+          closeTabOverflowMenu();
+        }
+      }
+
+      function renderTabs() {
+        els.tabBar.innerHTML = '';
+        els.tabOverflowMenu.innerHTML = '';
+        els.tabOverflowContainer.classList.add('hidden');
+
+        // 1. Temporarily render all tab pills to measure exact pixel widths
+        const pillElements = state.decks.map((deck) => {
+          const el = createTabPillElement(deck);
+          els.tabBar.appendChild(el);
+          return { deck, el };
+        });
+
+        // Available width inside #tab-bar-wrapper minus "+ Add Tab" button and gaps
+        const wrapperWidth = els.tabBarWrapper.clientWidth;
+        const addBtnWidth = els.btnAddTabHeader ? els.btnAddTabHeader.offsetWidth : 100;
+        const gapPx = 8; // gap-2 = 0.5rem = 8px
+        const reserveOverflowBtnWidth = 118; // space needed if "More +N ▾" appears
+
+        const totalAllPillsWidth = pillElements.reduce(
+          (sum, item, idx) => sum + item.el.offsetWidth + (idx > 0 ? gapPx : 0),
+          0
+        );
+        const maxDirectSpaceWithoutOverflow = wrapperWidth - addBtnWidth - gapPx * 2;
+
+        // If all tabs fit comfortably without needing a dropdown, keep them all visible
+        if (totalAllPillsWidth <= maxDirectSpaceWithoutOverflow) {
+          return;
+        }
+
+        // 2. Otherwise calculate which tabs fit alongside the "More +N ▾" dropdown button
+        const maxSpaceWithOverflow = Math.max(0, maxDirectSpaceWithoutOverflow - reserveOverflowBtnWidth - gapPx);
+        let usedWidth = 0;
+        const visibleDecks = [];
+        const overflowDecks = [];
+
+        pillElements.forEach((item, idx) => {
+          const itemWidth = item.el.offsetWidth + (visibleDecks.length > 0 ? gapPx : 0);
+          // Always ensure at least the first tab is visible if space permits
+          if (idx === 0 || usedWidth + itemWidth <= maxSpaceWithOverflow) {
+            visibleDecks.push(item.deck);
+            usedWidth += itemWidth;
+          } else {
+            overflowDecks.push(item.deck);
+          }
+        });
+
+        // Remove overflowing pills from the primary horizontal strip
+        els.tabBar.innerHTML = '';
+        visibleDecks.forEach((deck) => {
+          els.tabBar.appendChild(createTabPillElement(deck));
+        });
+
+        // Populate the Overflow Dropdown
+        if (overflowDecks.length > 0) {
+          els.tabOverflowContainer.classList.remove('hidden');
+          els.tabOverflowCount.textContent = `+${overflowDecks.length}`;
+
+          const activeInOverflow = overflowDecks.find((d) => d.id === state.activeDeckId);
+          if (activeInOverflow) {
+            els.tabOverflowLabel.textContent = activeInOverflow.name;
+            els.btnTabOverflow.className =
+              'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer max-w-[175px]';
+            els.tabOverflowLabel.className = 'truncate';
+            els.tabOverflowCount.className =
+              'shrink-0 px-1.5 py-0.5 text-[11px] rounded-md bg-indigo-500 text-indigo-50';
+            els.tabOverflowChevron.className = 'w-4 h-4 text-indigo-100 shrink-0 transition-transform duration-150';
+          } else {
+            els.tabOverflowLabel.textContent = 'More';
+            els.tabOverflowLabel.className = '';
+            els.btnTabOverflow.className =
+              'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 shadow-2xs transition cursor-pointer';
+            els.tabOverflowCount.className =
+              'px-1.5 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-600';
+            els.tabOverflowChevron.className = 'w-4 h-4 text-slate-500 transition-transform duration-150';
+          }
+
+          overflowDecks.forEach((deck) => {
+            const isActive = deck.id === state.activeDeckId;
+            const itemBtn = document.createElement('button');
+            itemBtn.type = 'button';
+            itemBtn.className = isActive
+              ? 'w-full px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 flex items-center justify-between gap-2 transition cursor-pointer'
+              : 'w-full px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 transition cursor-pointer';
+
+            itemBtn.innerHTML = `
+              <span class="truncate">${escapeHtml(deck.name)}</span>
+              <span class="shrink-0 px-2 py-0.5 text-[11px] rounded-md ${
+                isActive ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'
+              }">${deck.cards.length}</span>
+            `;
+
+            itemBtn.addEventListener('click', () => {
+              closeTabOverflowMenu();
+              selectDeckFromTab(deck.id);
+            });
+
+            els.tabOverflowMenu.appendChild(itemBtn);
+          });
+        }
       }
 
       function renderDeckHeaderAndView() {
@@ -1875,6 +2130,31 @@
 
       // --- Event Bindings ---
       function bindEvents() {
+        // Tab Overflow Dropdown & Add Tab Header Button
+        els.btnAddTabHeader.addEventListener('click', () => {
+          closeTabOverflowMenu();
+          openBatchModal('new-tab');
+        });
+
+        els.btnTabOverflow.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleTabOverflowMenu();
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!els.tabOverflowContainer.contains(e.target)) {
+            closeTabOverflowMenu();
+          }
+        });
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            renderTabs();
+          }, 80);
+        });
+
         // View Mode Switcher (Flashcards vs List Words)
         els.btnModeFlashcards.addEventListener('click', () => {
           if (state.viewMode !== 'flashcards') {
@@ -2013,6 +2293,9 @@
         });
 
         // Export / Import JSON
+        if (els.btnSyncGithub) {
+          els.btnSyncGithub.addEventListener('click', () => syncFromGitHubDecksJson(true));
+        }
         els.btnExportJson.addEventListener('click', exportJson);
         els.inputImportJson.addEventListener('change', importJson);
 
@@ -2057,6 +2340,7 @@
       loadState();
       bindEvents();
       renderAll();
+      syncFromGitHubDecksJson(false);
     })();
   </script>
 </body>
