@@ -1,9 +1,26 @@
 (function () {
   'use strict';
-
-  const STORAGE_KEY = 'korean_flashcards_grammar_studio_v3';
+  const STORAGE_KEY = 'korean_flashcards_grammar_studio_v4';
   const THEME_KEY = 'korean_flashcards_theme_v1';
+  const LOCAL_DECKS_URL = './decks.json';
   const GITHUB_DECKS_URL = 'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json';
+
+  const DEFAULT_WORDS_DECK = {
+    id: 'words-starter-weather',
+    category: 'main-words',
+    title: '🌤️ Weather (날씨)',
+    emoji: '',
+    cards: [
+      { id: 'w-1', kr: '봄', en: 'Spring', note: 'bom', mastered: false },
+      { id: 'w-2', kr: '여름', en: 'Summer', note: 'yeoreum', mastered: false },
+      { id: 'w-3', kr: '가을', en: 'Autumn / Fall', note: 'ga-eul', mastered: false },
+      { id: 'w-4', kr: '겨울', en: 'Winter', note: 'gyeoul', mastered: false },
+      { id: 'w-5', kr: '날씨', en: 'Weather', note: 'nalssi', mastered: false },
+      { id: 'w-6', kr: '더워요', en: 'It is hot', note: 'deowoyo', mastered: false },
+      { id: 'w-7', kr: '추워요', en: 'It is cold', note: 'chuwoyo', mastered: false },
+      { id: 'w-8', kr: '따뜻해요', en: 'It is warm', note: 'ttatteuthaeyo', mastered: false }
+    ]
+  };
 
   const DEFAULT_GRAMMAR_DECK = {
     id: 'grammar-essential-particles',
@@ -11,13 +28,13 @@
     title: 'Essential Particles & Tenses',
     emoji: '📐',
     cards: [
-      { id: 'g-1', kr: '은 / 는', en: 'Topic marker ("As for...")', note: '저는 학생이에요. (As for me, I am a student.)', mastered: false },
-      { id: 'g-2', kr: '이 / 가', en: 'Subject marker (identifies subject)', note: '날씨가 좋아요. (The weather is good.)', mastered: false },
-      { id: 'g-3', kr: '을 / 를', en: 'Object marker (receives action)', note: '커피를 마셔요. (I drink coffee.)', mastered: false },
+      { id: 'g-1', kr: '은/는', en: 'Topic marker ("as for / regarding")', note: '저는 학생이에요. (I am a student.)', mastered: false },
+      { id: 'g-2', kr: '이/가', en: 'Subject marker', note: '날씨가 좋아요. (The weather is good.)', mastered: false },
+      { id: 'g-3', kr: '을/를', en: 'Object marker', note: '커피를 마셔요. (I drink coffee.)', mastered: false },
       { id: 'g-4', kr: '에', en: 'Destination / Time ("to / at")', note: '학교에 가요. (I go to school.)', mastered: false },
       { id: 'g-5', kr: '에서', en: 'Action location ("at / in")', note: '도서관에서 공부해요. (I study at the library.)', mastered: false },
       { id: 'g-6', kr: '-아/어요', en: 'Polite present tense', note: '오늘 날씨가 따뜻해요. (Today the weather is warm.)', mastered: false },
-      { id: 'g-7', kr: '-았/었어요', en: 'Polite past tense', note: '어제 공원에 갔어요. (I went to the park yesterday.)', mastered: false },
+      { id: 'g-7', kr: '-았/었어요', en: 'Polite past tense', note: '어제 영화를 봤어요. (I watched a movie yesterday.)', mastered: false },
       { id: 'g-8', kr: '-(으)ㄹ 거예요', en: 'Polite future tense ("will / going to")', note: '내일 공원에 갈 거예요. (I will go to the park tomorrow.)', mastered: false }
     ]
   };
@@ -282,6 +299,11 @@
   }
 
   function ensureDefaultGrammarDeck() {
+    const hasWords = state.decks.some((d) => d.category === 'main-words' && d.cards.length > 0);
+    if (!hasWords) {
+      state.decks = state.decks.filter((d) => d.cards.length > 0);
+      state.decks.unshift(JSON.parse(JSON.stringify(DEFAULT_WORDS_DECK)));
+    }
     const hasGrammar = state.decks.some((d) => d.category === 'main-grammar');
     if (!hasGrammar) {
       state.decks.push(JSON.parse(JSON.stringify(DEFAULT_GRAMMAR_DECK)));
@@ -329,9 +351,18 @@
   async function syncFromGitHubDecksJson(silent) {
     try {
       if (!silent) showToast('Syncing decks.json from GitHub...');
-      const res = await fetch(`${GITHUB_DECKS_URL}?t=${Date.now()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      let data = null;
+      try {
+        const res = await fetch(`${GITHUB_DECKS_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) data = await res.json();
+      } catch (_) {}
+
+      if (!data) {
+        const localRes = await fetch(`${LOCAL_DECKS_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!localRes.ok) throw new Error(`HTTP ${localRes.status}`);
+        data = await localRes.json();
+      }
+
       const rawDecks = Array.isArray(data) ? data : Array.isArray(data.decks) ? data.decks : [];
       if (rawDecks.length === 0) throw new Error('No decks found in decks.json');
 
@@ -364,7 +395,7 @@
       }
       if (!silent) showToast(`Synced ${state.decks.length} topics from GitHub!`);
     } catch (err) {
-      if (!silent) showToast(`GitHub sync skipped: ${err.message}`);
+      if (!silent) showToast(`GitHub sync failed: ${err.message}`);
     }
   }
 
