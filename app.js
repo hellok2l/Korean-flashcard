@@ -3,12 +3,7 @@
 
   const STORAGE_KEY = 'korean_flashcards_grammar_studio_v3';
   const THEME_KEY = 'korean_flashcards_theme_v1';
-  const SPEECH_MODE_KEY = 'korean_flashcards_speech_mode_v1';
   const GITHUB_DECKS_URL = 'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json';
-  const SPEED_MODES = {
-    fast: { rate: 1.0, icon: '🐇', label: 'Fast' },
-    slow: { rate: 0.6, icon: '🐢', label: 'Slow' }
-  };
 
   const DEFAULT_GRAMMAR_DECK = {
     id: 'grammar-essential-particles',
@@ -42,9 +37,7 @@
     wordSourceDeckId: '__all_words__',
     currentTestPrompt: null,
     grammarTestCheckedCount: 0,
-    topicModalMode: 'create',
-    speedMode: 'fast',
-    nextClickTogglesToSlow: false
+    topicModalMode: 'create'
   };
 
   const els = {
@@ -57,9 +50,6 @@
     inputImportJson: document.getElementById('input-import-json'),
     btnToggleTheme: document.getElementById('btn-toggle-theme'),
     themeToggleIcon: document.getElementById('theme-toggle-icon'),
-    btnToggleSpeedHeader: document.getElementById('btn-toggle-speed-header'),
-    headerSpeedIcon: document.getElementById('header-speed-icon'),
-    speechRateLabel: document.getElementById('speech-rate-label'),
     toastBanner: document.getElementById('toast-banner'),
     toastMessage: document.getElementById('toast-message'),
 
@@ -85,11 +75,13 @@
     flashcardInner: document.getElementById('flashcard-inner'),
     cardFrontLang: document.getElementById('card-front-lang'),
     cardMasteredBadge: document.getElementById('card-mastered-badge'),
-    btnSpeakFront: document.getElementById('btn-speak-front'),
+    btnSpeakFrontSlow: document.getElementById('btn-speak-front-slow'),
+    btnSpeakFrontFast: document.getElementById('btn-speak-front-fast'),
     cardFrontText: document.getElementById('card-front-text'),
     cardFrontSub: document.getElementById('card-front-sub'),
     cardBackLang: document.getElementById('card-back-lang'),
-    btnSpeakBack: document.getElementById('btn-speak-back'),
+    btnSpeakBackSlow: document.getElementById('btn-speak-back-slow'),
+    btnSpeakBackFast: document.getElementById('btn-speak-back-fast'),
     cardBackText: document.getElementById('card-back-text'),
     cardBackNote: document.getElementById('card-back-note'),
     emptyStudyState: document.getElementById('empty-study-state'),
@@ -119,7 +111,8 @@
     inputKoreanAnswer: document.getElementById('input-korean-answer'),
     btnClearKoreanInput: document.getElementById('btn-clear-korean-input'),
     btnCheckKoreanAnswer: document.getElementById('btn-check-korean-answer'),
-    btnSpeakModelKorean: document.getElementById('btn-speak-model-korean'),
+    btnSpeakModelSlow: document.getElementById('btn-speak-model-slow'),
+    btnSpeakModelFast: document.getElementById('btn-speak-model-fast'),
     btnFinishGrammarPractice: document.getElementById('btn-finish-grammar-practice'),
     btnNextGrammarPrompt: document.getElementById('btn-next-grammar-prompt'),
     grammarFeedbackBox: document.getElementById('grammar-feedback-box'),
@@ -156,61 +149,25 @@
     applyTheme(saved);
   }
 
-  function updateSpeechRateUI() {
-    const info = SPEED_MODES[state.speedMode] || SPEED_MODES.fast;
-    if (els.headerSpeedIcon) {
-      els.headerSpeedIcon.textContent = info.icon;
-    }
-    if (els.speechRateLabel) {
-      els.speechRateLabel.textContent = info.label;
-    }
-    document.querySelectorAll('.speed-animal-badge').forEach((badge) => {
-      badge.textContent = info.icon;
-    });
-  }
-
-  function initSpeechRate() {
-    try {
-      const savedMode = localStorage.getItem(SPEECH_MODE_KEY);
-      if (savedMode === 'slow' || savedMode === 'fast') {
-        state.speedMode = savedMode;
-        state.nextClickTogglesToSlow = savedMode === 'fast';
-      }
-    } catch (e) {}
-    updateSpeechRateUI();
-  }
-
-  function setSpeedMode(mode, notify = false) {
-    state.speedMode = mode === 'slow' ? 'slow' : 'fast';
-    state.nextClickTogglesToSlow = state.speedMode === 'fast';
-    try {
-      localStorage.setItem(SPEECH_MODE_KEY, state.speedMode);
-    } catch (e) {}
-    updateSpeechRateUI();
-    if (notify) {
-      const info = SPEED_MODES[state.speedMode];
-      showToast(`${info.icon} Audio speed: ${info.label} (${info.rate}x)`);
-    }
-  }
-
   let toastTimer = null;
   function showToast(msg) {
     if (!els.toastBanner || !els.toastMessage) return;
     els.toastMessage.textContent = msg;
-  function speakKorean(text, toggleSpeedOnClick = false) {
+    els.toastBanner.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toastBanner.classList.add('hidden');
+    }, 2600);
+  }
+
+  function speakKorean(text, speedMode = 'fast') {
     if (!text || !('speechSynthesis' in window)) return;
-
-    if (toggleSpeedOnClick) {
-      const nextMode = state.nextClickTogglesToSlow ? 'slow' : 'fast';
-      setSpeedMode(nextMode, true);
-    }
-
-    const info = SPEED_MODES[state.speedMode] || SPEED_MODES.fast;
+    const rate = speedMode === 'slow' ? 0.55 : 1.0;
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ko-KR';
-      utter.rate = info.rate;
+      utter.rate = rate;
       window.speechSynthesis.speak(utter);
     } catch (err) {
       console.warn('Speech synthesis unavailable:', err);
@@ -220,8 +177,10 @@
   function normalizeCardObject(rawCard, idx) {
     const Engine = window.KoreanGrammarEngine;
     let kr = String(rawCard.kr || rawCard.korean || rawCard.front || '').trim();
-    let en = String(rawCard.en || rawCard.english || rawCard.back || '').trim();
-    const note = String(rawCard.note || rawCard.hint || '').trim();
+    let en = String(
+      rawCard.en || rawCard.english || rawCard.meaning || rawCard.definition || rawCard.translation || rawCard.back || ''
+    ).trim();
+    const note = String(rawCard.note || rawCard.romanization || rawCard.pronunciation || rawCard.hint || '').trim();
 
     if (Engine && !Engine.containsHangul(kr) && Engine.containsHangul(en) && Engine.containsLatin(kr)) {
       const temp = kr;
@@ -327,7 +286,6 @@
 
       const importedDecks = rawDecks.map((d, i) => normalizeDeckObject(d, i));
 
-      // Preserve local mastery flags where Korean terms match
       const masteryMap = new Map();
       state.decks.forEach((deck) => {
         deck.cards.forEach((c) => {
@@ -519,20 +477,23 @@
 
     els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
 
+    const englishDisplay = card.en || card.note || '—';
+    const subNoteDisplay = card.en && card.note ? card.note : '';
+
     if (state.direction === 'kr-en') {
       els.cardFrontLang.textContent = 'KOREAN';
       els.cardFrontText.textContent = card.kr;
       els.cardFrontSub.textContent = '';
       els.cardBackLang.textContent = 'ENGLISH MEANING';
-      els.cardBackText.textContent = card.en;
-      els.cardBackNote.textContent = card.note || '';
+      els.cardBackText.textContent = englishDisplay;
+      els.cardBackNote.textContent = subNoteDisplay;
     } else {
       els.cardFrontLang.textContent = 'ENGLISH';
-      els.cardFrontText.textContent = card.en;
+      els.cardFrontText.textContent = englishDisplay;
       els.cardFrontSub.textContent = '';
       els.cardBackLang.textContent = 'KOREAN';
       els.cardBackText.textContent = card.kr;
-      els.cardBackNote.textContent = card.note || '';
+      els.cardBackNote.textContent = subNoteDisplay;
     }
 
     els.cardMasteredBadge.classList.toggle('hidden', !card.mastered);
@@ -563,19 +524,21 @@
           <div class="flex items-center gap-2">
             <span class="font-kr font-extrabold text-sm sm:text-base text-slate-900">${card.kr}</span>
             <span class="text-slate-300">•</span>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700">${card.en}</span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-700">${card.en || card.note || ''}</span>
             ${card.mastered ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Mastered</span>' : ''}
           </div>
-          ${card.note ? `<p class="text-xs text-slate-500 truncate">${card.note}</p>` : ''}
+          ${card.en && card.note ? `<p class="text-xs text-slate-500 truncate">${card.note}</p>` : ''}
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" data-action="speak" class="px-2 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 flex items-center justify-center gap-1 text-xs font-bold cursor-pointer" title="Listen (toggles Turtle Slow / Rabbit Fast)"><span>🔊</span><span class="speed-animal-badge">${(SPEED_MODES[state.speedMode] || SPEED_MODES.fast).icon}</span></button>
+          <button type="button" data-action="speak-slow" class="px-2 h-8 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center gap-1 text-xs font-bold cursor-pointer" title="Slow pronunciation (Turtle)"><span>🔊</span><span>🐢</span></button>
+          <button type="button" data-action="speak-fast" class="px-2 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 flex items-center justify-center gap-1 text-xs font-bold cursor-pointer" title="Fast pronunciation (Rabbit)"><span>🔊</span><span>🐇</span></button>
           <button type="button" data-action="master" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 text-xs font-bold cursor-pointer">${card.mastered ? 'Unmark' : 'Master'}</button>
           <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">Delete</button>
         </div>
       `;
 
-      row.querySelector('[data-action="speak"]').addEventListener('click', () => speakKorean(card.kr, true));
+      row.querySelector('[data-action="speak-slow"]').addEventListener('click', () => speakKorean(card.kr, 'slow'));
+      row.querySelector('[data-action="speak-fast"]').addEventListener('click', () => speakKorean(card.kr, 'fast'));
       row.querySelector('[data-action="master"]').addEventListener('click', () => {
         card.mastered = !card.mastered;
         saveState();
@@ -769,7 +732,7 @@
 
     els.feedbackModelKorean.textContent = p.modelKorean;
     els.feedbackModelBreakdown.textContent = `Key parts: ${p.expectedTokens.join(' + ')}`;
-    speakKorean(p.modelKorean);
+    speakKorean(p.modelKorean, 'fast');
   }
 
   function renderGrammarTestView() {
@@ -898,13 +861,6 @@
       applyTheme(isDark ? 'light' : 'dark');
     });
 
-    if (els.btnToggleSpeedHeader) {
-      els.btnToggleSpeedHeader.addEventListener('click', () => {
-        const nextMode = state.speedMode === 'fast' ? 'slow' : 'fast';
-        setSpeedMode(nextMode, true);
-      });
-    }
-
     els.btnToggleMainCategory.addEventListener('click', () => {
       state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
       if (state.mainCategory === 'main-grammar') {
@@ -999,18 +955,32 @@
       els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
     });
 
-    els.btnSpeakFront.addEventListener('click', (e) => {
+    els.btnSpeakFrontSlow.addEventListener('click', (e) => {
       e.stopPropagation();
       const deck = getActiveDeck();
       const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
-      if (card) speakKorean(card.kr, true);
+      if (card) speakKorean(card.kr, 'slow');
     });
 
-    els.btnSpeakBack.addEventListener('click', (e) => {
+    els.btnSpeakFrontFast.addEventListener('click', (e) => {
       e.stopPropagation();
       const deck = getActiveDeck();
       const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
-      if (card) speakKorean(card.kr, true);
+      if (card) speakKorean(card.kr, 'fast');
+    });
+
+    els.btnSpeakBackSlow.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const deck = getActiveDeck();
+      const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
+      if (card) speakKorean(card.kr, 'slow');
+    });
+
+    els.btnSpeakBackFast.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const deck = getActiveDeck();
+      const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
+      if (card) speakKorean(card.kr, 'fast');
     });
 
     els.btnPrevCard.addEventListener('click', () => {
@@ -1072,9 +1042,15 @@
     els.btnFinishGrammarPractice.addEventListener('click', resetGrammarPracticeSession);
     els.btnCheckKoreanAnswer.addEventListener('click', checkCurrentKoreanAnswer);
 
-    els.btnSpeakModelKorean.addEventListener('click', () => {
+    els.btnSpeakModelSlow.addEventListener('click', () => {
       if (state.currentTestPrompt) {
-        speakKorean(state.currentTestPrompt.modelKorean, true);
+        speakKorean(state.currentTestPrompt.modelKorean, 'slow');
+      }
+    });
+
+    els.btnSpeakModelFast.addEventListener('click', () => {
+      if (state.currentTestPrompt) {
+        speakKorean(state.currentTestPrompt.modelKorean, 'fast');
       }
     });
 
@@ -1112,7 +1088,6 @@
 
   function initApp() {
     initTheme();
-    initSpeechRate();
     loadState();
     bindEvents();
     renderAll();
