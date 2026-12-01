@@ -1228,15 +1228,16 @@
 
       function getWordCardsPool() {
         const wordDecks = state.decks.filter((d) => (d.mainTabId || 'main-words') === 'main-words');
+        const sourceId = (els.selectWordSourceDeck && els.selectWordSourceDeck.value) || state.wordSourceDeckId;
         const targetDecks =
-          state.wordSourceDeckId && state.wordSourceDeckId !== '__all_words__'
-            ? wordDecks.filter((d) => d.id === state.wordSourceDeckId)
+          sourceId && sourceId !== '__all_words__'
+            ? wordDecks.filter((d) => d.id === sourceId)
             : wordDecks;
         const source = targetDecks.length > 0 ? targetDecks : wordDecks;
         const pool = [];
         source.forEach((d) => {
           (d.cards || []).forEach((c) => {
-            if (c.kr && c.en) pool.push({ ...c, deckTitle: d.title });
+            if (c.kr || c.en) pool.push({ ...c, deckTitle: d.title });
           });
         });
         return pool;
@@ -1557,6 +1558,13 @@
       }
 
       function buildSentencePromptFromWordsAndGrammar() {
+        if (els.selectGrammarPractice && els.selectGrammarPractice.value) {
+          state.selectedGrammarTarget = els.selectGrammarPractice.value;
+        }
+        if (els.selectWordSourceDeck && els.selectWordSourceDeck.value) {
+          state.wordSourceDeckId = els.selectWordSourceDeck.value;
+        }
+
         const allGrammarCards = getAllGrammarCards();
         const activeGrammarPool = getFilteredGrammarCardsForPractice();
         const chosenGrammarCard = pickRandomItem(activeGrammarPool.length > 0 ? activeGrammarPool : allGrammarCards);
@@ -1567,7 +1575,7 @@
         const allPoolRaw = [];
         allWordDecks.forEach((d) => {
           (d.cards || []).forEach((c) => {
-            if (c.kr && c.en) allPoolRaw.push({ ...c, deckTitle: d.title });
+            if (c.kr || c.en) allPoolRaw.push({ ...c, deckTitle: d.title });
           });
         });
 
@@ -1693,7 +1701,7 @@
           const pastTime = pickRandomItem(pastTimes) || { type: 'time', kr: '어제', en: 'yesterday', deckTitle: 'Time' };
           const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
           const subj =
-            primaryWord.type === 'place' || (primaryWord.type === 'noun' && primaryWord.domain !== 'color')
+            primaryWord.type === 'place' || (primaryWord.type === 'noun' && primaryWord.domain !== 'color' && primaryWord.domain !== 'taste')
               ? primaryWord
               : getContextSubjectForItem(activeAdj, places, nouns);
           const pastAdjKr = modelPastKorean(activeAdj.politeKr);
@@ -1723,27 +1731,41 @@
           };
           breakdown = `Grammar: -(으)ㄹ 거예요 (future plan) • Time: ${futureTime.kr} + Place: ${place.kr}`;
         } else if (patternText.includes('이') || patternText.includes('가') || patternText.includes('subject')) {
-          // Special natural pattern when a Color noun (e.g., 빨간색, 주황색) is selected
-          if (primaryWord.domain === 'color' && primaryWord.type === 'noun') {
-            const colorObj = pickRandomItem([
-              { kr: '가방', en: 'bag' },
-              { kr: '꽃', en: 'flower' },
-              { kr: '모자', en: 'hat' },
-              { kr: '옷', en: 'shirt' }
-            ]);
-            const batchim = hasFinalConsonant(colorObj.kr);
-            const expectedSubj = applySubjectParticle(colorObj.kr);
-            const oppositeSubj = `${colorObj.kr}${batchim ? '가' : '이'}`;
-            englishPrompt = `The ${colorObj.en} is ${primaryWord.en}.`;
-            modelKorean = `${expectedSubj} ${primaryWord.kr}이에요.`;
-            usedWords = [colorObj, primaryWord];
+          // Special natural pattern when a Color or Taste noun (e.g., 빨간색, 단맛) is selected
+          if ((primaryWord.domain === 'color' || primaryWord.domain === 'taste') && primaryWord.type === 'noun') {
+            const targetObj =
+              primaryWord.domain === 'color'
+                ? pickRandomItem([
+                    { kr: '가방', en: 'bag' },
+                    { kr: '꽃', en: 'flower' },
+                    { kr: '모자', en: 'hat' },
+                    { kr: '옷', en: 'shirt' }
+                  ])
+                : pickRandomItem([
+                    { kr: '커피', en: 'coffee' },
+                    { kr: '음식', en: 'food' },
+                    { kr: '김치', en: 'kimchi' },
+                    { kr: '케이크', en: 'cake' }
+                  ]);
+            const batchim = hasFinalConsonant(targetObj.kr);
+            const expectedSubj = applySubjectParticle(targetObj.kr);
+            const oppositeSubj = `${targetObj.kr}${batchim ? '가' : '이'}`;
+            englishPrompt =
+              primaryWord.domain === 'color'
+                ? `The ${targetObj.en} is ${primaryWord.en}.`
+                : `The ${targetObj.en} has a ${primaryWord.en}.`;
+            modelKorean =
+              primaryWord.domain === 'color'
+                ? `${expectedSubj} ${primaryWord.kr}이에요.`
+                : `${expectedSubj} ${primaryWord.kr}이 나요.`;
+            usedWords = [targetObj, primaryWord];
             grammarCheckRule = {
               label: 'Subject Particle (~이/가)',
               expectedToken: expectedSubj,
               wrongVariants: [oppositeSubj],
-              whyWrong: `"${colorObj.kr}" ${batchim ? 'ends with a final consonant (받침), so it takes "이"' : 'ends with a vowel (no 받침), so it takes "가"'} → "${expectedSubj}".`
+              whyWrong: `"${targetObj.kr}" ${batchim ? 'ends with a final consonant (받침), so it takes "이"' : 'ends with a vowel (no 받침), so it takes "가"'} → "${expectedSubj}".`
             };
-            breakdown = `Grammar: ~이/가 (subject marker) • Object: ${colorObj.kr} (${colorObj.en}) + Color: ${primaryWord.kr} (${primaryWord.en})`;
+            breakdown = `Grammar: ~이/가 (subject marker) • Subject: ${targetObj.kr} (${targetObj.en}) + Word: ${primaryWord.kr} (${primaryWord.en})`;
           } else {
             const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
             const subj =
@@ -1766,26 +1788,40 @@
           }
         } else {
           // Topic Particle (~은/는)
-          if (primaryWord.domain === 'color' && primaryWord.type === 'noun') {
-            const colorObj = pickRandomItem([
-              { kr: '가방', en: 'bag' },
-              { kr: '꽃', en: 'flower' },
-              { kr: '모자', en: 'hat' },
-              { kr: '옷', en: 'shirt' }
-            ]);
-            const batchim = hasFinalConsonant(colorObj.kr);
-            const expectedTopic = applyTopicParticle(colorObj.kr);
-            const oppositeTopic = `${colorObj.kr}${batchim ? '는' : '은'}`;
-            englishPrompt = `As for the ${colorObj.en}, it is ${primaryWord.en}.`;
-            modelKorean = `${expectedTopic} ${primaryWord.kr}이에요.`;
-            usedWords = [colorObj, primaryWord];
+          if ((primaryWord.domain === 'color' || primaryWord.domain === 'taste') && primaryWord.type === 'noun') {
+            const targetObj =
+              primaryWord.domain === 'color'
+                ? pickRandomItem([
+                    { kr: '가방', en: 'bag' },
+                    { kr: '꽃', en: 'flower' },
+                    { kr: '모자', en: 'hat' },
+                    { kr: '옷', en: 'shirt' }
+                  ])
+                : pickRandomItem([
+                    { kr: '커피', en: 'coffee' },
+                    { kr: '음식', en: 'food' },
+                    { kr: '김치', en: 'kimchi' },
+                    { kr: '케이크', en: 'cake' }
+                  ]);
+            const batchim = hasFinalConsonant(targetObj.kr);
+            const expectedTopic = applyTopicParticle(targetObj.kr);
+            const oppositeTopic = `${targetObj.kr}${batchim ? '는' : '은'}`;
+            englishPrompt =
+              primaryWord.domain === 'color'
+                ? `As for the ${targetObj.en}, it is ${primaryWord.en}.`
+                : `As for the ${targetObj.en}, it has a ${primaryWord.en}.`;
+            modelKorean =
+              primaryWord.domain === 'color'
+                ? `${expectedTopic} ${primaryWord.kr}이에요.`
+                : `${expectedTopic} ${primaryWord.kr}이 나요.`;
+            usedWords = [targetObj, primaryWord];
             grammarCheckRule = {
               label: 'Topic Particle (~은/는)',
               expectedToken: expectedTopic,
               wrongVariants: [oppositeTopic],
-              whyWrong: `"${colorObj.kr}" ${batchim ? 'ends with a final consonant (받침), so attach "은"' : 'ends with a vowel (no 받침), so attach "는"'} → "${expectedTopic}".`
+              whyWrong: `"${targetObj.kr}" ${batchim ? 'ends with a final consonant (받침), so attach "은"' : 'ends with a vowel (no 받침), so attach "는"'} → "${expectedTopic}".`
             };
-            breakdown = `Grammar: ~은/는 (topic marker) • Object: ${colorObj.kr} (${colorObj.en}) + Color: ${primaryWord.kr} (${primaryWord.en})`;
+            breakdown = `Grammar: ~은/는 (topic marker) • Topic: ${targetObj.kr} (${targetObj.en}) + Word: ${primaryWord.kr} (${primaryWord.en})`;
           } else {
             const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
             const subjectItem =
