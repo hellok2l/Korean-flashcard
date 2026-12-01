@@ -888,33 +888,33 @@
           if (!Array.isArray(remoteDecks) || remoteDecks.length === 0) return false;
 
           normalizeDecksCategory(remoteDecks);
+          const mergedDecks = remoteDecks.map((rDeck, dIdx) => {
+            const resolvedTitle = String(
+              rDeck.title || rDeck.name || rDeck.topic || rDeck.deckName || rDeck.label || `Topic ${dIdx + 1}`
+            ).trim();
+            const resolvedEmoji = String(rDeck.emoji || rDeck.icon || '📚').trim();
+            const resolvedId = rDeck.id || `deck-${dIdx}-${resolvedTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-          // Build lookup of existing local progress and custom local decks
-          const localMasteredMap = new Map();
-          const remoteDeckIds = new Set(remoteDecks.map((d) => d.id));
-          state.decks.forEach((d) => {
-            (d.cards || []).forEach((c) => {
-              localMasteredMap.set(`${d.id}::${c.kr}`, Boolean(c.mastered));
-            });
+            return {
+              id: resolvedId,
+              mainTabId: rDeck.mainTabId === 'main-grammar' ? 'main-grammar' : 'main-words',
+              title: resolvedTitle,
+              emoji: resolvedEmoji,
+              cards: (rDeck.cards || rDeck.items || rDeck.words || []).map((c, idx) => {
+                const kr = String(c.kr || c.korean || c.word || c.front || '').trim();
+                const en = String(c.en || c.english || c.meaning || c.back || '').trim();
+                const note = String(c.note || c.pronunciation || c.hint || c.example || '').trim();
+                const key = `${resolvedId}::${kr}`;
+                return {
+                  id: c.id || `c-${dIdx}-${idx}`,
+                  kr,
+                  en,
+                  note,
+                  mastered: localMasteredMap.has(key) ? localMasteredMap.get(key) : Boolean(c.mastered)
+                };
+              })
+            };
           });
-
-          const mergedDecks = remoteDecks.map((rDeck) => ({
-            id: rDeck.id || `deck-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            mainTabId: rDeck.mainTabId === 'main-grammar' ? 'main-grammar' : 'main-words',
-            title: String(rDeck.title || 'Untitled').trim(),
-            emoji: String(rDeck.emoji || '📚').trim(),
-            cards: (rDeck.cards || []).map((c, idx) => {
-              const kr = String(c.kr || '').trim();
-              const key = `${rDeck.id}::${kr}`;
-              return {
-                id: c.id || `c-${Date.now()}-${idx}`,
-                kr,
-                en: String(c.en || '').trim(),
-                note: String(c.note || '').trim(),
-                mastered: localMasteredMap.has(key) ? localMasteredMap.get(key) : Boolean(c.mastered)
-              };
-            })
-          }));
 
           // Keep any local-only decks the user created on this browser that aren't in decks.json yet
           state.decks.forEach((localDeck) => {
@@ -1827,15 +1827,34 @@
           reader.onload = (ev) => {
             try {
               const data = JSON.parse(ev.target.result);
-              if (data && Array.isArray(data.decks) && data.decks.length > 0) {
-                state.decks = data.decks;
+              const rawDecks = Array.isArray(data) ? data : data && data.decks;
+              if (Array.isArray(rawDecks) && rawDecks.length > 0) {
+                state.decks = rawDecks.map((rDeck, dIdx) => {
+                  const resolvedTitle = String(
+                    rDeck.title || rDeck.name || rDeck.topic || rDeck.deckName || rDeck.label || `Topic ${dIdx + 1}`
+                  ).trim();
+                  const resolvedEmoji = String(rDeck.emoji || rDeck.icon || '📚').trim();
+                  return {
+                    id: rDeck.id || `deck-${Date.now()}-${dIdx}`,
+                    mainTabId: rDeck.mainTabId === 'main-grammar' ? 'main-grammar' : 'main-words',
+                    title: resolvedTitle,
+                    emoji: resolvedEmoji,
+                    cards: (rDeck.cards || rDeck.items || rDeck.words || []).map((c, idx) => ({
+                      id: c.id || `c-${Date.now()}-${dIdx}-${idx}`,
+                      kr: String(c.kr || c.korean || c.word || c.front || '').trim(),
+                      en: String(c.en || c.english || c.meaning || c.back || '').trim(),
+                      note: String(c.note || c.pronunciation || c.hint || c.example || '').trim(),
+                      mastered: Boolean(c.mastered)
+                    }))
+                  };
+                });
                 normalizeDecksCategory(state.decks);
                 ensureDefaultGrammarDeck();
                 ensureActiveDeckExists();
                 resetStudyOrder(false);
                 saveState();
                 renderAll();
-                showToast(`Restored ${data.decks.length} topics from backup!`, 'success');
+                showToast(`Restored ${state.decks.length} topics from backup!`, 'success');
               } else {
                 showToast('Invalid JSON backup file.', 'error');
               }
