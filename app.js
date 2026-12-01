@@ -192,9 +192,8 @@
     }, 2600);
   }
 
-  function speakKorean(text, speedMode = 'fast') {
+  function speakKorean(text, speedMode) {
     if (!text || !('speechSynthesis' in window)) return;
-    // Distinct contrast: 0.42x very slow (Turtle) vs 1.15x crisp natural pace (Rabbit)
     const rate = speedMode === 'slow' ? 0.42 : 1.15;
     try {
       window.speechSynthesis.cancel();
@@ -239,7 +238,10 @@
 
   function titleStartsWithEmoji(str) {
     if (!str) return false;
-    return /^[\p{Extended_Pictographic}\u2600-\u27BF]/u.test(str.trim());
+    const trimmed = str.trim();
+    if (!trimmed) return false;
+    const code = trimmed.codePointAt(0) || 0;
+    return code > 0x2300;
   }
 
   function normalizeDeckObject(rawDeck, idx) {
@@ -251,7 +253,6 @@
       ? rawDeck.cards.map((c, cIdx) => normalizeCardObject(c, cIdx)).filter((c) => c.kr || c.en)
       : [];
 
-    // Avoid duplicate book icon if title already begins with an emoji (e.g. "🌤️ Weather", "😜 Taste")
     const hasLeadingEmoji = titleStartsWithEmoji(title);
     const rawEmoji = String(rawDeck.emoji || '').trim();
     const resolvedEmoji = hasLeadingEmoji ? '' : (rawEmoji && rawEmoji !== '📚' ? rawEmoji : (isGrammar ? '📐' : ''));
@@ -325,7 +326,7 @@
     return state.mainCategory === 'main-grammar' && state.grammarSubView === 'test';
   }
 
-  async function syncFromGitHubDecksJson(silent = false) {
+  async function syncFromGitHubDecksJson(silent) {
     try {
       if (!silent) showToast('Syncing decks.json from GitHub...');
       const res = await fetch(`${GITHUB_DECKS_URL}?t=${Date.now()}`);
@@ -374,7 +375,7 @@
     return deck.cards;
   }
 
-  function rebuildStudyOrder(shuffle = false) {
+  function rebuildStudyOrder(shuffle) {
     const deck = getActiveDeck();
     const filtered = getFilteredStudyCards(deck);
     const ids = filtered.map((c) => c.id);
@@ -562,9 +563,6 @@
       : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer';
   }
 
-  // =========================================================
-  // MULTIPLE-CHOICE QUIZ LOGIC
-  // =========================================================
   function shuffleArray(arr) {
     const copy = [...arr];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -602,7 +600,6 @@
             : 'en-kr'
           : dirSetting;
 
-      // Only pick distractor choices from the currently active tab (deck)
       const others = shuffleArray(
         validCards.filter((c) => c.id !== targetCard.id && c.kr !== targetCard.kr)
       );
@@ -1166,7 +1163,6 @@
       renderAll();
     });
 
-    // Quiz Events
     els.selectQuizDirection.addEventListener('change', () => {
       startDeckQuiz();
     });
