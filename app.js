@@ -119,6 +119,11 @@
 
     viewManage: document.getElementById('view-manage'),
     formAddCard: document.getElementById('form-add-card'),
+    btnToggleBulkAdd: document.getElementById('btn-toggle-bulk-add'),
+    bulkAddPanel: document.getElementById('bulk-add-panel'),
+    btnCloseBulkAdd: document.getElementById('btn-close-bulk-add'),
+    textareaBulkList: document.getElementById('textarea-bulk-list'),
+    btnSubmitBulkList: document.getElementById('btn-submit-bulk-list'),
     inputNewKr: document.getElementById('input-new-kr'),
     inputNewEn: document.getElementById('input-new-en'),
     inputNewNote: document.getElementById('input-new-note'),
@@ -222,14 +227,9 @@
       kr = en;
       en = temp;
     }
-
-    return {
-      id: rawCard.id || `card-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-      kr,
-      en,
-      note,
-      mastered: Boolean(rawCard.mastered)
-    };
+  function titleStartsWithEmoji(str) {
+    if (!str) return false;
+    return /^[\p{Extended_Pictographic}\u2600-\u27BF]/u.test(str.trim());
   }
 
   function normalizeDeckObject(rawDeck, idx) {
@@ -241,11 +241,16 @@
       ? rawDeck.cards.map((c, cIdx) => normalizeCardObject(c, cIdx)).filter((c) => c.kr || c.en)
       : [];
 
+    // Avoid duplicate book icon if title already begins with an emoji (e.g. "🌤️ Weather", "😜 Taste")
+    const hasLeadingEmoji = titleStartsWithEmoji(title);
+    const rawEmoji = String(rawDeck.emoji || '').trim();
+    const resolvedEmoji = hasLeadingEmoji ? '' : (rawEmoji && rawEmoji !== '📚' ? rawEmoji : (isGrammar ? '📐' : ''));
+
     return {
       id: rawDeck.id || `deck-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
       category: isGrammar ? 'main-grammar' : 'main-words',
       title,
-      emoji: rawDeck.emoji || (isGrammar ? '📐' : '📚'),
+      emoji: resolvedEmoji,
       cards
     };
   }
@@ -337,6 +342,9 @@
       state.decks = importedDecks;
       ensureDefaultGrammarDeck();
       ensureActiveDeckExists();
+      if (state.mode === 'quiz') {
+        startDeckQuiz();
+      }
       saveState();
       renderAll();
 
@@ -413,7 +421,8 @@
         ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer'
         : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer';
 
-      btn.innerHTML = `<span>${deck.emoji}</span><span>${deck.title}</span><span class="opacity-75 text-[11px]">(${deck.cards.length})</span>`;
+      const iconHtml = deck.emoji && !titleStartsWithEmoji(deck.title) ? `<span>${deck.emoji}</span>` : '';
+      btn.innerHTML = `${iconHtml}<span>${deck.title}</span><span class="opacity-75 text-[11px]">(${deck.cards.length})</span>`;
       btn.addEventListener('click', () => {
         state.activeDeckId = deck.id;
         if (state.mainCategory === 'main-grammar') {
@@ -443,7 +452,9 @@
     }
 
     els.activeDeckBanner.classList.remove('hidden');
-    els.deckEmoji.textContent = deck.emoji;
+    const showBannerEmoji = Boolean(deck.emoji && !titleStartsWithEmoji(deck.title));
+    els.deckEmoji.textContent = showBannerEmoji ? deck.emoji : '';
+    els.deckEmoji.classList.toggle('hidden', !showBannerEmoji);
     els.deckTitle.textContent = deck.title;
 
     const total = deck.cards.length;
@@ -807,7 +818,8 @@
     wordDecks.forEach((deck) => {
       const opt = document.createElement('option');
       opt.value = deck.id;
-      opt.textContent = `${deck.emoji} ${deck.title} (${deck.cards.length} words)`;
+      const prefix = deck.emoji && !titleStartsWithEmoji(deck.title) ? `${deck.emoji} ` : '';
+      opt.textContent = `${prefix}${deck.title} (${deck.cards.length} words)`;
       els.selectWordSourceDeck.appendChild(opt);
     });
 
@@ -1002,12 +1014,12 @@
       const deck = getActiveDeck();
       if (!deck) return;
       els.topicModalTitle.textContent = 'Rename Topic';
-      els.inputTopicEmoji.value = deck.emoji || '📚';
+      els.inputTopicEmoji.value = deck.emoji || '';
       els.inputTopicName.value = deck.title || '';
     } else {
       els.topicModalTitle.textContent =
         state.mainCategory === 'main-grammar' ? 'New Grammar Topic' : 'New Words Topic';
-      els.inputTopicEmoji.value = state.mainCategory === 'main-grammar' ? '📐' : '📚';
+      els.inputTopicEmoji.value = state.mainCategory === 'main-grammar' ? '📐' : '';
       els.inputTopicName.value = '';
     }
     els.topicModal.classList.remove('hidden');
@@ -1020,21 +1032,21 @@
 
   function handleSaveTopicModal() {
     const name = els.inputTopicName.value.trim();
-    const emoji = els.inputTopicEmoji.value.trim() || '📚';
+    const emoji = els.inputTopicEmoji.value.trim();
     if (!name) return;
 
     if (state.topicModalMode === 'rename') {
       const deck = getActiveDeck();
       if (deck) {
         deck.title = name;
-        deck.emoji = emoji;
+        deck.emoji = titleStartsWithEmoji(name) ? '' : emoji;
       }
     } else {
       const newDeck = {
         id: `deck-${Date.now()}`,
         category: state.mainCategory,
         title: name,
-        emoji,
+        emoji: titleStartsWithEmoji(name) ? '' : emoji,
         cards: []
       };
       state.decks.push(newDeck);
@@ -1257,6 +1269,14 @@
       const note = els.inputNewNote.value.trim();
       if (!kr || !en) return;
 
+      const exists = deck.cards.some(
+        (c) => c.kr.trim().toLowerCase() === kr.toLowerCase()
+      );
+      if (exists) {
+        showToast(`"${kr}" already exists in ${deck.title}!`);
+        return;
+      }
+
       deck.cards.push({
         id: `card-${Date.now()}`,
         kr,
@@ -1264,6 +1284,80 @@
         note,
         mastered: false
       });
+
+      els.inputNewKr.value = '';
+      els.inputNewEn.value = '';
+      els.inputNewNote.value = '';
+      saveState();
+      renderAll();
+      showToast('Added item!');
+    });
+
+    els.btnToggleBulkAdd.addEventListener('click', () => {
+      els.bulkAddPanel.classList.toggle('hidden');
+      if (!els.bulkAddPanel.classList.contains('hidden')) {
+        els.textareaBulkList.focus();
+      }
+    });
+
+    els.btnCloseBulkAdd.addEventListener('click', () => {
+      els.bulkAddPanel.classList.add('hidden');
+    });
+
+    els.btnSubmitBulkList.addEventListener('click', () => {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      const rawText = els.textareaBulkList.value || '';
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast('Paste at least one line first.');
+        return;
+      }
+
+      const existingKeys = new Set(
+        deck.cards.map((c) => c.kr.trim().toLowerCase())
+      );
+
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      lines.forEach((line, idx) => {
+        const parts = line.includes('|')
+          ? line.split('|').map((p) => p.trim())
+          : line.split(/\s+-\s+|\t/).map((p) => p.trim());
+
+        const kr = parts[0] || '';
+        const en = parts[1] || '';
+        const note = parts.slice(2).join(' - ').trim();
+
+        if (!kr || !en) return;
+
+        const key = kr.toLowerCase();
+        if (existingKeys.has(key)) {
+          skippedCount += 1;
+          return;
+        }
+
+        existingKeys.add(key);
+        deck.cards.push({
+          id: `card-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+          kr,
+          en,
+          note,
+          mastered: false
+        });
+        addedCount += 1;
+      });
+
+      els.textareaBulkList.value = '';
+      saveState();
+      renderAll();
+      showToast(`Added ${addedCount} new items (${skippedCount} already existed).`);
+    });
 
       els.inputNewKr.value = '';
       els.inputNewEn.value = '';
