@@ -87,17 +87,6 @@
         >
           <span id="theme-toggle-icon">🌙</span>
         </button>
-
-        <!-- Speech Speed Badge (Turtle = Slow, Rabbit = Fast) -->
-        <button
-          id="btn-toggle-speed-header"
-          type="button"
-          title="Click any sound icon to switch between Slow (Turtle) and Fast (Rabbit)"
-          class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-extrabold text-slate-700 transition cursor-pointer"
-        >
-          <span id="header-speed-icon" class="text-sm">🐇</span>
-          <span id="speech-rate-label" class="text-[11px] font-extrabold text-indigo-600">Fast</span>
-        </button>
       </div>
     </div>
   </header>
@@ -222,18 +211,27 @@
               <span id="card-front-lang" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
                 KOREAN
               </span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5">
                 <span id="card-mastered-badge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
                   ✓ Mastered
                 </span>
                 <button
-                  id="btn-speak-front"
+                  id="btn-speak-front-slow"
                   type="button"
-                  class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs font-bold transition cursor-pointer"
-                  title="Listen (toggles Turtle Slow / Rabbit Fast)"
+                  class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-bold transition cursor-pointer"
+                  title="Slow pronunciation (Turtle)"
                 >
                   <span>🔊</span>
-                  <span class="speed-animal-badge">🐇</span>
+                  <span>🐢</span>
+                </button>
+                <button
+                  id="btn-speak-front-fast"
+                  type="button"
+                  class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs font-bold transition cursor-pointer"
+                  title="Fast / normal pronunciation (Rabbit)"
+                >
+                  <span>🔊</span>
+                  <span>🐇</span>
                 </button>
               </div>
             </div>
@@ -252,15 +250,26 @@
               <span id="card-back-lang" class="text-[11px] font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2.5 py-1 rounded-lg">
                 ENGLISH MEANING
               </span>
-              <button
-                id="btn-speak-back"
-                type="button"
-                class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs font-bold transition cursor-pointer"
-                title="Listen (toggles Turtle Slow / Rabbit Fast)"
-              >
-                <span>🔊</span>
-                <span class="speed-animal-badge">🐇</span>
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="btn-speak-back-slow"
+                  type="button"
+                  class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-bold transition cursor-pointer"
+                  title="Slow pronunciation (Turtle)"
+                >
+                  <span>🔊</span>
+                  <span>🐢</span>
+                </button>
+                <button
+                  id="btn-speak-back-fast"
+                  type="button"
+                  class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs font-bold transition cursor-pointer"
+                  title="Fast / normal pronunciation (Rabbit)"
+                >
+                  <span>🔊</span>
+                  <span>🐇</span>
+                </button>
+              </div>
             </div>
 
             <div class="my-auto text-center py-4 space-y-2">
@@ -468,7 +477,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               id="btn-check-korean-answer"
               type="button"
@@ -478,13 +487,22 @@
               <span>Check &amp; Show Answer</span>
             </button>
             <button
-              id="btn-speak-model-korean"
+              id="btn-speak-model-slow"
               type="button"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-sm font-semibold rounded-xl transition cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-2.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-sm font-bold rounded-xl transition cursor-pointer"
+              title="Slow pronunciation (Turtle)"
             >
               <span>🔊</span>
-              <span>Listen</span>
-              <span class="speed-animal-badge">🐇</span>
+              <span>🐢</span>
+            </button>
+            <button
+              id="btn-speak-model-fast"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2.5 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-sm font-bold rounded-xl transition cursor-pointer"
+              title="Fast / normal pronunciation (Rabbit)"
+            >
+              <span>🔊</span>
+              <span>🐇</span>
             </button>
           </div>
 
