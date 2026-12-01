@@ -3,76 +3,26 @@
 
   const STORAGE_KEY = 'korean_flashcards_grammar_studio_v3';
   const THEME_KEY = 'korean_flashcards_theme_v1';
+  const SPEECH_RATE_KEY = 'korean_flashcards_speech_rate_v1';
   const GITHUB_DECKS_URL = 'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json';
+  const SPEECH_RATES = [0.5, 0.7, 0.9, 1.0, 1.2, 1.4];
 
-  const DEFAULT_WORDS_DECKS = [
-    {
-      id: 'deck-words-daily',
-      mainTabId: 'main-words',
-      title: 'Daily & Places',
-      emoji: '🏙️',
-      cards: [
-        { id: 'w1', kr: '도서관', en: 'library', note: 'Study place', mastered: false },
-        { id: 'w2', kr: '카페', en: 'cafe', note: 'Coffee shop', mastered: false },
-        { id: 'w3', kr: '공원', en: 'park', note: 'Outdoor park', mastered: false },
-        { id: 'w4', kr: '학교', en: 'school', note: 'School', mastered: false },
-        { id: 'w5', kr: '집', en: 'home', note: 'House / Home', mastered: false },
-        { id: 'w6', kr: '커피', en: 'coffee', note: 'Drink', mastered: false },
-        { id: 'w7', kr: '사과', en: 'apple', note: 'Fruit', mastered: false },
-        { id: 'w8', kr: '날씨', en: 'weather', note: 'Weather', mastered: false },
-        { id: 'w9', kr: '오늘', en: 'today', note: 'Time', mastered: false },
-        { id: 'w10', kr: '내일', en: 'tomorrow', note: 'Time', mastered: false },
-        { id: 'w11', kr: '어제', en: 'yesterday', note: 'Time', mastered: false },
-        { id: 'w12', kr: '좋다', en: 'good', note: 'Adjective (base form)', mastered: false },
-        { id: 'w13', kr: '예쁘다', en: 'pretty', note: 'Adjective (base form)', mastered: false },
-        { id: 'w14', kr: '맛있다', en: 'delicious', note: 'Adjective (base form)', mastered: false }
-      ]
-    },
-    {
-      id: 'deck-words-taste',
-      mainTabId: 'main-words',
-      title: 'Taste',
-      emoji: '😛',
-      cards: [
-        { id: 't1', kr: '달다', en: 'sweet', note: 'Base form', mastered: false },
-        { id: 't2', kr: '맵다', en: 'spicy', note: 'Base form', mastered: false },
-        { id: 't3', kr: '짜다', en: 'salty', note: 'Base form', mastered: false },
-        { id: 't4', kr: '쓰다', en: 'bitter', note: 'Base form', mastered: false },
-        { id: 't5', kr: '시다', en: 'sour', note: 'Base form', mastered: false },
-        { id: 't6', kr: '고소하다', en: 'nutty / savory', note: 'Base form', mastered: false },
-        { id: 't7', kr: '달콤하다', en: 'sweet and pleasant', note: 'Base form', mastered: false },
-        { id: 't8', kr: '단맛', en: 'sweet taste', note: 'Noun', mastered: false },
-        { id: 't9', kr: '매운맛', en: 'spicy taste', note: 'Noun', mastered: false }
-      ]
-    },
-    {
-      id: 'deck-words-color',
-      mainTabId: 'main-words',
-      title: 'Color',
-      emoji: '❤️',
-      cards: [
-        { id: 'c1', kr: '빨간색', en: 'red', note: 'Color noun', mastered: false },
-        { id: 'c2', kr: '파란색', en: 'blue', note: 'Color noun', mastered: false },
-        { id: 'c3', kr: '노란색', en: 'yellow', note: 'Color noun', mastered: false },
-        { id: 'c4', kr: '주황색', en: 'orange', note: 'Color noun', mastered: false },
-        { id: 'c5', kr: '하얀색', en: 'white', note: 'Color noun', mastered: false },
-        { id: 'c6', kr: '검은색', en: 'black', note: 'Color noun', mastered: false },
-        { id: 'c7', kr: '밝다', en: 'bright', note: 'Base form', mastered: false },
-        { id: 'c8', kr: '진하다', en: 'deep / rich', note: 'Base form', mastered: false }
-      ]
-    }
-  ];
-
-  const DEFAULT_GRAMMAR_CARDS = [
-    { id: 'g-topic', kr: '은 / 는', en: 'Topic marker ("As for...")', note: '저는 학생이에요. (As for me, I am a student.)', mastered: false },
-    { id: 'g-subject', kr: '이 / 가', en: 'Subject marker (identifies subject)', note: '날씨가 좋아요. (The weather is good.)', mastered: false },
-    { id: 'g-object', kr: '을 / 를', en: 'Object marker (receives action)', note: '커피를 마셔요. (I drink coffee.)', mastered: false },
-    { id: 'g-place-to', kr: '에', en: 'Destination / Time ("to / at")', note: '학교에 가요. (I go to school.)', mastered: false },
-    { id: 'g-place-at', kr: '에서', en: 'Action location ("at / in")', note: '도서관에서 공부해요. (I study at the library.)', mastered: false },
-    { id: 'g-present', kr: '-아/어요', en: 'Polite present tense', note: '오늘 날씨가 따뜻해요. (Today the weather is warm.)', mastered: false },
-    { id: 'g-past', kr: '-았/었어요', en: 'Polite past tense', note: '어제 카페에 갔어요. (I went to the cafe yesterday.)', mastered: false },
-    { id: 'g-future', kr: '-(으)ㄹ 거예요', en: 'Polite future tense ("will / going to")', note: '내일 공원에 갈 거예요. (I will go to the park tomorrow.)', mastered: false }
-  ];
+  const DEFAULT_GRAMMAR_DECK = {
+    id: 'grammar-essential-particles',
+    category: 'main-grammar',
+    title: 'Essential Particles & Tenses',
+    emoji: '📐',
+    cards: [
+      { id: 'g-1', kr: '은 / 는', en: 'Topic marker ("As for...")', note: '저는 학생이에요. (As for me, I am a student.)', mastered: false },
+      { id: 'g-2', kr: '이 / 가', en: 'Subject marker (identifies subject)', note: '날씨가 좋아요. (The weather is good.)', mastered: false },
+      { id: 'g-3', kr: '을 / 를', en: 'Object marker (receives action)', note: '커피를 마셔요. (I drink coffee.)', mastered: false },
+      { id: 'g-4', kr: '에', en: 'Destination / Time ("to / at")', note: '학교에 가요. (I go to school.)', mastered: false },
+      { id: 'g-5', kr: '에서', en: 'Action location ("at / in")', note: '도서관에서 공부해요. (I study at the library.)', mastered: false },
+      { id: 'g-6', kr: '-아/어요', en: 'Polite present tense', note: '오늘 날씨가 따뜻해요. (Today the weather is warm.)', mastered: false },
+      { id: 'g-7', kr: '-았/었어요', en: 'Polite past tense', note: '어제 공원에 갔어요. (I went to the park yesterday.)', mastered: false },
+      { id: 'g-8', kr: '-(으)ㄹ 거예요', en: 'Polite future tense ("will / going to")', note: '내일 공원에 갈 거예요. (I will go to the park tomorrow.)', mastered: false }
+    ]
+  };
 
   const state = {
     mainCategory: 'main-words',
@@ -89,7 +39,8 @@
     wordSourceDeckId: '__all_words__',
     currentTestPrompt: null,
     grammarTestCheckedCount: 0,
-    topicModalMode: 'create'
+    topicModalMode: 'create',
+    speechRate: 0.9
   };
 
   const els = {
@@ -102,8 +53,12 @@
     inputImportJson: document.getElementById('input-import-json'),
     btnToggleTheme: document.getElementById('btn-toggle-theme'),
     themeToggleIcon: document.getElementById('theme-toggle-icon'),
+    btnSpeedDown: document.getElementById('btn-speed-down'),
+    btnSpeedUp: document.getElementById('btn-speed-up'),
+    speechRateLabel: document.getElementById('speech-rate-label'),
     toastBanner: document.getElementById('toast-banner'),
     toastMessage: document.getElementById('toast-message'),
+
     deckTabsBar: document.getElementById('deck-tabs-bar'),
     btnAddTopic: document.getElementById('btn-add-topic'),
     activeDeckBanner: document.getElementById('active-deck-banner'),
@@ -115,6 +70,7 @@
     deckProgressBar: document.getElementById('deck-progress-bar'),
     btnModeStudy: document.getElementById('btn-mode-study'),
     btnModeManage: document.getElementById('btn-mode-manage'),
+
     viewStudy: document.getElementById('view-study'),
     countAll: document.getElementById('count-all'),
     countLearning: document.getElementById('count-learning'),
@@ -137,6 +93,7 @@
     cardCounter: document.getElementById('card-counter'),
     btnNextCard: document.getElementById('btn-next-card'),
     btnToggleMastered: document.getElementById('btn-toggle-mastered'),
+
     viewManage: document.getElementById('view-manage'),
     formAddCard: document.getElementById('form-add-card'),
     inputNewKr: document.getElementById('input-new-kr'),
@@ -144,7 +101,9 @@
     inputNewNote: document.getElementById('input-new-note'),
     btnDeleteDeck: document.getElementById('btn-delete-deck'),
     manageCardsList: document.getElementById('manage-cards-list'),
+
     viewGrammarTest: document.getElementById('view-grammar-test'),
+    practiceConfigCard: document.getElementById('practice-config-card'),
     btnGenerateSentence: document.getElementById('btn-generate-sentence'),
     selectGrammarPractice: document.getElementById('select-grammar-practice'),
     selectWordSourceDeck: document.getElementById('select-word-source-deck'),
@@ -165,6 +124,7 @@
     feedbackDiagnosticsList: document.getElementById('feedback-diagnostics-list'),
     feedbackModelKorean: document.getElementById('feedback-model-korean'),
     feedbackModelBreakdown: document.getElementById('feedback-model-breakdown'),
+
     topicModal: document.getElementById('topic-modal'),
     topicModalTitle: document.getElementById('topic-modal-title'),
     inputTopicEmoji: document.getElementById('input-topic-emoji'),
@@ -176,7 +136,9 @@
   function applyTheme(theme) {
     const isDark = theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
-    if (els.themeToggleIcon) els.themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+    if (els.themeToggleIcon) {
+      els.themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+    }
     try {
       localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
     } catch (e) {}
@@ -190,32 +152,49 @@
     applyTheme(saved);
   }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    els.toastMessage.textContent = msg;
-    els.toastBanner.classList.remove('hidden');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toastBanner.classList.add('hidden'), 3200);
+  function updateSpeechRateUI() {
+    if (els.speechRateLabel) {
+      els.speechRateLabel.textContent = `${state.speechRate.toFixed(1)}x`;
+    }
+    if (els.btnSpeedDown) {
+      els.btnSpeedDown.disabled = state.speechRate <= SPEECH_RATES[0];
+    }
+    if (els.btnSpeedUp) {
+      els.btnSpeedUp.disabled = state.speechRate >= SPEECH_RATES[SPEECH_RATES.length - 1];
+    }
   }
 
-  function saveState() {
+  function initSpeechRate() {
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          mainCategory: state.mainCategory,
-          decks: state.decks,
-          activeDeckId: state.activeDeckId,
-          grammarSubView: state.grammarSubView,
-          mode: state.mode,
-          filter: state.filter,
-          direction: state.direction,
-          grammarTestCheckedCount: state.grammarTestCheckedCount
-        })
-      );
-    } catch (err) {
-      console.warn('Could not save state:', err);
-    }
+      const savedRate = parseFloat(localStorage.getItem(SPEECH_RATE_KEY));
+      if (!Number.isNaN(savedRate) && SPEECH_RATES.includes(savedRate)) {
+        state.speechRate = savedRate;
+      }
+    } catch (e) {}
+    updateSpeechRateUI();
+  }
+
+  function changeSpeechRate(delta) {
+    const idx = SPEECH_RATES.indexOf(state.speechRate);
+    const currentIdx = idx === -1 ? 2 : idx;
+    const nextIdx = Math.max(0, Math.min(SPEECH_RATES.length - 1, currentIdx + delta));
+    state.speechRate = SPEECH_RATES[nextIdx];
+    try {
+      localStorage.setItem(SPEECH_RATE_KEY, String(state.speechRate));
+    } catch (e) {}
+    updateSpeechRateUI();
+    showToast(`Audio speed: ${state.speechRate.toFixed(1)}x`);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!els.toastBanner || !els.toastMessage) return;
+    els.toastMessage.textContent = msg;
+    els.toastBanner.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toastBanner.classList.add('hidden');
+    }, 3000);
   }
 
   function speakKorean(text) {
@@ -224,7 +203,7 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ko-KR';
-      utter.rate = 0.92;
+      utter.rate = state.speechRate;
       window.speechSynthesis.speak(utter);
     } catch (err) {
       console.warn('Speech synthesis unavailable:', err);
@@ -232,12 +211,12 @@
   }
 
   function normalizeCardObject(rawCard, idx) {
-    const { containsHangul, containsLatin } = window.KoreanGrammarEngine;
-    let kr = String(rawCard.kr || rawCard.korean || rawCard.front || rawCard.word || '').trim();
-    let en = String(rawCard.en || rawCard.english || rawCard.back || rawCard.meaning || '').trim();
-    const note = String(rawCard.note || rawCard.hint || rawCard.romanization || '').trim();
+    const Engine = window.KoreanGrammarEngine;
+    let kr = String(rawCard.kr || rawCard.korean || rawCard.front || '').trim();
+    let en = String(rawCard.en || rawCard.english || rawCard.back || '').trim();
+    const note = String(rawCard.note || rawCard.hint || '').trim();
 
-    if (containsHangul(en) && !containsHangul(kr) && containsLatin(kr)) {
+    if (Engine && !Engine.containsHangul(kr) && Engine.containsHangul(en) && Engine.containsLatin(kr)) {
       const temp = kr;
       kr = en;
       en = temp;
@@ -253,46 +232,72 @@
   }
 
   function normalizeDeckObject(rawDeck, idx) {
-    const title = rawDeck.title || rawDeck.name || rawDeck.topic || rawDeck.deckName || rawDeck.label || `Topic ${idx + 1}`;
-    const emoji = rawDeck.emoji || rawDeck.icon || '📚';
+    const title = String(rawDeck.title || rawDeck.name || `Topic ${idx + 1}`).trim();
     const isGrammar =
-      rawDeck.mainTabId === 'main-grammar' ||
-      rawDeck.category === 'grammar' ||
+      rawDeck.category === 'main-grammar' ||
       /grammar|particle|tense|문법/i.test(title);
-    const rawCards = Array.isArray(rawDeck.cards) ? rawDeck.cards : Array.isArray(rawDeck.items) ? rawDeck.items : [];
+    const cards = Array.isArray(rawDeck.cards)
+      ? rawDeck.cards.map((c, cIdx) => normalizeCardObject(c, cIdx)).filter((c) => c.kr || c.en)
+      : [];
+
     return {
-      id: rawDeck.id || `deck-${Date.now()}-${idx}`,
-      mainTabId: isGrammar ? 'main-grammar' : 'main-words',
-      title: String(title).trim(),
-      emoji: String(emoji).trim(),
-      cards: rawCards.map((c, cIdx) => normalizeCardObject(c, cIdx)).filter((c) => c.kr || c.en)
+      id: rawDeck.id || `deck-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      category: isGrammar ? 'main-grammar' : 'main-words',
+      title,
+      emoji: rawDeck.emoji || (isGrammar ? '📐' : '📚'),
+      cards
     };
   }
 
-  function ensureDefaultGrammarDeck() {
-    if (!state.decks.some((d) => d.mainTabId === 'main-grammar')) {
-      state.decks.push({
-        id: 'deck-grammar-essentials',
-        mainTabId: 'main-grammar',
-        title: 'Essential Particles & Tenses',
-        emoji: '📐',
-        cards: DEFAULT_GRAMMAR_CARDS.map((c) => ({ ...c }))
-      });
+  function saveState() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          decks: state.decks,
+          activeDeckId: state.activeDeckId,
+          mainCategory: state.mainCategory
+        })
+      );
+    } catch (err) {
+      console.warn('Failed to save state:', err);
     }
   }
 
+  function ensureDefaultGrammarDeck() {
+    const hasGrammar = state.decks.some((d) => d.category === 'main-grammar');
+    if (!hasGrammar) {
+      state.decks.push(JSON.parse(JSON.stringify(DEFAULT_GRAMMAR_DECK)));
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.decks)) {
+          state.decks = parsed.decks.map((d, i) => normalizeDeckObject(d, i));
+        }
+        if (parsed.activeDeckId) state.activeDeckId = parsed.activeDeckId;
+        if (parsed.mainCategory) state.mainCategory = parsed.mainCategory;
+      }
+    } catch (e) {
+      console.warn('Error loading local state:', e);
+    }
+
+    ensureDefaultGrammarDeck();
+    ensureActiveDeckExists();
+  }
+
   function getDecksInActiveCategory() {
-    return state.decks.filter((d) => (d.mainTabId || 'main-words') === state.mainCategory);
+    return state.decks.filter((d) => d.category === state.mainCategory);
   }
 
   function ensureActiveDeckExists() {
     const list = getDecksInActiveCategory();
-    if (list.length === 0) {
-      state.activeDeckId = null;
-      return;
-    }
     if (!list.some((d) => d.id === state.activeDeckId)) {
-      state.activeDeckId = list[0].id;
+      state.activeDeckId = list.length > 0 ? list[0].id : null;
     }
   }
 
@@ -304,255 +309,117 @@
     return state.mainCategory === 'main-grammar' && state.grammarSubView === 'test';
   }
 
-  function loadState() {
-    state.decks = DEFAULT_WORDS_DECKS.map((d) => normalizeDeckObject(d, 0));
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
-          state.decks = parsed.decks.map((d, idx) => normalizeDeckObject(d, idx));
-        }
-        if (parsed.mainCategory === 'main-words' || parsed.mainCategory === 'main-grammar') state.mainCategory = parsed.mainCategory;
-        if (parsed.activeDeckId) state.activeDeckId = parsed.activeDeckId;
-        if (parsed.grammarSubView === 'test' || parsed.grammarSubView === 'deck') state.grammarSubView = parsed.grammarSubView;
-        if (parsed.mode === 'study' || parsed.mode === 'manage') state.mode = parsed.mode;
-        if (['all', 'learning', 'mastered'].includes(parsed.filter)) state.filter = parsed.filter;
-        if (parsed.direction === 'kr-en' || parsed.direction === 'en-kr') state.direction = parsed.direction;
-        if (typeof parsed.grammarTestCheckedCount === 'number') state.grammarTestCheckedCount = parsed.grammarTestCheckedCount;
-      }
-    } catch (err) {
-      console.warn('Could not load saved state:', err);
-    }
-
-    state.selectedGrammarTarget = '__all_grammar__';
-    state.wordSourceDeckId = '__all_words__';
-    state.currentTestPrompt = null;
-
-    ensureDefaultGrammarDeck();
-    ensureActiveDeckExists();
-    resetStudyOrder(false);
-  }
-
   async function syncFromGitHubDecksJson(silent = false) {
     try {
-      els.syncStatusLabel.textContent = 'Syncing decks.json from GitHub...';
-      const res = await fetch(`${GITHUB_DECKS_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!silent) showToast('Syncing decks.json from GitHub...');
+      const res = await fetch(`${GITHUB_DECKS_URL}?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const remoteList = Array.isArray(data) ? data : Array.isArray(data.decks) ? data.decks : [];
-      if (remoteList.length === 0) throw new Error('No decks found in decks.json');
+      const rawDecks = Array.isArray(data) ? data : Array.isArray(data.decks) ? data.decks : [];
+      if (rawDecks.length === 0) throw new Error('No decks found in decks.json');
 
-      const localMasteredMap = new Map();
-      state.decks.forEach((d) => {
-        d.cards.forEach((c) => {
-          if (c.mastered) localMasteredMap.set(`${c.kr}::${c.en}`, true);
+      const importedDecks = rawDecks.map((d, i) => normalizeDeckObject(d, i));
+
+      // Preserve local mastery flags where Korean terms match
+      const masteryMap = new Map();
+      state.decks.forEach((deck) => {
+        deck.cards.forEach((c) => {
+          if (c.mastered && c.kr) masteryMap.set(c.kr, true);
         });
       });
 
-      const normalizedRemote = remoteList.map((rDeck, idx) => {
-        const norm = normalizeDeckObject(rDeck, idx);
-        norm.cards.forEach((c) => {
-          if (localMasteredMap.has(`${c.kr}::${c.en}`)) c.mastered = true;
+      importedDecks.forEach((deck) => {
+        deck.cards.forEach((c) => {
+          if (masteryMap.has(c.kr)) c.mastered = true;
         });
-        return norm;
       });
 
-      const remoteIds = new Set(normalizedRemote.map((d) => d.id));
-      const customLocalDecks = state.decks.filter((d) => !remoteIds.has(d.id));
-      state.decks = [...normalizedRemote, ...customLocalDecks];
-
+      state.decks = importedDecks;
       ensureDefaultGrammarDeck();
       ensureActiveDeckExists();
-      resetStudyOrder(false);
       saveState();
       renderAll();
-      els.syncStatusLabel.textContent = `Synced ${normalizedRemote.length} topics from GitHub`;
-      if (!silent) showToast(`Synced ${normalizedRemote.length} topics from GitHub!`);
-    } catch (err) {
-      els.syncStatusLabel.textContent = 'Using saved browser decks';
-      if (!silent) showToast(`GitHub sync note: ${err.message}`);
-    }
-  }
 
-  function getFilteredGrammarCardsForPractice() {
-    const grammarDecks = state.decks.filter((d) => d.mainTabId === 'main-grammar');
-    const allPairs = [];
-    grammarDecks.forEach((deck) => deck.cards.forEach((card) => allPairs.push({ deck, card })));
-    if (allPairs.length === 0) {
-      return DEFAULT_GRAMMAR_CARDS.map((card) => ({
-        deck: { id: 'deck-grammar-essentials', title: 'Essential Particles & Tenses' },
-        card
-      }));
-    }
-
-    const target = els.selectGrammarPractice ? els.selectGrammarPractice.value : state.selectedGrammarTarget;
-    if (!target || target === '__all_grammar__') return allPairs;
-    if (target.startsWith('deck:')) {
-      const deckId = target.slice(5);
-      const filtered = allPairs.filter((p) => p.deck.id === deckId);
-      return filtered.length > 0 ? filtered : allPairs;
-    }
-    if (target.startsWith('card:')) {
-      const cardId = target.slice(5);
-      const filtered = allPairs.filter((p) => p.card.id === cardId);
-      return filtered.length > 0 ? filtered : allPairs;
-    }
-    return allPairs;
-  }
-
-  function getWordCardsPool() {
-    const wordDecks = state.decks.filter((d) => (d.mainTabId || 'main-words') === 'main-words');
-    const allCombined = [];
-    wordDecks.forEach((d) => d.cards.forEach((c) => allCombined.push({ ...c, _deckTitle: d.title, _deckId: d.id })));
-
-    const sourceId = els.selectWordSourceDeck ? els.selectWordSourceDeck.value : state.wordSourceDeckId;
-    if (sourceId && sourceId !== '__all_words__') {
-      const chosen = wordDecks.find((d) => d.id === sourceId);
-      if (chosen && chosen.cards.length > 0) {
-        return {
-          cards: chosen.cards.map((c) => ({ ...c, _deckTitle: chosen.title, _deckId: chosen.id })),
-          allCards: allCombined,
-          deckTitle: chosen.title
-        };
+      if (els.syncStatusLabel) {
+        els.syncStatusLabel.textContent = `Synced with GitHub (${state.decks.length} topics)`;
       }
+      if (!silent) showToast(`Synced ${state.decks.length} topics from GitHub!`);
+    } catch (err) {
+      if (!silent) showToast(`GitHub sync skipped: ${err.message}`);
     }
-    return { cards: allCombined, allCards: allCombined, deckTitle: 'All Words' };
   }
 
-  function generateNewGrammarPrompt() {
-    const grammarPool = getFilteredGrammarCardsForPractice();
-    const { cards, allCards, deckTitle } = getWordCardsPool();
-    state.currentTestPrompt = window.KoreanGrammarEngine.buildSentencePrompt(grammarPool, cards, allCards, deckTitle);
-    els.inputKoreanAnswer.value = '';
-    els.grammarFeedbackBox.classList.add('hidden');
-    renderGrammarTestView();
-    els.inputKoreanAnswer.focus();
-  }
-
-  function finishGrammarPracticeSession() {
-    state.currentTestPrompt = null;
-    state.selectedGrammarTarget = '__all_grammar__';
-    state.wordSourceDeckId = '__all_words__';
-    els.inputKoreanAnswer.value = '';
-    els.grammarFeedbackBox.classList.add('hidden');
-    saveState();
-    renderGrammarTestView();
-  }
-
-  function checkUserKoreanAnswer() {
-    if (!state.currentTestPrompt) {
-      showToast('Click "New Random Prompt" first!');
-      return;
-    }
-    const p = state.currentTestPrompt;
-    const { allCorrect, diagnostics } = window.KoreanGrammarEngine.evaluateUserKoreanTranslation(
-      p,
-      els.inputKoreanAnswer.value.trim()
-    );
-
-    state.grammarTestCheckedCount += 1;
-    saveState();
-    els.grammarTestScore.textContent = `📊 ${state.grammarTestCheckedCount} checked`;
-
-    els.grammarFeedbackBox.classList.remove(
-      'hidden',
-      'bg-emerald-50',
-      'border-emerald-200',
-      'bg-amber-50',
-      'border-amber-200'
-    );
-
-    if (allCorrect) {
-      els.grammarFeedbackBox.classList.add('bg-emerald-50', 'border-emerald-200');
-      els.feedbackStatusBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white';
-      els.feedbackStatusBadge.textContent = '✓ Great Job! Correct';
-    } else {
-      els.grammarFeedbackBox.classList.add('bg-amber-50', 'border-amber-200');
-      els.feedbackStatusBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-600 text-white';
-      els.feedbackStatusBadge.textContent = '✕ Needs Revision — See Why Below';
-    }
-
-    els.feedbackGrammarRule.textContent = p.grammarPattern;
-    els.feedbackDiagnosticsList.innerHTML = diagnostics
-      .map(
-        (d) => `
-        <div class="flex items-start gap-2 ${d.ok ? 'text-emerald-800' : 'text-rose-700 font-medium'}">
-          <span class="font-extrabold shrink-0">${d.ok ? '✓' : '✕'}</span>
-          <span>${d.text}</span>
-        </div>`
-      )
-      .join('');
-
-    els.feedbackModelKorean.textContent = p.modelKorean;
-    els.feedbackModelBreakdown.textContent = `Key parts: ${p.expectedTokens.join(' + ')}`;
-  }
-
-  function getFilteredCards(deck) {
+  function getFilteredStudyCards(deck) {
     if (!deck) return [];
-    if (state.filter === 'learning') return deck.cards.filter((c) => !c.mastered);
     if (state.filter === 'mastered') return deck.cards.filter((c) => c.mastered);
+    if (state.filter === 'learning') return deck.cards.filter((c) => !c.mastered);
     return deck.cards;
   }
 
-  function resetStudyOrder(shuffle = false) {
+  function rebuildStudyOrder(shuffle = false) {
     const deck = getActiveDeck();
-    const filtered = getFilteredCards(deck);
-    state.studyOrder = filtered.map((c) => c.id);
+    const filtered = getFilteredStudyCards(deck);
+    const ids = filtered.map((c) => c.id);
     if (shuffle) {
-      for (let i = state.studyOrder.length - 1; i > 0; i--) {
+      for (let i = ids.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [state.studyOrder[i], state.studyOrder[j]] = [state.studyOrder[j], state.studyOrder[i]];
+        [ids[i], ids[j]] = [ids[j], ids[i]];
       }
     }
+    state.studyOrder = ids;
     state.studyIndex = 0;
     state.isFlipped = false;
   }
 
-  function renderHeaderAndTabs() {
-    const grammarDecksCount = state.decks.filter((d) => d.mainTabId === 'main-grammar').length;
-    const wordsDecksCount = state.decks.filter((d) => (d.mainTabId || 'main-words') === 'main-words').length;
-
+  function renderHeaderCategoryToggle() {
+    const grammarCount = state.decks.filter((d) => d.category === 'main-grammar').length;
+    const wordsCount = state.decks.filter((d) => d.category === 'main-words').length;
     if (state.mainCategory === 'main-words') {
       els.toggleCategoryIcon.textContent = '📐';
-      els.toggleCategoryText.textContent = `Switch to Grammar (${grammarDecksCount})`;
+      els.toggleCategoryText.textContent = `Switch to Grammar (${grammarCount})`;
     } else {
       els.toggleCategoryIcon.textContent = '📚';
-      els.toggleCategoryText.textContent = `Switch to Words (${wordsDecksCount})`;
+      els.toggleCategoryText.textContent = `Switch to Words (${wordsCount})`;
     }
+  }
 
-    const decksInCategory = getDecksInActiveCategory();
+  function renderDeckTabs() {
+    const decks = getDecksInActiveCategory();
     els.deckTabsBar.innerHTML = '';
 
     if (state.mainCategory === 'main-grammar') {
-      const testBtn = document.createElement('button');
-      testBtn.type = 'button';
-      const active = state.grammarSubView === 'test';
-      testBtn.className = active
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-700 text-white text-xs sm:text-sm font-bold shadow-2xs cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold cursor-pointer';
-      testBtn.innerHTML = '<span>✍️</span><span>Sentence Test</span>';
-      testBtn.addEventListener('click', () => {
+      const testTab = document.createElement('button');
+      testTab.type = 'button';
+      const activeTest = state.grammarSubView === 'test';
+      testTab.className = activeTest
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-purple-700 border border-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer';
+      testTab.innerHTML = '<span>✍️</span><span>Sentence Test</span>';
+      testTab.addEventListener('click', () => {
         state.grammarSubView = 'test';
-        saveState();
         renderAll();
       });
-      els.deckTabsBar.appendChild(testBtn);
+      els.deckTabsBar.appendChild(testTab);
     }
 
-    decksInCategory.forEach((deck) => {
+    decks.forEach((deck) => {
+      const isSelected =
+        deck.id === state.activeDeckId &&
+        (state.mainCategory === 'main-words' || state.grammarSubView === 'deck');
+
       const btn = document.createElement('button');
       btn.type = 'button';
-      const isSelected =
-        deck.id === state.activeDeckId && (state.mainCategory === 'main-words' || state.grammarSubView === 'deck');
       btn.className = isSelected
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-2xs cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold cursor-pointer';
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer';
+
       btn.innerHTML = `<span>${deck.emoji}</span><span>${deck.title}</span><span class="opacity-75 text-[11px]">(${deck.cards.length})</span>`;
       btn.addEventListener('click', () => {
         state.activeDeckId = deck.id;
-        if (state.mainCategory === 'main-grammar') state.grammarSubView = 'deck';
-        resetStudyOrder(false);
+        if (state.mainCategory === 'main-grammar') {
+          state.grammarSubView = 'deck';
+        }
+        rebuildStudyOrder(false);
         saveState();
         renderAll();
       });
@@ -560,79 +427,15 @@
     });
   }
 
-  function renderGrammarTestView() {
-    const grammarDecks = state.decks.filter((d) => d.mainTabId === 'main-grammar');
-    const totalPatterns = grammarDecks.reduce((sum, d) => sum + d.cards.length, 0);
-
-    const prevGrammarVal = els.selectGrammarPractice.value || state.selectedGrammarTarget;
-    els.selectGrammarPractice.innerHTML = `<option value="__all_grammar__">All Grammar Patterns (${totalPatterns} patterns)</option>`;
-
-    grammarDecks.forEach((gDeck) => {
-      const group = document.createElement('optgroup');
-      group.label = `${gDeck.emoji} ${gDeck.title}`;
-
-      const deckOpt = document.createElement('option');
-      deckOpt.value = `deck:${gDeck.id}`;
-      deckOpt.textContent = `All in ${gDeck.title} (${gDeck.cards.length})`;
-      if (prevGrammarVal === `deck:${gDeck.id}`) deckOpt.selected = true;
-      group.appendChild(deckOpt);
-
-      gDeck.cards.forEach((gCard) => {
-        const opt = document.createElement('option');
-        opt.value = `card:${gCard.id}`;
-        opt.textContent = `${gCard.kr} — ${gCard.en}`;
-        if (prevGrammarVal === `card:${gCard.id}`) opt.selected = true;
-        group.appendChild(opt);
-      });
-
-      els.selectGrammarPractice.appendChild(group);
-    });
-
-    const wordDecks = state.decks.filter((d) => (d.mainTabId || 'main-words') === 'main-words');
-    const prevWordVal = els.selectWordSourceDeck.value || state.wordSourceDeckId;
-    els.selectWordSourceDeck.innerHTML = '<option value="__all_words__">All Words Topics (Random)</option>';
-    wordDecks.forEach((wDeck) => {
-      const opt = document.createElement('option');
-      opt.value = wDeck.id;
-      opt.textContent = `${wDeck.emoji} ${wDeck.title} (${wDeck.cards.length} words)`;
-      if (prevWordVal === wDeck.id) opt.selected = true;
-      els.selectWordSourceDeck.appendChild(opt);
-    });
-
-    const isPracticing = Boolean(state.currentTestPrompt);
-    els.btnGenerateSentence.disabled = isPracticing;
-    els.selectGrammarPractice.disabled = isPracticing;
-    els.selectWordSourceDeck.disabled = isPracticing;
-    els.btnFinishGrammarPractice.classList.toggle('hidden', !isPracticing);
-
-    if (!isPracticing) {
-      els.promptGrammarBadge.textContent = '📐 Ready to Practice';
-      els.promptVocabPills.innerHTML = '';
-      els.grammarEnglishPrompt.textContent = 'Click "New Random Prompt" to start.';
-      els.grammarPatternHint.textContent = 'Choose your grammar rule and word source above, then click New Random Prompt.';
-      els.grammarTestScore.textContent = `📊 ${state.grammarTestCheckedCount} checked`;
+  function renderActiveDeckBanner() {
+    if (isGrammarTestActive()) {
+      els.activeDeckBanner.classList.add('hidden');
       return;
     }
 
-    const p = state.currentTestPrompt;
-    els.promptGrammarBadge.textContent = `📐 ${p.grammarDeckTitle}: ${p.grammarPattern}`;
-    els.promptVocabPills.innerHTML = p.usedWords
-      .map(
-        (w) =>
-          `<span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">${w}</span>`
-      )
-      .join('');
-    els.grammarEnglishPrompt.textContent = p.englishSentence;
-    els.grammarPatternHint.textContent = p.grammarExample ? `Tip: ${p.grammarExample}` : '';
-    els.grammarTestScore.textContent = `📊 ${state.grammarTestCheckedCount} checked`;
-  }
-
-  function renderDeckStudyAndManage() {
     const deck = getActiveDeck();
     if (!deck) {
       els.activeDeckBanner.classList.add('hidden');
-      els.viewStudy.classList.add('hidden');
-      els.viewManage.classList.add('hidden');
       return;
     }
 
@@ -643,31 +446,35 @@
     const total = deck.cards.length;
     const mastered = deck.cards.filter((c) => c.mastered).length;
     const pct = total === 0 ? 0 : Math.round((mastered / total) * 100);
+
     els.deckStats.textContent = `${total} items • ${mastered} mastered (${pct}%)`;
     els.deckProgressBar.style.width = `${pct}%`;
 
-    els.btnModeStudy.className =
-      state.mode === 'study'
-        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer'
-        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-    els.btnModeManage.className =
-      state.mode === 'manage'
-        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer'
-        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+    if (state.mode === 'study') {
+      els.btnModeStudy.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer';
+      els.btnModeManage.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+    } else {
+      els.btnModeStudy.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      els.btnModeManage.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer';
+    }
+  }
 
-    if (state.mode === 'manage') {
-      els.viewStudy.classList.add('hidden');
-      els.viewManage.classList.remove('hidden');
-      renderManageList(deck);
+  function renderStudyView() {
+    const deck = getActiveDeck();
+    if (!deck) {
+      els.flashcardStage.classList.add('hidden');
+      els.emptyStudyState.classList.remove('hidden');
+      els.cardCounter.textContent = '0 / 0';
       return;
     }
 
-    els.viewManage.classList.add('hidden');
-    els.viewStudy.classList.remove('hidden');
+    const allCount = deck.cards.length;
+    const masteredCount = deck.cards.filter((c) => c.mastered).length;
+    const learningCount = allCount - masteredCount;
 
-    els.countAll.textContent = total;
-    els.countLearning.textContent = total - mastered;
-    els.countMastered.textContent = mastered;
+    els.countAll.textContent = allCount;
+    els.countLearning.textContent = learningCount;
+    els.countMastered.textContent = masteredCount;
 
     document.querySelectorAll('.filter-btn').forEach((btn) => {
       const f = btn.getAttribute('data-filter');
@@ -677,10 +484,17 @@
           : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
     });
 
-    els.btnToggleDirection.textContent = state.direction === 'kr-en' ? '⇄ Korean → English' : '⇄ English → Korean';
+    els.btnToggleDirection.textContent =
+      state.direction === 'kr-en' ? '⇄ Korean → English' : '⇄ English → Korean';
 
-    const filtered = getFilteredCards(deck);
-    if (filtered.length === 0) {
+    const validIds = getFilteredStudyCards(deck).map((c) => c.id);
+    state.studyOrder = state.studyOrder.filter((id) => validIds.includes(id));
+    if (state.studyOrder.length === 0 && validIds.length > 0) {
+      state.studyOrder = [...validIds];
+      state.studyIndex = 0;
+    }
+
+    if (state.studyOrder.length === 0) {
       els.flashcardStage.classList.add('hidden');
       els.emptyStudyState.classList.remove('hidden');
       els.cardCounter.textContent = '0 / 0';
@@ -691,8 +505,10 @@
     els.emptyStudyState.classList.add('hidden');
 
     if (state.studyIndex >= state.studyOrder.length) state.studyIndex = 0;
-    const currentCardId = state.studyOrder[state.studyIndex];
-    const card = filtered.find((c) => c.id === currentCardId) || filtered[0];
+    if (state.studyIndex < 0) state.studyIndex = state.studyOrder.length - 1;
+
+    const currentId = state.studyOrder[state.studyIndex];
+    const card = deck.cards.find((c) => c.id === currentId) || deck.cards[0];
 
     els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
 
@@ -713,64 +529,360 @@
     }
 
     els.cardMasteredBadge.classList.toggle('hidden', !card.mastered);
+    els.cardCounter.textContent = `${state.studyIndex + 1} / ${state.studyOrder.length}`;
     els.btnToggleMastered.textContent = card.mastered ? '↺ Unmark Mastered' : '✓ Mark Mastered';
-    els.cardCounter.textContent = `${state.studyIndex + 1} / ${filtered.length}`;
+    els.btnToggleMastered.className = card.mastered
+      ? 'px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer'
+      : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer';
   }
 
-  function renderManageList(deck) {
+  function renderManageView() {
+    const deck = getActiveDeck();
     els.manageCardsList.innerHTML = '';
+    if (!deck) return;
+
     if (deck.cards.length === 0) {
-      els.manageCardsList.innerHTML = '<p class="text-center text-xs text-slate-500 py-6">No items yet. Add your first item above!</p>';
+      els.manageCardsList.innerHTML =
+        '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">No items yet. Add your first Korean word or grammar rule above!</div>';
       return;
     }
+
     deck.cards.forEach((card) => {
       const row = document.createElement('div');
-      row.className = 'bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3';
+      row.className =
+        'bg-white border border-slate-200 rounded-2xl p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3';
       row.innerHTML = `
-        <div class="min-w-0">
-          <p class="font-kr text-sm sm:text-base font-extrabold text-slate-900 truncate">${card.kr}</p>
-          <p class="text-xs text-slate-600 truncate">${card.en}${card.note ? ` • <span class="text-slate-400">${card.note}</span>` : ''}</p>
+        <div class="space-y-0.5 min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="font-kr font-extrabold text-sm sm:text-base text-slate-900">${card.kr}</span>
+            <span class="text-slate-300">•</span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-700">${card.en}</span>
+            ${card.mastered ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Mastered</span>' : ''}
+          </div>
+          ${card.note ? `<p class="text-xs text-slate-500 truncate">${card.note}</p>` : ''}
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" class="btn-row-speak px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-xs cursor-pointer">🔊</button>
-          <button type="button" class="btn-row-del px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer">Delete</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-action="speak" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 flex items-center justify-center text-xs cursor-pointer" title="Listen">🔊</button>
+          <button type="button" data-action="master" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 text-xs font-bold cursor-pointer">${card.mastered ? 'Unmark' : 'Master'}</button>
+          <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">Delete</button>
         </div>
       `;
-      row.querySelector('.btn-row-speak').addEventListener('click', () => speakKorean(card.kr));
-      row.querySelector('.btn-row-del').addEventListener('click', () => {
-        deck.cards = deck.cards.filter((c) => c.id !== card.id);
-        resetStudyOrder(false);
+
+      row.querySelector('[data-action="speak"]').addEventListener('click', () => speakKorean(card.kr));
+      row.querySelector('[data-action="master"]').addEventListener('click', () => {
+        card.mastered = !card.mastered;
         saveState();
         renderAll();
       });
+      row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+        deck.cards = deck.cards.filter((c) => c.id !== card.id);
+        saveState();
+        renderAll();
+      });
+
       els.manageCardsList.appendChild(row);
     });
   }
 
+  function populateGrammarPracticeDropdowns() {
+    const grammarDecks = state.decks.filter((d) => d.category === 'main-grammar');
+    const totalGrammarCards = grammarDecks.reduce((acc, d) => acc + d.cards.length, 0);
+
+    els.selectGrammarPractice.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = '__all_grammar__';
+    allOpt.textContent = `All Grammar Patterns (${totalGrammarCards} patterns)`;
+    els.selectGrammarPractice.appendChild(allOpt);
+
+    grammarDecks.forEach((deck) => {
+      const group = document.createElement('optgroup');
+      group.label = `${deck.emoji} ${deck.title}`;
+
+      const deckOpt = document.createElement('option');
+      deckOpt.value = `deck:${deck.id}`;
+      deckOpt.textContent = `All in ${deck.title} (${deck.cards.length})`;
+      group.appendChild(deckOpt);
+
+      deck.cards.forEach((card) => {
+        const opt = document.createElement('option');
+        opt.value = `card:${deck.id}:${card.id}`;
+        opt.textContent = `${card.kr} — ${card.en}`;
+        group.appendChild(opt);
+      });
+
+      els.selectGrammarPractice.appendChild(group);
+    });
+
+    if ([...els.selectGrammarPractice.options].some((o) => o.value === state.selectedGrammarTarget)) {
+      els.selectGrammarPractice.value = state.selectedGrammarTarget;
+    } else {
+      state.selectedGrammarTarget = '__all_grammar__';
+      els.selectGrammarPractice.value = '__all_grammar__';
+    }
+
+    const wordDecks = state.decks.filter((d) => d.category === 'main-words');
+    els.selectWordSourceDeck.innerHTML = '';
+    const allWordsOpt = document.createElement('option');
+    allWordsOpt.value = '__all_words__';
+    allWordsOpt.textContent = 'All Words Topics (Random)';
+    els.selectWordSourceDeck.appendChild(allWordsOpt);
+
+    wordDecks.forEach((deck) => {
+      const opt = document.createElement('option');
+      opt.value = deck.id;
+      opt.textContent = `${deck.emoji} ${deck.title} (${deck.cards.length} words)`;
+      els.selectWordSourceDeck.appendChild(opt);
+    });
+
+    if ([...els.selectWordSourceDeck.options].some((o) => o.value === state.wordSourceDeckId)) {
+      els.selectWordSourceDeck.value = state.wordSourceDeckId;
+    } else {
+      state.wordSourceDeckId = '__all_words__';
+      els.selectWordSourceDeck.value = '__all_words__';
+    }
+  }
+
+  function updatePracticeLockUI() {
+    const isLocked = Boolean(state.currentTestPrompt);
+    els.btnGenerateSentence.disabled = isLocked;
+    els.selectGrammarPractice.disabled = isLocked;
+    els.selectWordSourceDeck.disabled = isLocked;
+    els.btnFinishGrammarPractice.classList.toggle('hidden', !isLocked);
+  }
+
+  function getSelectedGrammarPool() {
+    const target = els.selectGrammarPractice.value || state.selectedGrammarTarget;
+    state.selectedGrammarTarget = target;
+    const grammarDecks = state.decks.filter((d) => d.category === 'main-grammar');
+    const pool = [];
+
+    if (target.startsWith('card:')) {
+      const [, deckId, cardId] = target.split(':');
+      const deck = grammarDecks.find((d) => d.id === deckId);
+      const card = deck && deck.cards.find((c) => c.id === cardId);
+      if (deck && card) pool.push({ deck, card });
+    } else if (target.startsWith('deck:')) {
+      const deckId = target.slice(5);
+      const deck = grammarDecks.find((d) => d.id === deckId);
+      if (deck) deck.cards.forEach((card) => pool.push({ deck, card }));
+    }
+
+    if (pool.length === 0) {
+      grammarDecks.forEach((deck) => {
+        deck.cards.forEach((card) => pool.push({ deck, card }));
+      });
+    }
+    return pool;
+  }
+
+  function getSelectedWordCards() {
+    const sourceId = els.selectWordSourceDeck.value || state.wordSourceDeckId;
+    state.wordSourceDeckId = sourceId;
+    const wordDecks = state.decks.filter((d) => d.category === 'main-words');
+
+    const allCards = [];
+    wordDecks.forEach((d) => {
+      d.cards.forEach((c) => allCards.push({ ...c, _deckTitle: d.title }));
+    });
+
+    if (sourceId !== '__all_words__') {
+      const chosenDeck = wordDecks.find((d) => d.id === sourceId);
+      if (chosenDeck && chosenDeck.cards.length > 0) {
+        return {
+          primary: chosenDeck.cards.map((c) => ({ ...c, _deckTitle: chosenDeck.title })),
+          all: allCards,
+          deckTitle: chosenDeck.title
+        };
+      }
+    }
+
+    return { primary: allCards, all: allCards, deckTitle: '' };
+  }
+
+  function generateNewGrammarPrompt() {
+    const Engine = window.KoreanGrammarEngine;
+    if (!Engine) return;
+
+    const grammarPool = getSelectedGrammarPool();
+    const { primary, all, deckTitle } = getSelectedWordCards();
+
+    state.currentTestPrompt = Engine.buildSentencePrompt(grammarPool, primary, all, deckTitle);
+    els.inputKoreanAnswer.value = '';
+    els.grammarFeedbackBox.classList.add('hidden');
+    updatePracticeLockUI();
+    renderGrammarTestView();
+    els.inputKoreanAnswer.focus();
+  }
+
+  function resetGrammarPracticeSession() {
+    state.currentTestPrompt = null;
+    els.inputKoreanAnswer.value = '';
+    els.grammarFeedbackBox.classList.add('hidden');
+    updatePracticeLockUI();
+    renderGrammarTestView();
+  }
+
+  function checkCurrentKoreanAnswer() {
+    const Engine = window.KoreanGrammarEngine;
+    if (!Engine) return;
+
+    if (!state.currentTestPrompt) {
+      generateNewGrammarPrompt();
+    }
+
+    const p = state.currentTestPrompt;
+    const result = Engine.evaluateUserKoreanTranslation(p, els.inputKoreanAnswer.value);
+    state.grammarTestCheckedCount += 1;
+
+    els.grammarTestScore.textContent = `📊 ${state.grammarTestCheckedCount} checked`;
+    els.grammarFeedbackBox.classList.remove('hidden');
+
+    if (result.allCorrect) {
+      els.grammarFeedbackBox.className =
+        'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 space-y-3';
+      els.feedbackStatusBadge.className =
+        'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white';
+      els.feedbackStatusBadge.textContent = '✓ Great Job — Accurate Translation!';
+    } else {
+      els.grammarFeedbackBox.className =
+        'rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 space-y-3';
+      els.feedbackStatusBadge.className =
+        'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-600 text-white';
+      els.feedbackStatusBadge.textContent = '✕ Needs Revision — See Why Below';
+    }
+
+    els.feedbackGrammarRule.textContent = p.grammarPattern;
+    els.feedbackDiagnosticsList.innerHTML = '';
+    result.diagnostics.forEach((d) => {
+      const row = document.createElement('p');
+      row.className = d.ok ? 'text-emerald-700 font-medium' : 'text-rose-700 font-medium';
+      row.textContent = `${d.ok ? '✓' : '✕'} ${d.text}`;
+      els.feedbackDiagnosticsList.appendChild(row);
+    });
+
+    els.feedbackModelKorean.textContent = p.modelKorean;
+    els.feedbackModelBreakdown.textContent = `Key parts: ${p.expectedTokens.join(' + ')}`;
+    speakKorean(p.modelKorean);
+  }
+
+  function renderGrammarTestView() {
+    populateGrammarPracticeDropdowns();
+    updatePracticeLockUI();
+    els.grammarTestScore.textContent = `📊 ${state.grammarTestCheckedCount} checked`;
+
+    const p = state.currentTestPrompt;
+    if (!p) {
+      els.promptGrammarBadge.textContent = '📐 Ready to Practice';
+      els.promptVocabPills.innerHTML = '';
+      els.grammarEnglishPrompt.textContent = 'Click "New Random Prompt" to start.';
+      els.grammarPatternHint.textContent =
+        'Choose your grammar rule and word source above, then click New Random Prompt.';
+      return;
+    }
+
+    els.promptGrammarBadge.textContent = `📐 ${p.grammarDeckTitle}: ${p.grammarPattern}`;
+    els.promptVocabPills.innerHTML = '';
+    (p.usedWords || []).forEach((w) => {
+      const pill = document.createElement('span');
+      pill.className =
+        'px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-[11px] font-bold';
+      pill.textContent = w;
+      els.promptVocabPills.appendChild(pill);
+    });
+
+    els.grammarEnglishPrompt.textContent = p.englishSentence;
+    els.grammarPatternHint.textContent = p.grammarExample ? `Tip: ${p.grammarExample}` : '';
+  }
+
   function renderAll() {
-    renderHeaderAndTabs();
+    renderHeaderCategoryToggle();
+    renderDeckTabs();
+    renderActiveDeckBanner();
+
     if (isGrammarTestActive()) {
-      els.activeDeckBanner.classList.add('hidden');
       els.viewStudy.classList.add('hidden');
       els.viewManage.classList.add('hidden');
       els.viewGrammarTest.classList.remove('hidden');
       renderGrammarTestView();
+    } else if (state.mode === 'study') {
+      els.viewGrammarTest.classList.add('hidden');
+      els.viewManage.classList.add('hidden');
+      els.viewStudy.classList.remove('hidden');
+      renderStudyView();
     } else {
       els.viewGrammarTest.classList.add('hidden');
-      renderDeckStudyAndManage();
+      els.viewStudy.classList.add('hidden');
+      els.viewManage.classList.remove('hidden');
+      renderManageView();
     }
   }
 
-  function deleteCurrentDeck() {
+  function openTopicModal(mode) {
+    state.topicModalMode = mode;
+    if (mode === 'rename') {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      els.topicModalTitle.textContent = 'Rename Topic';
+      els.inputTopicEmoji.value = deck.emoji || '📚';
+      els.inputTopicName.value = deck.title || '';
+    } else {
+      els.topicModalTitle.textContent =
+        state.mainCategory === 'main-grammar' ? 'New Grammar Topic' : 'New Words Topic';
+      els.inputTopicEmoji.value = state.mainCategory === 'main-grammar' ? '📐' : '📚';
+      els.inputTopicName.value = '';
+    }
+    els.topicModal.classList.remove('hidden');
+    els.inputTopicName.focus();
+  }
+
+  function closeTopicModal() {
+    els.topicModal.classList.add('hidden');
+  }
+
+  function handleSaveTopicModal() {
+    const name = els.inputTopicName.value.trim();
+    const emoji = els.inputTopicEmoji.value.trim() || '📚';
+    if (!name) return;
+
+    if (state.topicModalMode === 'rename') {
+      const deck = getActiveDeck();
+      if (deck) {
+        deck.title = name;
+        deck.emoji = emoji;
+      }
+    } else {
+      const newDeck = {
+        id: `deck-${Date.now()}`,
+        category: state.mainCategory,
+        title: name,
+        emoji,
+        cards: []
+      };
+      state.decks.push(newDeck);
+      state.activeDeckId = newDeck.id;
+      if (state.mainCategory === 'main-grammar') {
+        state.grammarSubView = 'deck';
+      }
+      state.mode = 'manage';
+    }
+
+    saveState();
+    closeTopicModal();
+    renderAll();
+  }
+
+  function deleteCurrentActiveDeck() {
     const deck = getActiveDeck();
     if (!deck) return;
     state.decks = state.decks.filter((d) => d.id !== deck.id);
-    ensureDefaultGrammarDeck();
+    if (state.mainCategory === 'main-grammar') {
+      ensureDefaultGrammarDeck();
+    }
     ensureActiveDeckExists();
-    resetStudyOrder(false);
+    rebuildStudyOrder(false);
     saveState();
     renderAll();
-    showToast(`Deleted "${deck.title}" tab.`);
+    showToast(`Deleted "${deck.title}"`);
   }
 
   function bindEvents() {
@@ -779,11 +891,20 @@
       applyTheme(isDark ? 'light' : 'dark');
     });
 
+    if (els.btnSpeedDown) {
+      els.btnSpeedDown.addEventListener('click', () => changeSpeechRate(-1));
+    }
+    if (els.btnSpeedUp) {
+      els.btnSpeedUp.addEventListener('click', () => changeSpeechRate(1));
+    }
+
     els.btnToggleMainCategory.addEventListener('click', () => {
       state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
-      if (state.mainCategory === 'main-grammar') state.grammarSubView = 'test';
+      if (state.mainCategory === 'main-grammar') {
+        state.grammarSubView = 'test';
+      }
       ensureActiveDeckExists();
-      resetStudyOrder(false);
+      rebuildStudyOrder(false);
       saveState();
       renderAll();
     });
@@ -791,14 +912,16 @@
     els.btnSyncGithub.addEventListener('click', () => syncFromGitHubDecksJson(false));
 
     els.btnExportJson.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ decks: state.decks }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ decks: state.decks }, null, 2)], {
+        type: 'application/json'
+      });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'decks.json';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Exported decks.json!');
+      showToast('Exported decks.json');
     });
 
     els.inputImportJson.addEventListener('change', (e) => {
@@ -809,11 +932,11 @@
         try {
           const parsed = JSON.parse(String(reader.result));
           const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.decks) ? parsed.decks : [];
-          if (list.length === 0) throw new Error('No decks found in file');
-          state.decks = list.map((d, idx) => normalizeDeckObject(d, idx));
+          if (list.length === 0) throw new Error('Invalid decks JSON format');
+          state.decks = list.map((d, i) => normalizeDeckObject(d, i));
           ensureDefaultGrammarDeck();
           ensureActiveDeckExists();
-          resetStudyOrder(false);
+          rebuildStudyOrder(false);
           saveState();
           renderAll();
           showToast(`Imported ${state.decks.length} topics!`);
@@ -825,38 +948,42 @@
       e.target.value = '';
     });
 
+    els.btnAddTopic.addEventListener('click', () => openTopicModal('create'));
+    els.btnRenameDeck.addEventListener('click', () => openTopicModal('rename'));
+    els.btnDeleteDeckHeader.addEventListener('click', deleteCurrentActiveDeck);
+    els.btnDeleteDeck.addEventListener('click', deleteCurrentActiveDeck);
+    els.btnCancelTopicModal.addEventListener('click', closeTopicModal);
+    els.btnSaveTopicModal.addEventListener('click', handleSaveTopicModal);
+
     els.btnModeStudy.addEventListener('click', () => {
       state.mode = 'study';
-      saveState();
+      rebuildStudyOrder(false);
       renderAll();
     });
 
     els.btnModeManage.addEventListener('click', () => {
       state.mode = 'manage';
-      saveState();
       renderAll();
     });
 
     document.querySelectorAll('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.filter = btn.getAttribute('data-filter');
-        resetStudyOrder(false);
-        saveState();
-        renderAll();
+        state.filter = btn.getAttribute('data-filter') || 'all';
+        rebuildStudyOrder(false);
+        renderStudyView();
       });
     });
 
     els.btnShuffleCards.addEventListener('click', () => {
-      resetStudyOrder(true);
-      renderAll();
-      showToast('Shuffled cards!');
+      rebuildStudyOrder(true);
+      renderStudyView();
+      showToast('Shuffled cards');
     });
 
     els.btnToggleDirection.addEventListener('click', () => {
       state.direction = state.direction === 'kr-en' ? 'en-kr' : 'kr-en';
       state.isFlipped = false;
-      saveState();
-      renderAll();
+      renderStudyView();
     });
 
     els.flashcardInner.addEventListener('click', (e) => {
@@ -867,35 +994,33 @@
 
     els.btnSpeakFront.addEventListener('click', (e) => {
       e.stopPropagation();
-      const filtered = getFilteredCards(getActiveDeck());
-      const card = filtered[state.studyIndex];
+      const deck = getActiveDeck();
+      const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (card) speakKorean(card.kr);
     });
 
     els.btnSpeakBack.addEventListener('click', (e) => {
       e.stopPropagation();
-      const filtered = getFilteredCards(getActiveDeck());
-      const card = filtered[state.studyIndex];
+      const deck = getActiveDeck();
+      const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (card) speakKorean(card.kr);
     });
 
     els.btnPrevCard.addEventListener('click', () => {
-      if (state.studyOrder.length === 0) return;
-      state.studyIndex = (state.studyIndex - 1 + state.studyOrder.length) % state.studyOrder.length;
+      state.studyIndex -= 1;
       state.isFlipped = false;
-      renderAll();
+      renderStudyView();
     });
 
     els.btnNextCard.addEventListener('click', () => {
-      if (state.studyOrder.length === 0) return;
-      state.studyIndex = (state.studyIndex + 1) % state.studyOrder.length;
+      state.studyIndex += 1;
       state.isFlipped = false;
-      renderAll();
+      renderStudyView();
     });
 
     els.btnToggleMastered.addEventListener('click', () => {
-      const filtered = getFilteredCards(getActiveDeck());
-      const card = filtered[state.studyIndex];
+      const deck = getActiveDeck();
+      const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (!card) return;
       card.mastered = !card.mastered;
       saveState();
@@ -910,99 +1035,77 @@
       const en = els.inputNewEn.value.trim();
       const note = els.inputNewNote.value.trim();
       if (!kr || !en) return;
-      deck.cards.push({ id: `card-${Date.now()}`, kr, en, note, mastered: false });
+
+      deck.cards.push({
+        id: `card-${Date.now()}`,
+        kr,
+        en,
+        note,
+        mastered: false
+      });
+
       els.inputNewKr.value = '';
       els.inputNewEn.value = '';
       els.inputNewNote.value = '';
-      resetStudyOrder(false);
       saveState();
       renderAll();
-      showToast('Added new item!');
+      showToast('Added item!');
     });
-
-    els.btnDeleteDeck.addEventListener('click', deleteCurrentDeck);
-    if (els.btnDeleteDeckHeader) els.btnDeleteDeckHeader.addEventListener('click', deleteCurrentDeck);
-
-    els.btnAddTopic.addEventListener('click', () => {
-      state.topicModalMode = 'create';
-      els.topicModalTitle.textContent = state.mainCategory === 'main-grammar' ? 'New Grammar Topic' : 'New Words Topic';
-      els.inputTopicEmoji.value = state.mainCategory === 'main-grammar' ? '📐' : '📚';
-      els.inputTopicName.value = '';
-      els.topicModal.classList.remove('hidden');
-      els.inputTopicName.focus();
-    });
-
-    els.btnRenameDeck.addEventListener('click', () => {
-      const deck = getActiveDeck();
-      if (!deck) return;
-      state.topicModalMode = 'rename';
-      els.topicModalTitle.textContent = 'Rename Topic';
-      els.inputTopicEmoji.value = deck.emoji;
-      els.inputTopicName.value = deck.title;
-      els.topicModal.classList.remove('hidden');
-      els.inputTopicName.focus();
-    });
-
-    els.btnCancelTopicModal.addEventListener('click', () => els.topicModal.classList.add('hidden'));
-
-    els.btnSaveTopicModal.addEventListener('click', () => {
-      const title = els.inputTopicName.value.trim();
-      const emoji = els.inputTopicEmoji.value.trim() || '📚';
-      if (!title) return;
-      if (state.topicModalMode === 'create') {
-        const newDeck = { id: `deck-${Date.now()}`, mainTabId: state.mainCategory, title, emoji, cards: [] };
-        state.decks.push(newDeck);
-        state.activeDeckId = newDeck.id;
-        if (state.mainCategory === 'main-grammar') state.grammarSubView = 'deck';
-      } else {
-        const deck = getActiveDeck();
-        if (deck) {
-          deck.title = title;
-          deck.emoji = emoji;
-        }
-      }
-      els.topicModal.classList.add('hidden');
-      resetStudyOrder(false);
-      saveState();
-      renderAll();
-    });
-
-    els.btnGenerateSentence.addEventListener('click', generateNewGrammarPrompt);
-    els.btnNextGrammarPrompt.addEventListener('click', generateNewGrammarPrompt);
-    els.btnFinishGrammarPractice.addEventListener('click', finishGrammarPracticeSession);
 
     els.selectGrammarPractice.addEventListener('change', (e) => {
       state.selectedGrammarTarget = e.target.value;
-      saveState();
     });
 
     els.selectWordSourceDeck.addEventListener('change', (e) => {
       state.wordSourceDeckId = e.target.value;
-      saveState();
+    });
+
+    els.btnGenerateSentence.addEventListener('click', generateNewGrammarPrompt);
+    els.btnNextGrammarPrompt.addEventListener('click', generateNewGrammarPrompt);
+    els.btnFinishGrammarPractice.addEventListener('click', resetGrammarPracticeSession);
+    els.btnCheckKoreanAnswer.addEventListener('click', checkCurrentKoreanAnswer);
+
+    els.btnSpeakModelKorean.addEventListener('click', () => {
+      if (state.currentTestPrompt) {
+        speakKorean(state.currentTestPrompt.modelKorean);
+      }
     });
 
     els.btnClearKoreanInput.addEventListener('click', () => {
       els.inputKoreanAnswer.value = '';
-      els.grammarFeedbackBox.classList.add('hidden');
       els.inputKoreanAnswer.focus();
     });
-
-    els.btnCheckKoreanAnswer.addEventListener('click', checkUserKoreanAnswer);
 
     els.inputKoreanAnswer.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        checkUserKoreanAnswer();
+        checkCurrentKoreanAnswer();
       }
     });
 
-    els.btnSpeakModelKorean.addEventListener('click', () => {
-      if (state.currentTestPrompt) speakKorean(state.currentTestPrompt.modelKorean);
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (isGrammarTestActive() || state.mode !== 'study') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        state.isFlipped = !state.isFlipped;
+        els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
+      } else if (e.code === 'ArrowRight') {
+        state.studyIndex += 1;
+        state.isFlipped = false;
+        renderStudyView();
+      } else if (e.code === 'ArrowLeft') {
+        state.studyIndex -= 1;
+        state.isFlipped = false;
+        renderStudyView();
+      }
     });
   }
 
   function initApp() {
     initTheme();
+    initSpeechRate();
     loadState();
     bindEvents();
     renderAll();
