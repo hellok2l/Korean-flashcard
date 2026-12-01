@@ -884,16 +884,34 @@
           if (!response.ok) return false;
 
           const data = await response.json();
-          const remoteDecks = Array.isArray(data) ? data : data.decks;
+          const remoteDecks = Array.isArray(data) ? data : data && data.decks;
           if (!Array.isArray(remoteDecks) || remoteDecks.length === 0) return false;
 
+          // Build lookup map of existing local mastery states so progress is never lost on sync
+          const localMasteredMap = new Map();
+          state.decks.forEach((lDeck) => {
+            const lId = lDeck.id || '';
+            (lDeck.cards || []).forEach((lCard) => {
+              const lKr = String(lCard.kr || lCard.korean || lCard.word || lCard.front || '').trim();
+              if (lKr) {
+                localMasteredMap.set(`${lId}::${lKr}`, Boolean(lCard.mastered));
+                localMasteredMap.set(`*::${lKr}`, Boolean(lCard.mastered));
+              }
+            });
+          });
+
           normalizeDecksCategory(remoteDecks);
+          const remoteDeckIds = new Set();
+
           const mergedDecks = remoteDecks.map((rDeck, dIdx) => {
             const resolvedTitle = String(
               rDeck.title || rDeck.name || rDeck.topic || rDeck.deckName || rDeck.label || `Topic ${dIdx + 1}`
             ).trim();
             const resolvedEmoji = String(rDeck.emoji || rDeck.icon || '📚').trim();
-            const resolvedId = rDeck.id || `deck-${dIdx}-${resolvedTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+            const resolvedId = String(
+              rDeck.id || `deck-${dIdx}-${resolvedTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+            ).trim();
+            remoteDeckIds.add(resolvedId);
 
             return {
               id: resolvedId,
@@ -904,13 +922,20 @@
                 const kr = String(c.kr || c.korean || c.word || c.front || '').trim();
                 const en = String(c.en || c.english || c.meaning || c.back || '').trim();
                 const note = String(c.note || c.pronunciation || c.hint || c.example || '').trim();
-                const key = `${resolvedId}::${kr}`;
+                const deckKey = `${resolvedId}::${kr}`;
+                const anyDeckKey = `*::${kr}`;
+                const isMastered = localMasteredMap.has(deckKey)
+                  ? localMasteredMap.get(deckKey)
+                  : localMasteredMap.has(anyDeckKey)
+                  ? localMasteredMap.get(anyDeckKey)
+                  : Boolean(c.mastered);
+
                 return {
                   id: c.id || `c-${dIdx}-${idx}`,
                   kr,
                   en,
                   note,
-                  mastered: localMasteredMap.has(key) ? localMasteredMap.get(key) : Boolean(c.mastered)
+                  mastered: isMastered
                 };
               })
             };
@@ -918,7 +943,11 @@
 
           // Keep any local-only decks the user created on this browser that aren't in decks.json yet
           state.decks.forEach((localDeck) => {
-            if (!remoteDeckIds.has(localDeck.id) && localDeck.id !== 'deck-seasons-weather' && localDeck.id !== 'deck-basic-particles') {
+            if (
+              !remoteDeckIds.has(localDeck.id) &&
+              localDeck.id !== 'deck-seasons-weather' &&
+              localDeck.id !== 'deck-basic-particles'
+            ) {
               mergedDecks.push(localDeck);
             }
           });
@@ -930,12 +959,15 @@
           saveState();
           renderAll();
 
-          els.btnSyncGithub.classList.remove('hidden');
+          if (els.btnSyncGithub) {
+            els.btnSyncGithub.classList.remove('hidden');
+          }
           if (!silent) {
             showToast('Synced latest decks from GitHub (decks.json)!', 'success');
           }
           return true;
-        } catch (_err) {
+        } catch (err) {
+          console.error('Failed to sync decks.json:', err);
           return false;
         }
       }
