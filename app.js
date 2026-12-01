@@ -37,7 +37,14 @@
     wordSourceDeckId: '__all_words__',
     currentTestPrompt: null,
     grammarTestCheckedCount: 0,
-    topicModalMode: 'create'
+    topicModalMode: 'create',
+    quiz: {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      direction: 'kr-en'
+    }
   };
 
   const els = {
@@ -63,6 +70,7 @@
     deckStats: document.getElementById('deck-stats'),
     deckProgressBar: document.getElementById('deck-progress-bar'),
     btnModeStudy: document.getElementById('btn-mode-study'),
+    btnModeQuiz: document.getElementById('btn-mode-quiz'),
     btnModeManage: document.getElementById('btn-mode-manage'),
 
     viewStudy: document.getElementById('view-study'),
@@ -89,6 +97,25 @@
     cardCounter: document.getElementById('card-counter'),
     btnNextCard: document.getElementById('btn-next-card'),
     btnToggleMastered: document.getElementById('btn-toggle-mastered'),
+
+    viewQuiz: document.getElementById('view-quiz'),
+    quizProgressBadge: document.getElementById('quiz-progress-badge'),
+    quizScoreBadge: document.getElementById('quiz-score-badge'),
+    selectQuizDirection: document.getElementById('select-quiz-direction'),
+    btnRestartQuiz: document.getElementById('btn-restart-quiz'),
+    quizQuestionContainer: document.getElementById('quiz-question-container'),
+    quizPromptLabel: document.getElementById('quiz-prompt-label'),
+    quizQuestionText: document.getElementById('quiz-question-text'),
+    quizAudioControls: document.getElementById('quiz-audio-controls'),
+    btnQuizSpeakSlow: document.getElementById('btn-quiz-speak-slow'),
+    btnQuizSpeakFast: document.getElementById('btn-quiz-speak-fast'),
+    quizOptionsGrid: document.getElementById('quiz-options-grid'),
+    quizFeedbackFooter: document.getElementById('quiz-feedback-footer'),
+    quizFeedbackText: document.getElementById('quiz-feedback-text'),
+    btnQuizNext: document.getElementById('btn-quiz-next'),
+    quizSummaryContainer: document.getElementById('quiz-summary-container'),
+    quizFinalScoreText: document.getElementById('quiz-final-score-text'),
+    btnQuizPlayAgain: document.getElementById('btn-quiz-play-again'),
 
     viewManage: document.getElementById('view-manage'),
     formAddCard: document.getElementById('form-add-card'),
@@ -385,6 +412,9 @@
           state.grammarSubView = 'deck';
         }
         rebuildStudyOrder(false);
+        if (state.mode === 'quiz') {
+          startDeckQuiz();
+        }
         saveState();
         renderAll();
       });
@@ -415,13 +445,12 @@
     els.deckStats.textContent = `${total} items • ${mastered} mastered (${pct}%)`;
     els.deckProgressBar.style.width = `${pct}%`;
 
-    if (state.mode === 'study') {
-      els.btnModeStudy.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer';
-      els.btnModeManage.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-    } else {
-      els.btnModeStudy.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-      els.btnModeManage.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer';
-    }
+    const activeCls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer';
+    const inactiveCls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+
+    els.btnModeStudy.className = state.mode === 'study' ? activeCls : inactiveCls;
+    els.btnModeQuiz.className = state.mode === 'quiz' ? activeCls : inactiveCls;
+    els.btnModeManage.className = state.mode === 'manage' ? activeCls : inactiveCls;
   }
 
   function renderStudyView() {
@@ -502,6 +531,178 @@
     els.btnToggleMastered.className = card.mastered
       ? 'px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer'
       : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer';
+  }
+
+  // =========================================================
+  // MULTIPLE-CHOICE QUIZ LOGIC
+  // =========================================================
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function startDeckQuiz() {
+    const deck = getActiveDeck();
+    const categoryDecks = getDecksInActiveCategory();
+    const distractorPool = [];
+    categoryDecks.forEach((d) => {
+      d.cards.forEach((c) => {
+        if (c.kr && (c.en || c.note)) distractorPool.push(c);
+      });
+    });
+
+    const sourceCards = deck && deck.cards.length > 0 ? deck.cards : distractorPool;
+    const validCards = sourceCards.filter((c) => c.kr && (c.en || c.note));
+
+    if (validCards.length < 2) {
+      state.quiz.questions = [];
+      renderQuizView();
+      return;
+    }
+
+    const picked = shuffleArray(validCards).slice(0, 10);
+    const dirSetting = els.selectQuizDirection ? els.selectQuizDirection.value : state.quiz.direction;
+    state.quiz.direction = dirSetting;
+
+    const questions = picked.map((targetCard) => {
+      const qDir =
+        dirSetting === 'mixed'
+          ? Math.random() < 0.5
+            ? 'kr-en'
+            : 'en-kr'
+          : dirSetting;
+
+      const others = shuffleArray(
+        distractorPool.filter((c) => c.id !== targetCard.id && c.kr !== targetCard.kr)
+      );
+
+      const seenTexts = new Set();
+      const correctText = qDir === 'kr-en' ? (targetCard.en || targetCard.note) : targetCard.kr;
+      seenTexts.add(correctText);
+
+      const options = [{ text: correctText, isCorrect: true, kr: targetCard.kr }];
+      for (const cand of others) {
+        if (options.length >= 4) break;
+        const optText = qDir === 'kr-en' ? (cand.en || cand.note) : cand.kr;
+        if (optText && !seenTexts.has(optText)) {
+          seenTexts.add(optText);
+          options.push({ text: optText, isCorrect: false, kr: cand.kr });
+        }
+      }
+
+      return {
+        direction: qDir,
+        promptText: qDir === 'kr-en' ? targetCard.kr : (targetCard.en || targetCard.note),
+        koreanAudioText: targetCard.kr,
+        note: targetCard.note || '',
+        options: shuffleArray(options)
+      };
+    });
+
+    state.quiz.questions = questions;
+    state.quiz.currentIndex = 0;
+    state.quiz.score = 0;
+    state.quiz.answered = false;
+    renderQuizView();
+  }
+
+  function renderQuizView() {
+    const qState = state.quiz;
+    const total = qState.questions.length;
+
+    if (total === 0) {
+      els.quizProgressBadge.textContent = 'Question 0 / 0';
+      els.quizScoreBadge.textContent = 'Score: 0 / 0';
+      els.quizQuestionContainer.classList.remove('hidden');
+      els.quizSummaryContainer.classList.add('hidden');
+      els.quizPromptLabel.textContent = 'ADD MORE ITEMS TO START QUIZ';
+      els.quizQuestionText.textContent = 'Need at least 2 items in this category.';
+      els.quizOptionsGrid.innerHTML = '';
+      els.quizFeedbackFooter.classList.add('hidden');
+      return;
+    }
+
+    if (qState.currentIndex >= total) {
+      els.quizQuestionContainer.classList.add('hidden');
+      els.quizSummaryContainer.classList.remove('hidden');
+      els.quizProgressBadge.textContent = `Completed (${total} / ${total})`;
+      els.quizScoreBadge.textContent = `Score: ${qState.score} / ${total}`;
+      const pct = Math.round((qState.score / total) * 100);
+      els.quizFinalScoreText.textContent = `You scored ${qState.score} out of ${total} (${pct}%).`;
+      return;
+    }
+
+    els.quizQuestionContainer.classList.remove('hidden');
+    els.quizSummaryContainer.classList.add('hidden');
+
+    const currentQ = qState.questions[qState.currentIndex];
+    els.quizProgressBadge.textContent = `Question ${qState.currentIndex + 1} / ${total}`;
+    els.quizScoreBadge.textContent = `Score: ${qState.score} / ${qState.currentIndex + (qState.answered ? 1 : 0)}`;
+
+    els.quizPromptLabel.textContent =
+      currentQ.direction === 'kr-en'
+        ? 'WHAT DOES THIS KOREAN PHRASE MEAN?'
+        : 'CHOOSE THE MATCHING KOREAN PHRASE';
+    els.quizQuestionText.textContent = currentQ.promptText;
+    els.quizAudioControls.classList.toggle('hidden', currentQ.direction !== 'kr-en');
+
+    els.quizOptionsGrid.innerHTML = '';
+    els.quizFeedbackFooter.classList.add('hidden');
+
+    currentQ.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className =
+        'font-kr w-full text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-sm sm:text-base font-bold text-slate-800 transition cursor-pointer flex items-center gap-3';
+      btn.innerHTML = `
+        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+        <span class="break-words">${opt.text}</span>
+      `;
+
+      btn.addEventListener('click', () => {
+        if (state.quiz.answered) return;
+        state.quiz.answered = true;
+
+        const allOptionButtons = els.quizOptionsGrid.querySelectorAll('button');
+        allOptionButtons.forEach((b, bIdx) => {
+          b.disabled = true;
+          b.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40');
+          const bOpt = currentQ.options[bIdx];
+          if (bOpt.isCorrect) {
+            b.className =
+              'font-kr w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-sm sm:text-base font-bold text-emerald-900 flex items-center gap-3';
+          } else if (bIdx === idx && !opt.isCorrect) {
+            b.className =
+              'font-kr w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-sm sm:text-base font-bold text-rose-900 flex items-center gap-3';
+          } else {
+            b.className =
+              'font-kr w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50 opacity-60 text-sm sm:text-base font-bold text-slate-500 flex items-center gap-3';
+          }
+        });
+
+        if (opt.isCorrect) {
+          state.quiz.score += 1;
+          els.quizFeedbackText.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+          els.quizFeedbackText.textContent = currentQ.note
+            ? `✓ Correct! (${currentQ.note})`
+            : '✓ Correct!';
+        } else {
+          const rightOpt = currentQ.options.find((o) => o.isCorrect);
+          els.quizFeedbackText.className = 'text-xs sm:text-sm font-extrabold text-rose-700';
+          els.quizFeedbackText.textContent = `✕ Not quite — Correct answer: ${rightOpt ? rightOpt.text : ''}`;
+        }
+
+        els.quizScoreBadge.textContent = `Score: ${state.quiz.score} / ${state.quiz.currentIndex + 1}`;
+        els.quizFeedbackFooter.classList.remove('hidden');
+        speakKorean(currentQ.koreanAudioText, 'fast');
+      });
+
+      els.quizOptionsGrid.appendChild(btn);
+    });
   }
 
   function renderManageView() {
@@ -769,19 +970,21 @@
     renderDeckTabs();
     renderActiveDeckBanner();
 
+    els.viewStudy.classList.add('hidden');
+    els.viewQuiz.classList.add('hidden');
+    els.viewManage.classList.add('hidden');
+    els.viewGrammarTest.classList.add('hidden');
+
     if (isGrammarTestActive()) {
-      els.viewStudy.classList.add('hidden');
-      els.viewManage.classList.add('hidden');
       els.viewGrammarTest.classList.remove('hidden');
       renderGrammarTestView();
     } else if (state.mode === 'study') {
-      els.viewGrammarTest.classList.add('hidden');
-      els.viewManage.classList.add('hidden');
       els.viewStudy.classList.remove('hidden');
       renderStudyView();
+    } else if (state.mode === 'quiz') {
+      els.viewQuiz.classList.remove('hidden');
+      renderQuizView();
     } else {
-      els.viewGrammarTest.classList.add('hidden');
-      els.viewStudy.classList.add('hidden');
       els.viewManage.classList.remove('hidden');
       renderManageView();
     }
@@ -924,9 +1127,44 @@
       renderAll();
     });
 
+    els.btnModeQuiz.addEventListener('click', () => {
+      state.mode = 'quiz';
+      startDeckQuiz();
+      renderAll();
+    });
+
     els.btnModeManage.addEventListener('click', () => {
       state.mode = 'manage';
       renderAll();
+    });
+
+    // Quiz Events
+    els.selectQuizDirection.addEventListener('change', () => {
+      startDeckQuiz();
+    });
+
+    els.btnRestartQuiz.addEventListener('click', () => {
+      startDeckQuiz();
+    });
+
+    els.btnQuizPlayAgain.addEventListener('click', () => {
+      startDeckQuiz();
+    });
+
+    els.btnQuizNext.addEventListener('click', () => {
+      state.quiz.currentIndex += 1;
+      state.quiz.answered = false;
+      renderQuizView();
+    });
+
+    els.btnQuizSpeakSlow.addEventListener('click', () => {
+      const currentQ = state.quiz.questions[state.quiz.currentIndex];
+      if (currentQ) speakKorean(currentQ.koreanAudioText, 'slow');
+    });
+
+    els.btnQuizSpeakFast.addEventListener('click', () => {
+      const currentQ = state.quiz.questions[state.quiz.currentIndex];
+      if (currentQ) speakKorean(currentQ.koreanAudioText, 'fast');
     });
 
     document.querySelectorAll('.filter-btn').forEach((btn) => {
