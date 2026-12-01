@@ -1,0 +1,88 @@
+body {
+  font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-kr {
+  font-family: 'Noto Sans KR', 'Inter', sans-serif;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Dark Mode ("Black & White" Theme) Overrides */
+html.dark body {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+
+html.dark header,
+html.dark .bg-white {
+  background-color: #121215 !important;
+  border-color: #27272a !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-100 {
+  background-color: #18181b !important;
+  border-color: #27272a !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f4f4f5 !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #d4d4f8 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #a1a1aa !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-100 {
+  border-color: #27272a !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #18181b !important;
+  color: #f4f4f5 !important;
+  border-color: #3f3f46 !important;
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/70 {
+  background-color: #1e1b4b !important;
+  border-color: #3730a3 !important;
+}
+
+html.dark .bg-rose-50 {
+  background-color: #2c0b14 !important;
+  border-color: #881337 !important;
+}
+
+html.dark .text-rose-700 {
+  color: #fda4af !important;
+}
