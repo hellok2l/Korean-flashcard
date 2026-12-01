@@ -1050,14 +1050,25 @@
           `Topic ${index + 1}`;
         const emoji = raw.emoji || raw.icon || (raw.mainTabId === 'main-grammar' ? '📐' : '📘');
         const mainTabId = raw.mainTabId === 'main-grammar' ? 'main-grammar' : 'main-words';
+        const hasHangul = (s) => /[\uac00-\ud7a3]/.test(String(s || ''));
         const cards = Array.isArray(raw.cards)
-          ? raw.cards.map((c, idx) => ({
-              id: c.id || `card-${Date.now()}-${index}-${idx}`,
-              kr: String(c.kr || c.korean || c.front || '').trim(),
-              en: String(c.en || c.english || c.back || '').trim(),
-              note: String(c.note || c.hint || c.pronunciation || '').trim(),
-              mastered: Boolean(c.mastered)
-            }))
+          ? raw.cards.map((c, idx) => {
+              let krVal = String(c.kr || c.korean || c.front || '').trim();
+              let enVal = String(c.en || c.english || c.back || '').trim();
+              // Auto-fix if Korean & English fields were swapped in imported decks.json
+              if (!hasHangul(krVal) && hasHangul(enVal)) {
+                const temp = krVal;
+                krVal = enVal;
+                enVal = temp;
+              }
+              return {
+                id: c.id || `card-${Date.now()}-${index}-${idx}`,
+                kr: krVal,
+                en: enVal,
+                note: String(c.note || c.hint || c.pronunciation || '').trim(),
+                mastered: Boolean(c.mastered)
+              };
+            })
           : [];
         return {
           id: raw.id || `deck-${Date.now()}-${index}`,
@@ -1069,8 +1080,31 @@
       }
 
       function ensureDefaultGrammarDeck() {
-        if (!state.decks.some((d) => d.mainTabId === 'main-grammar')) {
+        const hasGrammar = state.decks.some((d) => d.mainTabId === 'main-grammar');
+        if (!hasGrammar) {
           state.decks.push(JSON.parse(JSON.stringify(DEFAULT_GRAMMAR_DECK)));
+        }
+      }
+
+      function ensureActiveDeckExists() {
+        if (state.activeMainTabId === 'main-grammar' && state.activeDeckId === GRAMMAR_TEST_TAB_ID) {
+          return;
+        }
+        const categoryDecks = state.decks.filter(
+          (d) => (d.mainTabId || 'main-words') === state.activeMainTabId
+        );
+        if (categoryDecks.length === 0) {
+          if (state.activeMainTabId === 'main-grammar') {
+            ensureDefaultGrammarDeck();
+            state.activeDeckId = state.decks.find((d) => d.mainTabId === 'main-grammar').id;
+          } else {
+            state.decks.unshift(JSON.parse(JSON.stringify(DEFAULT_WORDS_DECK)));
+            state.activeDeckId = state.decks[0].id;
+          }
+          return;
+        }
+        if (!categoryDecks.some((d) => d.id === state.activeDeckId)) {
+          state.activeDeckId = categoryDecks[0].id;
         }
       }
 
@@ -1080,15 +1114,20 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
-              state = {
-                ...state,
-                ...parsed,
-                decks: parsed.decks.map((d, i) => normalizeDeckObject(d, i))
-              };
+              state.decks = parsed.decks.map((d, i) => normalizeDeckObject(d, i));
             }
+            if (parsed.activeMainTabId === 'main-grammar' || parsed.activeMainTabId === 'main-words') {
+              state.activeMainTabId = parsed.activeMainTabId;
+            }
+            if (parsed.activeDeckId) state.activeDeckId = parsed.activeDeckId;
+            if (parsed.mode === 'study' || parsed.mode === 'manage') state.mode = parsed.mode;
+            if (['all', 'learning', 'mastered'].includes(parsed.filter)) state.filter = parsed.filter;
+            if (parsed.direction === 'kr-en' || parsed.direction === 'en-kr') state.direction = parsed.direction;
+            if (parsed.selectedGrammarTarget) state.selectedGrammarTarget = parsed.selectedGrammarTarget;
+            if (parsed.wordSourceDeckId) state.wordSourceDeckId = parsed.wordSourceDeckId;
           }
         } catch (err) {
-          console.warn('Error reading saved state:', err);
+          console.warn('Could not load saved state:', err);
         }
         ensureDefaultGrammarDeck();
         ensureActiveDeckExists();
@@ -1096,91 +1135,17 @@
         resetStudyOrder(false);
       }
 
-      async function syncFromGitHubDecksJson(silent = false) {
-        try {
-          const res = await fetch(`./decks.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (!res.ok) {
-            if (!silent) showToast('No decks.json found in this folder (using local decks).');
-            return;
-          }
-          const data = await res.json();
-          const incomingList = Array.isArray(data) ? data : Array.isArray(data.decks) ? data.decks : null;
-          if (!incomingList || incomingList.length === 0) {
-            if (!silent) showToast('decks.json is empty.');
-            return;
-          }
-
-          // Preserve local mastered flags by card ID or Korean text
-          const localMasteredMap = new Map();
-          state.decks.forEach((d) => {
-            (d.cards || []).forEach((c) => {
-              if (c.mastered) {
-                localMasteredMap.set(c.id, true);
-                if (c.kr) localMasteredMap.set(`kr:${c.kr}`, true);
-              }
-            });
-          });
-
-          const mergedDecks = incomingList.map((rawDeck, idx) => {
-            const normalized = normalizeDeckObject(rawDeck, idx);
-            normalized.cards = normalized.cards.map((c) => ({
-              ...c,
-              mastered: Boolean(c.mastered || localMasteredMap.get(c.id) || localMasteredMap.get(`kr:${c.kr}`))
-            }));
-            return normalized;
-          });
-
-          // Keep any local-only decks not present in remote decks.json
-          const remoteDeckIds = new Set(mergedDecks.map((d) => d.id));
-          state.decks.forEach((localDeck) => {
-            if (!remoteDeckIds.has(localDeck.id)) {
-              mergedDecks.push(localDeck);
-            }
-          });
-
-          state.decks = mergedDecks;
-          ensureDefaultGrammarDeck();
-          ensureActiveDeckExists();
-          syncGrammarSelectionDefaults();
-          resetStudyOrder(false);
-          saveState();
-          renderAll();
-          if (!silent) showToast(`Synced ${mergedDecks.length} topics from decks.json!`);
-        } catch (err) {
-          if (!silent) showToast('Could not fetch decks.json (offline or preview mode).');
-        }
-      }
-
-      // --- Category & Active Deck Helpers ---
-      function isGrammarTestActive() {
-        return state.activeMainTabId === 'main-grammar' && state.activeDeckId === GRAMMAR_TEST_TAB_ID;
-      }
-
       function getDecksInActiveCategory() {
         return state.decks.filter((d) => (d.mainTabId || 'main-words') === state.activeMainTabId);
       }
 
-      function ensureActiveDeckExists() {
-        if (state.activeMainTabId === 'main-grammar' && state.activeDeckId === GRAMMAR_TEST_TAB_ID) {
-          return;
-        }
-        let categoryDecks = getDecksInActiveCategory();
-        if (categoryDecks.length === 0) {
-          const fallback =
-            state.activeMainTabId === 'main-grammar'
-              ? JSON.parse(JSON.stringify(DEFAULT_GRAMMAR_DECK))
-              : JSON.parse(JSON.stringify(DEFAULT_WORDS_DECK));
-          state.decks.push(fallback);
-          categoryDecks = getDecksInActiveCategory();
-        }
-        if (!categoryDecks.some((d) => d.id === state.activeDeckId)) {
-          state.activeDeckId = categoryDecks[0].id;
-        }
+      function isGrammarTestActive() {
+        return state.activeMainTabId === 'main-grammar' && state.activeDeckId === GRAMMAR_TEST_TAB_ID;
       }
 
       function getActiveDeck() {
         ensureActiveDeckExists();
-        return state.decks.find((d) => d.id === state.activeDeckId) || state.decks[0];
+        return state.decks.find((d) => d.id === state.activeDeckId) || getDecksInActiveCategory()[0] || state.decks[0];
       }
 
       function toggleMainCategory() {
@@ -1189,28 +1154,63 @@
         if (!isGrammarTestActive()) {
           resetStudyOrder(false);
         }
+        els.inputSearch.value = '';
         saveState();
         renderAll();
       }
 
-      // --- Grammar Sentence Test Generator ---
-      function getWordCardsPool() {
-        const wordDecks = state.decks.filter((d) => (d.mainTabId || 'main-words') === 'main-words');
-        if (state.wordSourceDeckId && state.wordSourceDeckId !== '__all_words__') {
-          const chosenDeck = wordDecks.find((d) => d.id === state.wordSourceDeckId);
-          if (chosenDeck && chosenDeck.cards.length > 0) {
-            return chosenDeck.cards.map((c) => ({ ...c, deckTitle: chosenDeck.title }));
+      async function syncFromGitHubDecksJson(silent = false) {
+        try {
+          const response = await fetch(`./decks.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!response.ok) {
+            if (!silent) showToast('No decks.json found in repository yet.');
+            return;
           }
-        }
-        const combined = [];
-        wordDecks.forEach((d) => {
-          (d.cards || []).forEach((c) => {
-            if (c.kr && c.en) {
-              combined.push({ ...c, deckTitle: d.title });
-            }
+          const data = await response.json();
+          const remoteList = Array.isArray(data) ? data : Array.isArray(data.decks) ? data.decks : null;
+          if (!remoteList || remoteList.length === 0) {
+            if (!silent) showToast('decks.json is empty.');
+            return;
+          }
+
+          // Preserve local mastered status per card
+          const localMasteredMap = new Map();
+          state.decks.forEach((d) => {
+            (d.cards || []).forEach((c) => {
+              if (c.mastered) {
+                localMasteredMap.set(`${d.title}::${c.kr}`, true);
+                if (c.id) localMasteredMap.set(c.id, true);
+              }
+            });
           });
-        });
-        return combined;
+
+          const normalizedRemote = remoteList.map((rDeck, i) => {
+            const norm = normalizeDeckObject(rDeck, i);
+            norm.cards = norm.cards.map((c) => ({
+              ...c,
+              mastered: Boolean(
+                c.mastered || localMasteredMap.get(c.id) || localMasteredMap.get(`${norm.title}::${c.kr}`)
+              )
+            }));
+            return norm;
+          });
+
+          const remoteIds = new Set(normalizedRemote.map((d) => d.id));
+          const localOnlyDecks = state.decks.filter((d) => !remoteIds.has(d.id));
+          state.decks = [...normalizedRemote, ...localOnlyDecks];
+
+          ensureDefaultGrammarDeck();
+          ensureActiveDeckExists();
+          syncGrammarSelectionDefaults();
+          if (!isGrammarTestActive()) {
+            resetStudyOrder(false);
+          }
+          saveState();
+          renderAll();
+          if (!silent) showToast(`Synced ${normalizedRemote.length} topics from GitHub decks.json!`);
+        } catch (err) {
+          if (!silent) showToast('Could not sync decks.json (check connection or file path).');
+        }
       }
 
       function pickRandomItem(arr) {
@@ -1218,119 +1218,171 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      function cleanEnglishMeaning(enText) {
-        const raw = String(enText || '').trim();
-        const firstPart = raw.split('/')[0].trim();
-        const cleaned = firstPart
-          .replace(/\(.*?\)/g, '')
-          .replace(/^(to|a|an|the)\s+/i, '')
+      function cleanEnglishMeaning(en) {
+        return String(en || '')
+          .replace(/\([^)]*\)/g, '')
+          .split('/')[0]
+          .split(',')[0]
           .trim();
-        return cleaned || firstPart || raw;
       }
 
-      function hasFinalConsonant(hangulStr) {
-        const trimmed = String(hangulStr || '').trim();
-        if (!trimmed) return false;
-        const lastChar = trimmed.charCodeAt(trimmed.length - 1);
+      function getWordCardsPool() {
+        const wordDecks = state.decks.filter((d) => (d.mainTabId || 'main-words') === 'main-words');
+        const targetDecks =
+          state.wordSourceDeckId && state.wordSourceDeckId !== '__all_words__'
+            ? wordDecks.filter((d) => d.id === state.wordSourceDeckId)
+            : wordDecks;
+        const source = targetDecks.length > 0 ? targetDecks : wordDecks;
+        const pool = [];
+        source.forEach((d) => {
+          (d.cards || []).forEach((c) => {
+            if (c.kr && c.en) pool.push({ ...c, deckTitle: d.title });
+          });
+        });
+        return pool;
+      }
+
+      // --- Korean Hangul Syllable & Particle Helpers ---
+      function hasFinalConsonant(koreanWord) {
+        const clean = String(koreanWord || '').trim().replace(/[.!?~]/g, '');
+        if (!clean) return false;
+        const lastChar = clean.charCodeAt(clean.length - 1);
         if (lastChar < 0xac00 || lastChar > 0xd7a3) return false;
         return (lastChar - 0xac00) % 28 !== 0;
       }
 
-      function applyTopicParticle(nounKr) {
-        return `${nounKr}${hasFinalConsonant(nounKr) ? '은' : '는'}`;
+      function applyTopicParticle(word) {
+        return `${word}${hasFinalConsonant(word) ? '은' : '는'}`;
       }
 
-      function applySubjectParticle(nounKr) {
-        return `${nounKr}${hasFinalConsonant(nounKr) ? '이' : '가'}`;
+      function applySubjectParticle(word) {
+        return `${word}${hasFinalConsonant(word) ? '이' : '가'}`;
       }
 
-      function applyObjectParticle(nounKr) {
-        return `${nounKr}${hasFinalConsonant(nounKr) ? '을' : '를'}`;
+      function applyObjectParticle(word) {
+        return `${word}${hasFinalConsonant(word) ? '을' : '를'}`;
       }
 
-      function applyPlaceParticle(nounKr, atLocation = false) {
-        return atLocation ? `${nounKr}에서` : `${nounKr}에`;
+      function applyPlaceParticle(placeWord, isActionLocation) {
+        return `${placeWord}${isActionLocation ? '에서' : '에'}`;
       }
 
       function conjugatePolitePresent(krRaw, enRaw) {
         const kr = String(krRaw || '').trim();
-        const en = String(enRaw || '').trim();
-        const cleanEn = cleanEnglishMeaning(en);
-        if (/요$/.test(kr)) {
-          return {
-            korean: kr,
-            englishPresent: (cleanEn || en).replace(/^it is\s+/i, '').replace(/^i am\s+/i, '')
-          };
+        const en = cleanEnglishMeaning(enRaw);
+        if (kr.endsWith('요')) {
+          return { korean: kr.endsWith('.') ? kr : `${kr}.`, englishPresent: en };
+        }
+        const irregulars = {
+          좋다: '좋아요.',
+          나쁘다: '나빠요.',
+          크다: '커요.',
+          작다: '작아요.',
+          많다: '많아요.',
+          적다: '적어요.',
+          길다: '길어요.',
+          짧다: '짧아요.',
+          높다: '높아요.',
+          낮다: '낮아요.',
+          넓다: '넓어요.',
+          좁다: '좁아요.',
+          무겁다: '무거워요.',
+          가볍다: '가벼워요.',
+          덥다: '더워요.',
+          춥다: '추워요.',
+          맵다: '매워요.',
+          싱겁다: '싱거워요.',
+          어렵다: '어려워요.',
+          쉽다: '쉬워요.',
+          아름답다: '아름다워요.',
+          귀엽다: '귀여워요.',
+          무섭다: '무서워요.',
+          새롭다: '새로워요.',
+          어둡다: '어두워요.',
+          예쁘다: '예뻐요.',
+          바쁘다: '바빠요.',
+          기쁘다: '기뻐요.',
+          슬프다: '슬퍼요.',
+          아프다: '아파요.',
+          배고프다: '배고파요.',
+          배부르다: '배불러요.',
+          목마르다: '목말라요.',
+          빠르다: '빨라요.',
+          다르다: '달라요.',
+          게으르다: '게을러요.',
+          달다: '달아요.',
+          쓰다: '써요.',
+          시다: '셔요.',
+          짜다: '짜요.',
+          비리다: '비려요.',
+          빨갛다: '빨개요.',
+          파랗다: '파래요.',
+          노랗다: '노래요.',
+          까맣다: '까매요.',
+          하얗다: '하얘요.',
+          밝다: '밝아요.',
+          맑다: '맑아요.',
+          흐리다: '흐려요.',
+          비싸다: '비싸요.',
+          싸다: '싸요.',
+          같다: '같아요.',
+          늦다: '늦어요.',
+          이르다: '일러요.',
+          재미있다: '재미있어요.',
+          재미없다: '재미없어요.',
+          멋있다: '멋있어요.',
+          맛있다: '맛있어요.',
+          맛없다: '맛없어요.',
+          졸리다: '졸려요.',
+          오래되다: '오래됐어요.'
+        };
+        if (irregulars[kr]) {
+          return { korean: irregulars[kr], englishPresent: en };
         }
         if (kr.endsWith('하다')) {
-          return {
-            korean: `${kr.slice(0, -2)}해요`,
-            englishPresent: cleanEn || en.replace(/^to\s+/i, '')
-          };
+          return { korean: `${kr.slice(0, -2)}해요.`, englishPresent: en };
         }
-        if (kr.endsWith('다') && kr.length >= 2) {
+        if (kr.endsWith('다')) {
           const stem = kr.slice(0, -1);
-          const lastCharCode = stem.charCodeAt(stem.length - 1);
-          if (lastCharCode >= 0xac00 && lastCharCode <= 0xd7a3) {
-            const vowelIndex = Math.floor(((lastCharCode - 0xac00) % 588) / 28);
-            const hasBatchim = (lastCharCode - 0xac00) % 28 !== 0;
-            const isBright = vowelIndex === 0 || vowelIndex === 2;
-            if (!hasBatchim && vowelIndex === 0) {
-              return { korean: `${stem}요`, englishPresent: cleanEn || en.replace(/^to\s+/i, '') };
-            }
-            // Handle common ㅂ-irregular adjectives (맵다 -> 매워요, 싱겁다 -> 싱거워요, 덥다 -> 더워요, 춥다 -> 추워요, 무겁다 -> 무거워요, 가볍다 -> 가벼워요, 아름답다 -> 아름다워요, 어렵다 -> 어려워요, 쉽다 -> 쉬워요, 무섭다 -> 무서워요, 귀엽다 -> 귀여워요)
-            if (stem.endsWith('맵')) return { korean: `${stem.slice(0, -1)}매워요`, englishPresent: cleanEn };
-            if (stem.endsWith('겁') && kr === '싱겁다') return { korean: '싱거워요', englishPresent: cleanEn };
-            if (stem.endsWith('덥')) return { korean: '더워요', englishPresent: cleanEn };
-            if (stem.endsWith('춥')) return { korean: '추워요', englishPresent: cleanEn };
-            if (stem.endsWith('무겁')) return { korean: '무거워요', englishPresent: cleanEn };
-            if (stem.endsWith('가볍')) return { korean: '가벼워요', englishPresent: cleanEn };
-            if (stem.endsWith('어렵')) return { korean: '어려워요', englishPresent: cleanEn };
-            if (stem.endsWith('쉽')) return { korean: '쉬워요', englishPresent: cleanEn };
-            if (stem.endsWith('귀엽')) return { korean: '귀여워요', englishPresent: cleanEn };
-            if (stem.endsWith('무섭')) return { korean: '무서워요', englishPresent: cleanEn };
-            if (stem.endsWith('아름답')) return { korean: '아름다워요', englishPresent: cleanEn };
-            // Handle ㅎ-irregular color adjectives (빨갛다 -> 빨개요, 파랗다 -> 파래요, 노랗다 -> 노래요, 까맣다 -> 까매요, 하얗다 -> 하얘요)
-            if (kr === '빨갛다') return { korean: '빨개요', englishPresent: cleanEn };
-            if (kr === '파랗다') return { korean: '파래요', englishPresent: cleanEn };
-            if (kr === '노랗다') return { korean: '노래요', englishPresent: cleanEn };
-            if (kr === '까맣다') return { korean: '까매요', englishPresent: cleanEn };
-            if (kr === '하얗다') return { korean: '하얘요', englishPresent: cleanEn };
-
-            return {
-              korean: `${stem}${isBright ? '아요' : '어요'}`,
-              englishPresent: cleanEn || en.replace(/^to\s+/i, '')
-            };
+          const lastCode = stem.charCodeAt(stem.length - 1);
+          if (lastCode >= 0xac00 && lastCode <= 0xd7a3) {
+            const vowelIndex = Math.floor(((lastCode - 0xac00) % 588) / 28);
+            const isBright = vowelIndex === 0 || vowelIndex === 8; // ㅏ or ㅗ
+            return { korean: `${stem}${isBright ? '아요.' : '어요.'}`, englishPresent: en };
           }
+          return { korean: `${stem}어요.`, englishPresent: en };
         }
-        return {
-          korean: `${kr}예요`,
-          englishPresent: cleanEn || 'good'
-        };
+        return { korean: `${kr}이에요.`, englishPresent: en };
       }
 
-      function modelPastKorean(presentPoliteKr) {
-        if (presentPoliteKr.endsWith('해요')) return `${presentPoliteKr.slice(0, -2)}했어요`;
-        if (presentPoliteKr.endsWith('아요')) return `${presentPoliteKr.slice(0, -2)}았어요`;
-        if (presentPoliteKr.endsWith('어요')) return `${presentPoliteKr.slice(0, -2)}었어요`;
-        if (presentPoliteKr.endsWith('애요')) return `${presentPoliteKr.slice(0, -2)}앴어요`;
-        if (presentPoliteKr.endsWith('얘요')) return `${presentPoliteKr.slice(0, -2)}얬어요`;
-        if (presentPoliteKr.endsWith('예요')) return `${presentPoliteKr.slice(0, -2)}이었어요`;
-        return `${presentPoliteKr} (past)`;
-      }
-
-      function modelFutureKorean(presentPoliteKr) {
-        const base = presentPoliteKr.replace(/(해요|아요|어요|애요|얘요|예요)$/, '');
-        if (!base) return `${presentPoliteKr} (future)`;
-        if (presentPoliteKr.endsWith('해요')) return `${base}할 거예요`;
-        return `${base}ㄹ 거예요`;
+      function modelPastKorean(politePresentKr) {
+        const clean = String(politePresentKr || '').replace(/[.!?]$/, '');
+        if (clean.endsWith('해요')) return `${clean.slice(0, -2)}했어요.`;
+        if (clean.endsWith('아요')) return `${clean.slice(0, -2)}았어요.`;
+        if (clean.endsWith('어요')) return `${clean.slice(0, -2)}었어요.`;
+        if (clean.endsWith('여요')) return `${clean.slice(0, -2)}였어요.`;
+        if (clean.endsWith('예요') || clean.endsWith('이에요')) {
+          return `${clean.replace(/(예요|이에요)$/, '이었어요.')}`;
+        }
+        return `${clean}었어요.`;
       }
 
       // --- Semantic Classifier for Natural Sentences ---
       function classifyWordCard(card) {
-        const kr = String(card.kr || '').split('/')[0].trim();
-        const enRaw = String(card.en || '').trim();
-        const enClean = cleanEnglishMeaning(enRaw) || enRaw || kr;
+        const hasHangul = (s) => /[\uac00-\ud7a3]/.test(String(s || ''));
+        let rawKr = String(card.kr || '').trim();
+        let rawEn = String(card.en || '').trim();
+        if (!hasHangul(rawKr) && hasHangul(rawEn)) {
+          const tmp = rawKr;
+          rawKr = rawEn;
+          rawEn = tmp;
+        }
+
+        const kr = rawKr.split('/')[0].trim();
+        // Strip any stray Hangul from English text so English prompts never show Korean characters
+        const enStripped = rawEn.replace(/[\uac00-\ud7a3]+/g, '').trim();
+        const enRaw = enStripped || rawEn;
+        const enClean = cleanEnglishMeaning(enRaw) || enRaw;
         const enLower = enRaw.toLowerCase();
         const deckLower = String(card.deckTitle || '').toLowerCase();
 
@@ -1338,7 +1390,7 @@
         let domain = 'general';
         if (deckLower.includes('taste') || deckLower.includes('flavor') || ['맛', '단맛', '쓴맛', '신맛', '짠맛', '매운맛', '감칠맛'].includes(kr)) {
           domain = 'taste';
-        } else if (deckLower.includes('color') || kr.endsWith('색') || ['빨갛다', '파랗다', '노랗다', '까맣다', '하얗다', '밝다', '어둡다'].includes(kr)) {
+        } else if (deckLower.includes('color') || kr.endsWith('색') || ['빨갛다', '파랗다', '노랗다', '까맣다', '하얗다', '밝다', '어둡다', '진하다', '연하다', '투명하다'].includes(kr)) {
           domain = 'color';
         } else if (deckLower.includes('weather') || deckLower.includes('season') || ['날씨', '봄', '여름', '가을', '겨울', '기온', '온도', '장마', '벚꽃', '단풍'].includes(kr)) {
           domain = 'weather';
@@ -1485,7 +1537,8 @@
             { kr: '하늘', en: 'sky' },
             { kr: '꽃', en: 'flower' },
             { kr: '옷', en: 'clothes' },
-            { kr: '모자', en: 'hat' }
+            { kr: '모자', en: 'hat' },
+            { kr: '색깔', en: 'color' }
           ];
           return pickRandomItem(objects);
         }
@@ -1518,8 +1571,13 @@
           });
         });
 
-        const selectedClassified = selectedPoolRaw.map(classifyWordCard).filter((w) => w.kr && w.en);
-        const allClassified = allPoolRaw.map(classifyWordCard).filter((w) => w.kr && w.en);
+        const hasHangul = (s) => /[\uac00-\ud7a3]/.test(String(s || ''));
+        const selectedClassified = selectedPoolRaw
+          .map(classifyWordCard)
+          .filter((w) => w.kr && w.en && !hasHangul(w.en));
+        const allClassified = allPoolRaw
+          .map(classifyWordCard)
+          .filter((w) => w.kr && w.en && !hasHangul(w.en));
 
         // Always pick a primary target word from the user's chosen Word Source dropdown!
         const primaryWord =
@@ -1550,7 +1608,7 @@
 
         const fallbackPlace = { type: 'place', domain: 'place', kr: '카페', en: 'cafe', deckTitle: 'Places' };
         const fallbackTime = { type: 'time', domain: 'time', kr: '오늘', en: 'today', tense: 'present', deckTitle: 'Time' };
-        const fallbackAdj = { type: 'adjective', domain: 'general', kr: '좋다', politeKr: '좋아요', en: 'good', deckTitle: 'Adjectives' };
+        const fallbackAdj = { type: 'adjective', domain: 'general', kr: '예쁘다', politeKr: '예뻐요', en: 'pretty', deckTitle: 'Adjectives' };
 
         const place = primaryWord.type === 'place' ? primaryWord : pickRandomItem(places) || fallbackPlace;
         const time = primaryWord.type === 'time' ? primaryWord : pickRandomItem(times) || fallbackTime;
@@ -1620,9 +1678,9 @@
           const batchim = hasFinalConsonant(targetObj.kr);
           const expectedObj = applyObjectParticle(targetObj.kr);
           const oppositeObj = `${targetObj.kr}${batchim ? '를' : '을'}`;
-          englishPrompt = `I ${v.en} ${targetObj.en} ${time.en}.`;
-          modelKorean = `저는 ${time.kr} ${expectedObj} ${v.kr}`;
-          usedWords = [time, targetObj];
+          englishPrompt = `I ${v.en} ${targetObj.en}.`;
+          modelKorean = `저는 ${expectedObj} ${v.kr}`;
+          usedWords = [targetObj];
           grammarCheckRule = {
             label: 'Object Particle (~을/를)',
             expectedToken: expectedObj,
@@ -1635,7 +1693,7 @@
           const pastTime = pickRandomItem(pastTimes) || { type: 'time', kr: '어제', en: 'yesterday', deckTitle: 'Time' };
           const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
           const subj =
-            primaryWord.type === 'place' || primaryWord.type === 'noun'
+            primaryWord.type === 'place' || (primaryWord.type === 'noun' && primaryWord.domain !== 'color')
               ? primaryWord
               : getContextSubjectForItem(activeAdj, places, nouns);
           const pastAdjKr = modelPastKorean(activeAdj.politeKr);
@@ -1665,43 +1723,89 @@
           };
           breakdown = `Grammar: -(으)ㄹ 거예요 (future plan) • Time: ${futureTime.kr} + Place: ${place.kr}`;
         } else if (patternText.includes('이') || patternText.includes('가') || patternText.includes('subject')) {
-          const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
-          const subj =
-            primaryWord.type === 'place' || primaryWord.type === 'noun'
-              ? primaryWord
-              : getContextSubjectForItem(activeAdj, places, nouns);
-          const batchim = hasFinalConsonant(subj.kr);
-          const expectedSubj = applySubjectParticle(subj.kr);
-          const oppositeSubj = `${subj.kr}${batchim ? '가' : '이'}`;
-          englishPrompt = `The ${subj.en} is ${activeAdj.en} ${time.en}.`;
-          modelKorean = `${time.kr} ${expectedSubj} ${activeAdj.politeKr}`;
-          usedWords = [time, subj, activeAdj];
-          grammarCheckRule = {
-            label: 'Subject Particle (~이/가)',
-            expectedToken: expectedSubj,
-            wrongVariants: [oppositeSubj],
-            whyWrong: `"${subj.kr}" ${batchim ? 'ends with a final consonant (받침), so it takes "이"' : 'ends with a vowel (no 받침), so it takes "가"'} → "${expectedSubj}".`
-          };
-          breakdown = `Grammar: ~이/가 (subject marker) • Subject: ${subj.kr} (${subj.en}) + Adj: ${activeAdj.kr} (${activeAdj.en})`;
+          // Special natural pattern when a Color noun (e.g., 빨간색, 주황색) is selected
+          if (primaryWord.domain === 'color' && primaryWord.type === 'noun') {
+            const colorObj = pickRandomItem([
+              { kr: '가방', en: 'bag' },
+              { kr: '꽃', en: 'flower' },
+              { kr: '모자', en: 'hat' },
+              { kr: '옷', en: 'shirt' }
+            ]);
+            const batchim = hasFinalConsonant(colorObj.kr);
+            const expectedSubj = applySubjectParticle(colorObj.kr);
+            const oppositeSubj = `${colorObj.kr}${batchim ? '가' : '이'}`;
+            englishPrompt = `The ${colorObj.en} is ${primaryWord.en}.`;
+            modelKorean = `${expectedSubj} ${primaryWord.kr}이에요.`;
+            usedWords = [colorObj, primaryWord];
+            grammarCheckRule = {
+              label: 'Subject Particle (~이/가)',
+              expectedToken: expectedSubj,
+              wrongVariants: [oppositeSubj],
+              whyWrong: `"${colorObj.kr}" ${batchim ? 'ends with a final consonant (받침), so it takes "이"' : 'ends with a vowel (no 받침), so it takes "가"'} → "${expectedSubj}".`
+            };
+            breakdown = `Grammar: ~이/가 (subject marker) • Object: ${colorObj.kr} (${colorObj.en}) + Color: ${primaryWord.kr} (${primaryWord.en})`;
+          } else {
+            const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
+            const subj =
+              primaryWord.type === 'place' || primaryWord.type === 'noun'
+                ? primaryWord
+                : getContextSubjectForItem(activeAdj, places, nouns);
+            const batchim = hasFinalConsonant(subj.kr);
+            const expectedSubj = applySubjectParticle(subj.kr);
+            const oppositeSubj = `${subj.kr}${batchim ? '가' : '이'}`;
+            englishPrompt = `The ${subj.en} is ${activeAdj.en}.`;
+            modelKorean = `${expectedSubj} ${activeAdj.politeKr}`;
+            usedWords = [subj, activeAdj];
+            grammarCheckRule = {
+              label: 'Subject Particle (~이/가)',
+              expectedToken: expectedSubj,
+              wrongVariants: [oppositeSubj],
+              whyWrong: `"${subj.kr}" ${batchim ? 'ends with a final consonant (받침), so it takes "이"' : 'ends with a vowel (no 받침), so it takes "가"'} → "${expectedSubj}".`
+            };
+            breakdown = `Grammar: ~이/가 (subject marker) • Subject: ${subj.kr} (${subj.en}) + Adj: ${activeAdj.kr} (${activeAdj.en})`;
+          }
         } else {
-          const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
-          const subjectItem =
-            primaryWord.type === 'place' || primaryWord.type === 'noun'
-              ? primaryWord
-              : getContextSubjectForItem(activeAdj, places, nouns);
-          const batchim = hasFinalConsonant(subjectItem.kr);
-          const expectedTopic = applyTopicParticle(subjectItem.kr);
-          const oppositeTopic = `${subjectItem.kr}${batchim ? '는' : '은'}`;
-          englishPrompt = `As for the ${subjectItem.en}, it is ${activeAdj.en} ${time.en}.`;
-          modelKorean = `${time.kr} ${expectedTopic} ${activeAdj.politeKr}`;
-          usedWords = [time, subjectItem, activeAdj];
-          grammarCheckRule = {
-            label: 'Topic Particle (~은/는)',
-            expectedToken: expectedTopic,
-            wrongVariants: [oppositeTopic],
-            whyWrong: `"${subjectItem.kr}" ${batchim ? 'ends with a final consonant (받침), so attach "은"' : 'ends with a vowel (no 받침), so attach "는"'} → "${expectedTopic}".`
-          };
-          breakdown = `Grammar: ~은/는 (topic marker) • Topic: ${subjectItem.kr} (${subjectItem.en}) + Adj: ${activeAdj.kr} (${activeAdj.en})`;
+          // Topic Particle (~은/는)
+          if (primaryWord.domain === 'color' && primaryWord.type === 'noun') {
+            const colorObj = pickRandomItem([
+              { kr: '가방', en: 'bag' },
+              { kr: '꽃', en: 'flower' },
+              { kr: '모자', en: 'hat' },
+              { kr: '옷', en: 'shirt' }
+            ]);
+            const batchim = hasFinalConsonant(colorObj.kr);
+            const expectedTopic = applyTopicParticle(colorObj.kr);
+            const oppositeTopic = `${colorObj.kr}${batchim ? '는' : '은'}`;
+            englishPrompt = `As for the ${colorObj.en}, it is ${primaryWord.en}.`;
+            modelKorean = `${expectedTopic} ${primaryWord.kr}이에요.`;
+            usedWords = [colorObj, primaryWord];
+            grammarCheckRule = {
+              label: 'Topic Particle (~은/는)',
+              expectedToken: expectedTopic,
+              wrongVariants: [oppositeTopic],
+              whyWrong: `"${colorObj.kr}" ${batchim ? 'ends with a final consonant (받침), so attach "은"' : 'ends with a vowel (no 받침), so attach "는"'} → "${expectedTopic}".`
+            };
+            breakdown = `Grammar: ~은/는 (topic marker) • Object: ${colorObj.kr} (${colorObj.en}) + Color: ${primaryWord.kr} (${primaryWord.en})`;
+          } else {
+            const activeAdj = primaryWord.type === 'adjective' ? primaryWord : adj;
+            const subjectItem =
+              primaryWord.type === 'place' || primaryWord.type === 'noun'
+                ? primaryWord
+                : getContextSubjectForItem(activeAdj, places, nouns);
+            const batchim = hasFinalConsonant(subjectItem.kr);
+            const expectedTopic = applyTopicParticle(subjectItem.kr);
+            const oppositeTopic = `${subjectItem.kr}${batchim ? '는' : '은'}`;
+            englishPrompt = `As for the ${subjectItem.en}, it is ${activeAdj.en}.`;
+            modelKorean = `${expectedTopic} ${activeAdj.politeKr}`;
+            usedWords = [subjectItem, activeAdj];
+            grammarCheckRule = {
+              label: 'Topic Particle (~은/는)',
+              expectedToken: expectedTopic,
+              wrongVariants: [oppositeTopic],
+              whyWrong: `"${subjectItem.kr}" ${batchim ? 'ends with a final consonant (받침), so attach "은"' : 'ends with a vowel (no 받침), so attach "는"'} → "${expectedTopic}".`
+            };
+            breakdown = `Grammar: ~은/는 (topic marker) • Topic: ${subjectItem.kr} (${subjectItem.en}) + Adj: ${activeAdj.kr} (${activeAdj.en})`;
+          }
         }
 
         return {
