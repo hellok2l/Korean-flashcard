@@ -123,27 +123,19 @@
 
     <!-- Tab Bar Strip -->
     <div class="bg-slate-50/80 border-t border-slate-100">
-      <!-- Main 2-Tab Switcher: Words vs Grammar -->
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 pb-1.5 flex items-center gap-2 border-b border-slate-200/70" id="main-tab-bar-wrapper">
-        <div class="flex items-center gap-2 flex-1" id="main-tab-bar">
-          <!-- Main 2 tabs (Words & Grammar) rendered dynamically via JS -->
-        </div>
-      </div>
-
-      <!-- Sub-Tab Strip (All topic decks inside the selected Main Tab) -->
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2" id="tab-bar-wrapper">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2" id="tab-bar-wrapper">
         <div class="flex items-center gap-2 flex-1 min-w-0" id="tab-bar">
-          <!-- Visible topic sub-tabs rendered dynamically via JS -->
+          <!-- Visible tabs rendered dynamically via JS -->
         </div>
 
-        <!-- Overflow Dropdown for topic sub-tabs that exceed available horizontal space -->
+        <!-- Overflow Dropdown for tabs that exceed available horizontal space -->
         <div class="relative shrink-0 hidden" id="tab-overflow-container">
           <button
             id="btn-tab-overflow"
             type="button"
             aria-haspopup="true"
             aria-expanded="false"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 shadow-2xs transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 shadow-2xs transition cursor-pointer"
           >
             <span id="tab-overflow-label">More</span>
             <span id="tab-overflow-count" class="px-1.5 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-600">+0</span>
@@ -157,20 +149,20 @@
             id="tab-overflow-menu"
             class="hidden absolute right-0 mt-2 w-64 max-h-80 overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50"
           >
-            <!-- Overflow sub-tab items rendered dynamically via JS -->
+            <!-- Overflow tab items rendered dynamically via JS -->
           </div>
         </div>
 
-        <!-- Always-visible "+ Add Topic" Button inside active Main Tab -->
+        <!-- Always-visible "+ Add Tab" Button -->
         <button
           id="btn-add-tab-header"
           type="button"
-          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer"
         >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          <span id="btn-add-subtab-label">Add Topic</span>
+          <span>Add Tab</span>
         </button>
       </div>
     </div>
@@ -799,8 +791,8 @@
     <div class="bg-white border border-slate-200 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 id="edit-tab-modal-title" class="text-lg font-bold text-slate-900">Edit Tab</h3>
-          <p id="edit-tab-modal-subtitle" class="text-xs text-slate-500">Update this tab's emoji icon or topic name.</p>
+          <h3 class="text-lg font-bold text-slate-900">Edit Tab</h3>
+          <p class="text-xs text-slate-500">Update this tab's emoji icon or topic name.</p>
         </div>
         <button
           id="btn-close-edit-tab-modal"
@@ -812,16 +804,89 @@
           </svg>
         </button>
       </div>
-      // Default Main Category Tabs
-      const DEFAULT_MAIN_TABS = [
-        { id: 'main-words', name: '📚 Words', isDefault: true },
-        { id: 'main-grammar', name: '📐 Grammar', isDefault: true },
-      ];
 
-      // Default pre-loaded Weather (날씨) deck inside Words
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-1 space-y-1.5">
+            <label for="edit-tab-emoji" class="block text-sm font-semibold text-slate-700">
+              Icon (Opt.)
+            </label>
+            <input
+              id="edit-tab-emoji"
+              type="text"
+              maxlength="4"
+              placeholder="🌤️"
+              class="w-full px-3 py-2.5 text-center text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-3 space-y-1.5">
+            <label for="edit-tab-name" class="block text-sm font-semibold text-slate-700">
+              Tab / Topic Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="edit-tab-name"
+              type="text"
+              placeholder="e.g., Weather (날씨)"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button
+          id="btn-cancel-edit-tab-modal"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200/70 rounded-xl transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn-save-edit-tab"
+          type="button"
+          class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Save Tab
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Custom Confirmation Modal (Replaces browser confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed">Are you sure?</p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          id="btn-confirm-cancel"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn-confirm-ok"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Korean Flashcards Study Hub
+     * Single-file application for GitHub Pages with localStorage, Dual View (Flashcards & All Word List), & JSON portability.
+     */
+    (function () {
+      const STORAGE_KEY = 'korean_study_hub_flashcards_v1';
+
+      // Default pre-loaded Weather (날씨) deck with 20 essential seasons, weather & temperature cards
       const DEFAULT_DECK = {
         id: 'weather-default',
-        mainTabId: 'main-words',
         name: '🌤️ Weather (날씨)',
         isDefault: true,
         cards: [
@@ -848,32 +913,9 @@
         ],
       };
 
-      // Default starter Grammar deck inside Grammar
-      const DEFAULT_GRAMMAR_DECK = {
-        id: 'grammar-basics-default',
-        mainTabId: 'main-grammar',
-        name: '📘 Essential Particles & Endings',
-        isDefault: true,
-        cards: [
-          { id: 'g-1', korean: '-은 / -는', meaning: 'Topic marking particle ("As for...")', hint: 'Use -은 after consonant, -는 after vowel (저는 학생이에요)', mastered: false },
-          { id: 'g-2', korean: '-이 / -가', meaning: 'Subject marking particle', hint: 'Use -이 after consonant, -가 after vowel (날씨가 좋아요)', mastered: false },
-          { id: 'g-3', korean: '-을 / -를', meaning: 'Object marking particle', hint: 'Use -을 after consonant, -를 after vowel (밥을 먹어요)', mastered: false },
-          { id: 'g-4', korean: '-에', meaning: 'Time / Destination / Location particle ("at / in / to")', hint: '학교에 가요 (I go to school)', mastered: false },
-          { id: 'g-5', korean: '-에서', meaning: 'Action location ("at / in") or starting point ("from")', hint: '도서관에서 공부해요 (I study at the library)', mastered: false },
-          { id: 'g-6', korean: '-아요 / -어요', meaning: 'Polite present tense ending', hint: 'ㅏ/ㅗ stem → -아요 (가요), other stems → -어요 (먹어요)', mastered: false },
-          { id: 'g-7', korean: '-았어요 / -었어요', meaning: 'Polite past tense ending', hint: '어제 친구를 만났어요 (I met a friend yesterday)', mastered: false },
-          { id: 'g-8', korean: '-(으)ㄹ 거예요', meaning: 'Future tense / plan ("will / going to")', hint: '내일 한국어를 공부할 거예요 (I will study Korean tomorrow)', mastered: false },
-        ],
-      };
-
       // Application State
       let state = {
-        mainTabs: JSON.parse(JSON.stringify(DEFAULT_MAIN_TABS)),
-        activeMainTabId: 'main-words',
-        decks: [
-          JSON.parse(JSON.stringify(DEFAULT_DECK)),
-          JSON.parse(JSON.stringify(DEFAULT_GRAMMAR_DECK)),
-        ],
+        decks: [JSON.parse(JSON.stringify(DEFAULT_DECK))],
         activeDeckId: DEFAULT_DECK.id,
         currentIndex: 0,
         isFlipped: false,
@@ -890,13 +932,10 @@
       let modalMode = 'new-tab';
       let editingCardId = null;
       let editingTabId = null;
-      let tabModalContext = 'edit-subtab'; // 'edit-subtab' | 'edit-maintab' | 'new-maintab'
       let pendingConfirmCallback = null;
 
       // DOM References
       const els = {
-        mainTabBarWrapper: document.getElementById('main-tab-bar-wrapper'),
-        mainTabBar: document.getElementById('main-tab-bar'),
         tabBarWrapper: document.getElementById('tab-bar-wrapper'),
         tabBar: document.getElementById('tab-bar'),
         tabOverflowContainer: document.getElementById('tab-overflow-container'),
@@ -906,7 +945,6 @@
         tabOverflowChevron: document.getElementById('tab-overflow-chevron'),
         tabOverflowMenu: document.getElementById('tab-overflow-menu'),
         btnAddTabHeader: document.getElementById('btn-add-tab-header'),
-        btnAddSubtabLabel: document.getElementById('btn-add-subtab-label'),
         deckTitle: document.getElementById('deck-title'),
         btnEditTab: document.getElementById('btn-edit-tab'),
         deckCountBadge: document.getElementById('deck-count-badge'),
@@ -984,10 +1022,8 @@
         btnCloseEditModal: document.getElementById('btn-close-edit-modal'),
         btnCancelEditModal: document.getElementById('btn-cancel-edit-modal'),
         btnSaveEditCard: document.getElementById('btn-save-edit-card'),
-        // Edit / Add Main Tab Modal
+        // Edit Tab Modal
         editTabModal: document.getElementById('edit-tab-modal'),
-        editTabModalTitle: document.getElementById('edit-tab-modal-title'),
-        editTabModalSubtitle: document.getElementById('edit-tab-modal-subtitle'),
         editTabEmoji: document.getElementById('edit-tab-emoji'),
         editTabName: document.getElementById('edit-tab-name'),
         btnCloseEditTabModal: document.getElementById('btn-close-edit-tab-modal'),
@@ -997,56 +1033,17 @@
         confirmModal: document.getElementById('confirm-modal'),
         confirmTitle: document.getElementById('confirm-title'),
         confirmMessage: document.getElementById('confirm-message'),
-      // Ensure strictly 2 main tabs (Words & Grammar) and route all existing decks into Words
-      function normalizeDecksAndMainTabs() {
-        const defaultMainById = new Map(DEFAULT_MAIN_TABS.map((t) => [t.id, t]));
-        if (!Array.isArray(state.mainTabs) || state.mainTabs.length === 0) {
-          state.mainTabs = JSON.parse(JSON.stringify(DEFAULT_MAIN_TABS));
-        } else {
-          // Keep only the 2 main tabs (preserving any custom emoji/name edits the user made)
-          state.mainTabs = DEFAULT_MAIN_TABS.map((defTab) => {
-            const existing = state.mainTabs.find((m) => m.id === defTab.id);
-            return existing ? { ...defTab, name: existing.name } : { ...defTab };
-          });
-        }
-
-        if (!defaultMainById.has(state.activeMainTabId)) {
-          state.activeMainTabId = 'main-words';
-        }
-
-        // Put all existing decks into 'main-words' unless explicitly assigned to 'main-grammar'
-        state.decks.forEach((d) => {
-          if (d.mainTabId !== 'main-grammar') {
-            d.mainTabId = 'main-words';
-          }
-        });
-
-        // Ensure Grammar main tab has at least a starter deck if empty
-        if (!state.decks.some((d) => d.mainTabId === 'main-grammar')) {
-          state.decks.push(JSON.parse(JSON.stringify(DEFAULT_GRAMMAR_DECK)));
-        }
-
-        const activeDecks = getDecksForActiveMainTab();
-        if (activeDecks.length > 0 && !activeDecks.some((d) => d.id === state.activeDeckId)) {
-          state.activeDeckId = activeDecks[0].id;
-        }
-      }
+        btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+        toastContainer: document.getElementById('toast-container'),
+      };
 
       // --- Persistence Helpers ---
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            normalizeDecksAndMainTabs();
-            return;
-          }
+          if (!raw) return;
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.mainTabs) && parsed.mainTabs.length > 0) {
-            state.mainTabs = parsed.mainTabs;
-          }
-          if (parsed && parsed.activeMainTabId) {
-            state.activeMainTabId = parsed.activeMainTabId;
-          }
           if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
             state.decks = parsed.decks;
             state.activeDeckId =
@@ -1056,46 +1053,6 @@
             if (typeof parsed.filterUnmasteredOnly === 'boolean') {
               state.filterUnmasteredOnly = parsed.filterUnmasteredOnly;
             }
-            if (typeof parsed.blurKoreanInList === 'boolean') {
-              state.blurKoreanInList = parsed.blurKoreanInList;
-            }
-            if (typeof parsed.blurEnglishInList === 'boolean') {
-              state.blurEnglishInList = parsed.blurEnglishInList;
-            }
-          }
-          normalizeDecksAndMainTabs();
-        } catch (err) {
-          console.error('Failed to load flashcards from localStorage:', err);
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              mainTabs: state.mainTabs,
-              activeMainTabId: state.activeMainTabId,
-              decks: state.decks,
-              activeDeckId: state.activeDeckId,
-              filterUnmasteredOnly: state.filterUnmasteredOnly,
-              blurKoreanInList: state.blurKoreanInList,
-              blurEnglishInList: state.blurEnglishInList,
-            })
-          );
-        } catch (err) {
-          console.error('Failed to save flashcards to localStorage:', err);
-        }
-      }
-
-      function getDecksForActiveMainTab() {
-        return state.decks.filter((d) => (d.mainTabId || 'main-words') === state.activeMainTabId);
-      }
-
-      function getActiveDeck() {
-        const scopedDecks = getDecksForActiveMainTab();
-        return scopedDecks.find((d) => d.id === state.activeDeckId) || scopedDecks[0] || state.decks[0];
-      }
             if (typeof parsed.blurKoreanInList === 'boolean') {
               state.blurKoreanInList = parsed.blurKoreanInList;
             }
@@ -1191,8 +1148,6 @@
           const payload = {
             app: 'Korean Flashcards Study Hub',
             exportedAt: new Date().toISOString(),
-            mainTabs: state.mainTabs,
-            activeMainTabId: state.activeMainTabId,
             decks: state.decks,
             activeDeckId: state.activeDeckId,
           };
@@ -1258,7 +1213,6 @@
 
           return {
             ...rDeck,
-            mainTabId: rDeck.mainTabId === 'main-grammar' ? 'main-grammar' : 'main-words',
             cards: mergedCards,
           };
         });
@@ -1266,17 +1220,15 @@
         // Preserve any brand-new local tabs that haven't been pushed to GitHub yet
         const repoDeckIds = new Set(repoDecks.map((d) => d.id));
         state.decks.forEach((localDeck) => {
-          if (
-            !repoDeckIds.has(localDeck.id) &&
-            localDeck.id !== DEFAULT_DECK.id &&
-            localDeck.id !== DEFAULT_GRAMMAR_DECK.id
-          ) {
+          if (!repoDeckIds.has(localDeck.id) && localDeck.id !== DEFAULT_DECK.id) {
             mergedDecks.push(localDeck);
           }
         });
 
         state.decks = mergedDecks;
-        normalizeDecksAndMainTabs();
+        if (!state.decks.some((d) => d.id === state.activeDeckId)) {
+          state.activeDeckId = state.decks[0].id;
+        }
       }
 
       async function syncFromGitHubDecksJson(manualTrigger = false) {
@@ -1285,9 +1237,6 @@
           const res = await fetch(`./decks.json?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) return;
           const data = await res.json();
-          if (data && Array.isArray(data.mainTabs) && data.mainTabs.length > 0) {
-            state.mainTabs = data.mainTabs;
-          }
           const repoDecks = Array.isArray(data) ? data : data && data.decks;
           if (!Array.isArray(repoDecks) || repoDecks.length === 0) return;
 
@@ -1315,28 +1264,21 @@
         reader.onload = (e) => {
           try {
             const data = JSON.parse(e.target.result);
-          if (!data || !Array.isArray(data.decks) || data.decks.length === 0) {
-            showToast('Invalid JSON deck format.', 'error');
-            return;
-          }
-          if (Array.isArray(data.mainTabs) && data.mainTabs.length > 0) {
-            state.mainTabs = data.mainTabs;
-          }
-          if (data.activeMainTabId) {
-            state.activeMainTabId = data.activeMainTabId;
-          }
-          state.decks = data.decks;
-          state.activeDeckId =
-            data.activeDeckId && state.decks.some((d) => d.id === data.activeDeckId)
-              ? data.activeDeckId
-              : state.decks[0].id;
-          normalizeDecksAndMainTabs();
-          state.currentIndex = 0;
-          state.isFlipped = false;
-          saveState();
-          renderAll();
-          showToast(`Imported ${state.decks.length} tab(s)!`, 'success');
-        } catch (err) {
+            if (!data || !Array.isArray(data.decks) || data.decks.length === 0) {
+              showToast('Invalid JSON deck format.', 'error');
+              return;
+            }
+            state.decks = data.decks;
+            state.activeDeckId =
+              data.activeDeckId && state.decks.some((d) => d.id === data.activeDeckId)
+                ? data.activeDeckId
+                : state.decks[0].id;
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            saveState();
+            renderAll();
+            showToast(`Imported ${state.decks.length} tab(s)!`, 'success');
+          } catch (err) {
             console.error('Import failed:', err);
             showToast('Could not parse JSON file.', 'error');
           } finally {
@@ -1419,72 +1361,6 @@
       }
 
       // --- Render UI ---
-      function selectMainTab(mainTabId) {
-        if (state.activeMainTabId === mainTabId) return;
-        state.activeMainTabId = mainTabId;
-        const scopedDecks = getDecksForActiveMainTab();
-        state.activeDeckId = scopedDecks.length > 0 ? scopedDecks[0].id : null;
-        state.currentIndex = 0;
-        state.isFlipped = false;
-        state.listSelectedTab = false;
-        state.listSearchQuery = '';
-        els.inputListSearch.value = '';
-        els.btnClearSearch.classList.add('hidden');
-        closeTabOverflowMenu();
-        saveState();
-        renderAll();
-      }
-
-      function renderMainTabs() {
-        els.mainTabBar.innerHTML = '';
-
-        state.mainTabs.forEach((mTab) => {
-          const isActive = mTab.id === state.activeMainTabId;
-          const topicCount = state.decks.filter((d) => (d.mainTabId || 'main-words') === mTab.id).length;
-
-          const wrapper = document.createElement('div');
-          wrapper.className = isActive
-            ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white shadow-xs transition cursor-pointer'
-            : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80 transition cursor-pointer';
-
-          const labelSpan = document.createElement('span');
-          labelSpan.textContent = mTab.name;
-
-          const countSpan = document.createElement('span');
-          countSpan.className = isActive
-            ? 'px-1.5 py-0.5 text-[11px] rounded-md bg-slate-700 text-slate-200'
-            : 'px-1.5 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-500';
-          countSpan.textContent = topicCount;
-
-          wrapper.appendChild(labelSpan);
-          wrapper.appendChild(countSpan);
-
-          if (isActive) {
-            const editIcon = document.createElement('button');
-            editIcon.type = 'button';
-            editIcon.title = 'Rename main tab';
-            editIcon.className = 'ml-0.5 p-0.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-700 transition cursor-pointer';
-            editIcon.innerHTML = `
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-            `;
-            editIcon.addEventListener('click', (e) => {
-              e.stopPropagation();
-              openMainTabModal('edit-maintab', mTab);
-            });
-            wrapper.appendChild(editIcon);
-          }
-
-          wrapper.addEventListener('click', () => selectMainTab(mTab.id));
-          els.mainTabBar.appendChild(wrapper);
-        });
-
-        // Update sub-tab "+ Add ..." button label to match active main category
-        els.btnAddSubtabLabel.textContent =
-          state.activeMainTabId === 'main-grammar' ? 'Add Grammar' : 'Add Topic';
-      }
-
       function selectDeckFromTab(deckId) {
         if (state.activeDeckId !== deckId) {
           state.activeDeckId = deckId;
@@ -1503,8 +1379,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = isActive
-          ? 'shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
-          : 'shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 transition cursor-pointer';
+          ? 'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
+          : 'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 transition cursor-pointer';
 
         const labelSpan = document.createElement('span');
         labelSpan.textContent = deck.name;
@@ -1548,18 +1424,16 @@
         els.tabOverflowMenu.innerHTML = '';
         els.tabOverflowContainer.classList.add('hidden');
 
-        const scopedDecks = getDecksForActiveMainTab();
-
-        // 1. Temporarily render all sub-tab pills in the active main tab to measure widths
-        const pillElements = scopedDecks.map((deck) => {
+        // 1. Temporarily render all tab pills to measure exact pixel widths
+        const pillElements = state.decks.map((deck) => {
           const el = createTabPillElement(deck);
           els.tabBar.appendChild(el);
           return { deck, el };
         });
 
-        // Available width inside #tab-bar-wrapper minus "+ Add Topic" button and gaps
+        // Available width inside #tab-bar-wrapper minus "+ Add Tab" button and gaps
         const wrapperWidth = els.tabBarWrapper.clientWidth;
-        const addBtnWidth = els.btnAddTabHeader ? els.btnAddTabHeader.offsetWidth : 108;
+        const addBtnWidth = els.btnAddTabHeader ? els.btnAddTabHeader.offsetWidth : 100;
         const gapPx = 8; // gap-2 = 0.5rem = 8px
         const reserveOverflowBtnWidth = 118; // space needed if "More +N ▾" appears
 
@@ -1606,7 +1480,7 @@
           if (activeInOverflow) {
             els.tabOverflowLabel.textContent = activeInOverflow.name;
             els.btnTabOverflow.className =
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer max-w-[175px]';
+              'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer max-w-[175px]';
             els.tabOverflowLabel.className = 'truncate';
             els.tabOverflowCount.className =
               'shrink-0 px-1.5 py-0.5 text-[11px] rounded-md bg-indigo-500 text-indigo-50';
@@ -1615,7 +1489,7 @@
             els.tabOverflowLabel.textContent = 'More';
             els.tabOverflowLabel.className = '';
             els.btnTabOverflow.className =
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 shadow-2xs transition cursor-pointer';
+              'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80 shadow-2xs transition cursor-pointer';
             els.tabOverflowCount.className =
               'px-1.5 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-600';
             els.tabOverflowChevron.className = 'w-4 h-4 text-slate-500 transition-transform duration-150';
@@ -1648,17 +1522,7 @@
 
       function renderDeckHeaderAndView() {
         const deck = getActiveDeck();
-        if (!deck) {
-          const activeMain = state.mainTabs.find((m) => m.id === state.activeMainTabId);
-          els.deckTitle.textContent = activeMain ? `${activeMain.name} — Empty` : 'Empty Category';
-          els.deckCountBadge.textContent = '0 cards';
-          els.masteryText.textContent = '0 / 0 Mastered (0%)';
-          els.masteryProgressBar.style.width = '0%';
-          els.cardPositionText.textContent = 'Click "+ Add Topic" above to add your first deck';
-          els.flashcardStage.classList.add('hidden');
-          els.emptyFilterState.classList.remove('hidden');
-          return;
-        }
+        if (!deck) return;
 
         const totalCards = deck.cards.length;
         const masteredCount = deck.cards.filter((c) => c.mastered).length;
@@ -1693,9 +1557,9 @@
           els.listWorkspace.classList.remove('hidden');
           els.btnFilterUnmastered.classList.add('hidden');
         }
-        // Show delete tab button only for custom tabs (or if more than 1 deck exists in current main tab)
-        const scopedDecks = getDecksForActiveMainTab();
-        if (!deck.isDefault && scopedDecks.length > 1) {
+
+        // Show delete tab button only for custom tabs (or if more than 1 deck exists)
+        if (!deck.isDefault && state.decks.length > 1) {
           els.btnDeleteTab.classList.remove('hidden');
         } else {
           els.btnDeleteTab.classList.add('hidden');
@@ -1779,12 +1643,11 @@
       }
 
       function renderListMode(deck, totalCards, masteredCount) {
-        const scopedDecks = getDecksForActiveMainTab();
         // Show Tab Browser first unless a tab has been clicked in List Words mode
         if (!state.listSelectedTab) {
           els.listTabBrowser.classList.remove('hidden');
           els.listTabWordsPanel.classList.add('hidden');
-          els.cardPositionText.textContent = `${scopedDecks.length} ${scopedDecks.length === 1 ? 'tab' : 'tabs'} available`;
+          els.cardPositionText.textContent = `${state.decks.length} ${state.decks.length === 1 ? 'tab' : 'tabs'} available`;
           renderListTabBrowser();
           return;
         }
@@ -1928,9 +1791,8 @@
 
       function renderListTabBrowser() {
         els.listTabCardsGrid.innerHTML = '';
-        const scopedDecks = getDecksForActiveMainTab();
 
-        scopedDecks.forEach((tDeck) => {
+        state.decks.forEach((tDeck) => {
           const total = tDeck.cards.length;
           const mastered = tDeck.cards.filter((c) => c.mastered).length;
           const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
@@ -2010,9 +1872,8 @@
 
       function renderQuickTabPills() {
         els.listQuickTabPills.innerHTML = '';
-        const scopedDecks = getDecksForActiveMainTab();
 
-        scopedDecks.forEach((tDeck) => {
+        state.decks.forEach((tDeck) => {
           const isCurrent = tDeck.id === state.activeDeckId;
           const pill = document.createElement('button');
           pill.type = 'button';
@@ -2114,7 +1975,6 @@
       }
 
       function renderAll() {
-        renderMainTabs();
         renderTabs();
         renderDeckHeaderAndView();
       }
@@ -2209,16 +2069,14 @@
 
       function deleteActiveTab() {
         const deck = getActiveDeck();
-        const scopedDecks = getDecksForActiveMainTab();
-        if (!deck || deck.isDefault || scopedDecks.length <= 1) return;
+        if (!deck || deck.isDefault || state.decks.length <= 1) return;
 
         openConfirmModal(
           'Delete Custom Tab?',
           `Delete the entire "${deck.name}" tab and its ${deck.cards.length} cards?`,
           () => {
             state.decks = state.decks.filter((d) => d.id !== deck.id);
-            const remaining = getDecksForActiveMainTab();
-            state.activeDeckId = remaining.length > 0 ? remaining[0].id : null;
+            state.activeDeckId = state.decks[0].id;
             state.currentIndex = 0;
             state.isFlipped = false;
             saveState();
@@ -2283,37 +2141,10 @@
       function openEditTabModal(deckToEdit) {
         const targetDeck = deckToEdit || getActiveDeck();
         if (!targetDeck) return;
-        tabModalContext = 'edit-subtab';
         editingTabId = targetDeck.id;
-        els.editTabModalTitle.textContent = 'Edit Topic Tab';
-        els.editTabModalSubtitle.textContent = "Update this topic's emoji icon or name.";
-        els.btnSaveEditTab.textContent = 'Save Tab';
         const parsed = splitEmojiAndName(targetDeck.name);
         els.editTabEmoji.value = parsed.emoji;
         els.editTabName.value = parsed.name;
-        els.editTabModal.classList.remove('hidden');
-        els.editTabModal.classList.add('flex');
-        setTimeout(() => els.editTabName.focus(), 50);
-      }
-
-      function openMainTabModal(mode, mainTabObj) {
-        tabModalContext = mode; // 'new-maintab' | 'edit-maintab'
-        if (mode === 'new-maintab') {
-          editingTabId = null;
-          els.editTabModalTitle.textContent = '+ Add Main Tab';
-          els.editTabModalSubtitle.textContent = 'Create a top-level category (e.g., Phrases, Idioms, Reading).';
-          els.btnSaveEditTab.textContent = 'Create Main Tab';
-          els.editTabEmoji.value = '';
-          els.editTabName.value = '';
-        } else if (mainTabObj) {
-          editingTabId = mainTabObj.id;
-          els.editTabModalTitle.textContent = 'Edit Main Tab';
-          els.editTabModalSubtitle.textContent = "Update this main tab's emoji icon or title.";
-          els.btnSaveEditTab.textContent = 'Save Main Tab';
-          const parsed = splitEmojiAndName(mainTabObj.name);
-          els.editTabEmoji.value = parsed.emoji;
-          els.editTabName.value = parsed.name;
-        }
         els.editTabModal.classList.remove('hidden');
         els.editTabModal.classList.add('flex');
         setTimeout(() => els.editTabName.focus(), 50);
@@ -2326,49 +2157,18 @@
       }
 
       function handleSaveEditTab() {
+        const targetDeck = state.decks.find((d) => d.id === editingTabId);
+        if (!targetDeck) return;
+
         const rawName = els.editTabName.value.trim();
         const emoji = els.editTabEmoji.value.trim();
         if (!rawName) {
-          showToast('Tab name cannot be empty.', 'error');
+          showToast('Tab / Topic Name cannot be empty.', 'error');
           els.editTabName.focus();
           return;
         }
 
-        const formattedName = emoji ? `${emoji} ${rawName}` : rawName;
-
-        if (tabModalContext === 'new-maintab') {
-          const newMainId = 'main-' + Date.now();
-          state.mainTabs.push({
-            id: newMainId,
-            name: formattedName,
-            isDefault: false,
-          });
-          state.activeMainTabId = newMainId;
-          state.activeDeckId = null;
-          state.currentIndex = 0;
-          state.isFlipped = false;
-          saveState();
-          closeEditTabModal();
-          renderAll();
-          showToast(`Created main tab "${formattedName}"!`, 'success');
-          return;
-        }
-
-        if (tabModalContext === 'edit-maintab') {
-          const targetMain = state.mainTabs.find((m) => m.id === editingTabId);
-          if (!targetMain) return;
-          targetMain.name = formattedName;
-          saveState();
-          closeEditTabModal();
-          renderAll();
-          showToast(`Updated main tab to "${formattedName}"!`, 'success');
-          return;
-        }
-
-        const targetDeck = state.decks.find((d) => d.id === editingTabId);
-        if (!targetDeck) return;
-
-        targetDeck.name = formattedName;
+        targetDeck.name = emoji ? `${emoji} ${rawName}` : rawName;
         saveState();
         closeEditTabModal();
         renderAll();
@@ -2453,7 +2253,6 @@
           const fullName = emoji ? `${emoji} ${rawName}` : rawName;
           const newDeck = {
             id: 'deck-' + Date.now(),
-            mainTabId: state.activeMainTabId,
             name: fullName,
             isDefault: false,
             cards: parsedCards,
@@ -2485,7 +2284,7 @@
 
       // --- Event Bindings ---
       function bindEvents() {
-        // Sub-Tab Overflow Dropdown & Add Topic Header Button
+        // Tab Overflow Dropdown & Add Tab Header Button
         els.btnAddTabHeader.addEventListener('click', () => {
           closeTabOverflowMenu();
           openBatchModal('new-tab');
