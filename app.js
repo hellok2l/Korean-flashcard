@@ -555,18 +555,15 @@
 
   function startDeckQuiz() {
     const deck = getActiveDeck();
-    const categoryDecks = getDecksInActiveCategory();
-    const distractorPool = [];
-    categoryDecks.forEach((d) => {
-      d.cards.forEach((c) => {
-        if (c.kr && (c.en || c.note)) distractorPool.push(c);
-      });
-    });
+    if (!deck) {
+      state.quiz.questions = [];
+      renderQuizView();
+      return;
+    }
 
-    const sourceCards = deck && deck.cards.length > 0 ? deck.cards : distractorPool;
-    const validCards = sourceCards.filter((c) => c.kr && (c.en || c.note));
+    const validCards = deck.cards.filter((c) => c.kr && (c.en || c.note));
 
-    if (validCards.length === 0 || distractorPool.length < 2) {
+    if (validCards.length < 2) {
       state.quiz.questions = [];
       renderQuizView();
       return;
@@ -584,8 +581,9 @@
             : 'en-kr'
           : dirSetting;
 
+      // Only pick distractor choices from the currently active tab (deck)
       const others = shuffleArray(
-        distractorPool.filter((c) => c.id !== targetCard.id && c.kr !== targetCard.kr)
+        validCards.filter((c) => c.id !== targetCard.id && c.kr !== targetCard.kr)
       );
 
       const seenTexts = new Set();
@@ -628,7 +626,7 @@
       els.quizQuestionContainer.classList.remove('hidden');
       els.quizSummaryContainer.classList.add('hidden');
       els.quizPromptLabel.textContent = 'ADD MORE ITEMS TO START QUIZ';
-      els.quizQuestionText.textContent = 'Need at least 2 items in this category.';
+      els.quizQuestionText.textContent = 'Need at least 2 items in this topic tab.';
       els.quizOptionsGrid.innerHTML = '';
       els.quizFeedbackFooter.classList.add('hidden');
       return;
