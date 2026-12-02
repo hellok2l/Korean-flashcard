@@ -2339,6 +2339,907 @@
           "mastered": false
         }
       ]
+    },
+    {
+      "id": "deck-1796191113985",
+      "category": "main-words",
+      "title": "Verbs",
+      "emoji": "🙂‍↕",
+      "cards": [
+        {
+          "id": "card-1796191138628-0-50k",
+          "kr": "가다",
+          "en": "To go",
+          "note": "gada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-1-5d1",
+          "kr": "오다",
+          "en": "To come",
+          "note": "oda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-2-iy2",
+          "kr": "먹다",
+          "en": "To eat",
+          "note": "meokda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-3-f60",
+          "kr": "마시다",
+          "en": "To drink",
+          "note": "masida",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-4-6hh",
+          "kr": "보다",
+          "en": "To see / watch",
+          "note": "boda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-5-9lr",
+          "kr": "듣다",
+          "en": "To listen / hear",
+          "note": "deutda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-6-znz",
+          "kr": "읽다",
+          "en": "To read",
+          "note": "ikda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-7-eqm",
+          "kr": "쓰다",
+          "en": "To write / use",
+          "note": "sseuda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-8-02y",
+          "kr": "말하다",
+          "en": "To speak / talk",
+          "note": "malhada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-9-zky",
+          "kr": "공부하다",
+          "en": "To study",
+          "note": "gongbuhada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-10-24g",
+          "kr": "일하다",
+          "en": "To work",
+          "note": "ilhada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-11-h4d",
+          "kr": "자다",
+          "en": "To sleep",
+          "note": "jada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-12-6be",
+          "kr": "일어나다",
+          "en": "To wake up / get up",
+          "note": "ireonada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-13-nje",
+          "kr": "사다",
+          "en": "To buy",
+          "note": "sada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-14-qa1",
+          "kr": "주다",
+          "en": "To give",
+          "note": "juda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-15-2zf",
+          "kr": "받다",
+          "en": "To receive",
+          "note": "batda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-16-qad",
+          "kr": "만나다",
+          "en": "To meet",
+          "note": "mannada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-17-fko",
+          "kr": "기다리다",
+          "en": "To wait",
+          "note": "gidarida",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-18-crh",
+          "kr": "배우다",
+          "en": "To learn",
+          "note": "baeuda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-19-ds9",
+          "kr": "가르치다",
+          "en": "To teach",
+          "note": "gareuchida",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-20-mwa",
+          "kr": "운동하다",
+          "en": "To exercise",
+          "note": "undonghada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-21-doo",
+          "kr": "요리하다",
+          "en": "To cook",
+          "note": "yorihada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-22-t9f",
+          "kr": "청소하다",
+          "en": "To clean",
+          "note": "cheongsohada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-23-nrb",
+          "kr": "운전하다",
+          "en": "To drive",
+          "note": "unjeonhada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-24-snd",
+          "kr": "걷다",
+          "en": "To walk",
+          "note": "geotda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-25-s1s",
+          "kr": "달리다",
+          "en": "To run",
+          "note": "dallida",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-26-6x1",
+          "kr": "앉다",
+          "en": "To sit",
+          "note": "anda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-27-wtu",
+          "kr": "서다",
+          "en": "To stand",
+          "note": "seoda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-28-zvv",
+          "kr": "열다",
+          "en": "To open",
+          "note": "yeolda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191138628-29-3nm",
+          "kr": "닫다",
+          "en": "To close",
+          "note": "datda",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796191211793",
+      "category": "main-words",
+      "title": "Food",
+      "emoji": "😋",
+      "cards": [
+        {
+          "id": "card-1796191220941-0-nmy",
+          "kr": "음식",
+          "en": "Food",
+          "note": "eumsik",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-1-z7v",
+          "kr": "밥",
+          "en": "Cooked rice / Meal",
+          "note": "bap",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-2-8n6",
+          "kr": "물",
+          "en": "Water",
+          "note": "mul",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-3-g9w",
+          "kr": "커피",
+          "en": "Coffee",
+          "note": "keopi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-4-jmz",
+          "kr": "차",
+          "en": "Tea",
+          "note": "cha",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-5-7vm",
+          "kr": "우유",
+          "en": "Milk",
+          "note": "uyu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-6-710",
+          "kr": "주스",
+          "en": "Juice",
+          "note": "juseu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-7-a08",
+          "kr": "빵",
+          "en": "Bread",
+          "note": "ppang",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-8-nip",
+          "kr": "고기",
+          "en": "Meat",
+          "note": "gogi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-9-k9z",
+          "kr": "소고기",
+          "en": "Beef",
+          "note": "sogogi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-10-by6",
+          "kr": "돼지고기",
+          "en": "Pork",
+          "note": "dwaejigogi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-11-p8v",
+          "kr": "닭고기",
+          "en": "Chicken meat",
+          "note": "dakgogi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-12-cxn",
+          "kr": "생선",
+          "en": "Fish",
+          "note": "saengseon",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-13-m0m",
+          "kr": "계란 / 달걀",
+          "en": "Egg",
+          "note": "gyeran / dalgyal",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-14-wuu",
+          "kr": "채소 / 야채",
+          "en": "Vegetable",
+          "note": "chaeso / yachae",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-15-4g4",
+          "kr": "과일",
+          "en": "Fruit",
+          "note": "gwail",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-16-in0",
+          "kr": "사과",
+          "en": "Apple",
+          "note": "sagwa",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-17-1es",
+          "kr": "바나나",
+          "en": "Banana",
+          "note": "banana",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-18-17h",
+          "kr": "딸기",
+          "en": "Strawberry",
+          "note": "ttalgi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-19-kbx",
+          "kr": "김치",
+          "en": "Kimchi",
+          "note": "gimchi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-20-139",
+          "kr": "비빔밥",
+          "en": "Bibimbap",
+          "note": "bibimbap",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-21-80n",
+          "kr": "불고기",
+          "en": "Bulgogi",
+          "note": "bulgogi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-22-tgd",
+          "kr": "떡볶이",
+          "en": "Tteokbokki (spicy rice cakes)",
+          "note": "tteokbokki",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-23-cb2",
+          "kr": "라면",
+          "en": "Instant ramen",
+          "note": "ramyeon",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-24-7sw",
+          "kr": "찌개",
+          "en": "Korean stew",
+          "note": "jjigae",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-25-jdz",
+          "kr": "국 / 탕",
+          "en": "Soup",
+          "note": "guk / tang",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-26-kbu",
+          "kr": "면 / 국수",
+          "en": "Noodles",
+          "note": "myeon / guksu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-27-shu",
+          "kr": "김밥",
+          "en": "Gimbap",
+          "note": "gimbap",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-28-80n",
+          "kr": "치킨",
+          "en": "Fried chicken",
+          "note": "chikin",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191220941-29-guj",
+          "kr": "디저트 / 후식",
+          "en": "Dessert",
+          "note": "dijeoteu / husik",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796191266519",
+      "category": "main-words",
+      "title": "Number",
+      "emoji": "🔢",
+      "cards": [
+        {
+          "id": "card-1796191269821-0-ktr",
+          "kr": "하나 / 일",
+          "en": "One (Native / Sino)",
+          "note": "hana / il",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-1-kvb",
+          "kr": "둘 / 이",
+          "en": "Two (Native / Sino)",
+          "note": "dul / i",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-2-5qp",
+          "kr": "셋 / 삼",
+          "en": "Three (Native / Sino)",
+          "note": "set / sam",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-3-9r7",
+          "kr": "넷 / 사",
+          "en": "Four (Native / Sino)",
+          "note": "net / sa",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-4-bss",
+          "kr": "다섯 / 오",
+          "en": "Five (Native / Sino)",
+          "note": "daseot / o",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-5-f5d",
+          "kr": "여섯 / 육",
+          "en": "Six (Native / Sino)",
+          "note": "yeoseot / yuk",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-6-03u",
+          "kr": "일곱 / 칠",
+          "en": "Seven (Native / Sino)",
+          "note": "ilgop / chil",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-7-11e",
+          "kr": "여덟 / 팔",
+          "en": "Eight (Native / Sino)",
+          "note": "yeodeol / pal",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-8-s0b",
+          "kr": "아홉 / 구",
+          "en": "Nine (Native / Sino)",
+          "note": "ahop / gu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-9-cjf",
+          "kr": "열 / 십",
+          "en": "Ten (Native / Sino)",
+          "note": "yeol / sip",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-10-w5j",
+          "kr": "백",
+          "en": "Hundred",
+          "note": "baek",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-11-nsb",
+          "kr": "천",
+          "en": "Thousand",
+          "note": "cheon",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-12-fxb",
+          "kr": "만",
+          "en": "Ten thousand",
+          "note": "man",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-13-2n4",
+          "kr": "개",
+          "en": "Counter for general items",
+          "note": "gae",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-14-5ch",
+          "kr": "명 / 분",
+          "en": "Counter for people (plain / polite)",
+          "note": "myeong / bun",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-15-jgy",
+          "kr": "마리",
+          "en": "Counter for animals",
+          "note": "mari",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-16-v47",
+          "kr": "잔",
+          "en": "Counter for cups / glasses",
+          "note": "jan",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-17-sjg",
+          "kr": "병",
+          "en": "Counter for bottles",
+          "note": "byeong",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-18-xoq",
+          "kr": "권",
+          "en": "Counter for books",
+          "note": "gwon",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-19-r68",
+          "kr": "장",
+          "en": "Counter for flat sheets / tickets",
+          "note": "jang",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-20-sbp",
+          "kr": "번",
+          "en": "Counter for times / occurrences",
+          "note": "beon",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-21-av2",
+          "kr": "살",
+          "en": "Counter for age (years old)",
+          "note": "sal",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-22-txt",
+          "kr": "시",
+          "en": "O'clock (hour)",
+          "note": "si",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-23-j0y",
+          "kr": "분",
+          "en": "Minute",
+          "note": "bun",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191269821-24-xx5",
+          "kr": "원",
+          "en": "Korean Won (currency)",
+          "note": "won",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796191318205",
+      "category": "main-words",
+      "title": "Body",
+      "emoji": "💪",
+      "cards": [
+        {
+          "id": "card-1796191320319-0-m0p",
+          "kr": "몸",
+          "en": "Body",
+          "note": "mom",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-1-im9",
+          "kr": "머리",
+          "en": "Head / Hair",
+          "note": "meori",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-2-mtd",
+          "kr": "얼굴",
+          "en": "Face",
+          "note": "eolgul",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-3-hvs",
+          "kr": "눈",
+          "en": "Eye",
+          "note": "nun",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-4-rp1",
+          "kr": "코",
+          "en": "Nose",
+          "note": "ko",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-5-4yh",
+          "kr": "입",
+          "en": "Mouth",
+          "note": "ip",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-6-ki3",
+          "kr": "귀",
+          "en": "Ear",
+          "note": "gwi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-7-qiy",
+          "kr": "목",
+          "en": "Neck / Throat",
+          "note": "mok",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-8-txz",
+          "kr": "어깨",
+          "en": "Shoulder",
+          "note": "eokkae",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-9-4ks",
+          "kr": "팔",
+          "en": "Arm",
+          "note": "pal",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-10-eb5",
+          "kr": "손",
+          "en": "Hand",
+          "note": "son",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-11-zs3",
+          "kr": "손가락",
+          "en": "Finger",
+          "note": "songarak",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-12-qq4",
+          "kr": "배",
+          "en": "Stomach / Belly",
+          "note": "bae",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-13-wg9",
+          "kr": "허리",
+          "en": "Waist / Lower back",
+          "note": "heori",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-14-wkb",
+          "kr": "다리",
+          "en": "Leg",
+          "note": "dari",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-15-vdo",
+          "kr": "무릎",
+          "en": "Knee",
+          "note": "mureup",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-16-30s",
+          "kr": "발",
+          "en": "Foot",
+          "note": "bal",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-17-cxn",
+          "kr": "감기",
+          "en": "Cold (illness)",
+          "note": "gamgi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-18-d6g",
+          "kr": "열",
+          "en": "Fever",
+          "note": "yeol",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-19-ry7",
+          "kr": "기침",
+          "en": "Cough",
+          "note": "gichim",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-20-aec",
+          "kr": "두통",
+          "en": "Headache",
+          "note": "dutong",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-21-nsy",
+          "kr": "복통",
+          "en": "Stomachache",
+          "note": "boktong",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-22-26i",
+          "kr": "치통",
+          "en": "Toothache",
+          "note": "chitong",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-23-t6v",
+          "kr": "약",
+          "en": "Medicine",
+          "note": "yak",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191320319-24-arl",
+          "kr": "처방전",
+          "en": "Prescription",
+          "note": "cheobangjeon",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796191368928",
+      "category": "main-words",
+      "title": "Prepositions",
+      "emoji": "🫢",
+      "cards": [
+        {
+          "id": "card-1796191380014-0-pgh",
+          "kr": "위",
+          "en": "On / Above / Up",
+          "note": "wi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-1-58t",
+          "kr": "아래 / 밑",
+          "en": "Under / Below / Down",
+          "note": "arae / mit",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-2-kck",
+          "kr": "앞",
+          "en": "In front of",
+          "note": "ap",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-3-n79",
+          "kr": "뒤",
+          "en": "Behind / Back",
+          "note": "dwi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-4-68g",
+          "kr": "옆",
+          "en": "Next to / Beside",
+          "note": "yeop",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-5-7bu",
+          "kr": "안 / 속",
+          "en": "Inside",
+          "note": "an / sok",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-6-4a0",
+          "kr": "밖",
+          "en": "Outside",
+          "note": "bakk",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-7-2rx",
+          "kr": "사이",
+          "en": "Between",
+          "note": "sai",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-8-wru",
+          "kr": "가운데 / 중간",
+          "en": "Middle / Center",
+          "note": "gaunde / junggan",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-9-rqy",
+          "kr": "근처",
+          "en": "Nearby / Vicinity",
+          "note": "geuncheo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-10-426",
+          "kr": "오른쪽",
+          "en": "Right side",
+          "note": "oreunjjok",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-11-0cd",
+          "kr": "왼쪽",
+          "en": "Left side",
+          "note": "oenjjok",
+          "mastered": false
+        },
+        {
+          "id": "card-1796191380014-12-6s9",
+          "kr": "건너편 / 맞은편",
+          "en": "Across from / Opposite side",
+          "note": "geonneopyeon / majeunpyeon",
+          "mastered": false
+        }
+      ]
     }
   ]
 }
