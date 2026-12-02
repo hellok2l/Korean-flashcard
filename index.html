@@ -134,15 +134,8 @@
                 class="text-xs text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer"
                 title="Delete topic tab"
               >
-                🗑️
-              </button>
-            </div>
-            <p id="deck-stats" class="text-xs text-slate-500 mt-0.5">0 items • 0 mastered (0%)</p>
-          </div>
-        </div>
-
-        <!-- Mode Switcher (Flashcards vs Quiz vs List & Add) -->
-        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
+        <!-- Mode Switcher (Flashcards vs Quiz vs Match vs List & Add) -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
           <button
             id="btn-mode-study"
             type="button"
@@ -156,6 +149,13 @@
             class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
           >
             🧠 Quiz
+          </button>
+          <button
+            id="btn-mode-match"
+            type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            🃏 Match
           </button>
           <button
             id="btn-mode-manage"
@@ -412,6 +412,63 @@
               class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-2xs transition cursor-pointer"
             >
               🔄 Start Another Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2.5: SPEED MATCH GAME MODE -->
+    <section id="view-match" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-5">
+        <!-- Match Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="match-timer-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">
+              ⏱️ 0.0s
+            </span>
+            <span id="match-pairs-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">
+              Matched: 0 / 6
+            </span>
+            <span id="match-best-badge" class="hidden px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-extrabold">
+              🏆 Best: —
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-restart-match"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+            >
+              🔄 New Round
+            </button>
+          </div>
+        </div>
+
+        <!-- Match Board (Korean Left, English Right) -->
+        <div id="match-board-container" class="space-y-3">
+          <p class="text-xs text-slate-500 text-center">
+            Tap a <strong class="text-indigo-600">Korean</strong> card and its matching <strong class="text-purple-600">English</strong> meaning as fast as you can!
+          </p>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div id="match-col-kr" class="space-y-2.5"></div>
+            <div id="match-col-en" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Match Complete Summary -->
+        <div id="match-summary-container" class="hidden py-8 text-center space-y-4">
+          <p class="text-4xl">⚡</p>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">All Pairs Matched!</h3>
+          <p id="match-final-time-text" class="text-sm sm:text-base font-semibold text-slate-600"></p>
+          <div class="pt-2">
+            <button
+              id="btn-match-play-again"
+              type="button"
+              class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-2xs transition cursor-pointer"
+            >
+              ⚡ Play Again
             </button>
           </div>
         </div>
@@ -729,7 +786,7 @@
   </div>
 
   <!-- Split JavaScript Modules -->
-  <script src="korean-grammar.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="korean-grammar.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
