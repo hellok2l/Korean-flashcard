@@ -22,22 +22,32 @@
     ]
   };
 
-  const DEFAULT_GRAMMAR_DECK = {
-    id: 'grammar-essential-particles',
-    category: 'main-grammar',
-    title: 'Essential Particles & Tenses',
-    emoji: '📐',
-    cards: [
-      { id: 'g-1', kr: '은/는', en: 'Topic marker ("as for / regarding")', note: '저는 학생이에요. (I am a student.)', mastered: false },
-      { id: 'g-2', kr: '이/가', en: 'Subject marker', note: '날씨가 좋아요. (The weather is good.)', mastered: false },
-      { id: 'g-3', kr: '을/를', en: 'Object marker', note: '커피를 마셔요. (I drink coffee.)', mastered: false },
-      { id: 'g-4', kr: '에', en: 'Destination / Time ("to / at")', note: '학교에 가요. (I go to school.)', mastered: false },
-      { id: 'g-5', kr: '에서', en: 'Action location ("at / in")', note: '도서관에서 공부해요. (I study at the library.)', mastered: false },
-      { id: 'g-6', kr: '-아/어요', en: 'Polite present tense', note: '오늘 날씨가 따뜻해요. (Today the weather is warm.)', mastered: false },
-      { id: 'g-7', kr: '-았/었어요', en: 'Polite past tense', note: '어제 영화를 봤어요. (I watched a movie yesterday.)', mastered: false },
-      { id: 'g-8', kr: '-(으)ㄹ 거예요', en: 'Polite future tense ("will / going to")', note: '내일 공원에 갈 거예요. (I will go to the park tomorrow.)', mastered: false }
-    ]
-  };
+  const DEFAULT_GRAMMAR_DECKS = [
+    {
+      id: 'grammar-essential-particles',
+      category: 'main-grammar',
+      title: 'Essential Particles',
+      emoji: '📐',
+      cards: [
+        { id: 'g-1', kr: '은/는', en: 'Topic marker ("as for / regarding")', note: '저는 학생이에요. (I am a student.)', mastered: false },
+        { id: 'g-2', kr: '이/가', en: 'Subject marker', note: '날씨가 좋아요. (The weather is good.)', mastered: false },
+        { id: 'g-3', kr: '을/를', en: 'Object marker', note: '커피를 마셔요. (I drink coffee.)', mastered: false },
+        { id: 'g-4', kr: '에', en: 'Destination / Time ("to / at")', note: '학교에 가요. (I go to school.)', mastered: false },
+        { id: 'g-5', kr: '에서', en: 'Action location ("at / in")', note: '도서관에서 공부해요. (I study at the library.)', mastered: false }
+      ]
+    },
+    {
+      id: 'grammar-tenses',
+      category: 'main-grammar',
+      title: 'Tenses',
+      emoji: '⏳',
+      cards: [
+        { id: 'g-6', kr: '-아/어요', en: 'Polite present tense', note: '오늘 날씨가 따뜻해요. (Today the weather is warm.)', mastered: false },
+        { id: 'g-7', kr: '-았/었어요', en: 'Polite past tense', note: '어제 영화를 봤어요. (I watched a movie yesterday.)', mastered: false },
+        { id: 'g-8', kr: '-(으)ㄹ 거예요', en: 'Polite future tense ("will / going to")', note: '내일 공원에 갈 거예요. (I will go to the park tomorrow.)', mastered: false }
+      ]
+    }
+  ];
 
   const state = {
     mainCategory: 'main-words',
@@ -214,9 +224,6 @@
     btnCancelTopicModal: document.getElementById('btn-cancel-topic-modal'),
     btnSaveTopicModal: document.getElementById('btn-save-topic-modal'),
 
-    btnOpenRanking: document.getElementById('btn-open-ranking'),
-    headerRankIcon: document.getElementById('header-rank-icon'),
-    headerRankXp: document.getElementById('header-rank-xp'),
     rankingModal: document.getElementById('ranking-modal'),
     btnCloseRankingModal: document.getElementById('btn-close-ranking-modal'),
     rankingDateSubtitle: document.getElementById('ranking-date-subtitle'),
@@ -237,95 +244,6 @@
     dailyLeaderCrown: document.getElementById('daily-leader-crown'),
     rankingLeaderboardList: document.getElementById('ranking-leaderboard-list')
   };
-
-  function computeUserRankingStats() {
-    let masteredCount = 0;
-    state.decks.forEach((d) => {
-      d.cards.forEach((c) => {
-        if (c.mastered) masteredCount += 1;
-      });
-    });
-    const totalXp = masteredCount * 15 + (state.ranking.bonusXp || 0);
-
-    let tierIndex = 0;
-    for (let i = 0; i < RANK_TIERS.length; i++) {
-      if (totalXp >= RANK_TIERS[i].minXp) tierIndex = i;
-    }
-    const currentTier = RANK_TIERS[tierIndex];
-    const nextTier = RANK_TIERS[tierIndex + 1] || null;
-
-    const allEntries = [
-      ...STUDY_RIVALS.map((r) => ({ name: r.name, xp: r.xp, isUser: false })),
-      { name: state.ranking.nickname || 'You (Learner)', xp: totalXp, isUser: true }
-    ].sort((a, b) => b.xp - a.xp);
-
-    const position = allEntries.findIndex((e) => e.isUser) + 1;
-    return { masteredCount, totalXp, currentTier, nextTier, allEntries, position };
-  }
-
-  function awardStudyXp(points, reasonLabel) {
-    state.ranking.bonusXp = (state.ranking.bonusXp || 0) + points;
-    saveState();
-    renderRankingBadge();
-    if (reasonLabel) {
-      showToast(`+${points} XP — ${reasonLabel}`);
-    }
-  }
-
-  function renderRankingBadge() {
-    if (!els.headerRankIcon || !els.headerRankXp) return;
-    const stats = computeUserRankingStats();
-    els.headerRankIcon.textContent = stats.currentTier.icon;
-    els.headerRankXp.textContent = `${stats.totalXp} XP`;
-  }
-
-  function renderRankingModal() {
-    const stats = computeUserRankingStats();
-    els.rankCardBadge.textContent = stats.currentTier.icon;
-    els.rankCardTier.textContent = stats.currentTier.title;
-    els.rankCardXpLabel.textContent = `${stats.totalXp} XP • ${stats.masteredCount} Mastered Cards`;
-    els.rankCardPosition.textContent = `#${stats.position} of ${stats.allEntries.length}`;
-
-    if (stats.nextTier) {
-      const span = stats.nextTier.minXp - stats.currentTier.minXp;
-      const earnedInTier = stats.totalXp - stats.currentTier.minXp;
-      const pct = Math.min(100, Math.max(0, Math.round((earnedInTier / span) * 100)));
-      els.rankNextLabel.textContent = `Next: ${stats.nextTier.title}`;
-      els.rankNextXp.textContent = `${stats.totalXp} / ${stats.nextTier.minXp} XP`;
-      els.rankProgressBar.style.width = `${pct}%`;
-    } else {
-      els.rankNextLabel.textContent = 'Maximum Rank Reached!';
-      els.rankNextXp.textContent = `${stats.totalXp} XP`;
-      els.rankProgressBar.style.width = '100%';
-    }
-
-    els.rankingLeaderboardList.innerHTML = '';
-    stats.allEntries.forEach((entry, idx) => {
-      let tier = RANK_TIERS[0];
-      for (const t of RANK_TIERS) {
-        if (entry.xp >= t.minXp) tier = t;
-      }
-
-      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-      const row = document.createElement('div');
-      row.className = entry.isUser
-        ? 'flex items-center justify-between p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50/70'
-        : 'flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-slate-50/60';
-
-      row.innerHTML = `
-        <div class="flex items-center gap-2.5">
-          <span class="w-7 text-center text-sm font-extrabold">${medal}</span>
-          <span class="text-base">${tier.icon}</span>
-          <div>
-            <p class="text-xs sm:text-sm font-extrabold text-slate-900">${entry.name}${entry.isUser ? ' (You)' : ''}</p>
-            <p class="text-[11px] text-slate-500">${tier.title}</p>
-          </div>
-        </div>
-        <span class="text-xs sm:text-sm font-extrabold text-indigo-700">${entry.xp} XP</span>
-      `;
-      els.rankingLeaderboardList.appendChild(row);
-    });
-  }
 
   function applyTheme(theme) {
     const isDark = theme === 'dark';
@@ -556,7 +474,6 @@
       els.rankingDateSubtitle.textContent = `Daily Competition • ${state.ranking.todayKey} (Resets at midnight)`;
     }
 
-    // Player Switcher Pills
     if (els.playerProfilesBar) {
       els.playerProfilesBar.innerHTML = '';
       state.ranking.profiles.forEach((p) => {
@@ -573,32 +490,74 @@
           renderHeaderRankBadge();
           renderRankingModal();
         });
-  const DEFAULT_GRAMMAR_DECKS = [
-    {
-      id: 'grammar-essential-particles',
-      category: 'main-grammar',
-      title: 'Essential Particles',
-      emoji: '📐',
-      cards: [
-        { id: 'g-1', kr: '은/는', en: 'Topic marker ("as for / regarding")', note: '저는 학생이에요. (I am a student.)', mastered: false },
-        { id: 'g-2', kr: '이/가', en: 'Subject marker', note: '날씨가 좋아요. (The weather is good.)', mastered: false },
-        { id: 'g-3', kr: '을/를', en: 'Object marker', note: '커피를 마셔요. (I drink coffee.)', mastered: false },
-        { id: 'g-4', kr: '에', en: 'Destination / Time ("to / at")', note: '학교에 가요. (I go to school.)', mastered: false },
-        { id: 'g-5', kr: '에서', en: 'Action location ("at / in")', note: '도서관에서 공부해요. (I study at the library.)', mastered: false }
-      ]
-    },
-    {
-      id: 'grammar-tenses',
-      category: 'main-grammar',
-      title: 'Tenses',
-      emoji: '⏳',
-      cards: [
-        { id: 'g-6', kr: '-아/어요', en: 'Polite present tense', note: '오늘 날씨가 따뜻해요. (Today the weather is warm.)', mastered: false },
-        { id: 'g-7', kr: '-았/었어요', en: 'Polite past tense', note: '어제 영화를 봤어요. (I watched a movie yesterday.)', mastered: false },
-        { id: 'g-8', kr: '-(으)ㄹ 거예요', en: 'Polite future tense ("will / going to")', note: '내일 공원에 갈 거예요. (I will go to the park tomorrow.)', mastered: false }
-      ]
+        els.playerProfilesBar.appendChild(btn);
+      });
     }
-  ];
+
+    const sortedDaily = [...state.ranking.profiles].sort((a, b) => {
+      if ((b.dailyXp || 0) !== (a.dailyXp || 0)) return (b.dailyXp || 0) - (a.dailyXp || 0);
+      return (b.totalXp || 0) - (a.totalXp || 0);
+    });
+    const position = sortedDaily.findIndex((p) => p.id === activePlayer.id) + 1;
+
+    if (els.rankCardBadge) els.rankCardBadge.textContent = tier.icon;
+    if (els.rankCardTier) els.rankCardTier.textContent = `${activePlayer.name} • ${tier.title}`;
+    if (els.rankCardXpLabel) {
+      els.rankCardXpLabel.textContent = `Today: ${activePlayer.dailyXp || 0} XP • Total: ${activePlayer.totalXp || 0} XP • 🔥 ${activePlayer.streak || 0}d streak`;
+    }
+    if (els.rankCardPosition) {
+      els.rankCardPosition.textContent = `#${position} Today`;
+    }
+
+    const pct =
+      tier.minXp >= 1500
+        ? 100
+        : Math.min(100, Math.max(0, Math.round(((activePlayer.totalXp - tier.minXp) / (tier.nextXp - tier.minXp)) * 100)));
+    if (els.rankNextLabel) {
+      els.rankNextLabel.textContent = tier.minXp >= 1500 ? 'Max Rank Achieved!' : `Next rank: ${tier.nextTitle}`;
+    }
+    if (els.rankNextXp) {
+      els.rankNextXp.textContent = `${activePlayer.totalXp || 0} / ${tier.nextXp} XP`;
+    }
+    if (els.rankProgressBar) {
+      els.rankProgressBar.style.width = `${pct}%`;
+    }
+    if (els.inputUserNickname) {
+      els.inputUserNickname.value = activePlayer.name || '';
+    }
+
+    if (els.dailyLeaderCrown) {
+      const leader = sortedDaily[0];
+      els.dailyLeaderCrown.textContent =
+        leader && (leader.dailyXp || 0) > 0 ? `👑 ${leader.name} leads today!` : '';
+    }
+
+    if (els.rankingLeaderboardList) {
+      els.rankingLeaderboardList.innerHTML = '';
+      sortedDaily.forEach((p, idx) => {
+        const pTier = getRankTierInfo(p.totalXp || 0);
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const isCurrent = p.id === activePlayer.id;
+        const row = document.createElement('div');
+        row.className = isCurrent
+          ? 'flex items-center justify-between p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50/70'
+          : 'flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-slate-50/60';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 text-center text-sm font-extrabold">${medal}</span>
+            <span class="text-base">${p.avatar || pTier.icon}</span>
+            <div>
+              <p class="text-xs sm:text-sm font-extrabold text-slate-900">${p.name}${isCurrent ? ' (Active)' : ''}</p>
+              <p class="text-[11px] text-slate-500">${pTier.title} • 🔥 ${p.streak || 0}d • Total ${p.totalXp || 0} XP</p>
+            </div>
+          </div>
+          <span class="text-xs sm:text-sm font-extrabold text-indigo-700">${p.dailyXp || 0} XP today</span>
+        `;
+        els.rankingLeaderboardList.appendChild(row);
+      });
+    }
+  }
 
   function ensureDefaultGrammarDeck() {
     const combinedIdx = state.decks.findIndex(
@@ -623,7 +582,6 @@
           }))
         }));
 
-        // Keep any custom cards the user added to the combined deck
         const defaultKrSet = new Set(DEFAULT_GRAMMAR_DECKS.flatMap((d) => d.cards.map((c) => c.kr)));
         oldCombined.cards.forEach((c) => {
           if (!defaultKrSet.has(c.kr)) {
@@ -668,6 +626,9 @@
 
     ensureDailyRankingFresh();
     ensureDefaultGrammarDeck();
+    if (!state.decks.some((d) => d.category === 'main-words')) {
+      state.decks.unshift(JSON.parse(JSON.stringify(DEFAULT_WORDS_DECK)));
+    }
     ensureActiveDeckExists();
   }
 
@@ -1161,7 +1122,7 @@
     renderMatchView();
   }
 
-  function handleMatchSelection(side, tileId, tileEl) {
+  function handleMatchSelection(side, tileId) {
     const m = state.match;
     if (m.matchedIds.has(tileId)) return;
 
@@ -1270,7 +1231,7 @@
           'font-kr w-full py-3.5 px-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-900 text-sm sm:text-base font-extrabold transition cursor-pointer';
       }
 
-      btn.addEventListener('click', () => handleMatchSelection('kr', tile.id, btn));
+      btn.addEventListener('click', () => handleMatchSelection('kr', tile.id));
       els.matchColKr.appendChild(btn);
     });
 
@@ -1299,7 +1260,7 @@
           'w-full py-3.5 px-4 rounded-2xl border border-slate-200 bg-white hover:border-purple-400 hover:bg-purple-50/30 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer';
       }
 
-      btn.addEventListener('click', () => handleMatchSelection('en', tile.id, btn));
+      btn.addEventListener('click', () => handleMatchSelection('en', tile.id));
       els.matchColEn.appendChild(btn);
     });
   }
@@ -1673,25 +1634,6 @@
     els.btnToggleTheme.addEventListener('click', () => {
       const isDark = document.documentElement.classList.contains('dark');
       applyTheme(isDark ? 'light' : 'dark');
-    });
-
-    els.btnOpenRanking.addEventListener('click', () => {
-      els.inputUserNickname.value = state.ranking.nickname || 'You (Learner)';
-      renderRankingModal();
-      els.rankingModal.classList.remove('hidden');
-    });
-
-    els.btnCloseRankingModal.addEventListener('click', () => {
-      els.rankingModal.classList.add('hidden');
-    });
-
-    els.btnSaveNickname.addEventListener('click', () => {
-      const val = els.inputUserNickname.value.trim();
-      if (!val) return;
-      state.ranking.nickname = val;
-      saveState();
-      renderRankingModal();
-      showToast(`Updated rank name to "${val}"`);
     });
 
     els.btnToggleMainCategory.addEventListener('click', () => {
