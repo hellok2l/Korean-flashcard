@@ -61,6 +61,18 @@
       score: 0,
       answered: false,
       direction: 'kr-en'
+    },
+    match: {
+      pairs: [],
+      krTiles: [],
+      enTiles: [],
+      selectedKrId: null,
+      selectedEnId: null,
+      matchedIds: new Set(),
+      startTime: 0,
+      timerInterval: null,
+      elapsedSeconds: 0,
+      bestTimesByDeck: {}
     }
   };
 
@@ -88,6 +100,7 @@
     deckProgressBar: document.getElementById('deck-progress-bar'),
     btnModeStudy: document.getElementById('btn-mode-study'),
     btnModeQuiz: document.getElementById('btn-mode-quiz'),
+    btnModeMatch: document.getElementById('btn-mode-match'),
     btnModeManage: document.getElementById('btn-mode-manage'),
 
     viewStudy: document.getElementById('view-study'),
@@ -133,6 +146,18 @@
     quizSummaryContainer: document.getElementById('quiz-summary-container'),
     quizFinalScoreText: document.getElementById('quiz-final-score-text'),
     btnQuizPlayAgain: document.getElementById('btn-quiz-play-again'),
+
+    viewMatch: document.getElementById('view-match'),
+    matchTimerBadge: document.getElementById('match-timer-badge'),
+    matchPairsBadge: document.getElementById('match-pairs-badge'),
+    matchBestBadge: document.getElementById('match-best-badge'),
+    btnRestartMatch: document.getElementById('btn-restart-match'),
+    matchBoardContainer: document.getElementById('match-board-container'),
+    matchColKr: document.getElementById('match-col-kr'),
+    matchColEn: document.getElementById('match-col-en'),
+    matchSummaryContainer: document.getElementById('match-summary-container'),
+    matchFinalTimeText: document.getElementById('match-final-time-text'),
+    btnMatchPlayAgain: document.getElementById('btn-match-play-again'),
 
     viewManage: document.getElementById('view-manage'),
     formAddCard: document.getElementById('form-add-card'),
@@ -386,6 +411,8 @@
       ensureActiveDeckExists();
       if (state.mode === 'quiz') {
         startDeckQuiz();
+      } else if (state.mode === 'match') {
+        startSpeedMatchGame();
       }
       saveState();
       renderAll();
@@ -473,6 +500,8 @@
         rebuildStudyOrder(false);
         if (state.mode === 'quiz') {
           startDeckQuiz();
+        } else if (state.mode === 'match') {
+          startSpeedMatchGame();
         }
         saveState();
         renderAll();
@@ -511,6 +540,7 @@
 
     els.btnModeStudy.className = state.mode === 'study' ? activeCls : inactiveCls;
     els.btnModeQuiz.className = state.mode === 'quiz' ? activeCls : inactiveCls;
+    els.btnModeMatch.className = state.mode === 'match' ? activeCls : inactiveCls;
     els.btnModeManage.className = state.mode === 'manage' ? activeCls : inactiveCls;
   }
 
@@ -757,6 +787,200 @@
       });
 
       els.quizOptionsGrid.appendChild(btn);
+    });
+  }
+
+  function stopMatchTimer() {
+    if (state.match.timerInterval) {
+      clearInterval(state.match.timerInterval);
+      state.match.timerInterval = null;
+    }
+  }
+
+  function startSpeedMatchGame() {
+    stopMatchTimer();
+    const deck = getActiveDeck();
+    const m = state.match;
+    m.selectedKrId = null;
+    m.selectedEnId = null;
+    m.matchedIds = new Set();
+    m.elapsedSeconds = 0;
+
+    if (!deck) {
+      m.pairs = [];
+      m.krTiles = [];
+      m.enTiles = [];
+      renderMatchView();
+      return;
+    }
+
+    const validCards = deck.cards.filter((c) => c.kr && (c.en || c.note));
+    if (validCards.length < 2) {
+      m.pairs = [];
+      m.krTiles = [];
+      m.enTiles = [];
+      renderMatchView();
+      return;
+    }
+
+    const chosen = shuffleArray(validCards).slice(0, 6);
+    m.pairs = chosen;
+    m.krTiles = shuffleArray(chosen.map((c) => ({ id: c.id, text: c.kr })));
+    m.enTiles = shuffleArray(chosen.map((c) => ({ id: c.id, text: c.en || c.note })));
+    m.startTime = performance.now();
+
+    m.timerInterval = setInterval(() => {
+      if (state.mode !== 'match' || m.matchedIds.size >= m.pairs.length) {
+        stopMatchTimer();
+        return;
+      }
+      m.elapsedSeconds = (performance.now() - m.startTime) / 1000;
+      if (els.matchTimerBadge) {
+        els.matchTimerBadge.textContent = `⏱️ ${m.elapsedSeconds.toFixed(1)}s`;
+      }
+    }, 100);
+
+    renderMatchView();
+  }
+
+  function handleMatchSelection(side, tileId, tileEl) {
+    const m = state.match;
+    if (m.matchedIds.has(tileId)) return;
+
+    if (side === 'kr') {
+      m.selectedKrId = m.selectedKrId === tileId ? null : tileId;
+      const krTile = m.krTiles.find((t) => t.id === tileId);
+      if (krTile && m.selectedKrId) speakKorean(krTile.text, 'fast');
+    } else {
+      m.selectedEnId = m.selectedEnId === tileId ? null : tileId;
+    }
+
+    if (m.selectedKrId && m.selectedEnId) {
+      if (m.selectedKrId === m.selectedEnId) {
+        m.matchedIds.add(m.selectedKrId);
+        m.selectedKrId = null;
+        m.selectedEnId = null;
+
+        if (m.matchedIds.size >= m.pairs.length) {
+          stopMatchTimer();
+          m.elapsedSeconds = (performance.now() - m.startTime) / 1000;
+          const deck = getActiveDeck();
+          if (deck) {
+            const prevBest = m.bestTimesByDeck[deck.id];
+            if (!prevBest || m.elapsedSeconds < prevBest) {
+              m.bestTimesByDeck[deck.id] = m.elapsedSeconds;
+            }
+          }
+        }
+        renderMatchView();
+      } else {
+        const wrongKr = m.selectedKrId;
+        const wrongEn = m.selectedEnId;
+        m.selectedKrId = null;
+        m.selectedEnId = null;
+        renderMatchView(wrongKr, wrongEn);
+        setTimeout(() => {
+          if (state.mode === 'match') renderMatchView();
+        }, 420);
+      }
+    } else {
+      renderMatchView();
+    }
+  }
+
+  function renderMatchView(wrongKrId, wrongEnId) {
+    const m = state.match;
+    const total = m.pairs.length;
+    const deck = getActiveDeck();
+    const bestTime = deck ? m.bestTimesByDeck[deck.id] : null;
+
+    els.matchTimerBadge.textContent = `⏱️ ${m.elapsedSeconds.toFixed(1)}s`;
+    els.matchPairsBadge.textContent = `Matched: ${m.matchedIds.size} / ${total}`;
+    if (bestTime) {
+      els.matchBestBadge.textContent = `🏆 Best: ${bestTime.toFixed(1)}s`;
+      els.matchBestBadge.classList.remove('hidden');
+    } else {
+      els.matchBestBadge.classList.add('hidden');
+    }
+
+    if (total === 0) {
+      els.matchBoardContainer.classList.remove('hidden');
+      els.matchSummaryContainer.classList.add('hidden');
+      els.matchColKr.innerHTML =
+        '<div class="p-4 rounded-2xl border border-slate-200 text-xs text-slate-500 text-center">Need at least 2 items in this topic tab to play Speed Match.</div>';
+      els.matchColEn.innerHTML = '';
+      return;
+    }
+
+    if (m.matchedIds.size >= total) {
+      els.matchBoardContainer.classList.add('hidden');
+      els.matchSummaryContainer.classList.remove('hidden');
+      const isNewRecord = bestTime && Math.abs(bestTime - m.elapsedSeconds) < 0.05;
+      els.matchFinalTimeText.textContent = isNewRecord
+        ? `Finished in ${m.elapsedSeconds.toFixed(1)}s — New Personal Best! 🎉`
+        : `Finished in ${m.elapsedSeconds.toFixed(1)}s (Best: ${bestTime.toFixed(1)}s)`;
+      return;
+    }
+
+    els.matchBoardContainer.classList.remove('hidden');
+    els.matchSummaryContainer.classList.add('hidden');
+
+    els.matchColKr.innerHTML = '';
+    m.krTiles.forEach((tile) => {
+      const isMatched = m.matchedIds.has(tile.id);
+      const isSelected = m.selectedKrId === tile.id;
+      const isWrong = wrongKrId === tile.id;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = isMatched;
+      btn.textContent = tile.text;
+
+      if (isMatched) {
+        btn.className =
+          'font-kr w-full py-3.5 px-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 text-emerald-700/60 text-sm sm:text-base font-extrabold opacity-50 transition';
+      } else if (isWrong) {
+        btn.className =
+          'font-kr w-full py-3.5 px-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-800 text-sm sm:text-base font-extrabold transition';
+      } else if (isSelected) {
+        btn.className =
+          'font-kr w-full py-3.5 px-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-sm sm:text-base font-extrabold shadow-2xs transition cursor-pointer';
+      } else {
+        btn.className =
+          'font-kr w-full py-3.5 px-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-900 text-sm sm:text-base font-extrabold transition cursor-pointer';
+      }
+
+      btn.addEventListener('click', () => handleMatchSelection('kr', tile.id, btn));
+      els.matchColKr.appendChild(btn);
+    });
+
+    els.matchColEn.innerHTML = '';
+    m.enTiles.forEach((tile) => {
+      const isMatched = m.matchedIds.has(tile.id);
+      const isSelected = m.selectedEnId === tile.id;
+      const isWrong = wrongEnId === tile.id;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = isMatched;
+      btn.textContent = tile.text;
+
+      if (isMatched) {
+        btn.className =
+          'w-full py-3.5 px-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 text-emerald-700/60 text-xs sm:text-sm font-bold opacity-50 transition';
+      } else if (isWrong) {
+        btn.className =
+          'w-full py-3.5 px-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-800 text-xs sm:text-sm font-bold transition';
+      } else if (isSelected) {
+        btn.className =
+          'w-full py-3.5 px-4 rounded-2xl border-2 border-purple-600 bg-purple-50 text-purple-800 text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer';
+      } else {
+        btn.className =
+          'w-full py-3.5 px-4 rounded-2xl border border-slate-200 bg-white hover:border-purple-400 hover:bg-purple-50/30 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer';
+      }
+
+      btn.addEventListener('click', () => handleMatchSelection('en', tile.id, btn));
+      els.matchColEn.appendChild(btn);
     });
   }
 
@@ -1028,19 +1252,27 @@
 
     els.viewStudy.classList.add('hidden');
     els.viewQuiz.classList.add('hidden');
+    els.viewMatch.classList.add('hidden');
     els.viewManage.classList.add('hidden');
     els.viewGrammarTest.classList.add('hidden');
 
     if (isGrammarTestActive()) {
+      stopMatchTimer();
       els.viewGrammarTest.classList.remove('hidden');
       renderGrammarTestView();
     } else if (state.mode === 'study') {
+      stopMatchTimer();
       els.viewStudy.classList.remove('hidden');
       renderStudyView();
     } else if (state.mode === 'quiz') {
+      stopMatchTimer();
       els.viewQuiz.classList.remove('hidden');
       renderQuizView();
+    } else if (state.mode === 'match') {
+      els.viewMatch.classList.remove('hidden');
+      renderMatchView();
     } else {
+      stopMatchTimer();
       els.viewManage.classList.remove('hidden');
       renderManageView();
     }
@@ -1189,9 +1421,23 @@
       renderAll();
     });
 
+    els.btnModeMatch.addEventListener('click', () => {
+      state.mode = 'match';
+      startSpeedMatchGame();
+      renderAll();
+    });
+
     els.btnModeManage.addEventListener('click', () => {
       state.mode = 'manage';
       renderAll();
+    });
+
+    els.btnRestartMatch.addEventListener('click', () => {
+      startSpeedMatchGame();
+    });
+
+    els.btnMatchPlayAgain.addEventListener('click', () => {
+      startSpeedMatchGame();
     });
 
     els.selectQuizDirection.addEventListener('change', () => {
