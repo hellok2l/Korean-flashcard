@@ -315,7 +315,8 @@
         JSON.stringify({
           decks: state.decks,
           activeDeckId: state.activeDeckId,
-          mainCategory: state.mainCategory
+          mainCategory: state.mainCategory,
+          bestTimesByDeck: state.match.bestTimesByDeck
         })
       );
     } catch (err) {
@@ -345,6 +346,9 @@
         }
         if (parsed.activeDeckId) state.activeDeckId = parsed.activeDeckId;
         if (parsed.mainCategory) state.mainCategory = parsed.mainCategory;
+        if (parsed.bestTimesByDeck && typeof parsed.bestTimesByDeck === 'object') {
+          state.match.bestTimesByDeck = parsed.bestTimesByDeck;
+        }
       }
     } catch (e) {
       console.warn('Error loading local state:', e);
@@ -869,6 +873,7 @@
             const prevBest = m.bestTimesByDeck[deck.id];
             if (!prevBest || m.elapsedSeconds < prevBest) {
               m.bestTimesByDeck[deck.id] = m.elapsedSeconds;
+              saveState();
             }
           }
         }
