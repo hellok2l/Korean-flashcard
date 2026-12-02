@@ -2033,63 +2033,253 @@
     {
       "id": "grammar-essential-particles",
       "category": "main-grammar",
-      "title": "Essential Particles & Tenses",
+      "title": "Essential Particles",
       "emoji": "📐",
       "cards": [
         {
-          "id": "g-1",
-          "kr": "은 / 는",
-          "en": "Topic marker (\"As for...\")",
-          "note": "저는 학생이에요. (As for me, I am a student.)",
+          "id": "card-1796194065864-0-ren",
+          "kr": "은/는",
+          "en": "Topic marker (contrast / general statement)",
+          "note": "저는 학생이에요. (I am a student.)",
           "mastered": false
         },
         {
-          "id": "g-2",
-          "kr": "이 / 가",
-          "en": "Subject marker (identifies subject)",
-          "note": "날씨가 좋아요. (The weather is good.)",
+          "id": "card-1796194065864-1-qa6",
+          "kr": "이/가",
+          "en": "Subject marker (new info / emphasis)",
+          "note": "비가 와요. (It is raining.)",
           "mastered": false
         },
         {
-          "id": "g-3",
-          "kr": "을 / 를",
-          "en": "Object marker (receives action)",
-          "note": "커피를 마셔요. (I drink coffee.)",
+          "id": "card-1796194065864-2-vh1",
+          "kr": "을/를",
+          "en": "Object marker",
+          "note": "사과를 먹어요. (I eat an apple.)",
           "mastered": false
         },
         {
-          "id": "g-4",
+          "id": "card-1796194065864-3-6ws",
           "kr": "에",
-          "en": "Destination / Time (\"to / at\")",
+          "en": "Location / Time / Direction (\"at / in / to\")",
           "note": "학교에 가요. (I go to school.)",
           "mastered": false
         },
         {
-          "id": "g-5",
+          "id": "card-1796194065864-4-sks",
           "kr": "에서",
-          "en": "Action location (\"at / in\")",
-          "note": "도서관에서 공부해요. (I study at the library.)",
+          "en": "Action location / Origin (\"at / in / from\")",
+          "note": "카페에서 공부해요. (I study at a cafe.)",
           "mastered": false
         },
         {
-          "id": "g-6",
+          "id": "card-1796194065864-5-xx5",
+          "kr": "부터",
+          "en": "Starting point (\"from\"",
+          "note": "time/place) - 9시부터 수업이 있어요. (Class starts from 9.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-6-cy1",
+          "kr": "까지",
+          "en": "Ending point (\"until / to\"",
+          "note": "time/place) - 집까지 걸어가요. (I walk until home.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-7-xpx",
+          "kr": "에게 / 한테",
+          "en": "Recipient (\"to\"",
+          "note": "person/animal) - 친구에게 선물을 줘요. (I give a gift to a friend.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-8-2z4",
+          "kr": "에게서 / 한테서",
+          "en": "Source (\"from\"",
+          "note": "person/animal) - 동생한테서 전화를 받았어요. (I got a call from my younger sibling.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-9-wyz",
+          "kr": "께",
+          "en": "Honorific recipient (\"to\"",
+          "note": "respected person) - 선생님께 질문을 해요. (I ask a question to the teacher.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-10-tvz",
+          "kr": "(으)로",
+          "en": "Direction / Means / Tool (\"toward / by / with\")",
+          "note": "버스로 가요. (I go by bus.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-11-exg",
+          "kr": "의",
+          "en": "Possessive marker (\"'s / of\")",
+          "note": "제 가방이에요. (It is my bag.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-12-z1c",
+          "kr": "와/과",
+          "en": "Connecting nouns / \"with\" (formal/written)",
+          "note": "빵과 우유를 먹어요. (I eat bread and milk.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-13-k5m",
+          "kr": "(이)랑",
+          "en": "Connecting nouns / \"with\" (casual spoken)",
+          "note": "친구랑 영화를 봐요. (I watch a movie with a friend.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-14-rme",
+          "kr": "하고",
+          "en": "Connecting nouns / \"with\" (spoken)",
+          "note": "커피하고 케이크 주세요. (Coffee and cake, please.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-15-njp",
+          "kr": "도",
+          "en": "Additive marker (\"also / too\")",
+          "note": "저도 한국어를 배워요. (I also learn Korean.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-16-80h",
+          "kr": "만",
+          "en": "Limiting marker (\"only\")",
+          "note": "물만 마셔요. (I drink only water.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-17-tli",
+          "kr": "밖에",
+          "en": "\"Nothing but / only\" (with negative verb)",
+          "note": "천 원밖에 없어요. (I only have 1,000 won.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-18-6uv",
+          "kr": "보다",
+          "en": "Comparative marker (\"than\")",
+          "note": "어제보다 오늘이 더 추워요. (Today is colder than yesterday.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-19-uqy",
+          "kr": "처럼 / 같이",
+          "en": "Similarity (\"like / as\")",
+          "note": "천사처럼 착해요. (Kind like an angel.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-20-1nm",
+          "kr": "마다",
+          "en": "Frequency / Every (\"every / each\")",
+          "note": "주말마다 운동해요. (I exercise every weekend.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194065864-21-wi2",
+          "kr": "(이)나",
+          "en": "Choice (\"or\") / More than expected",
+          "note": "커피나 차 마실래요? (Do you want to drink coffee or tea?)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "grammar-tenses",
+      "category": "main-grammar",
+      "title": "Tenses",
+      "emoji": "⏳",
+      "cards": [
+        {
+          "id": "card-1796194088550-0-4w1",
           "kr": "-아/어요",
           "en": "Polite present tense",
           "note": "오늘 날씨가 따뜻해요. (Today the weather is warm.)",
           "mastered": false
         },
         {
-          "id": "g-7",
+          "id": "card-1796194088550-1-350",
           "kr": "-았/었어요",
           "en": "Polite past tense",
-          "note": "어제 공원에 갔어요. (I went to the park yesterday.)",
+          "note": "어제 영화를 봤어요. (I watched a movie yesterday.)",
           "mastered": false
         },
         {
-          "id": "g-8",
+          "id": "card-1796194088550-2-b6y",
           "kr": "-(으)ㄹ 거예요",
           "en": "Polite future tense (\"will / going to\")",
-          "note": "내일 공원에 갈 거예요. (I will go to the park tomorrow.)",
+          "note": "내일 친구를 만날 거예요. (I will meet a friend tomorrow.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-3-mlj",
+          "kr": "-겠어요",
+          "en": "Polite future tense (strong will / conjecture)",
+          "note": "제가 먼저 가겠어요. (I will go first.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-4-37w",
+          "kr": "-고 있어요",
+          "en": "Polite present progressive (\"am -ing\")",
+          "note": "지금 밥을 먹고 있어요. (I am eating right now.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-5-8lo",
+          "kr": "-고 있었어요",
+          "en": "Polite past progressive (\"was -ing\")",
+          "note": "그때 책을 읽고 있었어요. (I was reading a book then.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-6-zd3",
+          "kr": "-고 있을 거예요",
+          "en": "Polite future progressive (\"will be -ing\")",
+          "note": "내일 이 시간에 자고 있을 거예요. (I will be sleeping at this time tomorrow.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-7-f7y",
+          "kr": "-았/었었어요",
+          "en": "Polite past perfect (\"had done / used to\")",
+          "note": "작년에 한국에 갔었어요. (I went to Korea last year [and came back].)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-8-8qj",
+          "kr": "-는",
+          "en": "Present noun modifier",
+          "note": "지금 먹는 음식이에요. (This is the food I am eating now.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-9-740",
+          "kr": "-(으)ㄴ",
+          "en": "Past noun modifier",
+          "note": "어제 먹은 음식이에요. (This is the food I ate yesterday.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-10-3kl",
+          "kr": "-(으)ㄹ",
+          "en": "Future noun modifier",
+          "note": "내일 먹을 음식이에요. (This is the food I will eat tomorrow.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194088550-11-eyn",
+          "kr": "-던",
+          "en": "Past habitual / incomplete noun modifier",
+          "note": "자주 가던 카페예요. (This is the cafe I used to go to often.)",
           "mastered": false
         }
       ]
@@ -3237,6 +3427,1027 @@
           "kr": "건너편 / 맞은편",
           "en": "Across from / Opposite side",
           "note": "geonneopyeon / majeunpyeon",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796194183579",
+      "category": "main-grammar",
+      "title": "Grammar Patterns(1A-1B)",
+      "emoji": "🥹",
+      "cards": [
+        {
+          "id": "card-1796194230153-0-mbu",
+          "kr": "-고 싶다",
+          "en": "Want to do",
+          "note": "한국에 가고 싶어요. (I want to go to Korea.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-1-77b",
+          "kr": "-고 싶어 하다",
+          "en": "Wants to do (3rd person)",
+          "note": "동생이 영화를 보고 싶어 해요. (My younger sibling wants to watch a movie.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-2-wnu",
+          "kr": "-(으)ㄹ 수 있다/없다",
+          "en": "Can / Cannot do",
+          "note": "한국어를 말할 수 있어요. (I can speak Korean.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-3-tab",
+          "kr": "못 + Verb / -지 못하다",
+          "en": "Cannot do (inability)",
+          "note": "매운 음식을 못 먹어요. (I cannot eat spicy food.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-4-qu0",
+          "kr": "안 + Verb / -지 않다",
+          "en": "Do not / Not (negation)",
+          "note": "오늘 학교에 안 가요. (I am not going to school today.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-5-3a0",
+          "kr": "-지 마세요",
+          "en": "Please don't do",
+          "note": "여기에서 사진을 찍지 마세요. (Please don't take photos here.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-6-87r",
+          "kr": "-(으)세요",
+          "en": "Polite command / request (\"Please do\")",
+          "note": "여기에 앉으세요. (Please sit here.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-7-2n5",
+          "kr": "-아/어 주세요",
+          "en": "Please do for someone",
+          "note": "창문을 좀 열어 주세요. (Please open the window for me.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-8-a1n",
+          "kr": "-아/어야 되다/하다",
+          "en": "Must / Have to do",
+          "note": "내일 일찍 일어나야 해요. (I have to wake up early tomorrow.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-9-204",
+          "kr": "-(으)면 안 되다",
+          "en": "Must not / Not allowed to",
+          "note": "수업 시간에 자면 안 돼요. (You must not sleep during class.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-10-8wc",
+          "kr": "-아/어도 되다",
+          "en": "May / Allowed to do",
+          "note": "집에 가도 돼요? (May I go home?)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-11-hfg",
+          "kr": "-(으)ㄹ래요",
+          "en": "Will / Want to / Shall we?",
+          "note": "저는 비빔밥을 먹을래요. (I will eat bibimbap.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-12-79v",
+          "kr": "-(으)ㄹ까요?",
+          "en": "Shall we? / Do you think?",
+          "note": "우리 같이 점심을 먹을까요? (Shall we eat lunch together?)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-13-hbc",
+          "kr": "-고",
+          "en": "And / And then (connecting verbs/clauses)",
+          "note": "밥을 먹고 커피를 마셔요. (I eat a meal and drink coffee.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-14-ijy",
+          "kr": "-지만",
+          "en": "But / However",
+          "note": "한국어는 어렵지만 재미있어요. (Korean is hard, but interesting.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-15-k41",
+          "kr": "-아/어서",
+          "en": "Because / So (sequential/reason)",
+          "note": "배가 아파서 병원에 갔어요. (Because my stomach hurt, I went to the hospital.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-16-ja0",
+          "kr": "-(으)니까",
+          "en": "Because / Since (with commands/suggestions)",
+          "note": "비가 오니까 우산을 가져가세요. (Since it's raining, take an umbrella.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-17-66s",
+          "kr": "-(으)면",
+          "en": "If / When",
+          "note": "시간이 있으면 같이 영화를 봐요. (If you have time, let's watch a movie together.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-18-ls1",
+          "kr": "-(으)러 가다/오다",
+          "en": "Go/Come in order to do",
+          "note": "도서관에 공부하러 가요. (I go to the library to study.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-19-wz9",
+          "kr": "-(으)려고",
+          "en": "In order to / Intending to",
+          "note": "한국에서 일하려고 한국어를 배워요. (I learn Korean in order to work in Korea.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-20-wr9",
+          "kr": "-아/어 보다",
+          "en": "Try doing / Experience",
+          "note": "김치를 먹어 봤어요. (I have tried eating kimchi.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-21-m5w",
+          "kr": "-(으)ㄴ 적이 있다/없다",
+          "en": "Have / Never experienced doing",
+          "note": "제주도에 간 적이 있어요. (I have been to Jeju Island.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-22-q6p",
+          "kr": "-기 전에",
+          "en": "Before doing",
+          "note": "자기 전에 책을 읽어요. (I read a book before sleeping.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-23-bjr",
+          "kr": "-(으)ㄴ 후에",
+          "en": "After doing",
+          "note": "수업이 끝난 후에 친구를 만날 거예요. (I will meet a friend after class finishes.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-24-xov",
+          "kr": "-(으)ㄹ 때",
+          "en": "When / During",
+          "note": "심심할 때 음악을 들어요. (I listen to music when I am bored.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194230153-25-0i0",
+          "kr": "-는데 / -(으)ㄴ데",
+          "en": "Background / Contrast (\"and / but / so\")",
+          "note": "날씨가 좋은데 산책할까요? (The weather is nice, so shall we take a walk?)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796194274637",
+      "category": "main-grammar",
+      "title": "Intermediate Grammar",
+      "emoji": "🥹🥹",
+      "cards": [
+        {
+          "id": "card-1796194283358-0-jsu",
+          "kr": "-는 것 같다",
+          "en": "It seems like / I think (present)",
+          "note": "밖에 비가 오는 것 같아요. (It seems like it is raining outside.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-1-wit",
+          "kr": "-(으)ㄴ 것 같다",
+          "en": "It seems like / I think (past/adjective)",
+          "note": "어제 그 영화를 본 것 같아요. (I think I saw that movie yesterday.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-2-vgo",
+          "kr": "-(으)ㄹ 것 같다",
+          "en": "It seems like / I think (future)",
+          "note": "내일은 날씨가 추울 것 같아요. (I think the weather will be cold tomorrow.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-3-mpi",
+          "kr": "-기로 하다",
+          "en": "Decide to do",
+          "note": "내일부터 매일 운동하기로 했어요. (I decided to exercise every day starting tomorrow.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-4-zfy",
+          "kr": "-(으)면서",
+          "en": "While doing (simultaneous actions)",
+          "note": "음악을 들으면서 공부해요. (I study while listening to music.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-5-prj",
+          "kr": "-(으)며",
+          "en": "And / While (formal/written simultaneous or listing)",
+          "note": "서울은 크며 교통이 편리해요. (Seoul is big and transportation is convenient.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-6-phj",
+          "kr": "-거나",
+          "en": "Or (choosing between actions/states)",
+          "note": "주말에 영화를 보거나 책을 읽어요. (On weekends, I watch a movie or read a book.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-7-dg6",
+          "kr": "-든지",
+          "en": "Whether... or / Either... or",
+          "note": "커피든지 차든지 다 좋아요. (Whether coffee or tea, anything is fine.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-8-qn6",
+          "kr": "-아/어지다",
+          "en": "Become / Get (change of state with adjectives)",
+          "note": "날씨가 점점 따뜻해져요. (The weather is gradually getting warmer.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-9-o32",
+          "kr": "-게 되다",
+          "en": "End up doing / Come to be (external change)",
+          "note": "한국에서 살게 되었어요. (I ended up living in Korea.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-10-4on",
+          "kr": "-는 길에",
+          "en": "On the way to/from doing",
+          "note": "집에 가는 길에 빵을 샀어요. (I bought bread on the way home.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-11-tmw",
+          "kr": "-는 동안",
+          "en": "While / During the time of",
+          "note": "방학 동안 여행을 갈 거예요. (I will go on a trip during vacation.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-12-ijp",
+          "kr": "-(으)ㄴ 지 [시간] 되다",
+          "en": "It has been [time] since doing",
+          "note": "한국에 온 지 세 달 되었어요. (It has been three months since I came to Korea.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-13-l70",
+          "kr": "-기 때문에",
+          "en": "Because / Due to (stronger/more formal than -아/어서)",
+          "note": "눈이 많이 왔기 때문에 길이 미끄러워요. (Because it snowed a lot, the road is slippery.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-14-695",
+          "kr": "-(으)ㄹ 뿐만 아니라",
+          "en": "Not only... but also",
+          "note": "그 식당은 맛있을 뿐만 아니라 가격도 싸요. (That restaurant is not only delicious, but the price is also cheap.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-15-7bg",
+          "kr": "-는 대신에",
+          "en": "Instead of doing",
+          "note": "밥을 먹는 대신에 빵을 먹었어요. (Instead of eating rice, I ate bread.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-16-97i",
+          "kr": "-(으)ㄹ 뻔하다",
+          "en": "Almost did (negative/unintended event)",
+          "note": "늦잠을 자서 지각할 뻔했어요. (I overslept, so I almost arrived late.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-17-ttu",
+          "kr": "-아/어 놓다 / 두다",
+          "en": "Do in advance and leave it in that state",
+          "note": "손님이 오기 전에 음식을 만들어 놓았어요. (I made the food in advance before the guests arrived.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-18-idl",
+          "kr": "-아/어 버리다",
+          "en": "Do completely (regret or relief)",
+          "note": "지갑을 잃어버렸어요. (I completely lost my wallet.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-19-cpa",
+          "kr": "-(으)ㄹ 테니까",
+          "en": "Since I will / Because it is likely (with suggestion/command)",
+          "note": "제가 요리할 테니까 설거지를 해 주세요. (Since I will cook, please wash the dishes.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-20-nux",
+          "kr": "-는 편이다",
+          "en": "Tend to / On the [adjective] side",
+          "note": "저는 매운 음식을 잘 먹는 편이에요. (I tend to eat spicy food well.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-21-cbd",
+          "kr": "-다면 / -(으)ㄴ다면",
+          "en": "If (hypothetical / unlikely condition)",
+          "note": "다시 태어난다면 가수가 되고 싶어요. (If I were born again, I would want to become a singer.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-22-s9j",
+          "kr": "-도록",
+          "en": "So that / In order to / Until",
+          "note": "감기에 걸리지 않도록 조심하세요. (Be careful so that you don't catch a cold.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-23-zgd",
+          "kr": "-거든요",
+          "en": "Because / You see (giving a reason the listener doesn't know)",
+          "note": "오늘 일찍 가야 해요. 약속이 있거든요. (I have to leave early today. You see, I have an appointment.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-24-7q7",
+          "kr": "-잖아요",
+          "en": "You know / As you know (reminding the listener)",
+          "note": "내일은 일요일이잖아요. (Tomorrow is Sunday, you know.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-25-tce",
+          "kr": "-네요",
+          "en": "Oh, I see / Indeed (expressing surprise/realization)",
+          "note": "한국어를 정말 잘하시네요! (Oh, you really speak Korean well!)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194283358-26-5nj",
+          "kr": "-군요 / -구나",
+          "en": "Oh, I see / Indeed (realizing new info)",
+          "note": "오늘이 수요일이군요. (Oh, I see today is Wednesday.)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796194324897",
+      "category": "main-grammar",
+      "title": "Upper-Intermediate",
+      "emoji": "🥹😒",
+      "cards": [
+        {
+          "id": "card-1796194332904-0-40r",
+          "kr": "-(으)ㄹ 수밖에 없다",
+          "en": "Have no choice but to / Inevitably",
+          "note": "시간이 없어서 택시를 탈 수밖에 없었어요. (Because I had no time, I had no choice but to take a taxi.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-1-qs7",
+          "kr": "-는 바람에",
+          "en": "Because of (unintended negative result)",
+          "note": "늦잠을 자는 바람에 비행기를 놓쳤어요. (Because I overslept, I missed my flight.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-2-i7e",
+          "kr": "-는 탓에",
+          "en": "Due to / Because of (blaming a negative outcome)",
+          "note": "날씨가 추운 탓에 감기에 걸렸어요. (Due to the cold weather, I caught a cold.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-3-t1q",
+          "kr": "-덕분에",
+          "en": "Thanks to (positive result)",
+          "note": "친구 덕분에 시험에 합격했어요. (Thanks to my friend, I passed the exam.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-4-pb5",
+          "kr": "-(으)ㄹ 뻔하다",
+          "en": "Almost did (narrowly avoided negative event)",
+          "note": "길이 미끄러워서 넘어질 뻔했어요. (The road was slippery, so I almost fell.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-5-tn4",
+          "kr": "-는 척하다",
+          "en": "Pretend to do",
+          "note": "자는 척했지만 사실은 다 들었어요. (I pretended to sleep, but actually I heard everything.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-6-c7h",
+          "kr": "-(으)ㄹ 만하다",
+          "en": "Worth doing",
+          "note": "그 영화는 한 번 볼 만해요. (That movie is worth watching once.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-7-njz",
+          "kr": "-(으)ㄹ 정도이다",
+          "en": "To the extent that / So much that",
+          "note": "눈물이 날 정도로 감동적이었어요. (It was moving to the extent that tears came out.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-8-zw2",
+          "kr": "-는 한",
+          "en": "As long as / To the extent that",
+          "note": "제가 아는 한 그 사람은 거짓말을 안 해요. (As far as I know, that person doesn't lie.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-9-gi1",
+          "kr": "-(으)ㄴ/는 반면에",
+          "en": "On the other hand / Whereas",
+          "note": "여름은 더운 반면에 겨울은 추워요. (Summer is hot, whereas winter is cold.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-10-pdg",
+          "kr": "-(으)ㄴ/는 데다가",
+          "en": "In addition to / Moreover",
+          "note": "이 집은 넓은 데다가 교통도 편리해요. (This house is spacious, and in addition, transportation is convenient.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-11-d1k",
+          "kr": "-느라고",
+          "en": "Because of doing (excuse/reason for negative result, same subject)",
+          "note": "숙제를 하느라고 밤을 새웠어요. (I stayed up all night doing homework.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-12-78o",
+          "kr": "-더니",
+          "en": "Observed past cause/contrast (\"and then / but now\")",
+          "note": "어제는 춥더니 오늘은 따뜻하네요. (Yesterday was cold, and now today is warm.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-13-q7o",
+          "kr": "-았/었더니",
+          "en": "Did X and as a result discovered Y",
+          "note": "약을 먹었더니 배가 안 아파요. (I took medicine, and as a result my stomach doesn't hurt.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-14-xtp",
+          "kr": "-(으)ㄹ 텐데",
+          "en": "Would / Must be (supposition + background for next clause)",
+          "note": "피곤할 텐데 좀 쉬세요. (You must be tired, so please get some rest.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-15-mbh",
+          "kr": "-는 셈이다",
+          "en": "Practically / Amounts to / Might as well say",
+          "note": "이제 공부가 다 끝난 셈이에요. (At this point, studying is practically finished.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-16-od6",
+          "kr": "-기 마련이다",
+          "en": "Bound to / Naturally",
+          "note": "노력하면 성공하기 마련이에요. (If you work hard, you are bound to succeed.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-17-bif",
+          "kr": "-(으)ㄹ 리가 없다",
+          "en": "Cannot possibly / No way that",
+          "note": "그 사람이 그런 말을 했을 리가 없어요. (There is no way that person said such a thing.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-18-a5y",
+          "kr": "-는 길에",
+          "en": "While on the way to/from",
+          "note": "집에 돌아오는 길에 친구를 우연히 만났어요. (I ran into a friend on the way back home.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-19-0rq",
+          "kr": "-다시피",
+          "en": "As you know / Just like",
+          "note": "아시다시피 다음 주부터 방학이에요. (As you know, vacation starts next week.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-20-ebp",
+          "kr": "-는 대로",
+          "en": "As soon as / In accordance with",
+          "note": "집에 도착하는 대로 연락할게요. (I will contact you as soon as I arrive home.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-21-7tf",
+          "kr": "-(으)ㄹ 뿐만 아니라",
+          "en": "Not only... but also",
+          "note": "한국어뿐만 아니라 영어도 잘해요. (Not only Korean, they also speak English well.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-22-tz0",
+          "kr": "-기는 하지만",
+          "en": "It is true that..., but... (concession)",
+          "note": "비싸기는 하지만 품질이 아주 좋아요. (It is expensive, true, but the quality is very good.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-23-sy3",
+          "kr": "-아/어 봤자",
+          "en": "Even if you try doing (no use/pointless)",
+          "note": "지금 출발해 봤자 늦을 거예요. (Even if you leave now, you'll be late.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-24-lme",
+          "kr": "-기 위해(서)",
+          "en": "In order to / For the sake of",
+          "note": "건강을 위해서 매일 운동해요. (I exercise every day for my health.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194332904-25-x25",
+          "kr": "-에 따르면",
+          "en": "According to",
+          "note": "뉴스에 따르면 내일 태풍이 온대요. (According to the news, a typhoon is coming tomorrow.)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796194363561",
+      "category": "main-grammar",
+      "title": "Advanced Grammar",
+      "emoji": "😒🥹",
+      "cards": [
+        {
+          "id": "card-1796194373510-0-gqr",
+          "kr": "-는 법이다",
+          "en": "It is natural/bound to happen (general truth)",
+          "note": "열심히 노력하면 언젠가 성공하는 법이에요. (If you work hard, you are bound to succeed someday.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-1-79c",
+          "kr": "-(으)ㄹ 따름이다",
+          "en": "Can only / Just / Merely (no other option or feeling)",
+          "note": "그저 감사할 따름입니다. (I can only be grateful.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-2-ro5",
+          "kr": "-기 일쑤이다",
+          "en": "Frequently / Habitually do (usually negative)",
+          "note": "바쁘다 보면 아침을 거르기 일쑤예요. (When busy, it's common to skip breakfast.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-3-he1",
+          "kr": "-는 둥 마는 둥",
+          "en": "Barely / Half-heartedly / Pretending to",
+          "note": "시간이 없어서 밥을 먹는 둥 마는 둥 하고 나왔어요. (Because I had no time, I barely ate and left.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-4-4st",
+          "kr": "-(으)ㄹ 나위 없다",
+          "en": "Could not be more / Beyond compare",
+          "note": "이보다 더 좋을 나위가 없어요. (It couldn't possibly be better than this.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-5-v8l",
+          "kr": "-는 통에",
+          "en": "Because of (chaotic/disruptive situation)",
+          "note": "아이들이 떠드는 통에 집중할 수가 없었어요. (Because the kids were making noise, I couldn't concentrate.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-6-b71",
+          "kr": "-(으)ㄴ/는 셈 치다",
+          "en": "Consider it as if / Pretend it happened",
+          "note": "한 번 속은 셈 치고 다시 믿어 볼게요. (I'll consider myself fooled once and try trusting again.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-7-qam",
+          "kr": "-에 불과하다",
+          "en": "Is nothing more than / Merely",
+          "note": "그것은 소문에 불과해요. (That is nothing more than a rumor.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-8-1sy",
+          "kr": "-을/를 막론하고",
+          "en": "Regardless of / Irrespective of",
+          "note": "남녀노소를 막론하고 누구나 참여할 수 있어요. (Regardless of age or gender, anyone can participate.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-9-56f",
+          "kr": "-은/는 고사하고",
+          "en": "Let alone / Far from",
+          "note": "여행은 고사하고 주말에도 쉬지 못해요. (Let alone traveling, I can't even rest on weekends.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-10-6i9",
+          "kr": "-을/를 비롯하여",
+          "en": "Including / Starting with",
+          "note": "서울을 비롯하여 전국에 비가 내릴 예정입니다. (Rain is expected nationwide, including Seoul.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-11-ucv",
+          "kr": "-(으)로 말미암아",
+          "en": "Due to / Resulting from (formal/written)",
+          "note": "기후 변화로 말미암아 많은 피해가 발생했어요. (Much damage occurred due to climate change.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-12-hl4",
+          "kr": "-는 가운데",
+          "en": "Amidst / In the middle of (situation/process)",
+          "note": "많은 사람들의 축하 가운데 결혼식이 열렸어요. (The wedding was held amidst the congratulations of many people.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-13-chi",
+          "kr": "-(으)ㄴ/는 바",
+          "en": "What / The fact that (formal/written)",
+          "note": "제가 아는 바에 의하면 그 계획은 취소되었어요. (According to what I know, that plan was canceled.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-14-m8y",
+          "kr": "-기 짝이 없다",
+          "en": "Extremely / Beyond measure (strong emotion)",
+          "note": "그런 행동을 하다니 한심하기 짝이 없어요. (To act like that is beyond pathetic.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-15-81y",
+          "kr": "-건만",
+          "en": "Even though / Although (literary/regretful contrast)",
+          "note": "그렇게 열심히 공부했건만 시험에 떨어졌어요. (Even though I studied so hard, I failed the exam.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-16-m5x",
+          "kr": "-느니 차라리",
+          "en": "Rather than doing X, I'd prefer Y",
+          "note": "거짓말을 하느니 차라리 솔직하게 말하는 게 나아요. (Rather than lying, it's better to speak honestly.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-17-jii",
+          "kr": "-(으)ㄹ 지경이다",
+          "en": "Almost to the point of / On the verge of",
+          "note": "너무 피곤해서 쓰러질 지경이에요. (I am so tired that I'm on the verge of collapsing.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-18-dk3",
+          "kr": "-에 달하다",
+          "en": "Reach / Amount to (a certain figure/level)",
+          "note": "참가자 수가 천 명에 달했어요. (The number of participants reached a thousand.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194373510-19-eta",
+          "kr": "-아/어 마지않다",
+          "en": "Sincerely / Deeply / Unceasingly (formal emotion)",
+          "note": "졸업을 진심으로 축하해 마지않습니다. (I sincerely and deeply congratulate you on your graduation.)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796194432043",
+      "category": "main-grammar",
+      "title": "Mastery / Literary & Academic Grammar",
+      "emoji": "🤣",
+      "cards": [
+        {
+          "id": "card-1796194438883-0-04e",
+          "kr": "-(으)ㄹ 망정",
+          "en": "Even if / Even though (willing to accept a bad situation rather than another)",
+          "note": "굶어 죽을 망정 남의 돈은 훔치지 않겠어요. (Even if I starve to death, I will not steal someone else's money.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-1-jhw",
+          "kr": "-(으)ㄹ 진대",
+          "en": "Since / Given that (strong premise leading to an inevitable conclusion)",
+          "note": "부모가 그럴진대 자식은 오죽하겠어요? (Given that the parents are like that, how much more so must the children be?)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-2-le0",
+          "kr": "-는 양",
+          "en": "As if / Pretending that (literary/descriptive)",
+          "note": "그는 모든 것을 다 아는 양 행동했어요. (He acted as if he knew everything.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-3-ig5",
+          "kr": "-(으)려니와",
+          "en": "Not only... but also (formal/literary addition)",
+          "note": "그 사람은 성격도 좋으려니와 능력도 뛰어나요. (Not only does that person have a good personality, their ability is also outstanding.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-4-d8b",
+          "kr": "-기에 망정이지",
+          "en": "Fortunately / It's a good thing that (otherwise a bad outcome would have happened)",
+          "note": "일찍 출발했기에 망정이지 하마터면 늦을 뻔했어요. (It's a good thing we left early, otherwise we would have almost been late.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-5-rof",
+          "kr": "-노라면",
+          "en": "If one keeps doing (eventually a result follows)",
+          "note": "꾸준히 연습하노라면 언젠가 잘하게 될 거예요. (If you keep practicing steadily, you will eventually become good at it.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-6-zo8",
+          "kr": "-(으)ㄹ 바에야",
+          "en": "Rather than doing X (when neither is ideal, choosing the better/less bad option)",
+          "note": "이럴 바에야 차라리 처음부터 다시 시작하는 게 낫겠어요. (Rather than doing it like this, it would be better to start over from the beginning.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-7-d1x",
+          "kr": "-거니와",
+          "en": "Not only... but also (formal/literary, used with past/present facts)",
+          "note": "비가 많이 오거니와 바람까지 세게 불어요. (Not only is it raining heavily, the wind is also blowing strongly.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-8-qtm",
+          "kr": "-(으)ㄴ/는 마당에",
+          "en": "In a situation where / Now that (emphasizing current reality)",
+          "note": "이미 결정이 난 마당에 후회해 봐야 소용없어요. (In a situation where the decision is already made, there's no use regretting it.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-9-z5z",
+          "kr": "-을/를 무릅쓰고",
+          "en": "Braving / In spite of (danger, difficulty, opposition)",
+          "note": "위험을 무릅쓰고 소방관이 불길 속으로 들어갔어요. (Braving the danger, the firefighter entered the flames.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-10-8n9",
+          "kr": "-에 한하여",
+          "en": "Limited to / Only for (official rules/notices)",
+          "note": "회원에 한하여 무료로 입장할 수 있습니다. (Limited to members, admission is free.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-11-ki3",
+          "kr": "-는 법이 없다",
+          "en": "Never / Under no circumstances does it happen (general rule)",
+          "note": "노력 없이 이루어지는 일은 없는 법이에요. (Nothing is ever achieved without effort.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-12-ofm",
+          "kr": "-(으)ㄹ 성싶다",
+          "en": "Likely to / Seems like (formal/literary conjecture)",
+          "note": "오늘 밤에는 눈이 내릴 성싶어요. (It seems likely to snow tonight.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-13-jk4",
+          "kr": "-다 못해",
+          "en": "Unable to endure/contain X any longer, ended up doing Y",
+          "note": "참다 못해 결국 화를 내고 말았어요. (Unable to hold it in any longer, I ended up getting angry.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-14-4bm",
+          "kr": "-고도 남다",
+          "en": "More than enough to do",
+          "note": "그 정도 실력이면 합격하고도 남아요. (With that level of skill, you will more than pass.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-15-klv",
+          "kr": "-을/를 불문하고",
+          "en": "Regardless of / Irrespective of (formal/official)",
+          "note": "이유 여하를 불문하고 규칙을 지켜야 합니다. (Regardless of the reason, you must follow the rules.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-16-bcd",
+          "kr": "-는 한이 있더라도",
+          "en": "Even at the cost of / Even if it means",
+          "note": "밤을 새우는 한이 있더라도 오늘 안에 끝내겠어요. (Even if it means staying up all night, I will finish it within today.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-17-qi3",
+          "kr": "-기 그지없다",
+          "en": "Extremely / Utterly (formal emotional expression)",
+          "note": "오랜만에 고향 친구를 만나니 반갑기 그지없어요. (Meeting my hometown friend after a long time makes me utterly glad.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-18-svy",
+          "kr": "-으매",
+          "en": "Because / Since (archaic/poetic/literary)",
+          "note": "봄이 오매 온 산에 꽃이 피었어요. (Since spring has come, flowers have bloomed all over the mountain.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194438883-19-f25",
+          "kr": "-을/를 필두로",
+          "en": "Starting with / Led by (formal/news reporting)",
+          "note": "서울을 필두로 전국에서 행사가 시작되었습니다. (Starting with Seoul, events began nationwide.)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796194479287",
+      "category": "main-grammar",
+      "title": "Classical, Legal, & Idiomatic Rhetoric Grammar",
+      "emoji": "😂😂",
+      "cards": [
+        {
+          "id": "card-1796194485134-0-f7c",
+          "kr": "-(으)랴마는",
+          "en": "Even though / Admittedly (rhetorical concession)",
+          "note": "네 마음이 급하랴마는 조금만 더 기다려 보자. (Even though you may be in a hurry, let's wait just a little longer.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-1-yoq",
+          "kr": "-(으)ㄹ 손가",
+          "en": "How could it possibly be? (rhetorical exclamation/question)",
+          "note": "이 은혜를 어찌 잊을손가! (How could I possibly forget this grace!)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-2-004",
+          "kr": "-거늘",
+          "en": "When / Given that (strong contrast/rebuke in literary style)",
+          "note": "남들도 다 참거늘 너만 왜 못 참느냐? (Everyone else endures it, so why are you the only one who cannot?)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-3-l3j",
+          "kr": "-지언정",
+          "en": "Even if / Though (resolute choice despite an extreme condition)",
+          "note": "몸은 비록 죽을지언정 정신만은 살아남을 것이다. (Even though the body may die, the spirit alone will survive.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-4-089",
+          "kr": "-는 한이 있더라도",
+          "en": "Even if it requires / At the risk of",
+          "note": "모든 것을 잃는 한이 있더라도 진실을 밝히겠다. (Even if it means losing everything, I will reveal the truth.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-5-d9w",
+          "kr": "-(으)ㄹ 턱이 없다",
+          "en": "There is no reason/way that (strong logical denial)",
+          "note": "아무런 준비도 없이 성공할 턱이 없다. (There is no way one could succeed without any preparation.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-6-782",
+          "kr": "-(으)리만큼",
+          "en": "To the extent that / So much so that (literary)",
+          "note": "눈물이 앞을 가리리만큼 감격스러웠다. (It was so moving that tears blurred my vision.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-7-mgy",
+          "kr": "-건대",
+          "en": "In my view / Judging from (archaic/formal framing, e.g., 생각건대)",
+          "note": "제가 생각건대 이 방법은 무리가 있습니다. (In my judgment, this method is unreasonable.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-8-pga",
+          "kr": "-(으)로써",
+          "en": "By means of / With (instrumental/qualification, distinct from -으로서)",
+          "note": "대화로써 모든 갈등을 해결할 수 있다. (All conflicts can be resolved by means of dialogue.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-9-c7g",
+          "kr": "-(으)로서",
+          "en": "As / In the capacity of (status/role, distinct from -으로써)",
+          "note": "학생으로서 본분을 다해야 한다. (As a student, one must fulfill one's duty.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-10-ids",
+          "kr": "-에 의거하여",
+          "en": "Based on / Pursuant to (legal/official regulations)",
+          "note": "관련 법령에 의거하여 엄중히 처벌하겠습니다. (We will punish strictly pursuant to the relevant laws.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-11-zh6",
+          "kr": "-을/를 막론하고",
+          "en": "Irrespective of / Regardless of (formal/legal)",
+          "note": "지위 고하를 막론하고 법 앞에는 평등하다. (Regardless of high or low status, all are equal before the law.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-12-t0l",
+          "kr": "-(으)ㄹ 지어다",
+          "en": "May it be / Let there be (solemn/scriptural command)",
+          "note": "빛이 있으라 하시매 빛이 있었고, 평화가 있을지어다. (Let there be light, and may there be peace.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-13-8pd",
+          "kr": "-나니",
+          "en": "Because / For (archaic/proverbial explanation)",
+          "note": "뿌린 대로 거두나니 항상 선하게 살아라. (For you reap what you sow, always live virtuously.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-14-enm",
+          "kr": "-으되",
+          "en": "Although / While doing (formal/contractual stipulation)",
+          "note": "의견은 자유롭게 내되 결정은 다수결에 따른다. (While opinions may be voiced freely, decisions follow majority rule.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-15-dag",
+          "kr": "-는 바이다",
+          "en": "That is what [I/we] do (formal declaration/statement)",
+          "note": "이에 깊은 유감을 표하는 바입니다. (I hereby express my deep regret.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-16-61h",
+          "kr": "-을/를 불사하다",
+          "en": "Not hesitate to / Be willing to endure (extreme sacrifice)",
+          "note": "목표를 위해서라면 어떤 희생도 불사하겠다. (For the goal, I will not hesitate to make any sacrifice.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-17-o65",
+          "kr": "-(으)ㄹ 나위 없이",
+          "en": "Beyond compare / Completely without flaw (adverbial)",
+          "note": "더할 나위 없이 완벽한 하루였다. (It was a day perfect beyond compare.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-18-d8q",
+          "kr": "-기에 앞서",
+          "en": "Prior to / Before doing (formal speeches/articles)",
+          "note": "본론에 들어가기에 앞서 몇 가지 안내 말씀을 드리겠습니다. (Prior to entering the main topic, I will give a few announcements.)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796194485135-19-jrk",
+          "kr": "-을/를 기점으로",
+          "en": "Starting from / Marking a turning point",
+          "note": "이번 사건을 기점으로 제도가 크게 바뀌었다. (Marking this incident as a turning point, the system changed drastically.)",
           "mastered": false
         }
       ]
