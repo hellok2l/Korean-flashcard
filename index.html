@@ -87,6 +87,17 @@
         >
           <span id="theme-toggle-icon">🌙</span>
         </button>
+
+        <!-- User Rank & XP Pill -->
+        <button
+          id="btn-open-ranking"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition cursor-pointer"
+          title="View Your Korean Study Rank & Leaderboard"
+        >
+          <span id="header-rank-icon">🌱</span>
+          <span id="header-rank-xp">0 XP</span>
+        </button>
       </div>
     </div>
   </header>
@@ -163,6 +174,13 @@
             class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
           >
             🃏 Match
+          </button>
+          <button
+            id="btn-mode-typing"
+            type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            ⌨️ Typing
           </button>
           <button
             id="btn-mode-manage"
@@ -482,6 +500,113 @@
       </div>
     </section>
 
+    <!-- VIEW 2.75: 1-MINUTE KOREAN TYPING TEST (FAST FINGERS) -->
+    <section id="view-typing" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-5">
+        <!-- Typing Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="typing-timer-badge" class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-extrabold">
+              ⏱️ 60s
+            </span>
+            <span id="typing-wpm-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">
+              ⚡ 0 WPM
+            </span>
+            <span id="typing-acc-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">
+              🎯 100% Acc
+            </span>
+            <span id="typing-best-badge" class="hidden px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-extrabold">
+              🏆 Best: 0 WPM
+            </span>
+          </div>
+
+          <button
+            id="btn-restart-typing"
+            type="button"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+          >
+            🔄 Reset 1-Min Test
+          </button>
+        </div>
+
+        <!-- Active Typing Arena -->
+        <div id="typing-arena-container" class="space-y-4">
+          <!-- Upcoming Words Strip -->
+          <div id="typing-queue-strip" class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 min-h-[48px]"></div>
+
+          <!-- Current Target Word Card -->
+          <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-5 sm:p-6 text-center space-y-2">
+            <div class="flex items-center justify-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                TYPE THIS KOREAN WORD
+              </span>
+              <button
+                id="btn-typing-speak-fast"
+                type="button"
+                class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white hover:bg-indigo-100 border border-slate-200 text-xs transition cursor-pointer"
+                title="Listen pronunciation"
+              >
+                🐇
+              </button>
+            </div>
+            <p id="typing-target-kr" class="font-kr text-3xl sm:text-5xl font-extrabold tracking-wide text-slate-900">
+              —
+            </p>
+            <p id="typing-target-en" class="text-xs sm:text-sm font-semibold text-slate-600">
+              —
+            </p>
+          </div>
+
+          <!-- Typing Input Box -->
+          <div class="space-y-1.5">
+            <input
+              id="input-typing-box"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Start typing Korean here to begin the 60s timer..."
+              class="font-kr w-full px-4 py-3.5 text-center text-lg sm:text-2xl font-extrabold bg-slate-50 border-2 border-indigo-300 rounded-2xl focus:outline-none focus:border-indigo-600"
+            />
+            <p class="text-center text-[11px] text-slate-400">
+              Timer starts on your first keystroke • Auto-advances on exact match (or press Space / Enter)
+            </p>
+          </div>
+        </div>
+
+        <!-- 1-Minute Typing Result Summary -->
+        <div id="typing-summary-container" class="hidden py-6 text-center space-y-4">
+          <p class="text-4xl">⌨️🔥</p>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Time's Up! 1-Minute Typing Result</h3>
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+            <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+              <p class="text-[10px] font-bold uppercase text-indigo-600">Speed</p>
+              <p id="typing-result-wpm" class="text-lg sm:text-xl font-extrabold text-indigo-800">0 WPM</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <p class="text-[10px] font-bold uppercase text-emerald-600">Words Typed</p>
+              <p id="typing-result-words" class="text-lg sm:text-xl font-extrabold text-emerald-800">0</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+              <p class="text-[10px] font-bold uppercase text-amber-600">Accuracy</p>
+              <p id="typing-result-acc" class="text-lg sm:text-xl font-extrabold text-amber-800">100%</p>
+            </div>
+          </div>
+          <p id="typing-result-record-msg" class="text-xs sm:text-sm font-bold text-slate-600"></p>
+          <div class="pt-1">
+            <button
+              id="btn-typing-play-again"
+              type="button"
+              class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-2xs transition cursor-pointer"
+            >
+              ⌨️ Try Another 1-Minute Race
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- VIEW 3: LIST & ADD CARDS MODE -->
     <section id="view-manage" class="hidden space-y-4">
       <form id="form-add-card" class="bg-white border border-slate-200 rounded-3xl p-5 shadow-2xs space-y-3">
@@ -792,8 +917,147 @@
     </div>
   </div>
 
+  <!-- User Ranking & Leaderboard Modal -->
+  <div id="ranking-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Daily Sibling &amp; Study Ranking</h3>
+            <p id="ranking-date-subtitle" class="text-xs text-slate-500">Compete daily — resets every day!</p>
+          </div>
+        </div>
+        <button
+          id="btn-close-ranking-modal"
+          type="button"
+          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Active Player Switcher (You / Brother on Same Device) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="player-profiles-bar"></div>
+        <button
+          id="btn-add-player-profile"
+          type="button"
+          class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-600 border border-slate-200 text-xs font-bold transition cursor-pointer"
+        >
+          + Add Player
+        </button>
+      </div>
+
+      <!-- Current User Rank Card -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="rank-card-badge" class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
+              🌱
+            </div>
+            <div>
+              <p id="rank-card-tier" class="text-sm sm:text-base font-extrabold">Lv.1 입문자 (Beginner)</p>
+              <p id="rank-card-xp-label" class="text-xs text-indigo-100 font-semibold">Today: 0 XP • Total: 0 XP</p>
+            </div>
+          </div>
+          <span id="rank-card-position" class="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
+            #1 Today
+          </span>
+        </div>
+
+        <!-- Next Rank Progress -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] text-indigo-100 font-semibold">
+            <span id="rank-next-label">Next rank: 초급자 (Elementary)</span>
+            <span id="rank-next-xp">0 / 100 XP</span>
+          </div>
+          <div class="w-full h-2 bg-black/20 rounded-full overflow-hidden">
+            <div id="rank-progress-bar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editable Nickname -->
+      <div class="flex items-center gap-2">
+        <input
+          id="input-user-nickname"
+          type="text"
+          maxlength="24"
+          placeholder="Your display name (e.g., Me or Brother)"
+          class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500"
+        />
+        <button
+          id="btn-save-nickname"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer"
+        >
+          Save Name
+        </button>
+      </div>
+
+      <!-- Share / Sync Score Across Devices (For Brother's Phone/PC) -->
+      <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-extrabold text-amber-900">📲 Compete Across 2 Devices (Send Score to Brother)</p>
+          <button
+            id="btn-copy-score-code"
+            type="button"
+            class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold transition cursor-pointer"
+          >
+            📋 Copy My Score
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            id="input-import-rival-code"
+            type="text"
+            placeholder="Paste brother's score code here (e.g., KR-RANK|...)"
+            class="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-200 rounded-xl focus:outline-none"
+          />
+          <button
+            id="btn-import-rival-code"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Update Rival
+          </button>
+        </div>
+      </div>
+
+      <!-- XP Rules Summary -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+          <p class="text-[10px] font-bold text-slate-500">MASTER CARD</p>
+          <p class="text-xs font-extrabold text-emerald-600">+15 XP</p>
+        </div>
+        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+          <p class="text-[10px] font-bold text-slate-500">QUIZ HIT</p>
+          <p class="text-xs font-extrabold text-indigo-600">+10 XP</p>
+        </div>
+        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+          <p class="text-[10px] font-bold text-slate-500">SPEED MATCH</p>
+          <p class="text-xs font-extrabold text-purple-600">+25 XP</p>
+        </div>
+        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+          <p class="text-[10px] font-bold text-slate-500">SENTENCE PASS</p>
+          <p class="text-xs font-extrabold text-amber-600">+20 XP</p>
+        </div>
+      </div>
+
+      <!-- Leaderboard List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Today's Daily Leaderboard</h4>
+          <span id="daily-leader-crown" class="text-xs font-bold text-amber-600"></span>
+        </div>
+        <div id="ranking-leaderboard-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Split JavaScript Modules -->
-  <script src="korean-grammar.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="korean-grammar.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
