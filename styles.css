@@ -269,3 +269,31 @@ border-color: #334155 !important;
 .dark textarea::placeholder {
 color: #64748b !important;
 }
+
+/* ==========================================================================
+On-Screen Hangul Keyboard Live Key Press Color Highlight (Light & Dark)
+========================================================================== */
+
+.kbd-key-active {
+background-color: #4f46e5 !important;
+border-color: #4338ca !important;
+color: #ffffff !important;
+transform: translateY(1px) scale(0.95);
+box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28), 0 4px 12px rgba(79, 70, 229, 0.35) !important;
+}
+
+.kbd-key-active .kbd-kr {
+color: #ffffff !important;
+}
+
+.kbd-key-active .kbd-en {
+color: #c7d2fe !important;
+}
+
+.kbd-key-active-primary {
+background-color: #312e81 !important;
+border-color: #1e1b4b !important;
+color: #ffffff !important;
+transform: translateY(1px) scale(0.95);
+box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35) !important;
+}
