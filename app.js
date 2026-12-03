@@ -181,7 +181,6 @@
     bestWpmByDeck: {},
     ranking: createDefaultRankingState(),
 
-    // Quiz State
     quiz: {
       direction: 'kr-en',
       questions: [],
@@ -190,7 +189,6 @@
       answered: false
     },
 
-    // Speed Match State
     match: {
       pairs: [],
       leftItems: [],
@@ -204,7 +202,6 @@
       timerHandle: null
     },
 
-    // 1-Minute Typing Test State
     typing: {
       queue: [],
       index: 0,
@@ -217,7 +214,6 @@
       totalChars: 0
     },
 
-    // Grammar Sentence Test State
     grammarTest: {
       locked: false,
       selectedGrammarDeckId: 'all',
@@ -305,7 +301,6 @@
     btnNextCard: document.getElementById('btn-next-card'),
     btnToggleMastered: document.getElementById('btn-toggle-mastered'),
 
-    // Quiz View
     viewQuiz: document.getElementById('view-quiz'),
     quizProgressBadge: document.getElementById('quiz-progress-badge'),
     quizScoreBadge: document.getElementById('quiz-score-badge'),
@@ -325,7 +320,6 @@
     quizFinalScoreText: document.getElementById('quiz-final-score-text'),
     btnQuizPlayAgain: document.getElementById('btn-quiz-play-again'),
 
-    // Match View
     viewMatch: document.getElementById('view-match'),
     matchTimerBadge: document.getElementById('match-timer-badge'),
     matchPairsBadge: document.getElementById('match-pairs-badge'),
@@ -338,7 +332,6 @@
     matchFinalTimeText: document.getElementById('match-final-time-text'),
     btnMatchPlayAgain: document.getElementById('btn-match-play-again'),
 
-    // Typing View
     viewTyping: document.getElementById('view-typing'),
     typingTimerBadge: document.getElementById('typing-timer-badge'),
     typingWpmBadge: document.getElementById('typing-wpm-badge'),
@@ -358,7 +351,6 @@
     typingResultRecordMsg: document.getElementById('typing-result-record-msg'),
     btnTypingPlayAgain: document.getElementById('btn-typing-play-again'),
 
-    // Manage View
     viewManage: document.getElementById('view-manage'),
     formAddCard: document.getElementById('form-add-card'),
     btnToggleBulkAdd: document.getElementById('btn-toggle-bulk-add'),
@@ -372,7 +364,6 @@
     btnSubmitBulkList: document.getElementById('btn-submit-bulk-list'),
     manageCardsList: document.getElementById('manage-cards-list'),
 
-    // Grammar Sentence Test View
     viewGrammarTest: document.getElementById('view-grammar-test'),
     practiceConfigCard: document.getElementById('practice-config-card'),
     btnGenerateSentence: document.getElementById('btn-generate-sentence'),
@@ -397,7 +388,6 @@
     feedbackModelKorean: document.getElementById('feedback-model-korean'),
     feedbackModelBreakdown: document.getElementById('feedback-model-breakdown'),
 
-    // Topic Modal
     topicModal: document.getElementById('topic-modal'),
     topicModalTitle: document.getElementById('topic-modal-title'),
     inputTopicEmoji: document.getElementById('input-topic-emoji'),
@@ -405,7 +395,6 @@
     btnCancelTopicModal: document.getElementById('btn-cancel-topic-modal'),
     btnSaveTopicModal: document.getElementById('btn-save-topic-modal'),
 
-    // Ranking Modal
     rankingModal: document.getElementById('ranking-modal'),
     rankingDateSubtitle: document.getElementById('ranking-date-subtitle'),
     btnCloseRankingModal: document.getElementById('btn-close-ranking-modal'),
@@ -2047,7 +2036,6 @@
     try {
       let incomingDecks = null;
 
-      // 1. Try GitHub Contents API (instant, zero CDN cache, supports base64 UTF-8)
       try {
         const apiRes = await fetch(apiUrl, { cache: 'no-store' });
         if (apiRes.ok) {
@@ -2056,7 +2044,6 @@
         }
       } catch (_) {}
 
-      // 2. Fallback to raw.githubusercontent.com
       if (!incomingDecks || incomingDecks.length === 0) {
         try {
           const rawRes = await fetch(rawUrl, { cache: 'no-store' });
@@ -2067,7 +2054,6 @@
         } catch (_) {}
       }
 
-      // 3. Fallback to relative ./decks.json on GitHub Pages
       if (!incomingDecks || incomingDecks.length === 0) {
         const siteRes = await fetch(localSiteUrl, { cache: 'no-store' });
         if (!siteRes.ok) throw new Error(`HTTP ${siteRes.status}`);
@@ -2174,7 +2160,7 @@
         if (!Array.isArray(importedDecks) || importedDecks.length === 0) {
           throw new Error('Invalid JSON structure');
         }
-        state.decks = migrateSplitGrammarDecks(importedDecks);
+        state.decks = migrateSplitGrammarDecks(importedDecks.map(normalizeDeckCategory));
         ensureActiveDeckExists();
         rebuildStudyOrder(false);
         saveState();
@@ -2237,10 +2223,6 @@
     showToast(`Added ${added} items${skipped > 0 ? ` (${skipped} duplicates skipped)` : ''}!`);
   }
 
-  /* ========================================================================
-     Topic Modal Helpers
-     ======================================================================== */
-
   function openTopicModal(deckToEdit = null) {
     state.editingDeckId = deckToEdit ? deckToEdit.id : null;
     if (els.topicModalTitle) els.topicModalTitle.textContent = deckToEdit ? 'Rename Topic' : 'New Topic';
@@ -2271,10 +2253,6 @@
     showToast(`Deleted "${deck.title}".`);
   }
 
-  /* ========================================================================
-     Event Listeners
-     ======================================================================== */
-
   function bindEvents() {
     els.btnToggleMainCategory?.addEventListener('click', () => {
       stopMatchTimer();
@@ -2291,7 +2269,6 @@
       renderAll();
     });
 
-    // Data Dropdown
     els.btnDataMenu?.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!els.dataDropdownPanel) return;
@@ -2309,7 +2286,6 @@
       }
     });
 
-    // Topic Tabs Scroll Buttons, Wheel Scroll & Desktop Click-Drag Scroll
     els.btnScrollTabsLeft?.addEventListener('click', () => {
       if (!els.deckTabsBar) return;
       els.deckTabsBar.scrollLeft -= 240;
@@ -2377,13 +2353,11 @@
       }
     });
 
-    // Theme Toggle
     els.btnToggleTheme?.addEventListener('click', () => {
       applyTheme(state.theme === 'dark' ? 'light' : 'dark');
       saveState();
     });
 
-    // Ranking Modal (Desktop & Mobile buttons)
     const openRankingModal = () => {
       renderRankingModal();
       els.rankingModal?.classList.remove('hidden');
@@ -2478,7 +2452,6 @@
       showToast(`Updated ${rivalName}'s daily score (${rivalDaily} XP)!`);
     });
 
-    // Topic Add / Rename / Delete
     els.btnAddTopic?.addEventListener('click', () => openTopicModal(null));
     els.btnRenameDeck?.addEventListener('click', () => openTopicModal(getActiveDeck()));
     els.btnDeleteDeckHeader?.addEventListener('click', deleteCurrentActiveDeck);
@@ -2518,7 +2491,6 @@
       renderAll();
     });
 
-    // Mode Switcher Buttons
     els.btnModeStudy?.addEventListener('click', () => {
       state.mode = 'study';
       rebuildStudyOrder(false);
@@ -2550,7 +2522,6 @@
       renderAll();
     });
 
-    // Study Filters & Controls
     document.querySelectorAll('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filter = btn.dataset.filter;
@@ -2577,7 +2548,6 @@
       renderStudyView();
     });
 
-    // Touch Swipe Gestures for Flashcard Navigation on Mobile
     let touchStartX = 0;
     let touchStartY = 0;
     els.flashcardStage?.addEventListener('touchstart', (e) => {
@@ -2650,7 +2620,6 @@
       renderStudyView();
     });
 
-    // Quiz Events
     els.selectQuizDirection?.addEventListener('change', startDeckQuiz);
     els.btnRestartQuiz?.addEventListener('click', startDeckQuiz);
     els.btnQuizPlayAgain?.addEventListener('click', startDeckQuiz);
@@ -2670,11 +2639,9 @@
       if (q) speakKorean(q.targetCard.kr, 1.0);
     });
 
-    // Match Events
     els.btnRestartMatch?.addEventListener('click', startSpeedMatchGame);
     els.btnMatchPlayAgain?.addEventListener('click', startSpeedMatchGame);
 
-    // Typing Events
     els.btnRestartTyping?.addEventListener('click', () => {
       startTypingTest();
       setTimeout(() => els.inputTypingBox?.focus(), 30);
@@ -2695,7 +2662,6 @@
       }
     });
 
-    // Manage / Add Card Events
     els.formAddCard?.addEventListener('submit', (e) => {
       e.preventDefault();
       const deck = getActiveDeck();
@@ -2734,7 +2700,6 @@
       parseAndAddBulkList(els.textareaBulkList?.value || '');
     });
 
-    // Grammar Sentence Test Events
     els.btnGenerateSentence?.addEventListener('click', generateNewGrammarSentence);
     els.btnNextGrammarPrompt?.addEventListener('click', generateNewGrammarSentence);
     els.btnCheckKoreanAnswer?.addEventListener('click', checkCurrentKoreanAnswer);
@@ -2770,7 +2735,6 @@
       }
     });
 
-    // Keyboard Shortcuts in Study Mode
     document.addEventListener('keydown', (e) => {
       if (state.mode !== 'study' || isGrammarTestActive()) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
