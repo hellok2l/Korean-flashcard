@@ -1920,6 +1920,13 @@
       }
       ensureActiveDeckExists();
       rebuildStudyOrder(false);
+      if (state.mode === 'quiz') {
+        startDeckQuiz();
+      } else if (state.mode === 'match') {
+        startSpeedMatchGame();
+      } else if (state.mode === 'typing') {
+        startTypingTest();
+      }
       saveState();
       renderAll();
     });
