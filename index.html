@@ -646,9 +646,20 @@
               placeholder="Start typing Korean here to begin the 60s timer..."
               class="font-kr w-full px-4 py-3.5 text-center text-lg sm:text-2xl font-bold bg-white border-2 border-indigo-300 rounded-xl focus:outline-none focus:border-indigo-600 transition"
             />
-            <p class="text-center text-[11px] font-medium text-slate-400">
-              Timer starts on your first keystroke • Auto-advances on exact match (or press Space / Enter)
-            </p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] font-medium text-slate-400">
+                Timer starts on your first keystroke • Auto-advances on exact match
+              </p>
+              <button
+                id="btn-toggle-typing-kbd"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer"
+              >
+                <span>⌨️</span>
+                <span>한글 Keyboard</span>
+              </button>
+            </div>
+            <div id="typing-hangul-keyboard" class="pt-1"></div>
           </div>
         </div>
 
@@ -865,14 +876,32 @@
             <label for="input-korean-answer" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Your Korean Translation (한국어)
             </label>
-            <button
-              id="btn-clear-korean-input"
-              type="button"
-              class="text-xs font-semibold text-slate-400 hover:text-slate-700 cursor-pointer"
-            >
-              Clear text
-            </button>
+            <div class="flex items-center gap-3">
+              <button
+                id="btn-toggle-grammar-kbd"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold transition cursor-pointer"
+              >
+                <span>⌨️</span>
+                <span>한글 Keyboard</span>
+              </button>
+              <button
+                id="btn-clear-korean-input"
+                type="button"
+                class="text-xs font-semibold text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                Clear text
+              </button>
+            </div>
           </div>
+          <textarea
+            id="input-korean-answer"
+            rows="2"
+            placeholder="여기에 한국어 문장을 쓰세요... (Press Enter to check)"
+            class="font-kr w-full px-4 py-3 text-base sm:text-lg font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 transition"
+          ></textarea>
+          <div id="grammar-hangul-keyboard" class="hidden pt-1"></div>
+        </div>
           <textarea
             id="input-korean-answer"
             rows="2"
@@ -1112,7 +1141,7 @@
   </div>
 
   <!-- Split JavaScript Modules -->
-  <script src="korean-grammar.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="korean-grammar.js?v=26"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
