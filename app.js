@@ -1138,13 +1138,23 @@
     state.quiz.direction = dirSetting;
 
     const pool = shuffleArray(deck.cards).slice(0, Math.min(10, deck.cards.length));
-    const allCardsInCategory = getDecksInActiveCategory().flatMap((d) => d.cards);
 
     state.quiz.questions = pool.map((targetCard) => {
       const qDir =
         dirSetting === 'mixed' ? (Math.random() < 0.5 ? 'kr-en' : 'en-kr') : dirSetting;
 
-      const distractorsPool = allCardsInCategory.filter((c) => c.id !== targetCard.id);
+      // Pick distractors strictly from the selected topic tab first
+      let distractorsPool = deck.cards.filter((c) => c.id !== targetCard.id);
+
+      // Only fall back to other decks if the active topic has fewer than 4 total cards
+      if (distractorsPool.length < 3) {
+        const extraFromCategory = getDecksInActiveCategory()
+          .filter((d) => d.id !== deck.id)
+          .flatMap((d) => d.cards)
+          .filter((c) => c.id !== targetCard.id);
+        distractorsPool = [...distractorsPool, ...extraFromCategory];
+      }
+
       const distractors = shuffleArray(distractorsPool).slice(0, 3);
       const choices = shuffleArray([targetCard, ...distractors]);
 
