@@ -626,49 +626,72 @@
     return merged;
   }
 
-  function adoptAndDeduplicateSameDeviceEntries(userMap) {
+  function consolidateAllDeviceEntries(userMap) {
     const today = getTodayDateString();
     const prof = state.userProfile;
-    const sameTypeEntries = Object.values(userMap || {}).filter(
-      (u) => u && u.deviceId && u.deviceLabel === prof.deviceLabel
-    );
 
-    if (sameTypeEntries.length > 0) {
-      // Find the best existing profile for this exact device type (e.g., "Lykaing" with 100 XP)
-      const namedOrHigher = sameTypeEntries
-        .filter((u) => u.deviceId !== prof.deviceId)
-        .sort((a, b) => {
-          const aCustom = a.name && a.name !== DEVICE_INFO.defaultName ? 1 : 0;
-          const bCustom = b.name && b.name !== DEVICE_INFO.defaultName ? 1 : 0;
-          if (bCustom !== aCustom) return bCustom - aCustom;
-          return (b.totalXp || 0) - (a.totalXp || 0);
-        })[0];
-
-      if (namedOrHigher) {
-        if ((!prof.name || prof.name === DEVICE_INFO.defaultName) && namedOrHigher.name) {
-          prof.name = namedOrHigher.name;
+    // 1. First absorb any higher XP or custom name that belongs to THIS device's label
+    Object.values(userMap || {}).forEach((u) => {
+      if (!u || !u.deviceId || u.deviceId === prof.deviceId) return;
+      if (u.deviceLabel === prof.deviceLabel) {
+        if ((!prof.name || prof.name === DEVICE_INFO.defaultName) && u.name && u.name !== DEVICE_INFO.defaultName) {
+          prof.name = u.name;
         }
-        if ((namedOrHigher.totalXp || 0) > (prof.totalXp || 0)) {
-          prof.totalXp = namedOrHigher.totalXp;
+        if ((u.totalXp || 0) > (prof.totalXp || 0)) {
+          prof.totalXp = u.totalXp;
         }
-        if (namedOrHigher.dailyDate === today && (namedOrHigher.dailyXp || 0) > (prof.dailyXp || 0)) {
-          prof.dailyXp = namedOrHigher.dailyXp;
+        if (u.dailyDate === today && (u.dailyXp || 0) > (prof.dailyXp || 0)) {
+          prof.dailyXp = u.dailyXp;
           prof.dailyDate = today;
         }
       }
-    }
+    });
 
-    // Remove stale duplicate entries with the exact same deviceLabel (keep only our unified deviceId)
-    const cleaned = {};
-    Object.entries(userMap || {}).forEach(([id, entry]) => {
-      if (!entry || !entry.deviceId) return;
-      if (entry.deviceLabel === prof.deviceLabel && entry.deviceId !== prof.deviceId) {
+    // 2. Group ALL entries (including other devices like iPhone/Android/iPad) by canonical device+name key
+    // so multiple browsers or tabs on the same phone/PC never create duplicate rows
+    const allEntries = Object.values(userMap || {}).filter((u) => u && u.deviceId);
+    allEntries.push(buildCurrentDevicePayload());
+
+    const byCanonicalKey = new Map();
+    allEntries.forEach((entry) => {
+      const cleanName = (entry.name || entry.deviceLabel || '').trim();
+      const isDefaultName =
+        !cleanName ||
+        /^(iPhone User|Android User|iPad User|Tablet User|Mac User|Windows User|PC User)$/i.test(cleanName);
+      const groupKey = isDefaultName
+        ? `type::${entry.deviceLabel || 'Device'}`
+        : `device-user::${entry.deviceLabel || 'Device'}::${cleanName.toLowerCase()}`;
+
+      const prev = byCanonicalKey.get(groupKey);
+      if (!prev) {
+        byCanonicalKey.set(groupKey, { ...entry });
         return;
       }
-      cleaned[id] = entry;
+
+      const isCurrentSelf = entry.deviceId === prof.deviceId || prev.deviceId === prof.deviceId;
+      const bestTotalXp = Math.max(prev.totalXp || 0, entry.totalXp || 0);
+      const prevTodayXp = prev.dailyDate === today ? prev.dailyXp || 0 : 0;
+      const entryTodayXp = entry.dailyDate === today ? entry.dailyXp || 0 : 0;
+      const bestDailyXp = Math.max(prevTodayXp, entryTodayXp);
+      const newer = (entry.updatedAt || 0) >= (prev.updatedAt || 0) ? entry : prev;
+
+      byCanonicalKey.set(groupKey, {
+        ...newer,
+        deviceId: isCurrentSelf ? prof.deviceId : newer.deviceId,
+        name: cleanName || prev.name || entry.deviceLabel,
+        totalXp: bestTotalXp,
+        dailyXp: bestDailyXp,
+        dailyDate: bestDailyXp > 0 ? today : newer.dailyDate || today,
+        streak: Math.max(prev.streak || 1, entry.streak || 1),
+        updatedAt: Math.max(prev.updatedAt || 0, entry.updatedAt || 0)
+      });
     });
-    cleaned[prof.deviceId] = buildCurrentDevicePayload();
-    return cleaned;
+
+    const unifiedMap = {};
+    byCanonicalKey.forEach((val) => {
+      unifiedMap[val.deviceId] = val;
+    });
+    return unifiedMap;
   }
 
   async function fetchNtfyRecentUsers() {
@@ -740,7 +763,7 @@
         const doc = await getRes.json();
         remoteUsers = doc && typeof doc.users === 'object' ? doc.users : {};
       }
-      const combinedUsers = adoptAndDeduplicateSameDeviceEntries(
+      const combinedUsers = consolidateAllDeviceEntries(
         mergeRemoteUserMaps(
           mergeRemoteUserMaps(state.remoteUsers, remoteUsers),
           { [payload.deviceId]: payload }
@@ -813,9 +836,10 @@
       combined = mergeRemoteUserMaps(combined, ntfyUsers);
       fetchedAny = true;
     }
-    // Always ensure current device is present and deduplicated
+
+    // Always ensure current device is present and deduplicated globally across all devices
     const selfPayload = buildCurrentDevicePayload();
-    combined = adoptAndDeduplicateSameDeviceEntries(
+    combined = consolidateAllDeviceEntries(
       mergeRemoteUserMaps(combined, { [selfPayload.deviceId]: selfPayload })
     );
     state.remoteUsers = combined;
@@ -889,10 +913,10 @@
       deviceLabel: me.deviceLabel || DEVICE_INFO.label,
       name: me.name || DEVICE_INFO.defaultName,
       dailyXp: me.dailyXp || 0,
-      totalXp: me.totalXp || 0,
-      streak: me.streak || 1,
-      dailyDate: today
-    };
+    const mergedMap = consolidateAllDeviceEntries({
+      ...(state.remoteUsers || {}),
+      [me.deviceId]: buildCurrentDevicePayload()
+    });
 
     const boardEntries = Object.values(mergedMap)
       .filter((u) => u && u.deviceId)
