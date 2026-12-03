@@ -539,6 +539,10 @@
     }
   }
 
+  function getDecksForCurrentCategory() {
+    return state.decks.filter((d) => (d.category || 'main-words') === state.mainCategory);
+  }
+
   const state = {
     decks: [],
     mainCategory: 'main-words',
@@ -1324,9 +1328,14 @@
     state.mode = mode;
     saveState();
     renderModeViews();
+    if (mode === 'study') {
+      rebuildStudyOrder(false);
+      renderStudyView();
+    }
     if (mode === 'quiz') startDeckQuiz();
     if (mode === 'match') startSpeedMatch();
     if (mode === 'typing') startTypingTest();
+    if (mode === 'manage') renderManageView();
     if (mode === 'grammar-test') initGrammarTestView();
   }
 
@@ -2416,47 +2425,6 @@
     saveState();
     renderAll();
     showToast(`Deleted "${deck.title}"`);
-  }
-
-  async function syncFromGitHub() {
-    if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing from GitHub...';
-    for (let i = 0; i < GITHUB_RAW_URLS.length; i += 1) {
-      try {
-        const res = await fetch(`${GITHUB_RAW_URLS[i]}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const incomingDecks = Array.isArray(data) ? data : data?.decks;
-        if (Array.isArray(incomingDecks) && incomingDecks.length > 0) {
-          const masteredLookup = new Map();
-          state.decks.forEach((d) => {
-            (d.cards || []).forEach((c) => {
-              if (c.mastered && c.kr) masteredLookup.set(c.kr.trim(), true);
-            });
-          });
-
-          state.decks = incomingDecks.map((d) => ({
-            ...d,
-            category: d.category || 'main-words',
-            cards: Array.isArray(d.cards)
-              ? d.cards.map((c) => ({
-                  ...c,
-                  mastered: Boolean(c.mastered || masteredLookup.get((c.kr || '').trim()))
-                }))
-              : []
-          }));
-          ensureQuizWordsTabExists();
-          saveState();
-          renderAll();
-          if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
-          showToast('Synced latest topics from GitHub');
-          return;
-        }
-      } catch (_) {
-        // Try next URL
-      }
-    }
-    if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local & GitHub deck.json ready';
-    showToast('Could not fetch GitHub deck.json (using local)');
   }
 
   function exportDecksJson() {
