@@ -790,8 +790,8 @@
       testTab.type = 'button';
       const activeTest = state.grammarSubView === 'test';
       testTab.className = activeTest
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-purple-700 border border-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer';
+        ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-2xs transition cursor-pointer'
+        : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer';
       testTab.innerHTML = '<span>✍️</span><span>Sentence Test</span>';
       testTab.addEventListener('click', () => {
         state.grammarSubView = 'test';
@@ -808,11 +808,11 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = isSelected
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer';
+        ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold shadow-2xs transition cursor-pointer'
+        : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-medium transition cursor-pointer';
 
       const iconHtml = deck.emoji && !titleStartsWithEmoji(deck.title) ? `<span>${deck.emoji}</span>` : '';
-      btn.innerHTML = `${iconHtml}<span>${deck.title}</span><span class="opacity-75 text-[11px]">(${deck.cards.length})</span>`;
+      btn.innerHTML = `${iconHtml}<span>${deck.title}</span><span class="opacity-70 text-[11px] tabular-nums">(${deck.cards.length})</span>`;
       btn.addEventListener('click', () => {
         state.activeDeckId = deck.id;
         if (state.mainCategory === 'main-grammar') {
@@ -837,6 +837,15 @@
     });
   }
 
+  function extractSingleBadgeIcon(deck) {
+    const raw = (deck.emoji || deck.title || '').trim();
+    const chars = Array.from(raw);
+    if (chars.length > 0 && (chars[0].codePointAt(0) || 0) > 0x2300) {
+      return chars[0];
+    }
+    return deck.category === 'main-grammar' ? '문' : '단';
+  }
+
   function renderActiveDeckBanner() {
     if (!els.activeDeckBanner) return;
     if (isGrammarTestActive()) {
@@ -857,9 +866,8 @@
     }
 
     els.activeDeckBanner.classList.remove('hidden');
-    const showBannerEmoji = Boolean(deck.emoji && !titleStartsWithEmoji(deck.title));
-    els.deckEmoji.textContent = showBannerEmoji ? deck.emoji : '';
-    els.deckEmoji.classList.toggle('hidden', !showBannerEmoji);
+    els.deckEmoji.textContent = extractSingleBadgeIcon(deck);
+    els.deckEmoji.classList.remove('hidden');
     els.deckTitle.textContent = deck.title;
 
     const total = deck.cards.length;
@@ -869,8 +877,8 @@
     els.deckStats.textContent = `${total} items • ${mastered} mastered (${pct}%)`;
     els.deckProgressBar.style.width = `${pct}%`;
 
-    const activeCls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-2xs transition cursor-pointer';
-    const inactiveCls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+    const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+    const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
 
     els.btnModeStudy.className = state.mode === 'study' ? activeCls : inactiveCls;
     els.btnModeQuiz.className = state.mode === 'quiz' ? activeCls : inactiveCls;
@@ -906,8 +914,8 @@
       const f = btn.getAttribute('data-filter');
       btn.className =
         f === state.filter
-          ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition cursor-pointer'
-          : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          ? 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer'
+          : 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
     });
 
     els.btnToggleDirection.textContent =
