@@ -3,8 +3,8 @@
     {
       "id": "weather-default",
       "category": "main-words",
-      "title": "🌤️ Weather (날씨)",
-      "emoji": "",
+      "title": "Weather (날씨)",
+      "emoji": "🌤️",
       "cards": [
         {
           "id": "w-1",
@@ -151,8 +151,8 @@
     {
       "id": "deck-1796024399261",
       "category": "main-words",
-      "title": "😜 Taste",
-      "emoji": "",
+      "title": "Taste",
+      "emoji": "😜",
       "cards": [
         {
           "id": "card-1796024399261-hv68v",
@@ -306,8 +306,8 @@
     {
       "id": "deck-1796099346777",
       "category": "main-words",
-      "title": "❤️ Color",
-      "emoji": "",
+      "title": "Color",
+      "emoji": "❤️",
       "cards": [
         {
           "id": "card-1796099346777-4dqzk",
@@ -510,8 +510,8 @@
     {
       "id": "deck-1796099489563",
       "category": "main-words",
-      "title": "⌚ Time",
-      "emoji": "",
+      "title": "Time",
+      "emoji": "⌚",
       "cards": [
         {
           "id": "card-1796099489563-00q8v",
@@ -805,8 +805,8 @@
     {
       "id": "deck-1796099589405",
       "category": "main-words",
-      "title": "🌞 Adverbs of Frequency",
-      "emoji": "",
+      "title": "Adverbs of Frequency",
+      "emoji": "🌞",
       "cards": [
         {
           "id": "card-1796099589405-2z4jq",
@@ -995,8 +995,8 @@
     {
       "id": "deck-1796099695391",
       "category": "main-words",
-      "title": "😒 Adjective",
-      "emoji": "",
+      "title": "Adjective",
+      "emoji": "😒",
       "cards": [
         {
           "id": "card-1796099695391-jms2r",
@@ -1514,8 +1514,8 @@
     {
       "id": "deck-1796099804638",
       "category": "main-words",
-      "title": "📍 Place",
-      "emoji": "",
+      "title": "Place",
+      "emoji": "📍",
       "cards": [
         {
           "id": "card-1796099804638-wem0x",
