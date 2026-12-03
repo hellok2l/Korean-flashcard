@@ -1,32 +1,16 @@
 (function () {
   'use strict';
 
-  /* ========================================================================
-     Storage, GitHub Sync & Rank Tier Constants
-     ======================================================================== */
-  const STORAGE_KEY = 'korean_flashcards_studio_v3';
-  const LEGACY_KEYS = ['korean_flashcards_studio_v2', 'korean_flashcards_studio_v1'];
-  const GITHUB_REPO_OWNER = 'hellok2l';
-  const GITHUB_REPO_NAME = 'Korean-Flashcard';
-  const GITHUB_BRANCH = 'main';
-  const GITHUB_DECK_FILES = ['deck.json', 'decks.json'];
-  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v1';
-  const JSONBLOB_SEED_PAYLOAD = {
-    room: 'hellok2l-korean-flashcard-live-v1',
-    created: '2026-12-03',
-    users: {}
-  };
-  const JSONBLOB_API_BASE = 'https://jsonblob.com/api/jsonBlob';
-  const JSONBLOB_SEED_ID = '019ae38f-1c4a-7e31-98a4-f62d88b1e409';
-  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
-
-  const RANK_TIERS = [
-    { level: 1, icon: '🌱', title: '입문자 (Beginner)', minXp: 0 },
-    { level: 2, icon: '📘', title: '초급자 (Elementary)', minXp: 100 },
-    { level: 3, icon: '🎓', title: '중급자 (Intermediate)', minXp: 300 },
-    { level: 4, icon: '🔥', title: '고급자 (Advanced)', minXp: 700 },
-    { level: 5, icon: '👑', title: '세종대왕급 (Korean Master)', minXp: 1500 }
+  const STORAGE_KEY = 'hangul_studio_state_v29';
+  const GITHUB_RAW_URLS = [
+    'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/deck.json',
+    'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json'
   ];
+
+  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v1';
+  const JSONBLOB_API_BASE = 'https://jsonblob.com/api/jsonBlob';
+  const JSONBLOB_SEED_ID = '01950f4b-8d2a-7c3e-9a1b-4e8f7c2d1a90';
+  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
 
   const DEFAULT_WORD_DECKS = [
     {
@@ -35,42 +19,98 @@
       emoji: '🌤️',
       title: 'Weather (날씨)',
       cards: [
-        { id: 'w-1', kr: '날씨', en: 'Weather', note: 'nalssi', mastered: false },
-        { id: 'w-2', kr: '맑아요', en: 'It is sunny / clear', note: 'malgayo', mastered: false },
-        { id: 'w-3', kr: '흐려요', en: 'It is cloudy', note: 'heuryeoyo', mastered: false },
-        { id: 'w-4', kr: '비가 와요', en: 'It is raining', note: 'biga wayo', mastered: false },
-        { id: 'w-5', kr: '눈이 와요', en: 'It is snowing', note: 'nuni wayo', mastered: false },
-        { id: 'w-6', kr: '바람이 불어요', en: 'It is windy', note: 'barami bureoyo', mastered: false },
-        { id: 'w-7', kr: '더워요', en: 'It is hot', note: 'deowoyo', mastered: false },
-        { id: 'w-8', kr: '추워요', en: 'It is cold', note: 'chuwoyo', mastered: false },
-        { id: 'w-9', kr: '따뜻해요', en: 'It is warm', note: 'ttatteuthaeyo', mastered: false },
-        { id: 'w-10', kr: '시원해요', en: 'It is cool / refreshing', note: 'siwonhaeyo', mastered: false },
-        { id: 'w-11', kr: '봄', en: 'Spring', note: 'bom', mastered: false },
-        { id: 'w-12', kr: '여름', en: 'Summer', note: 'yeoreum', mastered: false },
-        { id: 'w-13', kr: '가을', en: 'Autumn / Fall', note: 'gaeul', mastered: false },
-        { id: 'w-14', kr: '겨울', en: 'Winter', note: 'gyeoul', mastered: false },
-        { id: 'w-15', kr: '기온이 올라가요', en: 'Temperature goes up', note: 'gioni ollagayo', mastered: false },
-        { id: 'w-16', kr: '기온이 내려가요', en: 'Temperature goes down', note: 'gioni naeryeogayo', mastered: false },
-        { id: 'w-17', kr: '우산', en: 'Umbrella', note: 'usan', mastered: false },
-        { id: 'w-18', kr: '계절', en: 'Season', note: 'gyejeol', mastered: false },
-        { id: 'w-19', kr: '오늘 날씨가 어때요?', en: 'How is the weather today?', note: 'oneul nalssiga eottaeyo?', mastered: false },
-        { id: 'w-20', kr: '어떤 계절을 제일 좋아해요?', en: 'Which season do you like most?', note: 'eotteon gyejeoreul jeil joahaeyo?', mastered: false }
+        { id: 'w-1', kr: '날씨', en: 'Weather', note: 'nalssi' },
+        { id: 'w-2', kr: '봄', en: 'Spring', note: 'bom' },
+        { id: 'w-3', kr: '여름', en: 'Summer', note: 'yeoreum' },
+        { id: 'w-4', kr: '가을', en: 'Autumn / Fall', note: 'gaeul' },
+        { id: 'w-5', kr: '겨울', en: 'Winter', note: 'gyeoul' },
+        { id: 'w-6', kr: '맑다', en: 'To be clear / sunny', note: 'makda' },
+        { id: 'w-7', kr: '흐리다', en: 'To be cloudy', note: 'heurida' },
+        { id: 'w-8', kr: '덥다', en: 'To be hot (weather)', note: 'deopda' },
+        { id: 'w-9', kr: '춥다', en: 'To be cold (weather)', note: 'chupda' },
+        { id: 'w-10', kr: '따뜻하다', en: 'To be warm', note: 'ttatteuthada' },
+        { id: 'w-11', kr: '시원하다', en: 'To be cool / refreshing', note: 'siwonhada' },
+        { id: 'w-12', kr: '비가 와요', en: 'It is raining', note: 'biga wayo' },
+        { id: 'w-13', kr: '눈이 와요', en: 'It is snowing', note: 'nuni wayo' },
+        { id: 'w-14', kr: '바람이 불어요', en: 'The wind is blowing', note: 'barami bureoyo' },
+        { id: 'w-15', kr: '기온이 올라가요', en: 'The temperature goes up', note: 'gioni ollagayo' },
+        { id: 'w-16', kr: '기온이 내려가요', en: 'The temperature goes down', note: 'gioni naeryeogayo' }
       ]
     },
     {
-      id: 'deck-places',
+      id: 'deck-taste',
+      category: 'main-words',
+      emoji: '😜',
+      title: 'Taste',
+      cards: [
+        { id: 't-1', kr: '맛있다', en: 'To be delicious / tasty', note: 'masitda' },
+        { id: 't-2', kr: '맛없다', en: 'To taste bad / not delicious', note: 'madeopda' },
+        { id: 't-3', kr: '달다', en: 'To be sweet', note: 'dalda' },
+        { id: 't-4', kr: '맵다', en: 'To be spicy', note: 'maepda' },
+        { id: 't-5', kr: '짜다', en: 'To be salty', note: 'jjada' },
+        { id: 't-6', kr: '시다', en: 'To be sour', note: 'sida' },
+        { id: 't-7', kr: '쓰다', en: 'To be bitter', note: 'sseuda' },
+        { id: 't-8', kr: '싱겁다', en: 'To be bland / not salty enough', note: 'singgeopda' },
+        { id: 't-9', kr: '고소하다', en: 'To be nutty / savory', note: 'gosohada' },
+        { id: 't-10', kr: '느끼하다', en: 'To be greasy / rich', note: 'neukkihada' }
+      ]
+    },
+    {
+      id: 'deck-color',
+      category: 'main-words',
+      emoji: '❤️',
+      title: 'Color',
+      cards: [
+        { id: 'c-1', kr: '색 / 색깔', en: 'Color', note: 'saek / saekkkal' },
+        { id: 'c-2', kr: '빨간색', en: 'Red', note: 'ppalgansaek' },
+        { id: 'c-3', kr: '파란색', en: 'Blue', note: 'paransaek' },
+        { id: 'c-4', kr: '노란색', en: 'Yellow', note: 'noransaek' },
+        { id: 'c-5', kr: '초록색', en: 'Green', note: 'choroksaek' },
+        { id: 'c-6', kr: '검은색 / 까만색', en: 'Black', note: 'geomeunsaek' },
+        { id: 'c-7', kr: '하얀색 / 흰색', en: 'White', note: 'hayansaek' },
+        { id: 'c-8', kr: '주황색', en: 'Orange', note: 'juhwangsaek' },
+        { id: 'c-9', kr: '보라색', en: 'Purple', note: 'borasaek' },
+        { id: 'c-10', kr: '분홍색', en: 'Pink', note: 'bunhongsaek' },
+        { id: 'c-11', kr: '갈색', en: 'Brown', note: 'galsaek' },
+        { id: 'c-12', kr: '회색', en: 'Gray', note: 'hoesaek' }
+      ]
+    },
+    {
+      id: 'deck-place',
       category: 'main-words',
       emoji: '📍',
       title: 'Place',
       cards: [
-        { id: 'p-1', kr: '도서관', en: 'Library', note: 'doseogwan', mastered: false },
-        { id: 'p-2', kr: '카페', en: 'Cafe', note: 'kape', mastered: false },
-        { id: 'p-3', kr: '공원', en: 'Park', note: 'gongwon', mastered: false },
-        { id: 'p-4', kr: '학교', en: 'School', note: 'hakgyo', mastered: false },
-        { id: 'p-5', kr: '식당', en: 'Restaurant', note: 'sikdang', mastered: false },
-        { id: 'p-6', kr: '병원', en: 'Hospital', note: 'byeongwon', mastered: false },
-        { id: 'p-7', kr: '공항', en: 'Airport', note: 'gonghang', mastered: false },
-        { id: 'p-8', kr: '집', en: 'House / Home', note: 'jip', mastered: false }
+        { id: 'p-1', kr: '도서관', en: 'Library', note: 'doseogwan' },
+        { id: 'p-2', kr: '카페', en: 'Cafe', note: 'kape' },
+        { id: 'p-3', kr: '공원', en: 'Park', note: 'gongwon' },
+        { id: 'p-4', kr: '학교', en: 'School', note: 'hakgyo' },
+        { id: 'p-5', kr: '집', en: 'Home / House', note: 'jip' },
+        { id: 'p-6', kr: '식당', en: 'Restaurant', note: 'sikdang' },
+        { id: 'p-7', kr: '병원', en: 'Hospital', note: 'byeongwon' },
+        { id: 'p-8', kr: '약국', en: 'Pharmacy', note: 'yakguk' },
+        { id: 'p-9', kr: '은행', en: 'Bank', note: 'eunhaeng' },
+        { id: 'p-10', kr: '공항', en: 'Airport', note: 'gonghang' },
+        { id: 'p-11', kr: '역', en: 'Station (Subway / Train)', note: 'yeok' },
+        { id: 'p-12', kr: '서점', en: 'Bookstore', note: 'seojeom' }
+      ]
+    },
+    {
+      id: 'deck-time',
+      category: 'main-words',
+      emoji: '⌚',
+      title: 'Time',
+      cards: [
+        { id: 'tm-1', kr: '오늘', en: 'Today', note: 'oneul' },
+        { id: 'tm-2', kr: '내일', en: 'Tomorrow', note: 'naeil' },
+        { id: 'tm-3', kr: '어제', en: 'Yesterday', note: 'eoje' },
+        { id: 'tm-4', kr: '지금', en: 'Now', note: 'jigeum' },
+        { id: 'tm-5', kr: '아침', en: 'Morning', note: 'achim' },
+        { id: 'tm-6', kr: '점심', en: 'Lunch / Noon', note: 'jeomsim' },
+        { id: 'tm-7', kr: '저녁', en: 'Evening / Dinner', note: 'jeonyeok' },
+        { id: 'tm-8', kr: '밤', en: 'Night', note: 'bam' },
+        { id: 'tm-9', kr: '주말', en: 'Weekend', note: 'jumal' },
+        { id: 'tm-10', kr: '매일', en: 'Every day', note: 'maeil' }
       ]
     },
     {
@@ -84,41 +124,339 @@
 
   const DEFAULT_GRAMMAR_DECKS = [
     {
-      id: 'grammar-essential-particles',
+      id: 'gram-particles',
       category: 'main-grammar',
       emoji: '📐',
-      title: 'Essential Particles',
+      title: 'Particles (조사)',
       cards: [
-        { id: 'g-1', kr: '은 / 는', en: 'Topic marker (as for / regarding)', note: 'Consonant + 은 / Vowel + 는', mastered: false },
-        { id: 'g-2', kr: '이 / 가', en: 'Subject marker (identifies subject)', note: 'Consonant + 이 / Vowel + 가', mastered: false },
-        { id: 'g-3', kr: '을 / 를', en: 'Object marker (marks direct object)', note: 'Consonant + 을 / Vowel + 를', mastered: false },
-        { id: 'g-4', kr: '에', en: 'Destination / Time / Location marker', note: '학교에 가다 / 아침에', mastered: false },
-        { id: 'g-5', kr: '에서', en: 'Action location marker (at / in / from)', note: '카페에서 공부하다', mastered: false }
+        { id: 'g-1', kr: '은 / 는', en: 'Topic marker (as for...)', note: '저는 학생이에요.' },
+        { id: 'g-2', kr: '이 / 가', en: 'Subject marker', note: '날씨가 좋아요.' },
+        { id: 'g-3', kr: '을 / 를', en: 'Object marker', note: '커피를 마셔요.' },
+        { id: 'g-4', kr: '에', en: 'Destination / Time marker (to / at / in)', note: '도서관에 가요.' },
+        { id: 'g-5', kr: '에서', en: 'Action location marker (at / in)', note: '카페에서 공부해요.' }
       ]
     },
     {
-      id: 'grammar-tenses',
+      id: 'gram-tenses',
       category: 'main-grammar',
       emoji: '⏳',
-      title: 'Tenses (-아/어요, -았/었어요, -(으)ㄹ 거예요)',
+      title: 'Tenses (시제)',
       cards: [
-        { id: 't-1', kr: '-아/어요', en: 'Present polite tense', note: '가요, 먹어요, 해요', mastered: false },
-        { id: 't-2', kr: '-았/었어요', en: 'Past polite tense', note: '갔어요, 먹었어요, 했어요', mastered: false },
-        { id: 't-3', kr: '-(으)ㄹ 거예요', en: 'Future polite tense', note: '갈 거예요, 먹을 거예요, 할 거예요', mastered: false }
+        { id: 'g-6', kr: '-아/어요', en: 'Polite present tense', note: '오늘 날씨가 맑아요.' },
+        { id: 'g-7', kr: '-았/었어요', en: 'Polite past tense', note: '어제 비가 왔어요.' },
+        { id: 'g-8', kr: '-(으)ㄹ 거예요', en: 'Polite future tense (will)', note: '내일 공원에 갈 거예요.' }
       ]
     }
   ];
 
-  /* ========================================================================
-     Utility, Theme & Device Detection Helpers
-     ======================================================================== */
-  function shuffleArray(items) {
-    const arr = Array.isArray(items) ? [...items] : [];
-    for (let i = arr.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+  const RANK_TIERS = [
+    { minXp: 0, icon: '🌱', title: 'Lv.1 입문자 (Beginner)', nextTitle: '초급자 (Elementary)', nextXp: 100 },
+    { minXp: 100, icon: '📘', title: 'Lv.2 초급자 (Elementary)', nextTitle: '중급자 (Intermediate)', nextXp: 300 },
+    { minXp: 300, icon: '⚡', title: 'Lv.3 중급자 (Intermediate)', nextTitle: '고급자 (Advanced)', nextXp: 700 },
+    { minXp: 700, icon: '🔥', title: 'Lv.4 고급자 (Advanced)', nextTitle: '마스터 (Master)', nextXp: 1500 },
+    { minXp: 1500, icon: '👑', title: 'Lv.5 마스터 (Master)', nextTitle: 'Top Rank Reached', nextXp: 3000 }
+  ];
+
+  const KEYBOARD_ROWS_NORMAL = [
+    [
+      { code: 'KeyQ', en: 'Q', kr: 'ㅂ' },
+      { code: 'KeyW', en: 'W', kr: 'ㅈ' },
+      { code: 'KeyE', en: 'E', kr: 'ㄷ' },
+      { code: 'KeyR', en: 'R', kr: 'ㄱ' },
+      { code: 'KeyT', en: 'T', kr: 'ㅅ' },
+      { code: 'KeyY', en: 'Y', kr: 'ㅛ' },
+      { code: 'KeyU', en: 'U', kr: 'ㅕ' },
+      { code: 'KeyI', en: 'I', kr: 'ㅑ' },
+      { code: 'KeyO', en: 'O', kr: 'ㅐ' },
+      { code: 'KeyP', en: 'P', kr: 'ㅔ' }
+    ],
+    [
+      { code: 'KeyA', en: 'A', kr: 'ㅁ' },
+      { code: 'KeyS', en: 'S', kr: 'ㄴ' },
+      { code: 'KeyD', en: 'D', kr: 'ㅇ' },
+      { code: 'KeyF', en: 'F', kr: 'ㄹ' },
+      { code: 'KeyG', en: 'G', kr: 'ㅎ' },
+      { code: 'KeyH', en: 'H', kr: 'ㅗ' },
+      { code: 'KeyJ', en: 'J', kr: 'ㅓ' },
+      { code: 'KeyK', en: 'K', kr: 'ㅏ' },
+      { code: 'KeyL', en: 'L', kr: 'ㅣ' }
+    ],
+    [
+      { code: 'ShiftLeft', en: 'Shift', kr: '⇧ Shift', isAction: 'shift', wide: true },
+      { code: 'KeyZ', en: 'Z', kr: 'ㅋ' },
+      { code: 'KeyX', en: 'X', kr: 'ㅌ' },
+      { code: 'KeyC', en: 'C', kr: 'ㅊ' },
+      { code: 'KeyV', en: 'V', kr: 'ㅍ' },
+      { code: 'KeyB', en: 'B', kr: 'ㅠ' },
+      { code: 'KeyN', en: 'N', kr: 'ㅜ' },
+      { code: 'KeyM', en: 'M', kr: 'ㅡ' },
+      { code: 'Backspace', en: 'Back', kr: '⌫', isAction: 'backspace', wide: true }
+    ]
+  ];
+
+  const KEYBOARD_ROWS_SHIFT = [
+    [
+      { code: 'KeyQ', en: 'Q', kr: 'ㅃ' },
+      { code: 'KeyW', en: 'W', kr: 'ㅉ' },
+      { code: 'KeyE', en: 'E', kr: 'ㄸ' },
+      { code: 'KeyR', en: 'R', kr: 'ㄲ' },
+      { code: 'KeyT', en: 'T', kr: 'ㅆ' },
+      { code: 'KeyY', en: 'Y', kr: 'ㅛ' },
+      { code: 'KeyU', en: 'U', kr: 'ㅕ' },
+      { code: 'KeyI', en: 'I', kr: 'ㅑ' },
+      { code: 'KeyO', en: 'O', kr: 'ㅒ' },
+      { code: 'KeyP', en: 'P', kr: 'ㅖ' }
+    ],
+    [
+      { code: 'KeyA', en: 'A', kr: 'ㅁ' },
+      { code: 'KeyS', en: 'S', kr: 'ㄴ' },
+      { code: 'KeyD', en: 'D', kr: 'ㅇ' },
+      { code: 'KeyF', en: 'F', kr: 'ㄹ' },
+      { code: 'KeyG', en: 'G', kr: 'ㅎ' },
+      { code: 'KeyH', en: 'H', kr: 'ㅗ' },
+      { code: 'KeyJ', en: 'J', kr: 'ㅓ' },
+      { code: 'KeyK', en: 'K', kr: 'ㅏ' },
+      { code: 'KeyL', en: 'L', kr: 'ㅣ' }
+    ],
+    [
+      { code: 'ShiftLeft', en: 'Shift', kr: '⇧ Shift', isAction: 'shift', wide: true },
+      { code: 'KeyZ', en: 'Z', kr: 'ㅋ' },
+      { code: 'KeyX', en: 'X', kr: 'ㅌ' },
+      { code: 'KeyC', en: 'C', kr: 'ㅊ' },
+      { code: 'KeyV', en: 'V', kr: 'ㅍ' },
+      { code: 'KeyB', en: 'B', kr: 'ㅠ' },
+      { code: 'KeyN', en: 'N', kr: 'ㅜ' },
+      { code: 'KeyM', en: 'M', kr: 'ㅡ' },
+      { code: 'Backspace', en: 'Back', kr: '⌫', isAction: 'backspace', wide: true }
+    ]
+  ];
+
+  const CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const JUNG_LIST = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+  const JONG_LIST = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+  const VOWEL_COMBINE = {
+    'ㅗ+ㅏ': 'ㅘ',
+    'ㅗ+ㅐ': 'ㅙ',
+    'ㅗ+ㅣ': 'ㅚ',
+    'ㅜ+ㅓ': 'ㅝ',
+    'ㅜ+ㅔ': 'ㅞ',
+    'ㅜ+ㅣ': 'ㅟ',
+    'ㅡ+ㅣ': 'ㅢ'
+  };
+
+  const VOWEL_SPLIT = {
+    'ㅘ': ['ㅗ', 'ㅏ'],
+    'ㅙ': ['ㅗ', 'ㅐ'],
+    'ㅚ': ['ㅗ', 'ㅣ'],
+    'ㅝ': ['ㅜ', 'ㅓ'],
+    'ㅞ': ['ㅜ', 'ㅔ'],
+    'ㅟ': ['ㅜ', 'ㅣ'],
+    'ㅢ': ['ㅡ', 'ㅣ']
+  };
+
+  const JONG_COMBINE = {
+    'ㄱ+ㅅ': 'ㄳ',
+    'ㄴ+ㅈ': 'ㄵ',
+    'ㄴ+ㅎ': 'ㄶ',
+    'ㄹ+ㄱ': 'ㄺ',
+    'ㄹ+ㅁ': 'ㄻ',
+    'ㄹ+ㅂ': 'ㄼ',
+    'ㄹ+ㅅ': 'ㄽ',
+    'ㄹ+ㅌ': 'ㄾ',
+    'ㄹ+ㅍ': 'ㄿ',
+    'ㄹ+ㅎ': 'ㅀ',
+    'ㅂ+ㅅ': 'ㅄ'
+  };
+
+  const JONG_SPLIT = {
+    'ㄳ': ['ㄱ', 'ㅅ'],
+    'ㄵ': ['ㄴ', 'ㅈ'],
+    'ㄶ': ['ㄴ', 'ㅎ'],
+    'ㄺ': ['ㄹ', 'ㄱ'],
+    'ㄻ': ['ㄹ', 'ㅁ'],
+    'ㄼ': ['ㄹ', 'ㅂ'],
+    'ㄽ': ['ㄹ', 'ㅅ'],
+    'ㄾ': ['ㄹ', 'ㅌ'],
+    'ㄿ': ['ㄹ', 'ㅍ'],
+    'ㅀ': ['ㄹ', 'ㅎ'],
+    'ㅄ': ['ㅂ', 'ㅅ']
+  };
+
+  function isConsonantJamo(ch) {
+    return CHO_LIST.includes(ch) || JONG_LIST.includes(ch);
+  }
+
+  function isVowelJamo(ch) {
+    return JUNG_LIST.includes(ch);
+  }
+
+  function composeSyllable(cho, jung, jong) {
+    const cIdx = CHO_LIST.indexOf(cho);
+    const jIdx = JUNG_LIST.indexOf(jung);
+    const tIdx = jong ? JONG_LIST.indexOf(jong) : 0;
+    if (cIdx < 0 || jIdx < 0 || tIdx < 0) return '';
+    return String.fromCharCode(0xac00 + cIdx * 588 + jIdx * 28 + tIdx);
+  }
+
+  function decomposeSyllable(ch) {
+    if (!ch) return null;
+    const code = ch.charCodeAt(0);
+    if (code < 0xac00 || code > 0xd7a3) return null;
+    const offset = code - 0xac00;
+    const cIdx = Math.floor(offset / 588);
+    const jIdx = Math.floor((offset % 588) / 28);
+    const tIdx = offset % 28;
+    return {
+      cho: CHO_LIST[cIdx],
+      jung: JUNG_LIST[jIdx],
+      jong: JONG_LIST[tIdx]
+    };
+  }
+
+  function appendHangulJamo(text, jamo) {
+    const str = text || '';
+    if (!str) return jamo;
+    const last = str[str.length - 1];
+    const rest = str.slice(0, -1);
+
+    if (isConsonantJamo(last)) {
+      if (isVowelJamo(jamo) && CHO_LIST.includes(last)) {
+        return rest + composeSyllable(last, jamo, '');
+      }
+      return str + jamo;
     }
-    return arr;
+
+    const parts = decomposeSyllable(last);
+    if (!parts) return str + jamo;
+
+    if (isVowelJamo(jamo)) {
+      if (!parts.jong) {
+        const mergedVowel = VOWEL_COMBINE[`${parts.jung}+${jamo}`];
+        if (mergedVowel) {
+          return rest + composeSyllable(parts.cho, mergedVowel, '');
+        }
+        return str + jamo;
+      } else {
+        const splitJong = JONG_SPLIT[parts.jong];
+        if (splitJong) {
+          const left = composeSyllable(parts.cho, parts.jung, splitJong[0]);
+          const right = composeSyllable(splitJong[1], jamo, '');
+          return rest + left + right;
+        }
+        if (CHO_LIST.includes(parts.jong)) {
+          const left = composeSyllable(parts.cho, parts.jung, '');
+          const right = composeSyllable(parts.jong, jamo, '');
+          return rest + left + right;
+        }
+        return str + jamo;
+      }
+    }
+
+    if (isConsonantJamo(jamo)) {
+      if (!parts.jong) {
+        if (JONG_LIST.includes(jamo)) {
+          return rest + composeSyllable(parts.cho, parts.jung, jamo);
+        }
+        return str + jamo;
+      } else {
+        const mergedJong = JONG_COMBINE[`${parts.jong}+${jamo}`];
+        if (mergedJong) {
+          return rest + composeSyllable(parts.cho, parts.jung, mergedJong);
+        }
+        return str + jamo;
+      }
+    }
+
+    return str + jamo;
+  }
+
+  function backspaceHangul(text) {
+    const str = text || '';
+    if (!str) return '';
+    const last = str[str.length - 1];
+    const rest = str.slice(0, -1);
+    const parts = decomposeSyllable(last);
+    if (!parts) return rest;
+
+    if (parts.jong) {
+      const splitJong = JONG_SPLIT[parts.jong];
+      if (splitJong) {
+        return rest + composeSyllable(parts.cho, parts.jung, splitJong[0]);
+      }
+      return rest + composeSyllable(parts.cho, parts.jung, '');
+    }
+
+    const splitVowel = VOWEL_SPLIT[parts.jung];
+    if (splitVowel) {
+      return rest + composeSyllable(parts.cho, splitVowel[0], '');
+    }
+
+    return rest + parts.cho;
+  }
+
+  function detectDeviceInfo() {
+    const ua = navigator.userAgent || '';
+    const platform = navigator.platform || '';
+    const isIPad = /iPad/i.test(ua) || (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isIPhone = /iPhone|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const isMobile = isIPhone || (isAndroid && /Mobile/i.test(ua));
+    const isTablet = isIPad || (isAndroid && !/Mobile/i.test(ua));
+
+    let deviceType = 'desktop';
+    let icon = '💻';
+    let label = 'Windows PC';
+    let defaultName = 'Windows User';
+
+    if (isIPhone) {
+      deviceType = 'phone';
+      icon = '📱';
+      label = 'iPhone';
+      defaultName = 'iPhone User';
+    } else if (isMobile) {
+      deviceType = 'phone';
+      icon = '📱';
+      label = 'Android Phone';
+      defaultName = 'Phone User';
+    } else if (isIPad) {
+      deviceType = 'tablet';
+      icon = '📲';
+      label = 'iPad';
+      defaultName = 'iPad User';
+    } else if (isTablet) {
+      deviceType = 'tablet';
+      icon = '📲';
+      label = 'Android Tablet';
+      defaultName = 'Tablet User';
+    } else if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) {
+      deviceType = 'desktop';
+      icon = '💻';
+      label = 'Mac';
+      defaultName = 'Mac User';
+    }
+
+    return { deviceType, icon, label, defaultName, isPhone: deviceType === 'phone' };
+  }
+
+  const DEVICE_INFO = detectDeviceInfo();
+
+  function computeDeterministicDeviceId() {
+    const parts = [
+      DEVICE_INFO.deviceType,
+      DEVICE_INFO.label,
+      navigator.platform || '',
+      `${screen.width}x${screen.height}`,
+      String(navigator.hardwareConcurrency || ''),
+      Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+    ].join('|');
+
+    let hash = 2166136261;
+    for (let i = 0; i < parts.length; i += 1) {
+      hash ^= parts.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `dev-${DEVICE_INFO.deviceType}-${(hash >>> 0).toString(36)}`;
   }
 
   function getTodayDateString() {
@@ -129,169 +467,115 @@
     return `${y}-${m}-${d}`;
   }
 
-  function detectDeviceInfo() {
-    const ua = navigator.userAgent || '';
-    const platform = navigator.platform || '';
-    const isIPad = /iPad/i.test(ua) || (/Mac/i.test(platform) && navigator.maxTouchPoints > 1);
-    const isIPhone = /iPhone|iPod/i.test(ua);
-    const isAndroid = /Android/i.test(ua);
-    const isTablet = isIPad || (isAndroid && !/Mobile/i.test(ua));
-
-    if (isIPhone) {
-      return { deviceType: 'phone', icon: '📱', label: 'iPhone', defaultName: 'iPhone User' };
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
     }
-    if (isAndroid && !isTablet) {
-      return { deviceType: 'phone', icon: '📱', label: 'Android Phone', defaultName: 'Android User' };
-    }
-    if (isTablet) {
-      return {
-        deviceType: 'tablet',
-        icon: '📲',
-        label: isIPad ? 'iPad' : 'Android Tablet',
-        defaultName: isIPad ? 'iPad User' : 'Tablet User'
-      };
-    }
-    if (/Mac/i.test(platform) || /Mac/i.test(ua)) {
-      return { deviceType: 'desktop', icon: '💻', label: 'MacBook / Mac', defaultName: 'Mac User' };
-    }
-    if (/Win/i.test(platform) || /Windows/i.test(ua)) {
-      return { deviceType: 'desktop', icon: '💻', label: 'Windows PC', defaultName: 'Windows User' };
-    }
-    return { deviceType: 'desktop', icon: '💻', label: 'Laptop / PC', defaultName: 'PC User' };
-  }
-
-  function getOrCreateDeviceId() {
-    const info = detectDeviceInfo();
-    // Deterministic hardware/device signature so multiple browsers or tabs on the exact same PC share 1 profile
-    const sigParts = [
-      info.deviceType,
-      info.label,
-      navigator.platform || '',
-      navigator.language || '',
-      `${screen.width}x${screen.height}x${screen.colorDepth || 24}`,
-      String(navigator.hardwareConcurrency || 4),
-      Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-    ].join('|');
-
-    let hash = 2166136261;
-    for (let i = 0; i < sigParts.length; i += 1) {
-      hash ^= sigParts.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    const stableId = `dev-${info.deviceType}-${(hash >>> 0).toString(36)}`;
-
-    try {
-      localStorage.setItem('hangul_studio_device_id_v1', stableId);
-    } catch (_) {
-      // Ignore storage errors
-    }
-    return stableId;
-  }
-
-  function applyTheme(theme) {
-    const isDark = theme === 'dark';
-    document.documentElement.classList.toggle('dark', isDark);
-    if (els.themeToggleIcon) {
-      els.themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
-    }
-  }
-
-  let toastTimer = null;
-  function showToast(msg) {
-    if (!els.toastBanner || !els.toastMessage) return;
-    els.toastMessage.textContent = msg;
-    els.toastBanner.classList.remove('hidden');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      els.toastBanner.classList.add('hidden');
-    }, 2800);
+    return copy;
   }
 
   function getFirstGrapheme(str) {
-    if (!str) return '한';
-    try {
-      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-        const seg = new Intl.Segmenter('ko', { granularity: 'grapheme' });
-        const first = seg.segment(str.trim())[Symbol.iterator]().next().value;
-        if (first && first.segment) return first.segment;
-      }
-    } catch (_) {
-      // Fallback below
+    if (!str) return '';
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
+      const first = seg.segment(str)[Symbol.iterator]().next();
+      return first && first.value ? first.value.segment : '';
     }
-    return Array.from(str.trim())[0] || '한';
+    return Array.from(str)[0] || '';
   }
 
   function titleStartsWithEmoji(title) {
-    if (!title) return false;
-    const first = getFirstGrapheme(title);
-    return /[\p{Extended_Pictographic}\p{Emoji_Presentation}]/u.test(first);
+    const first = getFirstGrapheme((title || '').trim());
+    return /\p{Extended_Pictographic}/u.test(first);
   }
 
-  function getRankTierForXp(totalXp) {
-    let current = RANK_TIERS[0];
-    for (let i = 0; i < RANK_TIERS.length; i += 1) {
-      if ((totalXp || 0) >= RANK_TIERS[i].minXp) {
-        current = RANK_TIERS[i];
-      }
-    }
-    return current;
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
-  function getNextRankTier(totalXp) {
-    for (let i = 0; i < RANK_TIERS.length; i += 1) {
-      if ((totalXp || 0) < RANK_TIERS[i].minXp) {
-        return RANK_TIERS[i];
-      }
-    }
-    return null;
+  function buildInitialDecks() {
+    return [
+      ...DEFAULT_WORD_DECKS.map((d) => ({
+        ...d,
+        cards: Array.isArray(d.cards) ? d.cards.map((c) => ({ ...c })) : []
+      })),
+      ...DEFAULT_GRAMMAR_DECKS.map((d) => ({
+        ...d,
+        cards: Array.isArray(d.cards) ? d.cards.map((c) => ({ ...c })) : []
+      }))
+    ];
   }
 
-  function decodeBase64Utf8(base64Str) {
-    try {
-      const clean = (base64Str || '').replace(/\s+/g, '');
-      const binary = atob(clean);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i += 1) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return new TextDecoder('utf-8').decode(bytes);
-    } catch (_) {
-      return '';
+  function ensureQuizWordsTabExists() {
+    const exists = state.decks.some(
+      (d) =>
+        d.category === 'main-words' &&
+        (d.id === 'deck-quiz-words' || (d.title || '').trim().toLowerCase() === 'quiz words')
+    );
+    if (!exists) {
+      state.decks.push({
+        id: 'deck-quiz-words',
+        category: 'main-words',
+        emoji: '📝',
+        title: 'Quiz Words',
+        cards: []
+      });
     }
   }
-
-  function normalizeDeckCategory(deck) {
-    if (!deck || typeof deck !== 'object') return 'main-words';
-    if (deck.category === 'main-grammar' || deck.category === 'main-words') {
-      return deck.category;
-    }
-    const blob = `${deck.id || ''} ${deck.title || ''}`.toLowerCase();
-    if (/grammar|particle|tense|문법|조사|시제/.test(blob)) {
-      return 'main-grammar';
-    }
-    return 'main-words';
-  }
-
-  /* ========================================================================
-     Application State & DOM Element References
-     ======================================================================== */
-  const DEVICE_INFO = detectDeviceInfo();
-  const DEVICE_ID = getOrCreateDeviceId();
 
   const state = {
+    decks: [],
     mainCategory: 'main-words',
-    activeDeckId: 'deck-weather',
+    activeDeckIdByCategory: {
+      'main-words': 'deck-weather',
+      'main-grammar': 'gram-particles'
+    },
     mode: 'study',
     filter: 'all',
     direction: 'kr-en',
     isFlipped: false,
     studyOrder: [],
-    studyPos: 0,
+    studyIndex: 0,
     theme: 'light',
-    decks: [],
-
+    quizDirection: 'kr-en',
+    quizQuestions: [],
+    quizIndex: 0,
+    quizScore: 0,
+    quizAnswered: false,
+    matchPairs: [],
+    matchSelectedKr: null,
+    matchSelectedEn: null,
+    matchMatchedIds: new Set(),
+    matchStartTime: null,
+    matchTimerInterval: null,
+    matchBestTimes: {},
+    typingQueue: [],
+    typingIndex: 0,
+    typingStartTime: null,
+    typingTimerInterval: null,
+    typingSecondsLeft: 60,
+    typingCorrectWords: 0,
+    typingTotalKeystrokes: 0,
+    typingCorrectKeystrokes: 0,
+    typingBestWpm: 0,
+    typingKbdVisible: true,
+    grammarKbdVisible: true,
+    kbdShift: false,
+    grammarPracticeActive: false,
+    grammarSelectedGrammarDeckId: 'all',
+    grammarSelectedWordDeckId: 'all',
+    grammarCurrentPrompt: null,
+    grammarCheckedCount: 0,
+    grammarCorrectCount: 0,
     userProfile: {
-      deviceId: DEVICE_ID,
+      deviceId: computeDeterministicDeviceId(),
       deviceType: DEVICE_INFO.deviceType,
       deviceIcon: DEVICE_INFO.icon,
       deviceLabel: DEVICE_INFO.label,
@@ -300,350 +584,508 @@
       dailyXp: 0,
       totalXp: 0,
       streak: 1,
-      lastStudyDate: getTodayDateString(),
       dailyDate: getTodayDateString()
     },
     remoteUsers: {},
     showAllLeaderboardDevices: false,
-    lastLiveSyncAt: null,
-
-    quizQuestions: [],
-    quizIndex: 0,
-    quizScore: 0,
-    quizAnswered: false,
-    quizDirection: 'kr-en',
-
-    matchPairs: [],
-    matchLeftOrder: [],
-    matchRightOrder: [],
-    matchSelectedKr: null,
-    matchSelectedEn: null,
-    matchMatchedIds: [],
-    matchStartTime: null,
-    matchElapsedSec: 0,
-    matchTimerInterval: null,
-    matchBestTimes: {},
-
-    typingQueue: [],
-    typingIndex: 0,
-    typingTimeLeft: 60,
-    typingStarted: false,
-    typingFinished: false,
-    typingCorrectWords: 0,
-    typingCorrectChars: 0,
-    typingTotalKeystrokes: 0,
-    typingCorrectKeystrokes: 0,
-    typingBestWpm: 0,
-    typingTimerInterval: null,
-
-    selectedGrammarDeckId: 'all',
-    selectedWordSourceDeckId: 'all',
-    currentGrammarPrompt: null,
-    grammarCheckedCount: 0,
-    grammarCorrectCount: 0,
-
-    editingDeckId: null
+    lastLiveSyncAt: 0,
+    editingTopicId: null
   };
 
-  const els = {
-    syncStatusLabel: document.getElementById('sync-status-label'),
-    btnToggleMainCategory: document.getElementById('btn-toggle-main-category'),
-    toggleCategoryIcon: document.getElementById('toggle-category-icon'),
-    toggleCategoryText: document.getElementById('toggle-category-text'),
+  const els = {};
 
-    dataMenuContainer: document.getElementById('data-menu-container'),
-    btnDataMenu: document.getElementById('btn-data-menu'),
-    dataDropdownPanel: document.getElementById('data-dropdown-panel'),
-    btnSyncGithub: document.getElementById('btn-sync-github'),
-    btnExportJson: document.getElementById('btn-export-json'),
-    inputImportJson: document.getElementById('input-import-json'),
+  function cacheElements() {
+    els.syncStatusLabel = document.getElementById('sync-status-label');
+    els.btnOpenRankingMobile = document.getElementById('btn-open-ranking-mobile');
+    els.headerRankIconMobile = document.getElementById('header-rank-icon-mobile');
+    els.headerRankXpMobile = document.getElementById('header-rank-xp-mobile');
+    els.headerUserNameMobile = document.getElementById('header-user-name-mobile');
 
-    btnToggleTheme: document.getElementById('btn-toggle-theme'),
-    themeToggleIcon: document.getElementById('theme-toggle-icon'),
+    els.btnToggleMainCategory = document.getElementById('btn-toggle-main-category');
+    els.toggleCategoryIcon = document.getElementById('toggle-category-icon');
+    els.toggleCategoryText = document.getElementById('toggle-category-text');
 
-    btnOpenRanking: document.getElementById('btn-open-ranking'),
-    headerRankIcon: document.getElementById('header-rank-icon'),
-    headerUserName: document.getElementById('header-user-name'),
-    headerRankXp: document.getElementById('header-rank-xp'),
-    btnOpenRankingMobile: document.getElementById('btn-open-ranking-mobile'),
-    headerRankIconMobile: document.getElementById('header-rank-icon-mobile'),
-    headerUserNameMobile: document.getElementById('header-user-name-mobile'),
-    headerRankXpMobile: document.getElementById('header-rank-xp-mobile'),
+    els.dataMenuContainer = document.getElementById('data-menu-container');
+    els.btnDataMenu = document.getElementById('btn-data-menu');
+    els.dataDropdownPanel = document.getElementById('data-dropdown-panel');
+    els.btnSyncGithub = document.getElementById('btn-sync-github');
+    els.btnExportJson = document.getElementById('btn-export-json');
+    els.inputImportJson = document.getElementById('input-import-json');
 
-    welcomeDeviceModal: document.getElementById('welcome-device-modal'),
-    welcomeDeviceBadge: document.getElementById('welcome-device-badge'),
-    inputWelcomeUserName: document.getElementById('input-welcome-user-name'),
-    btnSaveWelcomeUserName: document.getElementById('btn-save-welcome-user-name'),
-    allTopicsMenuContainer: document.getElementById('all-topics-menu-container'),
-    btnAllTopicsMenu: document.getElementById('btn-all-topics-menu'),
-    allTopicsCountLabel: document.getElementById('all-topics-count-label'),
-    allTopicsDropdown: document.getElementById('all-topics-dropdown'),
-    btnAddTopic: document.getElementById('btn-add-topic'),
+    els.btnToggleTheme = document.getElementById('btn-toggle-theme');
+    els.themeToggleIcon = document.getElementById('theme-toggle-icon');
 
-    activeDeckBanner: document.getElementById('active-deck-banner'),
-    deckEmoji: document.getElementById('deck-emoji'),
-    deckTitle: document.getElementById('deck-title'),
-    btnRenameDeck: document.getElementById('btn-rename-deck'),
-    btnDeleteDeckHeader: document.getElementById('btn-delete-deck-header'),
-    deckStats: document.getElementById('deck-stats'),
-    deckProgressBar: document.getElementById('deck-progress-bar'),
+    els.btnOpenRanking = document.getElementById('btn-open-ranking');
+    els.headerRankIcon = document.getElementById('header-rank-icon');
+    els.headerRankXp = document.getElementById('header-rank-xp');
+    els.headerUserName = document.getElementById('header-user-name');
 
-    btnModeStudy: document.getElementById('btn-mode-study'),
-    btnModeQuiz: document.getElementById('btn-mode-quiz'),
-    btnModeMatch: document.getElementById('btn-mode-match'),
-    btnModeTyping: document.getElementById('btn-mode-typing'),
-    btnModeManage: document.getElementById('btn-mode-manage'),
+    els.toastBanner = document.getElementById('toast-banner');
+    els.toastMessage = document.getElementById('toast-message');
 
-    viewStudy: document.getElementById('view-study'),
-    filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
-    countAll: document.getElementById('count-all'),
-    countLearning: document.getElementById('count-learning'),
-    countMastered: document.getElementById('count-mastered'),
-    btnShuffleCards: document.getElementById('btn-shuffle-cards'),
-    btnToggleDirection: document.getElementById('btn-toggle-direction'),
+    els.btnScrollTabsLeft = document.getElementById('btn-scroll-tabs-left');
+    els.deckTabsBar = document.getElementById('deck-tabs-bar');
+    els.btnScrollTabsRight = document.getElementById('btn-scroll-tabs-right');
+    els.allTopicsMenuContainer = document.getElementById('all-topics-menu-container');
+    els.btnAllTopicsMenu = document.getElementById('btn-all-topics-menu');
+    els.allTopicsCountLabel = document.getElementById('all-topics-count-label');
+    els.allTopicsDropdown = document.getElementById('all-topics-dropdown');
+    els.btnAddTopic = document.getElementById('btn-add-topic');
 
-    flashcardStage: document.getElementById('flashcard-stage'),
-    flashcardInner: document.getElementById('flashcard-inner'),
-    cardFrontLang: document.getElementById('card-front-lang'),
-    cardBackLang: document.getElementById('card-back-lang'),
-    cardMasteredBadge: document.getElementById('card-mastered-badge'),
-    btnSpeakFrontSlow: document.getElementById('btn-speak-front-slow'),
-    btnSpeakFrontFast: document.getElementById('btn-speak-front-fast'),
-    btnSpeakBackSlow: document.getElementById('btn-speak-back-slow'),
-    btnSpeakBackFast: document.getElementById('btn-speak-back-fast'),
-    cardFrontText: document.getElementById('card-front-text'),
-    cardFrontSub: document.getElementById('card-front-sub'),
-    cardBackText: document.getElementById('card-back-text'),
-    cardBackNote: document.getElementById('card-back-note'),
-    emptyStudyState: document.getElementById('empty-study-state'),
-    btnPrevCard: document.getElementById('btn-prev-card'),
-    cardCounter: document.getElementById('card-counter'),
-    btnNextCard: document.getElementById('btn-next-card'),
-    btnToggleMastered: document.getElementById('btn-toggle-mastered'),
+    els.activeDeckBanner = document.getElementById('active-deck-banner');
+    els.deckEmoji = document.getElementById('deck-emoji');
+    els.deckTitle = document.getElementById('deck-title');
+    els.btnRenameDeck = document.getElementById('btn-rename-deck');
+    els.btnDeleteDeckHeader = document.getElementById('btn-delete-deck-header');
+    els.deckStats = document.getElementById('deck-stats');
+    els.deckProgressBar = document.getElementById('deck-progress-bar');
 
-    viewQuiz: document.getElementById('view-quiz'),
-    quizProgressBadge: document.getElementById('quiz-progress-badge'),
-    quizScoreBadge: document.getElementById('quiz-score-badge'),
-    selectQuizDirection: document.getElementById('select-quiz-direction'),
-    btnRestartQuiz: document.getElementById('btn-restart-quiz'),
-    quizQuestionContainer: document.getElementById('quiz-question-container'),
-    quizPromptLabel: document.getElementById('quiz-prompt-label'),
-    quizQuestionText: document.getElementById('quiz-question-text'),
-    btnQuizSpeakSlow: document.getElementById('btn-quiz-speak-slow'),
-    btnQuizSpeakFast: document.getElementById('btn-quiz-speak-fast'),
-    quizOptionsGrid: document.getElementById('quiz-options-grid'),
-    quizFeedbackFooter: document.getElementById('quiz-feedback-footer'),
-    quizFeedbackText: document.getElementById('quiz-feedback-text'),
-    btnQuizNext: document.getElementById('btn-quiz-next'),
-    quizSummaryContainer: document.getElementById('quiz-summary-container'),
-    quizFinalScoreText: document.getElementById('quiz-final-score-text'),
-    btnQuizPlayAgain: document.getElementById('btn-quiz-play-again'),
+    els.btnModeStudy = document.getElementById('btn-mode-study');
+    els.btnModeQuiz = document.getElementById('btn-mode-quiz');
+    els.btnModeMatch = document.getElementById('btn-mode-match');
+    els.btnModeTyping = document.getElementById('btn-mode-typing');
+    els.btnModeManage = document.getElementById('btn-mode-manage');
 
-    viewMatch: document.getElementById('view-match'),
-    matchTimerBadge: document.getElementById('match-timer-badge'),
-    matchPairsBadge: document.getElementById('match-pairs-badge'),
-    matchBestBadge: document.getElementById('match-best-badge'),
-    btnRestartMatch: document.getElementById('btn-restart-match'),
-    matchBoardContainer: document.getElementById('match-board-container'),
-    matchColKr: document.getElementById('match-col-kr'),
-    matchColEn: document.getElementById('match-col-en'),
-    matchSummaryContainer: document.getElementById('match-summary-container'),
-    matchFinalTimeText: document.getElementById('match-final-time-text'),
-    btnMatchPlayAgain: document.getElementById('btn-match-play-again'),
+    els.viewStudy = document.getElementById('view-study');
+    els.filterBtns = document.querySelectorAll('.filter-btn');
+    els.countAll = document.getElementById('count-all');
+    els.countLearning = document.getElementById('count-learning');
+    els.countMastered = document.getElementById('count-mastered');
+    els.btnShuffleCards = document.getElementById('btn-shuffle-cards');
+    els.btnToggleDirection = document.getElementById('btn-toggle-direction');
 
-    viewTyping: document.getElementById('view-typing'),
-    typingTimerBadge: document.getElementById('typing-timer-badge'),
-    typingWpmBadge: document.getElementById('typing-wpm-badge'),
-    typingAccBadge: document.getElementById('typing-acc-badge'),
-    typingBestBadge: document.getElementById('typing-best-badge'),
-    btnRestartTyping: document.getElementById('btn-restart-typing'),
-    typingArenaContainer: document.getElementById('typing-arena-container'),
-    typingQueueStrip: document.getElementById('typing-queue-strip'),
-    btnTypingSpeakFast: document.getElementById('btn-typing-speak-fast'),
-    typingTargetKr: document.getElementById('typing-target-kr'),
-    typingTargetEn: document.getElementById('typing-target-en'),
-    inputTypingBox: document.getElementById('input-typing-box'),
-    btnToggleTypingKbd: document.getElementById('btn-toggle-typing-kbd'),
-    typingHangulKeyboard: document.getElementById('typing-hangul-keyboard'),
-    typingSummaryContainer: document.getElementById('typing-summary-container'),
-    typingResultWpm: document.getElementById('typing-result-wpm'),
-    typingResultWords: document.getElementById('typing-result-words'),
-    typingResultAcc: document.getElementById('typing-result-acc'),
-    typingResultRecordMsg: document.getElementById('typing-result-record-msg'),
-    btnTypingPlayAgain: document.getElementById('btn-typing-play-again'),
+    els.flashcardStage = document.getElementById('flashcard-stage');
+    els.flashcardInner = document.getElementById('flashcard-inner');
+    els.cardFrontLang = document.getElementById('card-front-lang');
+    els.cardMasteredBadge = document.getElementById('card-mastered-badge');
+    els.btnSpeakFrontSlow = document.getElementById('btn-speak-front-slow');
+    els.btnSpeakFrontFast = document.getElementById('btn-speak-front-fast');
+    els.cardFrontText = document.getElementById('card-front-text');
+    els.cardFrontSub = document.getElementById('card-front-sub');
 
-    viewManage: document.getElementById('view-manage'),
-    formAddCard: document.getElementById('form-add-card'),
-    btnToggleBulkAdd: document.getElementById('btn-toggle-bulk-add'),
-    bulkAddPanel: document.getElementById('bulk-add-panel'),
-    btnCloseBulkAdd: document.getElementById('btn-close-bulk-add'),
-    textareaBulkList: document.getElementById('textarea-bulk-list'),
-    btnSubmitBulkList: document.getElementById('btn-submit-bulk-list'),
-    inputNewKr: document.getElementById('input-new-kr'),
-    inputNewEn: document.getElementById('input-new-en'),
-    inputNewNote: document.getElementById('input-new-note'),
-    btnDeleteDeck: document.getElementById('btn-delete-deck'),
-    manageCardsList: document.getElementById('manage-cards-list'),
+    els.cardBackLang = document.getElementById('card-back-lang');
+    els.btnSpeakBackSlow = document.getElementById('btn-speak-back-slow');
+    els.btnSpeakBackFast = document.getElementById('btn-speak-back-fast');
+    els.cardBackText = document.getElementById('card-back-text');
+    els.cardBackNote = document.getElementById('card-back-note');
 
-    viewGrammarTest: document.getElementById('view-grammar-test'),
-    selectGrammarPractice: document.getElementById('select-grammar-practice'),
-    selectWordSourceDeck: document.getElementById('select-word-source-deck'),
-    btnGenerateSentence: document.getElementById('btn-generate-sentence'),
-    promptGrammarBadge: document.getElementById('prompt-grammar-badge'),
-    promptVocabPills: document.getElementById('prompt-vocab-pills'),
-    grammarTestScore: document.getElementById('grammar-test-score'),
-    grammarEnglishPrompt: document.getElementById('grammar-english-prompt'),
-    grammarPatternHint: document.getElementById('grammar-pattern-hint'),
-    btnToggleGrammarKbd: document.getElementById('btn-toggle-grammar-kbd'),
-    btnClearKoreanInput: document.getElementById('btn-clear-korean-input'),
-    inputKoreanAnswer: document.getElementById('input-korean-answer'),
-    grammarHangulKeyboard: document.getElementById('grammar-hangul-keyboard'),
-    btnCheckKoreanAnswer: document.getElementById('btn-check-korean-answer'),
-    btnSpeakModelSlow: document.getElementById('btn-speak-model-slow'),
-    btnSpeakModelFast: document.getElementById('btn-speak-model-fast'),
-    btnFinishGrammarPractice: document.getElementById('btn-finish-grammar-practice'),
-    btnNextGrammarPrompt: document.getElementById('btn-next-grammar-prompt'),
-    grammarFeedbackBox: document.getElementById('grammar-feedback-box'),
-    feedbackStatusBadge: document.getElementById('feedback-status-badge'),
-    feedbackGrammarRule: document.getElementById('feedback-grammar-rule'),
-    feedbackDiagnosticsList: document.getElementById('feedback-diagnostics-list'),
-    feedbackModelKorean: document.getElementById('feedback-model-korean'),
-    feedbackModelBreakdown: document.getElementById('feedback-model-breakdown'),
+    els.emptyStudyState = document.getElementById('empty-study-state');
+    els.btnPrevCard = document.getElementById('btn-prev-card');
+    els.cardCounter = document.getElementById('card-counter');
+    els.btnNextCard = document.getElementById('btn-next-card');
+    els.btnToggleMastered = document.getElementById('btn-toggle-mastered');
 
-    topicModal: document.getElementById('topic-modal'),
-    topicModalTitle: document.getElementById('topic-modal-title'),
-    inputTopicEmoji: document.getElementById('input-topic-emoji'),
-    inputTopicName: document.getElementById('input-topic-name'),
-    btnCancelTopicModal: document.getElementById('btn-cancel-topic-modal'),
-    btnSaveTopicModal: document.getElementById('btn-save-topic-modal'),
+    els.viewQuiz = document.getElementById('view-quiz');
+    els.quizProgressBadge = document.getElementById('quiz-progress-badge');
+    els.quizScoreBadge = document.getElementById('quiz-score-badge');
+    els.selectQuizDirection = document.getElementById('select-quiz-direction');
+    els.btnRestartQuiz = document.getElementById('btn-restart-quiz');
+    els.quizQuestionContainer = document.getElementById('quiz-question-container');
+    els.quizPromptLabel = document.getElementById('quiz-prompt-label');
+    els.quizQuestionText = document.getElementById('quiz-question-text');
+    els.quizAudioControls = document.getElementById('quiz-audio-controls');
+    els.btnQuizSpeakSlow = document.getElementById('btn-quiz-speak-slow');
+    els.btnQuizSpeakFast = document.getElementById('btn-quiz-speak-fast');
+    els.quizOptionsGrid = document.getElementById('quiz-options-grid');
+    els.quizFeedbackFooter = document.getElementById('quiz-feedback-footer');
+    els.quizFeedbackText = document.getElementById('quiz-feedback-text');
+    els.btnQuizNext = document.getElementById('btn-quiz-next');
+    els.quizSummaryContainer = document.getElementById('quiz-summary-container');
+    els.quizFinalScoreText = document.getElementById('quiz-final-score-text');
+    els.btnQuizPlayAgain = document.getElementById('btn-quiz-play-again');
 
-    rankingModal: document.getElementById('ranking-modal'),
-    rankingDateSubtitle: document.getElementById('ranking-date-subtitle'),
-    btnCloseRankingModal: document.getElementById('btn-close-ranking-modal'),
-    detectedDeviceIcon: document.getElementById('detected-device-icon'),
-    detectedDeviceLabel: document.getElementById('detected-device-label'),
-    liveSyncStatusText: document.getElementById('live-sync-status-text'),
-    btnForceLiveSync: document.getElementById('btn-force-live-sync'),
-    rankCardBadge: document.getElementById('rank-card-badge'),
-    rankCardTier: document.getElementById('rank-card-tier'),
-    rankCardXpLabel: document.getElementById('rank-card-xp-label'),
-    rankCardPosition: document.getElementById('rank-card-position'),
-    rankNextLabel: document.getElementById('rank-next-label'),
-    rankNextXp: document.getElementById('rank-next-xp'),
-    rankProgressBar: document.getElementById('rank-progress-bar'),
-    inputUserNickname: document.getElementById('input-user-nickname'),
-    btnSaveNickname: document.getElementById('btn-save-nickname'),
-    dailyLeaderCrown: document.getElementById('daily-leader-crown'),
-    rankingLeaderboardList: document.getElementById('ranking-leaderboard-list')
-  };
+    els.viewMatch = document.getElementById('view-match');
+    els.matchTimerBadge = document.getElementById('match-timer-badge');
+    els.matchPairsBadge = document.getElementById('match-pairs-badge');
+    els.matchBestBadge = document.getElementById('match-best-badge');
+    els.btnRestartMatch = document.getElementById('btn-restart-match');
+    els.matchBoardContainer = document.getElementById('match-board-container');
+    els.matchColKr = document.getElementById('match-col-kr');
+    els.matchColEn = document.getElementById('match-col-en');
+    els.matchSummaryContainer = document.getElementById('match-summary-container');
+    els.matchFinalTimeText = document.getElementById('match-final-time-text');
+    els.btnMatchPlayAgain = document.getElementById('btn-match-play-again');
 
-  /* ========================================================================
-     1 Device = 1 User Profile, Daily Reset & Live Cross-Device Sync
-     ======================================================================== */
-  function isYesterday(prevStr, todayStr) {
-    if (!prevStr || !todayStr) return false;
-    const p = new Date(`${prevStr}T00:00:00`);
-    const t = new Date(`${todayStr}T00:00:00`);
-    const diffDays = Math.round((t - p) / (1000 * 60 * 60 * 24));
-    return diffDays === 1;
+    els.viewTyping = document.getElementById('view-typing');
+    els.typingTimerBadge = document.getElementById('typing-timer-badge');
+    els.typingWpmBadge = document.getElementById('typing-wpm-badge');
+    els.typingAccBadge = document.getElementById('typing-acc-badge');
+    els.typingBestBadge = document.getElementById('typing-best-badge');
+    els.btnRestartTyping = document.getElementById('btn-restart-typing');
+    els.typingArenaContainer = document.getElementById('typing-arena-container');
+    els.typingQueueStrip = document.getElementById('typing-queue-strip');
+    els.btnTypingSpeakFast = document.getElementById('btn-typing-speak-fast');
+    els.typingTargetKr = document.getElementById('typing-target-kr');
+    els.typingTargetEn = document.getElementById('typing-target-en');
+    els.inputTypingBox = document.getElementById('input-typing-box');
+    els.btnToggleTypingKbd = document.getElementById('btn-toggle-typing-kbd');
+    els.typingHangulKeyboard = document.getElementById('typing-hangul-keyboard');
+    els.typingSummaryContainer = document.getElementById('typing-summary-container');
+    els.typingResultWpm = document.getElementById('typing-result-wpm');
+    els.typingResultWords = document.getElementById('typing-result-words');
+    els.typingResultAcc = document.getElementById('typing-result-acc');
+    els.typingResultRecordMsg = document.getElementById('typing-result-record-msg');
+    els.btnTypingPlayAgain = document.getElementById('btn-typing-play-again');
+
+    els.viewManage = document.getElementById('view-manage');
+    els.formAddCard = document.getElementById('form-add-card');
+    els.btnToggleBulkAdd = document.getElementById('btn-toggle-bulk-add');
+    els.inputNewKr = document.getElementById('input-new-kr');
+    els.inputNewEn = document.getElementById('input-new-en');
+    els.inputNewNote = document.getElementById('input-new-note');
+    els.btnDeleteDeck = document.getElementById('btn-delete-deck');
+    els.bulkAddPanel = document.getElementById('bulk-add-panel');
+    els.btnCloseBulkAdd = document.getElementById('btn-close-bulk-add');
+    els.textareaBulkList = document.getElementById('textarea-bulk-list');
+    els.btnSubmitBulkList = document.getElementById('btn-submit-bulk-list');
+    els.manageCardsList = document.getElementById('manage-cards-list');
+
+    els.viewGrammarTest = document.getElementById('view-grammar-test');
+    els.practiceConfigCard = document.getElementById('practice-config-card');
+    els.btnGenerateSentence = document.getElementById('btn-generate-sentence');
+    els.selectGrammarPractice = document.getElementById('select-grammar-practice');
+    els.selectWordSourceDeck = document.getElementById('select-word-source-deck');
+    els.promptGrammarBadge = document.getElementById('prompt-grammar-badge');
+    els.promptVocabPills = document.getElementById('prompt-vocab-pills');
+    els.grammarTestScore = document.getElementById('grammar-test-score');
+    els.grammarEnglishPrompt = document.getElementById('grammar-english-prompt');
+    els.grammarPatternHint = document.getElementById('grammar-pattern-hint');
+    els.btnToggleGrammarKbd = document.getElementById('btn-toggle-grammar-kbd');
+    els.btnClearKoreanInput = document.getElementById('btn-clear-korean-input');
+    els.inputKoreanAnswer = document.getElementById('input-korean-answer');
+    els.grammarHangulKeyboard = document.getElementById('grammar-hangul-keyboard');
+    els.btnCheckKoreanAnswer = document.getElementById('btn-check-korean-answer');
+    els.btnSpeakModelSlow = document.getElementById('btn-speak-model-slow');
+    els.btnSpeakModelFast = document.getElementById('btn-speak-model-fast');
+    els.btnFinishGrammarPractice = document.getElementById('btn-finish-grammar-practice');
+    els.btnNextGrammarPrompt = document.getElementById('btn-next-grammar-prompt');
+    els.grammarFeedbackBox = document.getElementById('grammar-feedback-box');
+    els.feedbackStatusBadge = document.getElementById('feedback-status-badge');
+    els.feedbackGrammarRule = document.getElementById('feedback-grammar-rule');
+    els.feedbackDiagnosticsList = document.getElementById('feedback-diagnostics-list');
+    els.feedbackModelKorean = document.getElementById('feedback-model-korean');
+    els.feedbackModelBreakdown = document.getElementById('feedback-model-breakdown');
+
+    els.topicModal = document.getElementById('topic-modal');
+    els.topicModalTitle = document.getElementById('topic-modal-title');
+    els.inputTopicEmoji = document.getElementById('input-topic-emoji');
+    els.inputTopicName = document.getElementById('input-topic-name');
+    els.btnCancelTopicModal = document.getElementById('btn-cancel-topic-modal');
+    els.btnSaveTopicModal = document.getElementById('btn-save-topic-modal');
+
+    els.rankingModal = document.getElementById('ranking-modal');
+    els.rankingDateSubtitle = document.getElementById('ranking-date-subtitle');
+    els.btnCloseRankingModal = document.getElementById('btn-close-ranking-modal');
+    els.detectedDeviceIcon = document.getElementById('detected-device-icon');
+    els.detectedDeviceLabel = document.getElementById('detected-device-label');
+    els.liveSyncStatusText = document.getElementById('live-sync-status-text');
+    els.btnForceLiveSync = document.getElementById('btn-force-live-sync');
+    els.rankCardBadge = document.getElementById('rank-card-badge');
+    els.rankCardTier = document.getElementById('rank-card-tier');
+    els.rankCardXpLabel = document.getElementById('rank-card-xp-label');
+    els.rankCardPosition = document.getElementById('rank-card-position');
+    els.rankNextLabel = document.getElementById('rank-next-label');
+    els.rankNextXp = document.getElementById('rank-next-xp');
+    els.rankProgressBar = document.getElementById('rank-progress-bar');
+    els.inputUserNickname = document.getElementById('input-user-nickname');
+    els.btnSaveNickname = document.getElementById('btn-save-nickname');
+    els.dailyLeaderCrown = document.getElementById('daily-leader-crown');
+    els.rankingLeaderboardList = document.getElementById('ranking-leaderboard-list');
+
+    els.welcomeDeviceModal = document.getElementById('welcome-device-modal');
+    els.welcomeDeviceBadge = document.getElementById('welcome-device-badge');
+    els.inputWelcomeUserName = document.getElementById('input-welcome-user-name');
+    els.btnSaveWelcomeUserName = document.getElementById('btn-save-welcome-user-name');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!els.toastBanner || !els.toastMessage) return;
+    els.toastMessage.textContent = msg;
+    els.toastBanner.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toastBanner.classList.add('hidden');
+    }, 2800);
+  }
+
+  function applyTheme() {
+    const isDark = state.theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    document.body.classList.toggle('dark', isDark);
+    if (els.themeToggleIcon) {
+      els.themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+    }
+  }
+
+  function speakKorean(text, rate = 1.0) {
+    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const koVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ko'));
+      if (koVoice) utter.voice = koVoice;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      // Ignore speech synthesis errors on restricted browsers
+    }
+  }
+
+  function saveState() {
+    try {
+      const serializable = {
+        decks: state.decks,
+        mainCategory: state.mainCategory,
+        activeDeckIdByCategory: state.activeDeckIdByCategory,
+        mode: state.mode,
+        filter: state.filter,
+        direction: state.direction,
+        theme: state.theme,
+        matchBestTimes: state.matchBestTimes,
+        typingBestWpm: state.typingBestWpm,
+        userProfile: state.userProfile,
+        remoteUsers: state.remoteUsers
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+    } catch (_) {
+      // Ignore quota errors
+    }
+  }
+
+  function loadState() {
+    state.decks = buildInitialDecks();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+          state.decks = parsed.decks;
+        }
+        if (parsed.mainCategory) state.mainCategory = parsed.mainCategory;
+        if (parsed.activeDeckIdByCategory) {
+          state.activeDeckIdByCategory = {
+            ...state.activeDeckIdByCategory,
+            ...parsed.activeDeckIdByCategory
+          };
+        }
+        if (parsed.mode) state.mode = parsed.mode;
+        if (parsed.filter) state.filter = parsed.filter;
+        if (parsed.direction) state.direction = parsed.direction;
+        if (parsed.theme) state.theme = parsed.theme;
+        if (parsed.matchBestTimes) state.matchBestTimes = parsed.matchBestTimes;
+        if (typeof parsed.typingBestWpm === 'number') state.typingBestWpm = parsed.typingBestWpm;
+        if (parsed.userProfile && typeof parsed.userProfile === 'object') {
+          state.userProfile = {
+            ...state.userProfile,
+            ...parsed.userProfile,
+            deviceId: computeDeterministicDeviceId(),
+            deviceType: DEVICE_INFO.deviceType,
+            deviceIcon: DEVICE_INFO.icon,
+            deviceLabel: DEVICE_INFO.label
+          };
+        }
+        if (parsed.remoteUsers && typeof parsed.remoteUsers === 'object') {
+          state.remoteUsers = parsed.remoteUsers;
+        }
+      }
+    } catch (_) {
+      // Fall back to defaults
+    }
+
+    ensureQuizWordsTabExists();
+    ensureDailyResetForUser();
   }
 
   function ensureDailyResetForUser() {
     const today = getTodayDateString();
-    const prof = state.userProfile;
-    if (prof.dailyDate !== today) {
-      if (prof.lastStudyDate === today || isYesterday(prof.lastStudyDate, today)) {
-        prof.streak = Math.max(1, prof.streak || 1);
-      } else {
-        prof.streak = 1;
-      }
-      prof.dailyXp = 0;
-      prof.dailyDate = today;
+    if (state.userProfile.dailyDate !== today) {
+      state.userProfile.dailyDate = today;
+      state.userProfile.dailyXp = 0;
+      state.userProfile.streak = (state.userProfile.streak || 0) + 1;
     }
   }
 
-  function awardStudyXp(xpAmount, reasonLabel = '') {
-    if (!xpAmount || xpAmount <= 0) return;
-    ensureDailyResetForUser();
-    const today = getTodayDateString();
-    const prof = state.userProfile;
-    if (prof.lastStudyDate !== today) {
-      prof.streak = (prof.streak || 0) + 1;
-      prof.lastStudyDate = today;
+  function getRankTierForXp(totalXp) {
+    let tier = RANK_TIERS[0];
+    for (let i = 0; i < RANK_TIERS.length; i += 1) {
+      if ((totalXp || 0) >= RANK_TIERS[i].minXp) {
+        tier = RANK_TIERS[i];
+      }
     }
-    prof.dailyXp = (prof.dailyXp || 0) + xpAmount;
-    prof.totalXp = (prof.totalXp || 0) + xpAmount;
-    prof.dailyDate = today;
-
-    saveState();
-    renderHeaderRankBadge();
-    if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-      renderRankingModal();
-    }
-    if (reasonLabel) {
-      showToast(`+${xpAmount} XP • ${reasonLabel}`);
-    }
-    pushDeviceScoreLive();
+    return tier;
   }
 
   function renderHeaderRankBadge() {
     ensureDailyResetForUser();
-    const prof = state.userProfile;
-    const tier = getRankTierForXp(prof.totalXp);
-    const label = `${prof.dailyXp || 0} XP`;
-    const displayName = (prof.name || DEVICE_INFO.defaultName).trim();
+    const me = state.userProfile;
+    const tier = getRankTierForXp(me.totalXp || 0);
+    const displayName = (me.name || DEVICE_INFO.defaultName).trim();
+    const xpLabel = `${me.dailyXp || 0} XP`;
+
     if (els.headerRankIcon) els.headerRankIcon.textContent = tier.icon;
+    if (els.headerRankXp) els.headerRankXp.textContent = xpLabel;
     if (els.headerUserName) els.headerUserName.textContent = displayName;
-    if (els.headerRankXp) els.headerRankXp.textContent = label;
+
     if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = tier.icon;
+    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = xpLabel;
     if (els.headerUserNameMobile) els.headerUserNameMobile.textContent = displayName;
-    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = label;
   }
 
-  function isDefaultPlaceholderName(nameStr) {
-    const clean = (nameStr || '').trim();
-    if (!clean) return true;
-    return /^(iPhone User|Android User|iPad User|Tablet User|Mac User|Windows User|PC User)$/i.test(clean);
-  }
-
-  function checkAndPromptNewDeviceName() {
-    const prof = state.userProfile;
-    const alreadyNamed = Boolean(prof.hasCustomName) || !isDefaultPlaceholderName(prof.name);
-    if (alreadyNamed) {
-      prof.hasCustomName = true;
-      els.welcomeDeviceModal?.classList.add('hidden');
-      return;
+  function awardStudyXp(points, reasonLabel) {
+    if (!points || points <= 0) return;
+    ensureDailyResetForUser();
+    state.userProfile.dailyXp = (state.userProfile.dailyXp || 0) + points;
+    state.userProfile.totalXp = (state.userProfile.totalXp || 0) + points;
+    saveState();
+    renderHeaderRankBadge();
+    pushDeviceScoreLive();
+    if (reasonLabel) {
+      showToast(`+${points} XP • ${reasonLabel}`);
     }
-    if (els.welcomeDeviceBadge) {
-      els.welcomeDeviceBadge.textContent = `${prof.deviceIcon || DEVICE_INFO.icon} ${prof.deviceLabel || DEVICE_INFO.label}`;
-    }
-    els.welcomeDeviceModal?.classList.remove('hidden');
-    requestAnimationFrame(() => {
-      els.inputWelcomeUserName?.focus();
-    });
   }
 
   function submitWelcomeDeviceName() {
-    const rawName = (els.inputWelcomeUserName?.value || '').trim();
-    if (!rawName) {
+    const val = (els.inputWelcomeUserName?.value || '').trim();
+    if (!val) {
       showToast('Please enter your name first');
       els.inputWelcomeUserName?.focus();
       return;
     }
-    state.userProfile.name = rawName;
+    state.userProfile.name = val;
     state.userProfile.hasCustomName = true;
     saveState();
     renderHeaderRankBadge();
     els.welcomeDeviceModal?.classList.add('hidden');
-    showToast(`Welcome, ${rawName}!`);
-    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+    pushDeviceScoreLive();
+    showToast(`Welcome, ${val}!`);
   }
-  function openRankingModal() {
+
+  function checkFirstTimeDeviceOnboarding() {
+    if (!state.userProfile.hasCustomName && els.welcomeDeviceModal) {
+      if (els.welcomeDeviceBadge) {
+        els.welcomeDeviceBadge.textContent = `${DEVICE_INFO.icon} ${DEVICE_INFO.label}`;
+      }
+      els.welcomeDeviceModal.classList.remove('hidden');
+      setTimeout(() => els.inputWelcomeUserName?.focus(), 80);
+    }
+  }
+
+  function buildCurrentDevicePayload() {
     ensureDailyResetForUser();
-    state.showAllLeaderboardDevices = false;
+    const me = state.userProfile;
+    return {
+      deviceId: me.deviceId,
+      deviceType: me.deviceType || DEVICE_INFO.deviceType,
+      deviceIcon: me.deviceIcon || DEVICE_INFO.icon,
+      deviceLabel: me.deviceLabel || DEVICE_INFO.label,
+      name: (me.name || DEVICE_INFO.defaultName).trim(),
+      dailyXp: me.dailyXp || 0,
+      totalXp: me.totalXp || 0,
+      streak: me.streak || 1,
+      dailyDate: me.dailyDate || getTodayDateString(),
+      updatedAt: Date.now()
+    };
+  }
+
+  function consolidateAllDeviceEntries(rawMap) {
+    const result = {};
+    if (!rawMap || typeof rawMap !== 'object') return result;
+
+    Object.values(rawMap).forEach((entry) => {
+      if (!entry || typeof entry !== 'object' || !entry.deviceId) return;
+      const existing = result[entry.deviceId];
+      if (!existing || (entry.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        result[entry.deviceId] = { ...entry };
+      }
+    });
+    return result;
+  }
+
+  async function pushDeviceScoreLive() {
+    const payload = buildCurrentDevicePayload();
+    state.remoteUsers[payload.deviceId] = payload;
+    saveState();
+
+    try {
+      await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' }
+      })
+        .then(async (res) => {
+          if (!res.ok) return;
+          const doc = await res.json();
+          const users = doc && typeof doc.users === 'object' ? doc.users : {};
+          users[payload.deviceId] = payload;
+          await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              room: LIVE_LEADERBOARD_ROOM,
+              updatedAt: Date.now(),
+              users
+            })
+          });
+        })
+        .catch(() => {});
+
+      await fetch(NTFY_TOPIC_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+
+      state.lastLiveSyncAt = Date.now();
+      if (els.liveSyncStatusText) {
+        els.liveSyncStatusText.textContent = 'Live synced just now';
+      }
+    } catch (_) {
+      // Offline fallback already saved locally
+    }
+  }
+
+  async function pullLiveScoresFromCloud(showFeedback = false) {
+    try {
+      const res = await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const doc = await res.json();
+        if (doc && doc.users && typeof doc.users === 'object') {
+          state.remoteUsers = consolidateAllDeviceEntries({
+            ...state.remoteUsers,
+            ...doc.users,
+            [state.userProfile.deviceId]: buildCurrentDevicePayload()
+          });
+          saveState();
+          if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+            renderRankingModal();
+          }
+          if (els.liveSyncStatusText) {
+            els.liveSyncStatusText.textContent = `Connected • ${Object.keys(state.remoteUsers).length} device(s)`;
+          }
+          if (showFeedback) {
+            showToast('Leaderboard synced');
+          }
+          return;
+        }
+      }
+    } catch (_) {
+      // Ignore network errors
+    }
+    if (showFeedback) {
+      showToast('Using local leaderboard scores');
+    }
+  }
+
+  function openRankingModal() {
+    if (!els.rankingModal) return;
     renderRankingModal();
-    els.rankingModal?.classList.remove('hidden');
-    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+    els.rankingModal.classList.remove('hidden');
+    pullLiveScoresFromCloud(false);
   }
 
   function closeRankingModal() {
@@ -653,86 +1095,54 @@
   function renderRankingModal() {
     ensureDailyResetForUser();
     const today = getTodayDateString();
-    const me = state.userProfile;
+    const mePayload = buildCurrentDevicePayload();
+    const mergedMap = consolidateAllDeviceEntries({
+      ...state.remoteUsers,
+      [mePayload.deviceId]: mePayload
+    });
+    state.remoteUsers = mergedMap;
+
+    const allBoardEntries = Object.values(mergedMap)
+      .map((u) => {
+        const effectiveDailyXp = u.dailyDate === today ? u.dailyXp || 0 : 0;
+        return {
+          ...u,
+          effectiveDailyXp,
+          isMe: u.deviceId === mePayload.deviceId
+        };
+      })
+      .sort((a, b) => {
+        if (b.effectiveDailyXp !== a.effectiveDailyXp) return b.effectiveDailyXp - a.effectiveDailyXp;
+        return (b.totalXp || 0) - (a.totalXp || 0);
+      });
+
+    const myIndex = allBoardEntries.findIndex((x) => x.isMe);
+    const myRankPos = myIndex >= 0 ? myIndex + 1 : 1;
+    const tier = getRankTierForXp(mePayload.totalXp || 0);
 
     if (els.rankingDateSubtitle) {
       els.rankingDateSubtitle.textContent = `1 Device = 1 User • ${today} • Real-time sync`;
     }
-    if (els.detectedDeviceIcon) {
-      els.detectedDeviceIcon.textContent = me.deviceIcon || DEVICE_INFO.icon;
-    }
+    if (els.detectedDeviceIcon) els.detectedDeviceIcon.textContent = DEVICE_INFO.icon;
     if (els.detectedDeviceLabel) {
-      els.detectedDeviceLabel.textContent = `Detected Device: ${me.deviceLabel || DEVICE_INFO.label}`;
+      els.detectedDeviceLabel.textContent = `Detected Device: ${DEVICE_INFO.label}`;
+    }
+    if (els.rankCardBadge) els.rankCardBadge.textContent = tier.icon;
+    if (els.rankCardTier) els.rankCardTier.textContent = tier.title;
+    if (els.rankCardXpLabel) {
+      els.rankCardXpLabel.textContent = `Today: ${mePayload.dailyXp || 0} XP • Total: ${mePayload.totalXp || 0} XP`;
+    }
+    if (els.rankCardPosition) els.rankCardPosition.textContent = `#${myRankPos} Today`;
+    if (els.rankNextLabel) els.rankNextLabel.textContent = `Next rank: ${tier.nextTitle}`;
+    if (els.rankNextXp) els.rankNextXp.textContent = `${mePayload.totalXp || 0} / ${tier.nextXp} XP`;
+    if (els.rankProgressBar) {
+      const pct = Math.min(100, Math.round(((mePayload.totalXp || 0) / Math.max(1, tier.nextXp)) * 100));
+      els.rankProgressBar.style.width = `${pct}%`;
     }
     if (els.inputUserNickname && document.activeElement !== els.inputUserNickname) {
-      els.inputUserNickname.value = me.name || '';
+      els.inputUserNickname.value = mePayload.name;
     }
 
-    const mergedMap = consolidateAllDeviceEntries({
-      ...(state.remoteUsers || {}),
-      [me.deviceId]: buildCurrentDevicePayload()
-    });
-
-    const allBoardEntries = Object.values(mergedMap)
-      .filter((u) => u && u.deviceId)
-      .map((u) => {
-        const isCurrentToday = u.dailyDate === today;
-        return {
-          ...u,
-          effectiveDailyXp: isCurrentToday ? u.dailyXp || 0 : 0,
-          isSelf: u.deviceId === me.deviceId
-        };
-      })
-      .sort((a, b) => b.effectiveDailyXp - a.effectiveDailyXp || (b.totalXp || 0) - (a.totalXp || 0));
-
-    // Phone shows top 5 devices; PC / Tablet shows top 3 devices (with toggle for all)
-    const defaultLimit = DEVICE_INFO.deviceType === 'phone' ? 5 : 3;
-    const boardEntries = state.showAllLeaderboardDevices
-      ? allBoardEntries
-      : allBoardEntries.slice(0, defaultLimit);
-
-    const myIdx = allBoardEntries.findIndex((u) => u.isSelf);
-    const myRankPos = myIdx >= 0 ? `#${myIdx + 1} Today` : '#1 Today';
-    const tier = getRankTierForXp(me.totalXp || 0);
-    const nextTier = getNextRankTier(me.totalXp || 0);
-
-    if (els.rankCardBadge) els.rankCardBadge.textContent = tier.icon;
-    if (els.rankCardTier) els.rankCardTier.textContent = `Lv.${tier.level} ${tier.title}`;
-    if (els.rankCardXpLabel) {
-      els.rankCardXpLabel.textContent = `Today: ${me.dailyXp || 0} XP • Total: ${me.totalXp || 0} XP`;
-    }
-    if (els.rankCardPosition) els.rankCardPosition.textContent = myRankPos;
-
-    if (nextTier) {
-      const span = Math.max(1, nextTier.minXp - tier.minXp);
-      const progress = Math.min(100, Math.max(0, Math.round((((me.totalXp || 0) - tier.minXp) / span) * 100)));
-      if (els.rankNextLabel) els.rankNextLabel.textContent = `Next rank: ${nextTier.title}`;
-      if (els.rankNextXp) els.rankNextXp.textContent = `${me.totalXp || 0} / ${nextTier.minXp} XP`;
-      if (els.rankProgressBar) els.rankProgressBar.style.width = `${progress}%`;
-    } else {
-      if (els.rankNextLabel) els.rankNextLabel.textContent = 'Max rank reached!';
-      if (els.rankNextXp) els.rankNextXp.textContent = `${me.totalXp || 0} XP`;
-      if (els.rankProgressBar) els.rankProgressBar.style.width = '100%';
-    }
-
-    const leader = boardEntries[0];
-    if (els.dailyLeaderCrown) {
-      els.dailyLeaderCrown.textContent =
-        leader && leader.effectiveDailyXp > 0
-          ? `👑 Leader: ${leader.name} (${leader.effectiveDailyXp} XP)`
-          : '';
-    }
-
-    if (!els.rankingLeaderboardList) return;
-    els.rankingLeaderboardList.innerHTML = '';
-
-    boardEntries.forEach((entry, idx) => {
-      const entryTier = getRankTierForXp(entry.totalXp || 0);
-      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-      const row = document.createElement('div');
-      row.className = entry.isSelf
-        ? 'flex items-center justify-between gap-3 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200'
-        : 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80';
     const leader = allBoardEntries[0];
     if (els.dailyLeaderCrown) {
       els.dailyLeaderCrown.textContent =
@@ -744,595 +1154,264 @@
     if (!els.rankingLeaderboardList) return;
     els.rankingLeaderboardList.innerHTML = '';
 
+    const defaultLimit = DEVICE_INFO.isPhone ? 5 : 3;
+    const boardEntries = state.showAllLeaderboardDevices
+      ? allBoardEntries
+      : allBoardEntries.slice(0, defaultLimit);
+
     boardEntries.forEach((entry, idx) => {
       const entryTier = getRankTierForXp(entry.totalXp || 0);
       const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
       const row = document.createElement('div');
-      row.className = entry.isSelf
-        ? 'flex items-center justify-between gap-3 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200'
-        : 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80';
-
+      row.className = `flex items-center justify-between gap-2.5 p-3 rounded-xl border ${
+        entry.isMe
+          ? 'bg-indigo-50/70 border-indigo-300'
+          : 'bg-slate-50/80 border-slate-200/80'
+      }`;
       row.innerHTML = `
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-sm font-extrabold w-7 text-center shrink-0">${medal}</span>
+          <span class="w-7 text-center text-sm font-extrabold text-slate-700 shrink-0">${medal}</span>
           <span class="text-lg shrink-0">${entryTier.icon}</span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(entry.name || entry.deviceLabel)}</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold">
-                ${entry.deviceIcon || '💻'} ${escapeHtml(entry.deviceLabel || 'Device')}
+              <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(entry.name)}</p>
+              <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">
+                ${escapeHtml(entry.deviceIcon || '💻')} ${escapeHtml(entry.deviceLabel || 'Device')}
               </span>
-              ${entry.isSelf ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">THIS DEVICE</span>' : ''}
+              ${
+                entry.isMe
+                  ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-extrabold uppercase">THIS DEVICE</span>'
+                  : ''
+              }
             </div>
-            <p class="text-[11px] text-slate-500 truncate">
-              ${entryTier.title} • All-time ${entry.totalXp || 0} XP • 🔥 ${entry.streak || 1}d
+            <p class="text-[11px] text-slate-500">
+              ${escapeHtml(entryTier.title)} • All-time ${entry.totalXp || 0} XP • 🔥 ${entry.streak || 1}d
             </p>
           </div>
         </div>
         <div class="text-right shrink-0">
           <p class="text-sm font-extrabold text-indigo-700">${entry.effectiveDailyXp} XP</p>
-          <p class="text-[10px] font-semibold text-slate-400">TODAY</p>
+          <p class="text-[10px] font-bold uppercase text-slate-400">TODAY</p>
         </div>
       `;
       els.rankingLeaderboardList.appendChild(row);
     });
 
     if (allBoardEntries.length > defaultLimit) {
-      const toggleMoreBtn = document.createElement('button');
-      toggleMoreBtn.type = 'button';
-      toggleMoreBtn.className =
-        'w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer';
-      toggleMoreBtn.textContent = state.showAllLeaderboardDevices
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className =
+        'w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer';
+      toggleBtn.textContent = state.showAllLeaderboardDevices
         ? `Show Top ${defaultLimit} Only`
         : `Show All ${allBoardEntries.length} Devices`;
-      toggleMoreBtn.addEventListener('click', () => {
+      toggleBtn.addEventListener('click', () => {
         state.showAllLeaderboardDevices = !state.showAllLeaderboardDevices;
         renderRankingModal();
       });
-      els.rankingLeaderboardList.appendChild(toggleMoreBtn);
+      els.rankingLeaderboardList.appendChild(toggleBtn);
     }
   }
 
-  function loadState() {
-    let raw = null;
-    try {
-      raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (const k of LEGACY_KEYS) {
-          const old = localStorage.getItem(k);
-          if (old) {
-            raw = old;
-            break;
-          }
-        }
-      }
-    } catch (_) {
-      raw = null;
-    }
-
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          state.mainCategory = parsed.mainCategory === 'main-grammar' ? 'main-grammar' : 'main-words';
-          state.activeDeckId = parsed.activeDeckId || 'deck-weather';
-          state.mode = parsed.mode || 'study';
-          state.filter = parsed.filter || 'all';
-          state.direction = parsed.direction === 'en-kr' ? 'en-kr' : 'kr-en';
-          state.theme = parsed.theme === 'dark' ? 'dark' : 'light';
-          state.matchBestTimes = parsed.matchBestTimes && typeof parsed.matchBestTimes === 'object' ? parsed.matchBestTimes : {};
-          state.typingBestWpm = Number(parsed.typingBestWpm) || 0;
-          state.remoteUsers = parsed.remoteUsers && typeof parsed.remoteUsers === 'object' ? parsed.remoteUsers : {};
-
-          if (parsed.userProfile && typeof parsed.userProfile === 'object') {
-            const loadedName = parsed.userProfile.name || DEVICE_INFO.defaultName;
-            state.userProfile = {
-              ...state.userProfile,
-              ...parsed.userProfile,
-              deviceId: DEVICE_ID,
-              deviceType: DEVICE_INFO.deviceType,
-              deviceIcon: DEVICE_INFO.icon,
-              deviceLabel: DEVICE_INFO.label,
-              name: loadedName,
-              hasCustomName: Boolean(parsed.userProfile.hasCustomName) || !isDefaultPlaceholderName(loadedName)
-            };
-          } else if (parsed.profiles && parsed.profiles.me) {
-            const legacyName = parsed.profiles.me.name || DEVICE_INFO.defaultName;
-            state.userProfile = {
-              ...state.userProfile,
-              name: legacyName,
-              hasCustomName: !isDefaultPlaceholderName(legacyName),
-              dailyXp: parsed.profiles.me.dailyXp || 0,
-              totalXp: parsed.profiles.me.totalXp || 0,
-              streak: parsed.profiles.me.streak || 1,
-              lastStudyDate: parsed.profiles.me.lastStudyDate || getTodayDateString(),
-              dailyDate: parsed.profiles.me.dailyDate || getTodayDateString()
-            };
-          }
-
-          if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
-            state.decks = parsed.decks.map((d) => ({
-              ...d,
-              category: normalizeDeckCategory(d),
-              cards: Array.isArray(d.cards) ? d.cards.map((c) => ({ ...c })) : []
-            }));
-          } else {
-            state.decks = buildInitialDecks();
-          }
-          ensureQuizWordsTabExists();
-          ensureDailyResetForUser();
-          return;
-        }
-      } catch (_) {
-        // Fall through to defaults
-      }
-    }
-
-    state.decks = buildInitialDecks();
-    ensureQuizWordsTabExists();
-    ensureDailyResetForUser();
-  }
-
-  function saveState() {
-    try {
-      const toSave = {
-        mainCategory: state.mainCategory,
-        activeDeckId: state.activeDeckId,
-        mode: state.mode,
-        filter: state.filter,
-        direction: state.direction,
-        theme: state.theme,
-        decks: state.decks,
-        userProfile: state.userProfile,
-        remoteUsers: state.remoteUsers,
-        matchBestTimes: state.matchBestTimes,
-        typingBestWpm: state.typingBestWpm
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-    } catch (_) {
-      // Ignore quota errors
-    }
-  }
-
-  function getDecksInActiveCategory() {
-    return state.decks.filter((d) => d.category === state.mainCategory);
-  }
-
-  function ensureActiveDeckExists() {
-    const catDecks = getDecksInActiveCategory();
-    if (!catDecks.some((d) => d.id === state.activeDeckId)) {
-      state.activeDeckId = catDecks[0] ? catDecks[0].id : (state.decks[0] ? state.decks[0].id : null);
-    }
+  function getDecksForCurrentCategory() {
+    return state.decks.filter((d) => (d.category || 'main-words') === state.mainCategory);
   }
 
   function getActiveDeck() {
-    return state.decks.find((d) => d.id === state.activeDeckId) || getDecksInActiveCategory()[0] || null;
+    const list = getDecksForCurrentCategory();
+    if (list.length === 0) return null;
+    const targetId = state.activeDeckIdByCategory[state.mainCategory];
+    const found = list.find((d) => d.id === targetId);
+    if (found) return found;
+    state.activeDeckIdByCategory[state.mainCategory] = list[0].id;
+    return list[0];
   }
 
-  function getFilteredCards(deck) {
-    if (!deck || !Array.isArray(deck.cards)) return [];
-    if (state.filter === 'learning') return deck.cards.filter((c) => !c.mastered);
-    if (state.filter === 'mastered') return deck.cards.filter((c) => Boolean(c.mastered));
-    return deck.cards;
-  }
-
-  function rebuildStudyOrder(shouldShuffle = false) {
-    const deck = getActiveDeck();
-    const list = getFilteredCards(deck);
-    const ids = list.map((c) => c.id);
-    state.studyOrder = shouldShuffle ? shuffleArray(ids) : ids;
-    state.studyPos = 0;
+  function selectDeck(deckId) {
+    state.activeDeckIdByCategory[state.mainCategory] = deckId;
     state.isFlipped = false;
+    rebuildStudyOrder(false);
+    saveState();
+    renderAll();
+    if (state.mode === 'quiz') startDeckQuiz();
+    if (state.mode === 'match') startSpeedMatch();
+    if (state.mode === 'typing') startTypingTest();
   }
 
-  function getCurrentStudyCard() {
-    const deck = getActiveDeck();
-    if (!deck) return null;
-    const filtered = getFilteredCards(deck);
-    if (filtered.length === 0) return null;
-    const targetId = state.studyOrder[state.studyPos];
-    return filtered.find((c) => c.id === targetId) || filtered[0];
-  }
-
-  /* ========================================================================
-     Speech Synthesis (🐢 Slow & 🐇 Normal)
-     ======================================================================== */
-  function speakKorean(text, rate = 0.95) {
-    const clean = (text || '').trim();
-    if (!clean) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      showToast('Speech synthesis is not supported on this browser');
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = 'ko-KR';
-      utter.rate = rate;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const koVoice = voices.find((v) => /ko/i.test(v.lang));
-      if (koVoice) utter.voice = koVoice;
-      window.speechSynthesis.speak(utter);
-    } catch (_) {
-      showToast('Unable to play Korean audio');
-    }
-  }
-
-  /* ========================================================================
-     GitHub Sync, Export & Import (Supports deck.json & decks.json)
-     ======================================================================== */
-  function mergeDecksFromRemote(remoteDecks) {
-    if (!Array.isArray(remoteDecks) || remoteDecks.length === 0) return state.decks;
-
-    const localById = new Map(state.decks.map((d) => [d.id, d]));
-    const localByTitle = new Map(state.decks.map((d) => [`${d.category || 'main-words'}::${(d.title || '').trim().toLowerCase()}`, d]));
-    const seenIds = new Set();
-    const merged = [];
-
-    remoteDecks.forEach((rawDeck) => {
-      if (!rawDeck || typeof rawDeck !== 'object') return;
-      const category = normalizeDeckCategory(rawDeck);
-      const titleKey = `${category}::${(rawDeck.title || '').trim().toLowerCase()}`;
-      const matchedLocal = localById.get(rawDeck.id) || localByTitle.get(titleKey);
-
-      const localCardsById = new Map((matchedLocal?.cards || []).map((c) => [c.id, c]));
-      const localCardsByKr = new Map((matchedLocal?.cards || []).map((c) => [(c.kr || '').trim(), c]));
-
-      const remoteCards = Array.isArray(rawDeck.cards) ? rawDeck.cards : [];
-      const seenCardIds = new Set();
-      const mergedCards = [];
-
-      remoteCards.forEach((rc, idx) => {
-        if (!rc || (!rc.kr && !rc.en)) return;
-        const cardId = rc.id || `${rawDeck.id || 'deck'}-c-${idx}`;
-        const prevCard = localCardsById.get(cardId) || localCardsByKr.get((rc.kr || '').trim());
-        seenCardIds.add(cardId);
-        mergedCards.push({
-          id: cardId,
-          kr: (rc.kr || '').trim(),
-          en: (rc.en || '').trim(),
-          note: (rc.note || '').trim(),
-          mastered: prevCard ? Boolean(prevCard.mastered) : Boolean(rc.mastered)
-        });
-      });
-
-      (matchedLocal?.cards || []).forEach((lc) => {
-        if (!seenCardIds.has(lc.id) && !(lc.kr && remoteCards.some((rc) => (rc.kr || '').trim() === (lc.kr || '').trim()))) {
-          mergedCards.push({ ...lc });
-        }
-      });
-
-      const finalId = matchedLocal?.id || rawDeck.id || `deck-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      seenIds.add(finalId);
-      merged.push({
-        id: finalId,
-        category,
-        emoji: rawDeck.emoji || matchedLocal?.emoji || '📚',
-        title: (rawDeck.title || matchedLocal?.title || 'Untitled Topic').trim(),
-        cards: mergedCards
-      });
-    });
-
-    state.decks.forEach((ld) => {
-      if (!seenIds.has(ld.id)) {
-        merged.push({
-          ...ld,
-          category: normalizeDeckCategory(ld),
-          cards: Array.isArray(ld.cards) ? ld.cards.map((c) => ({ ...c })) : []
-        });
-      }
-    });
-
-    return merged;
-  }
-
-  async function fetchRemoteDecksPayload() {
-    for (const fileName of GITHUB_DECK_FILES) {
-      const apiUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${fileName}?ref=${GITHUB_BRANCH}`;
-      try {
-        const res = await fetch(apiUrl, {
-          headers: { Accept: 'application/vnd.github.v3+json' },
-          cache: 'no-store'
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data.content === 'string') {
-            const decodedText = decodeBase64Utf8(data.content);
-            const parsed = JSON.parse(decodedText);
-            const decksArr = Array.isArray(parsed) ? parsed : parsed?.decks;
-            if (Array.isArray(decksArr) && decksArr.length > 0) {
-              return { decks: decksArr, sourceFile: fileName };
-            }
-          }
-        }
-      } catch (_) {
-        // Try next source
-      }
-    }
-
-    for (const fileName of GITHUB_DECK_FILES) {
-      const urls = [
-        `./${fileName}?t=${Date.now()}`,
-        `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/${fileName}?t=${Date.now()}`
-      ];
-      for (const u of urls) {
-        try {
-          const res = await fetch(u, { cache: 'no-store' });
-          if (res.ok) {
-            const parsed = await res.json();
-            const decksArr = Array.isArray(parsed) ? parsed : parsed?.decks;
-            if (Array.isArray(decksArr) && decksArr.length > 0) {
-              return { decks: decksArr, sourceFile: fileName };
-            }
-          }
-        } catch (_) {
-          // Continue fallback loop
-        }
-      }
-    }
-
-    return null;
-  }
-
-  async function syncFromGitHub(showFeedback = false) {
-    if (els.syncStatusLabel) {
-      els.syncStatusLabel.textContent = 'Syncing with GitHub...';
-    }
-    const result = await fetchRemoteDecksPayload();
-    if (result && Array.isArray(result.decks)) {
-      state.decks = mergeDecksFromRemote(result.decks);
-      ensureQuizWordsTabExists();
-      ensureActiveDeckExists();
-      rebuildStudyOrder(false);
-      saveState();
-      if (state.mode === 'typing') {
-        state.typingQueue = [];
-      }
-      renderAll();
-      if (els.syncStatusLabel) {
-        els.syncStatusLabel.textContent = `Synced with ${result.sourceFile} (${state.decks.length} topics)`;
-      }
-      if (showFeedback) {
-        showToast(`Synced ${state.decks.length} topics from ${result.sourceFile}`);
-      }
-    } else {
-      if (els.syncStatusLabel) {
-        els.syncStatusLabel.textContent = `Local data active (${state.decks.length} topics)`;
-      }
-      if (showFeedback) {
-        showToast('Using local data — could not reach GitHub file');
-      }
-    }
-  }
-
-  function exportDecksJson() {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      decks: state.decks
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'deck.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('Exported deck.json');
-  }
-
-  function importDecksFromFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const parsed = JSON.parse(String(e.target?.result || ''));
-        const decksArr = Array.isArray(parsed) ? parsed : parsed?.decks;
-        if (!Array.isArray(decksArr) || decksArr.length === 0) {
-          showToast('Invalid JSON format: no decks array found');
-          return;
-        }
-        state.decks = mergeDecksFromRemote(decksArr);
-        ensureQuizWordsTabExists();
-        ensureActiveDeckExists();
-        rebuildStudyOrder(false);
-        saveState();
-        renderAll();
-        showToast(`Imported ${state.decks.length} topics`);
-      } catch (_) {
-        showToast('Could not parse JSON file');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  /* ========================================================================
-     Topic Tabs, All Topics Dropdown & Topic CRUD
-     ======================================================================== */
-  function selectTopicById(deckId) {
-    state.activeDeckId = deckId;
-    if (state.mode === 'grammar-test') {
+  function setMainCategory(category) {
+    state.mainCategory = category;
+    if (category === 'main-grammar' && state.mode === 'grammar-test') {
+      // keep grammar-test
+    } else if (category === 'main-words' && state.mode === 'grammar-test') {
       state.mode = 'study';
     }
     rebuildStudyOrder(false);
     saveState();
-    if (state.mode === 'quiz') startDeckQuiz();
-    else if (state.mode === 'match') startSpeedMatch();
-    else if (state.mode === 'typing') startTypingTest();
     renderAll();
   }
 
-  function renderTopicNavigation() {
-    const catDecks = getDecksInActiveCategory();
-    if (els.allTopicsCountLabel) {
-      els.allTopicsCountLabel.textContent = `All (${catDecks.length})`;
+  function setMode(mode) {
+    state.mode = mode;
+    saveState();
+    renderModeViews();
+    if (mode === 'quiz') startDeckQuiz();
+    if (mode === 'match') startSpeedMatch();
+    if (mode === 'typing') startTypingTest();
+    if (mode === 'grammar-test') initGrammarTestView();
+  }
+
+  function renderCategoryHeader() {
+    const isGrammar = state.mainCategory === 'main-grammar';
+    if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = isGrammar ? '📚' : '📐';
+    if (els.toggleCategoryText) {
+      els.toggleCategoryText.textContent = isGrammar ? 'Switch to Words' : 'Switch to Grammar';
+    }
+  }
+
+  function renderDeckTabs() {
+    if (!els.deckTabsBar) return;
+    const decks = getDecksForCurrentCategory();
+    const activeDeck = getActiveDeck();
+    els.deckTabsBar.innerHTML = '';
+
+    if (state.mainCategory === 'main-grammar') {
+      const testTab = document.createElement('button');
+      testTab.type = 'button';
+      const isTestActive = state.mode === 'grammar-test';
+      testTab.className = `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+        isTestActive
+          ? 'bg-purple-700 text-white shadow-2xs'
+          : 'bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200'
+      }`;
+      testTab.innerHTML = '<span>✍️</span><span>Sentence Test</span>';
+      testTab.addEventListener('click', () => setMode('grammar-test'));
+      els.deckTabsBar.appendChild(testTab);
     }
 
-    if (els.deckTabsBar) {
-      els.deckTabsBar.innerHTML = '';
-      catDecks.forEach((deck) => {
-        const isActive = deck.id === state.activeDeckId && state.mode !== 'grammar-test';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.deckId = deck.id;
-        btn.className = isActive
-          ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer whitespace-nowrap'
-          : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap';
-
-        const iconText = deck.emoji || getFirstGrapheme(deck.title);
-        const count = Array.isArray(deck.cards) ? deck.cards.length : 0;
-        btn.innerHTML = `
-          <span>${escapeHtml(iconText)}</span>
-          <span class="font-kr">${escapeHtml(deck.title)}</span>
-          <span class="${isActive ? 'text-indigo-200' : 'text-slate-400'} text-[11px] font-semibold">(${count})</span>
-        `;
-        btn.addEventListener('click', () => {
-          selectTopicById(deck.id);
-          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        });
-        els.deckTabsBar.appendChild(btn);
+    decks.forEach((deck) => {
+      const isActive = activeDeck && activeDeck.id === deck.id && state.mode !== 'grammar-test';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+        isActive
+          ? 'bg-indigo-600 text-white shadow-2xs'
+          : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'
+      }`;
+      const emojiPrefix = titleStartsWithEmoji(deck.title) ? '' : `${deck.emoji || '📚'} `;
+      btn.innerHTML = `<span>${escapeHtml(emojiPrefix + deck.title)}</span><span class="opacity-75">(${(deck.cards || []).length})</span>`;
+      btn.addEventListener('click', () => {
+        if (state.mode === 'grammar-test') state.mode = 'study';
+        selectDeck(deck.id);
       });
-    }
+      els.deckTabsBar.appendChild(btn);
+    });
 
+    if (els.allTopicsCountLabel) {
+      els.allTopicsCountLabel.textContent = `All (${decks.length})`;
+    }
     if (els.allTopicsDropdown) {
       els.allTopicsDropdown.innerHTML = '';
-      catDecks.forEach((deck) => {
+      decks.forEach((deck) => {
         const item = document.createElement('button');
         item.type = 'button';
-        const isActive = deck.id === state.activeDeckId;
-        item.className = isActive
-          ? 'w-full px-3.5 py-2 text-left text-xs font-bold bg-indigo-50 text-indigo-700 flex items-center justify-between gap-2 cursor-pointer'
-          : 'w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer';
-        item.innerHTML = `
-          <span class="flex items-center gap-2 truncate">
-            <span>${escapeHtml(deck.emoji || getFirstGrapheme(deck.title))}</span>
-            <span class="font-kr truncate">${escapeHtml(deck.title)}</span>
-          </span>
-          <span class="text-[11px] text-slate-400 shrink-0">${(deck.cards || []).length}</span>
-        `;
+        item.className =
+          'w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer';
+        const emojiPrefix = titleStartsWithEmoji(deck.title) ? '' : `${deck.emoji || '📚'} `;
+        item.innerHTML = `<span class="truncate">${escapeHtml(emojiPrefix + deck.title)}</span><span class="text-slate-400 shrink-0">${(deck.cards || []).length}</span>`;
         item.addEventListener('click', () => {
-          selectTopicById(deck.id);
-          els.allTopicsDropdown?.classList.add('hidden');
+          els.allTopicsDropdown.classList.add('hidden');
+          if (state.mode === 'grammar-test') state.mode = 'study';
+          selectDeck(deck.id);
         });
         els.allTopicsDropdown.appendChild(item);
       });
     }
   }
 
-  function openTopicModal(editDeck = null) {
-    if (editDeck) {
-      state.editingDeckId = editDeck.id;
-      if (els.topicModalTitle) els.topicModalTitle.textContent = 'Rename Topic';
-      if (els.inputTopicEmoji) els.inputTopicEmoji.value = editDeck.emoji || '📚';
-      if (els.inputTopicName) els.inputTopicName.value = editDeck.title || '';
-    } else {
-      state.editingDeckId = null;
-      if (els.topicModalTitle) els.topicModalTitle.textContent = 'New Topic';
-      if (els.inputTopicEmoji) els.inputTopicEmoji.value = state.mainCategory === 'main-grammar' ? '📐' : '📚';
-      if (els.inputTopicName) els.inputTopicName.value = '';
-    }
-    els.topicModal?.classList.remove('hidden');
-    els.inputTopicName?.focus();
-  }
-
-  function closeTopicModal() {
-    state.editingDeckId = null;
-    els.topicModal?.classList.add('hidden');
-  }
-
-  function saveTopicModal() {
-    const rawName = (els.inputTopicName?.value || '').trim();
-    if (!rawName) {
-      showToast('Please enter a topic name');
-      return;
-    }
-    const emoji = (els.inputTopicEmoji?.value || '').trim() || (titleStartsWithEmoji(rawName) ? '' : '📚');
-
-    if (state.editingDeckId) {
-      const target = state.decks.find((d) => d.id === state.editingDeckId);
-      if (target) {
-        target.title = rawName;
-        target.emoji = emoji;
-      }
-      showToast('Topic updated');
-    } else {
-      const newDeck = {
-        id: `deck-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        category: state.mainCategory,
-        emoji,
-        title: rawName,
-        cards: []
-      };
-      state.decks.push(newDeck);
-      state.activeDeckId = newDeck.id;
-      state.mode = 'manage';
-      showToast(`Created "${rawName}"`);
-    }
-
-    closeTopicModal();
-    saveState();
-    renderAll();
-  }
-
-  function deleteActiveTopic() {
+  function renderActiveDeckBanner() {
     const deck = getActiveDeck();
     if (!deck) return;
-    const catDecks = getDecksInActiveCategory();
-    if (catDecks.length <= 1) {
-      showToast('Cannot delete the last topic in this section');
-      return;
-    }
-    state.decks = state.decks.filter((d) => d.id !== deck.id);
-    ensureActiveDeckExists();
-    rebuildStudyOrder(false);
-    saveState();
-    renderAll();
-    showToast(`Deleted "${deck.title}"`);
-  }
-
-  /* ========================================================================
-     Flashcard Study View
-     ======================================================================== */
-  function renderDeckHeader() {
-    const deck = getActiveDeck();
-    const isGrammar = state.mainCategory === 'main-grammar';
-    const wordCount = state.decks.filter((d) => d.category === 'main-words').length;
-    const grammarCount = state.decks.filter((d) => d.category === 'main-grammar').length;
-
-    if (els.toggleCategoryIcon) {
-      els.toggleCategoryIcon.textContent = isGrammar ? '📚' : '📐';
-    }
-    if (els.toggleCategoryText) {
-      els.toggleCategoryText.textContent = isGrammar
-        ? `Switch to Words (${wordCount})`
-        : `Switch to Grammar (${grammarCount})`;
-    }
-
-    if (!deck) return;
-    const cards = Array.isArray(deck.cards) ? deck.cards : [];
+    const cards = deck.cards || [];
     const masteredCount = cards.filter((c) => c.mastered).length;
     const pct = cards.length > 0 ? Math.round((masteredCount / cards.length) * 100) : 0;
 
-    if (els.deckEmoji) els.deckEmoji.textContent = deck.emoji || getFirstGrapheme(deck.title);
+    if (els.deckEmoji) {
+      els.deckEmoji.textContent = titleStartsWithEmoji(deck.title)
+        ? getFirstGrapheme(deck.title)
+        : deck.emoji || '한';
+    }
     if (els.deckTitle) els.deckTitle.textContent = deck.title;
-    if (els.deckStats) els.deckStats.textContent = `${cards.length} items • ${masteredCount} mastered (${pct}%)`;
-    if (els.deckProgressBar) els.deckProgressBar.style.width = `${pct}%`;
+    if (els.deckStats) {
+      els.deckStats.textContent = `${cards.length} items • ${masteredCount} mastered (${pct}%)`;
+    }
+    if (els.deckProgressBar) {
+      els.deckProgressBar.style.width = `${pct}%`;
+    }
+  }
+
+  function renderModeViews() {
+    const isGrammarTest = state.mode === 'grammar-test';
+    els.activeDeckBanner?.classList.toggle('hidden', isGrammarTest);
+    els.viewStudy?.classList.toggle('hidden', state.mode !== 'study');
+    els.viewQuiz?.classList.toggle('hidden', state.mode !== 'quiz');
+    els.viewMatch?.classList.toggle('hidden', state.mode !== 'match');
+    els.viewTyping?.classList.toggle('hidden', state.mode !== 'typing');
+    els.viewManage?.classList.toggle('hidden', state.mode !== 'manage');
+    els.viewGrammarTest?.classList.toggle('hidden', !isGrammarTest);
+
+    const modeButtons = [
+      { el: els.btnModeStudy, mode: 'study' },
+      { el: els.btnModeQuiz, mode: 'quiz' },
+      { el: els.btnModeMatch, mode: 'match' },
+      { el: els.btnModeTyping, mode: 'typing' },
+      { el: els.btnModeManage, mode: 'manage' }
+    ];
+    modeButtons.forEach(({ el, mode }) => {
+      if (!el) return;
+      const active = state.mode === mode;
+      el.className = active
+        ? 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
+        : 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
+    });
+  }
+
+  function getFilteredCardsForActiveDeck() {
+    const deck = getActiveDeck();
+    const cards = deck ? deck.cards || [] : [];
+    if (state.filter === 'learning') return cards.filter((c) => !c.mastered);
+    if (state.filter === 'mastered') return cards.filter((c) => c.mastered);
+    return cards;
+  }
+
+  function rebuildStudyOrder(shouldShuffle = false) {
+    const filtered = getFilteredCardsForActiveDeck();
+    const ids = filtered.map((c) => c.id);
+    state.studyOrder = shouldShuffle ? shuffleArray(ids) : ids;
+    state.studyIndex = 0;
+    state.isFlipped = false;
+  }
+
+  function getCurrentStudyCard() {
+    const deck = getActiveDeck();
+    if (!deck || !deck.cards) return null;
+    if (state.studyOrder.length === 0) rebuildStudyOrder(false);
+    const id = state.studyOrder[state.studyIndex];
+    return deck.cards.find((c) => c.id === id) || null;
   }
 
   function renderStudyView() {
     const deck = getActiveDeck();
-    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
-    const learningCount = cards.filter((c) => !c.mastered).length;
-    const masteredCount = cards.filter((c) => c.mastered).length;
+    const allCards = deck ? deck.cards || [] : [];
+    const learningCount = allCards.filter((c) => !c.mastered).length;
+    const masteredCount = allCards.filter((c) => c.mastered).length;
 
-    if (els.countAll) els.countAll.textContent = String(cards.length);
+    if (els.countAll) els.countAll.textContent = String(allCards.length);
     if (els.countLearning) els.countLearning.textContent = String(learningCount);
     if (els.countMastered) els.countMastered.textContent = String(masteredCount);
 
     els.filterBtns.forEach((btn) => {
-      const isSelected = btn.dataset.filter === state.filter;
-      btn.className = isSelected
+      const isAct = btn.dataset.filter === state.filter;
+      btn.className = isAct
         ? 'filter-btn px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
         : 'filter-btn px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
     });
@@ -1342,149 +1421,124 @@
         state.direction === 'kr-en' ? '⇄ Korean → English' : '⇄ English → Korean';
     }
 
-    const filtered = getFilteredCards(deck);
-    if (filtered.length === 0) {
+    const filtered = getFilteredCardsForActiveDeck();
+    if (state.studyOrder.length !== filtered.length) {
+      rebuildStudyOrder(false);
+    }
+
+    const card = getCurrentStudyCard();
+    if (!card) {
       els.flashcardStage?.classList.add('hidden');
       els.emptyStudyState?.classList.remove('hidden');
       if (els.cardCounter) els.cardCounter.textContent = '0 / 0';
-      if (els.btnToggleMastered) {
-        els.btnToggleMastered.textContent = '✓ Mark Mastered';
-        els.btnToggleMastered.disabled = true;
-      }
       return;
     }
 
     els.flashcardStage?.classList.remove('hidden');
     els.emptyStudyState?.classList.add('hidden');
-    if (els.btnToggleMastered) els.btnToggleMastered.disabled = false;
 
-    if (state.studyPos < 0) state.studyPos = 0;
-    if (state.studyPos >= filtered.length) state.studyPos = filtered.length - 1;
-
-    const card = getCurrentStudyCard();
-    if (!card) return;
-
-    els.flashcardInner?.classList.toggle('rotate-y-180', state.isFlipped);
-
-    const krToEn = state.direction === 'kr-en';
-    if (els.cardFrontLang) els.cardFrontLang.textContent = krToEn ? 'KOREAN' : 'ENGLISH MEANING';
-    if (els.cardBackLang) els.cardBackLang.textContent = krToEn ? 'ENGLISH MEANING' : 'KOREAN';
-
-    if (els.cardFrontText) {
-      els.cardFrontText.textContent = krToEn ? card.kr : card.en;
-      els.cardFrontText.classList.toggle('font-kr', krToEn);
-    }
-    if (els.cardFrontSub) {
-      els.cardFrontSub.textContent = krToEn ? '' : (card.note || '');
+    if (els.flashcardInner) {
+      els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
     }
 
-    if (els.cardBackText) {
-      els.cardBackText.textContent = krToEn ? card.en : card.kr;
-      els.cardBackText.classList.toggle('font-kr', !krToEn);
+    const isKrFront = state.direction === 'kr-en';
+    if (els.cardFrontLang) els.cardFrontLang.textContent = isKrFront ? 'KOREAN' : 'ENGLISH';
+    if (els.cardBackLang) {
+      els.cardBackLang.textContent = isKrFront ? 'ENGLISH MEANING' : 'KOREAN';
     }
+    if (els.cardFrontText) els.cardFrontText.textContent = isKrFront ? card.kr : card.en;
+    if (els.cardFrontSub) els.cardFrontSub.textContent = '';
+    if (els.cardBackText) els.cardBackText.textContent = isKrFront ? card.en : card.kr;
     if (els.cardBackNote) {
-      const noteText = card.note || (krToEn ? '' : card.en);
-      els.cardBackNote.textContent = noteText;
-      els.cardBackNote.classList.toggle('hidden', !noteText);
+      els.cardBackNote.textContent = card.note || '';
+      els.cardBackNote.classList.toggle('hidden', !card.note);
     }
-
-    els.cardMasteredBadge?.classList.toggle('hidden', !card.mastered);
+    if (els.cardMasteredBadge) {
+      els.cardMasteredBadge.classList.toggle('hidden', !card.mastered);
+    }
+    if (els.cardCounter) {
+      els.cardCounter.textContent = `${state.studyIndex + 1} / ${state.studyOrder.length}`;
+    }
     if (els.btnToggleMastered) {
       els.btnToggleMastered.textContent = card.mastered ? '↺ Unmark Mastered' : '✓ Mark Mastered';
-      els.btnToggleMastered.className = card.mastered
-        ? 'w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition cursor-pointer text-center'
-        : 'w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-semibold transition cursor-pointer text-center';
-    }
-
-    if (els.cardCounter) {
-      els.cardCounter.textContent = `${state.studyPos + 1} / ${filtered.length}`;
     }
   }
 
   function flipStudyCard() {
-    const card = getCurrentStudyCard();
-    if (!card) return;
     state.isFlipped = !state.isFlipped;
     els.flashcardInner?.classList.toggle('rotate-y-180', state.isFlipped);
   }
 
   function stepStudyCard(delta) {
-    const deck = getActiveDeck();
-    const filtered = getFilteredCards(deck);
-    if (filtered.length === 0) return;
-    state.studyPos = (state.studyPos + delta + filtered.length) % filtered.length;
+    if (state.studyOrder.length === 0) return;
+    state.studyIndex = (state.studyIndex + delta + state.studyOrder.length) % state.studyOrder.length;
     state.isFlipped = false;
     renderStudyView();
   }
 
   function toggleCurrentCardMastered() {
-    const deck = getActiveDeck();
     const card = getCurrentStudyCard();
-    if (!deck || !card) return;
-    const realCard = deck.cards.find((c) => c.id === card.id);
-    if (!realCard) return;
-
-    const becomingMastered = !realCard.mastered;
-    realCard.mastered = becomingMastered;
+    if (!card) return;
+    const becomingMastered = !card.mastered;
+    card.mastered = becomingMastered;
     saveState();
-    renderDeckHeader();
+    renderActiveDeckBanner();
     renderStudyView();
-
     if (becomingMastered) {
-      awardStudyXp(15, `Mastered "${realCard.kr}"`);
-    } else {
-      showToast('Moved back to Learning');
+      awardStudyXp(15, 'Card Mastered');
     }
   }
 
-  /* ========================================================================
-     Multiple-Choice Quiz Mode (Strictly From Selected Topic Tab)
-     ======================================================================== */
   function startDeckQuiz() {
     const deck = getActiveDeck();
-    const deckCards = deck && Array.isArray(deck.cards) ? deck.cards.filter((c) => c.kr && c.en) : [];
-    const otherCards = state.decks
-      .filter((d) => d.id !== (deck ? deck.id : ''))
-      .flatMap((d) => (Array.isArray(d.cards) ? d.cards : []))
-      .filter((c) => c.kr && c.en);
+    const cards = deck ? deck.cards || [] : [];
+    els.quizSummaryContainer?.classList.add('hidden');
+    els.quizQuestionContainer?.classList.remove('hidden');
+    els.quizFeedbackFooter?.classList.add('hidden');
 
-    if (deckCards.length === 0) {
-      state.quizQuestions = [];
-      renderQuizView();
+    if (cards.length < 2) {
+      if (els.quizQuestionText) els.quizQuestionText.textContent = 'Add at least 2 items in Manage to start a quiz.';
+      if (els.quizOptionsGrid) els.quizOptionsGrid.innerHTML = '';
+      if (els.quizProgressBadge) els.quizProgressBadge.textContent = 'Question 0 / 0';
       return;
     }
 
-    const totalQuestions = Math.min(10, deckCards.length);
-    const sampledCards = shuffleArray(deckCards).slice(0, totalQuestions);
+    const pool = shuffleArray(cards).slice(0, Math.min(10, cards.length));
+    const allCardsAcrossCategory = getDecksForCurrentCategory().flatMap((d) => d.cards || []);
 
-    state.quizQuestions = sampledCards.map((targetCard) => {
-      let dir = state.quizDirection;
-      if (dir === 'mixed') {
-        dir = Math.random() < 0.5 ? 'kr-en' : 'en-kr';
-      }
+    state.quizQuestions = pool.map((card) => {
+      const dir =
+        state.quizDirection === 'mixed'
+          ? Math.random() < 0.5
+            ? 'kr-en'
+            : 'en-kr'
+          : state.quizDirection;
+      const isKrPrompt = dir === 'kr-en';
+      const correctText = isKrPrompt ? card.en : card.kr;
 
-      const sameTabPool = deckCards.filter((c) => c.id !== targetCard.id);
-      let distractors = shuffleArray(sameTabPool).slice(0, 3);
+      let distractors = cards
+        .filter((c) => c.id !== card.id)
+        .map((c) => (isKrPrompt ? c.en : c.kr))
+        .filter((t) => t && t !== correctText);
 
       if (distractors.length < 3) {
-        const usedIds = new Set([targetCard.id, ...distractors.map((d) => d.id)]);
-        const fallbackPool = shuffleArray(otherCards.filter((c) => !usedIds.has(c.id)));
-        distractors = [...distractors, ...fallbackPool.slice(0, 3 - distractors.length)];
+        const extra = allCardsAcrossCategory
+          .filter((c) => c.id !== card.id)
+          .map((c) => (isKrPrompt ? c.en : c.kr))
+          .filter((t) => t && t !== correctText && !distractors.includes(t));
+        distractors = distractors.concat(extra);
       }
 
-      const choices = shuffleArray([targetCard, ...distractors]).map((item) => ({
-        id: item.id,
-        label: dir === 'kr-en' ? item.en : item.kr,
-        isKorean: dir === 'en-kr',
-        isCorrect: item.id === targetCard.id
-      }));
+      const uniqueDistractors = Array.from(new Set(distractors));
+      const chosenDistractors = shuffleArray(uniqueDistractors).slice(0, 3);
+      const options = shuffleArray([correctText, ...chosenDistractors]);
 
       return {
-        card: targetCard,
+        card,
         dir,
-        promptText: dir === 'kr-en' ? targetCard.kr : targetCard.en,
-        isPromptKorean: dir === 'kr-en',
-        choices
+        promptText: isKrPrompt ? card.kr : card.en,
+        correctText,
+        options
       };
     });
 
@@ -1496,297 +1550,372 @@
 
   function renderQuizView() {
     const total = state.quizQuestions.length;
-    if (total === 0) {
-      els.quizQuestionContainer?.classList.remove('hidden');
-      els.quizSummaryContainer?.classList.add('hidden');
-      if (els.quizProgressBadge) els.quizProgressBadge.textContent = '0 Questions';
-      if (els.quizScoreBadge) els.quizScoreBadge.textContent = 'Score: 0 / 0';
-      if (els.quizQuestionText) els.quizQuestionText.textContent = 'Add cards in Manage to take this quiz.';
-      if (els.quizOptionsGrid) els.quizOptionsGrid.innerHTML = '';
-      els.quizFeedbackFooter?.classList.add('hidden');
-      return;
-    }
+    if (total === 0) return;
 
     if (state.quizIndex >= total) {
       els.quizQuestionContainer?.classList.add('hidden');
       els.quizSummaryContainer?.classList.remove('hidden');
       if (els.quizFinalScoreText) {
-        els.quizFinalScoreText.textContent = `You scored ${state.quizScore} out of ${total} in ${getActiveDeck()?.title || 'this topic'}.`;
+        els.quizFinalScoreText.textContent = `You scored ${state.quizScore} out of ${total} (${Math.round((state.quizScore / total) * 100)}%)!`;
       }
       return;
     }
 
-    els.quizQuestionContainer?.classList.remove('hidden');
-    els.quizSummaryContainer?.classList.add('hidden');
-    els.quizFeedbackFooter?.classList.toggle('hidden', !state.quizAnswered);
-
     const q = state.quizQuestions[state.quizIndex];
     if (els.quizProgressBadge) els.quizProgressBadge.textContent = `Question ${state.quizIndex + 1} / ${total}`;
-    if (els.quizScoreBadge) els.quizScoreBadge.textContent = `Score: ${state.quizScore} / ${total}`;
+    if (els.quizScoreBadge) els.quizScoreBadge.textContent = `Score: ${state.quizScore} / ${state.quizIndex}`;
     if (els.quizPromptLabel) {
-      els.quizPromptLabel.textContent = q.isPromptKorean
-        ? 'SELECT THE MATCHING ENGLISH MEANING'
-        : 'SELECT THE MATCHING KOREAN WORD';
+      els.quizPromptLabel.textContent =
+        q.dir === 'kr-en' ? 'SELECT THE MATCHING ENGLISH MEANING' : 'SELECT THE MATCHING KOREAN WORD';
     }
-    if (els.quizQuestionText) {
-      els.quizQuestionText.textContent = q.promptText;
-      els.quizQuestionText.classList.toggle('font-kr', q.isPromptKorean);
+    if (els.quizQuestionText) els.quizQuestionText.textContent = q.promptText;
+    if (els.quizAudioControls) {
+      els.quizAudioControls.classList.toggle('hidden', q.dir !== 'kr-en');
     }
+    els.quizFeedbackFooter?.classList.add('hidden');
 
-    if (els.quizOptionsGrid) {
-      els.quizOptionsGrid.innerHTML = '';
-      q.choices.forEach((choice) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = choice.isKorean
-          ? 'font-kr p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-left text-base font-bold text-slate-900 transition cursor-pointer'
-          : 'p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-left text-sm sm:text-base font-semibold text-slate-900 transition cursor-pointer';
-        btn.textContent = choice.label;
-        btn.disabled = state.quizAnswered;
+    if (!els.quizOptionsGrid) return;
+    els.quizOptionsGrid.innerHTML = '';
 
-        if (state.quizAnswered) {
-          if (choice.isCorrect) {
-            btn.className += ' !border-emerald-500 !bg-emerald-50 !text-emerald-900';
-          } else if (choice.selectedWrong) {
-            btn.className += ' !border-rose-500 !bg-rose-50 !text-rose-900';
-          }
-        }
-
-        btn.addEventListener('click', () => {
-          if (state.quizAnswered) return;
-          state.quizAnswered = true;
-          if (choice.isCorrect) {
-            state.quizScore += 1;
-            if (els.quizFeedbackText) {
-              els.quizFeedbackText.textContent = `✓ Correct! ${q.card.kr} = ${q.card.en}`;
-              els.quizFeedbackText.className = 'text-xs sm:text-sm font-bold text-emerald-700';
-            }
-            awardStudyXp(10, `Quiz hit: ${q.card.kr}`);
-          } else {
-            choice.selectedWrong = true;
-            if (els.quizFeedbackText) {
-              els.quizFeedbackText.textContent = `✕ Not quite — ${q.card.kr} means "${q.card.en}".`;
-              els.quizFeedbackText.className = 'text-xs sm:text-sm font-bold text-rose-700';
-            }
-          }
-          renderQuizView();
-        });
-
-        els.quizOptionsGrid.appendChild(btn);
-      });
-    }
+    q.options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className =
+        'font-kr p-4 rounded-xl bg-white hover:bg-indigo-50/60 border border-slate-200 text-left text-sm sm:text-base font-bold text-slate-800 transition cursor-pointer';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => handleQuizChoice(opt, btn));
+      els.quizOptionsGrid.appendChild(btn);
+    });
   }
 
-  /* ========================================================================
-     Speed Match Game Mode
-     ======================================================================== */
+  function handleQuizChoice(selectedOpt, clickedBtn) {
+    if (state.quizAnswered) return;
+    state.quizAnswered = true;
+    const q = state.quizQuestions[state.quizIndex];
+    const isCorrect = selectedOpt === q.correctText;
+
+    if (isCorrect) {
+      state.quizScore += 1;
+      awardStudyXp(10, 'Quiz Correct');
+    }
+
+    const buttons = els.quizOptionsGrid?.querySelectorAll('button') || [];
+    buttons.forEach((b) => {
+      b.disabled = true;
+      if (b.textContent === q.correctText) {
+        b.className =
+          'font-kr p-4 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-left text-sm sm:text-base font-bold text-emerald-900';
+      } else if (b === clickedBtn && !isCorrect) {
+        b.className =
+          'font-kr p-4 rounded-xl bg-rose-50 border-2 border-rose-500 text-left text-sm sm:text-base font-bold text-rose-900';
+      }
+    });
+
+    if (els.quizScoreBadge) {
+      els.quizScoreBadge.textContent = `Score: ${state.quizScore} / ${state.quizIndex + 1}`;
+    }
+    if (els.quizFeedbackText) {
+      els.quizFeedbackText.textContent = isCorrect
+        ? '✓ Correct! Great job.'
+        : `✕ Answer: ${q.correctText}`;
+      els.quizFeedbackText.className = isCorrect
+        ? 'text-xs sm:text-sm font-bold text-emerald-700'
+        : 'text-xs sm:text-sm font-bold text-rose-700';
+    }
+    els.quizFeedbackFooter?.classList.remove('hidden');
+  }
+
   function startSpeedMatch() {
-    clearInterval(state.matchTimerInterval);
-    state.matchTimerInterval = null;
-    state.matchStartTime = null;
-    state.matchElapsedSec = 0;
+    if (state.matchTimerInterval) {
+      clearInterval(state.matchTimerInterval);
+      state.matchTimerInterval = null;
+    }
+
+    const deck = getActiveDeck();
+    const cards = deck ? deck.cards || [] : [];
+    els.matchSummaryContainer?.classList.add('hidden');
+    els.matchBoardContainer?.classList.remove('hidden');
+
+    if (cards.length < 2) {
+      if (els.matchColKr) els.matchColKr.innerHTML = '<p class="text-xs text-slate-400">Add at least 2 items in Manage.</p>';
+      if (els.matchColEn) els.matchColEn.innerHTML = '';
+      return;
+    }
+
+    const chosen = shuffleArray(cards).slice(0, Math.min(6, cards.length));
+    state.matchPairs = chosen;
     state.matchSelectedKr = null;
     state.matchSelectedEn = null;
-    state.matchMatchedIds = [];
+    state.matchMatchedIds = new Set();
+    state.matchStartTime = null;
 
-    const deck = getActiveDeck();
-    const valid = deck && Array.isArray(deck.cards) ? deck.cards.filter((c) => c.kr && c.en) : [];
-    state.matchPairs = shuffleArray(valid).slice(0, 6);
-    state.matchLeftOrder = shuffleArray(state.matchPairs.map((p) => p.id));
-    state.matchRightOrder = shuffleArray(state.matchPairs.map((p) => p.id));
+    if (els.matchTimerBadge) els.matchTimerBadge.textContent = '⏱️ 0.0s';
+    if (els.matchPairsBadge) els.matchPairsBadge.textContent = `Matched: 0 / ${chosen.length}`;
 
-    els.matchBoardContainer?.classList.remove('hidden');
-    els.matchSummaryContainer?.classList.add('hidden');
-    renderSpeedMatch();
-  }
-
-  function ensureMatchTimerRunning() {
-    if (state.matchStartTime !== null || state.matchTimerInterval !== null) return;
-    state.matchStartTime = performance.now() - state.matchElapsedSec * 1000;
-    state.matchTimerInterval = setInterval(() => {
-      if (state.matchStartTime === null) return;
-      state.matchElapsedSec = (performance.now() - state.matchStartTime) / 1000;
-      if (els.matchTimerBadge) {
-        els.matchTimerBadge.textContent = `⏱️ ${state.matchElapsedSec.toFixed(1)}s`;
-      }
-    }, 100);
-  }
-
-  function renderSpeedMatch() {
-    const deck = getActiveDeck();
-    const total = state.matchPairs.length;
-    const matchedCount = state.matchMatchedIds.length;
-
-    if (els.matchTimerBadge) els.matchTimerBadge.textContent = `⏱️ ${state.matchElapsedSec.toFixed(1)}s`;
-    if (els.matchPairsBadge) els.matchPairsBadge.textContent = `Matched: ${matchedCount} / ${total}`;
-
-    const bestSec = deck ? state.matchBestTimes[deck.id] : null;
+    const best = deck ? state.matchBestTimes[deck.id] : null;
     if (els.matchBestBadge) {
-      if (typeof bestSec === 'number') {
-        els.matchBestBadge.textContent = `🏆 Best: ${bestSec.toFixed(1)}s`;
-        els.matchBestBadge.classList.remove('hidden');
-      } else {
-        els.matchBestBadge.classList.add('hidden');
-      }
+      els.matchBestBadge.classList.toggle('hidden', !best);
+      if (best) els.matchBestBadge.textContent = `🏆 Best: ${best.toFixed(1)}s`;
     }
 
+    renderMatchBoard();
+  }
+
+  function renderMatchBoard() {
     if (!els.matchColKr || !els.matchColEn) return;
+    const krList = shuffleArray(state.matchPairs);
+    const enList = shuffleArray(state.matchPairs);
+
     els.matchColKr.innerHTML = '';
     els.matchColEn.innerHTML = '';
 
-    const pairMap = new Map(state.matchPairs.map((p) => [p.id, p]));
-
-    (state.matchLeftOrder || []).forEach((id) => {
-      const pair = pairMap.get(id);
-      if (!pair) return;
-      const isMatched = state.matchMatchedIds.includes(id);
-      const isSelected = state.matchSelectedKr === id;
+    krList.forEach((card) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.disabled = isMatched;
-      btn.className = isMatched
-        ? 'font-kr w-full p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-700 font-bold text-sm sm:text-base opacity-60 cursor-default'
-        : isSelected
-          ? 'font-kr w-full p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer'
-          : 'font-kr w-full p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-slate-900 font-bold text-sm sm:text-base transition cursor-pointer';
-      btn.textContent = pair.kr;
-      btn.addEventListener('click', () => handleMatchSelect('kr', id));
+      btn.dataset.cardId = card.id;
+      btn.className =
+        'font-kr w-full p-3.5 rounded-xl bg-white hover:bg-indigo-50/70 border border-slate-200 text-center text-sm sm:text-base font-bold text-slate-900 transition cursor-pointer';
+      btn.textContent = card.kr;
+      btn.addEventListener('click', () => handleMatchTap('kr', card.id, btn));
       els.matchColKr.appendChild(btn);
     });
 
-    (state.matchRightOrder || []).forEach((id) => {
-      const pair = pairMap.get(id);
-      if (!pair) return;
-      const isMatched = state.matchMatchedIds.includes(id);
-      const isSelected = state.matchSelectedEn === id;
+    enList.forEach((card) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.disabled = isMatched;
-      btn.className = isMatched
-        ? 'w-full p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-700 font-semibold text-xs sm:text-sm opacity-60 cursor-default'
-        : isSelected
-          ? 'w-full p-3.5 rounded-xl border-2 border-purple-600 bg-purple-50 text-purple-900 font-bold text-xs sm:text-sm shadow-2xs transition cursor-pointer'
-          : 'w-full p-3.5 rounded-xl border border-slate-200 bg-white hover:border-purple-300 text-slate-800 font-semibold text-xs sm:text-sm transition cursor-pointer';
-      btn.textContent = pair.en;
-      btn.addEventListener('click', () => handleMatchSelect('en', id));
+      btn.dataset.cardId = card.id;
+      btn.className =
+        'w-full p-3.5 rounded-xl bg-white hover:bg-purple-50/70 border border-slate-200 text-center text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer';
+      btn.textContent = card.en;
+      btn.addEventListener('click', () => handleMatchTap('en', card.id, btn));
       els.matchColEn.appendChild(btn);
     });
   }
 
-  function handleMatchSelect(side, id) {
-    if (state.matchMatchedIds.includes(id)) return;
-    ensureMatchTimerRunning();
+  function handleMatchTap(side, cardId, btnEl) {
+    if (state.matchMatchedIds.has(cardId)) return;
+
+    if (!state.matchStartTime) {
+      state.matchStartTime = performance.now();
+      state.matchTimerInterval = setInterval(() => {
+        const elapsed = (performance.now() - state.matchStartTime) / 1000;
+        if (els.matchTimerBadge) els.matchTimerBadge.textContent = `⏱️ ${elapsed.toFixed(1)}s`;
+      }, 100);
+    }
 
     if (side === 'kr') {
-      state.matchSelectedKr = state.matchSelectedKr === id ? null : id;
+      els.matchColKr?.querySelectorAll('button').forEach((b) => {
+        if (!state.matchMatchedIds.has(b.dataset.cardId)) {
+          b.classList.remove('border-indigo-600', 'bg-indigo-50');
+        }
+      });
+      state.matchSelectedKr = { cardId, btnEl };
+      btnEl.classList.add('border-indigo-600', 'bg-indigo-50');
     } else {
-      state.matchSelectedEn = state.matchSelectedEn === id ? null : id;
+      els.matchColEn?.querySelectorAll('button').forEach((b) => {
+        if (!state.matchMatchedIds.has(b.dataset.cardId)) {
+          b.classList.remove('border-purple-600', 'bg-purple-50');
+        }
+      });
+      state.matchSelectedEn = { cardId, btnEl };
+      btnEl.classList.add('border-purple-600', 'bg-purple-50');
     }
 
     if (state.matchSelectedKr && state.matchSelectedEn) {
-      if (state.matchSelectedKr === state.matchSelectedEn) {
-        state.matchMatchedIds.push(state.matchSelectedKr);
-        state.matchSelectedKr = null;
-        state.matchSelectedEn = null;
+      const krSel = state.matchSelectedKr;
+      const enSel = state.matchSelectedEn;
+      state.matchSelectedKr = null;
+      state.matchSelectedEn = null;
 
-        if (state.matchMatchedIds.length === state.matchPairs.length && state.matchPairs.length > 0) {
+      if (krSel.cardId === enSel.cardId) {
+        state.matchMatchedIds.add(krSel.cardId);
+        [krSel.btnEl, enSel.btnEl].forEach((b) => {
+          b.disabled = true;
+          b.className =
+            'w-full p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-center text-xs sm:text-sm font-bold text-emerald-700 opacity-65';
+        });
+
+        if (els.matchPairsBadge) {
+          els.matchPairsBadge.textContent = `Matched: ${state.matchMatchedIds.size} / ${state.matchPairs.length}`;
+        }
+
+        if (state.matchMatchedIds.size === state.matchPairs.length) {
           clearInterval(state.matchTimerInterval);
           state.matchTimerInterval = null;
-          const finalSec = Number(state.matchElapsedSec.toFixed(1));
+          const totalSec = (performance.now() - state.matchStartTime) / 1000;
           const deck = getActiveDeck();
           if (deck) {
             const prevBest = state.matchBestTimes[deck.id];
-            if (typeof prevBest !== 'number' || finalSec < prevBest) {
-              state.matchBestTimes[deck.id] = finalSec;
+            if (!prevBest || totalSec < prevBest) {
+              state.matchBestTimes[deck.id] = totalSec;
+              saveState();
             }
           }
-          saveState();
+          awardStudyXp(25, 'Speed Match Complete');
           els.matchBoardContainer?.classList.add('hidden');
           els.matchSummaryContainer?.classList.remove('hidden');
           if (els.matchFinalTimeText) {
-            els.matchFinalTimeText.textContent = `Completed all ${state.matchPairs.length} pairs in ${finalSec.toFixed(1)}s!`;
+            els.matchFinalTimeText.textContent = `Completed ${state.matchPairs.length} pairs in ${totalSec.toFixed(1)}s!`;
           }
-          awardStudyXp(25, `Speed Match (${finalSec.toFixed(1)}s)`);
         }
       } else {
-        state.matchSelectedKr = null;
-        state.matchSelectedEn = null;
-        renderSpeedMatch();
-        showToast('Not a match — try again!');
-        return;
+        [krSel.btnEl, enSel.btnEl].forEach((b) => {
+          b.classList.add('border-rose-500', 'bg-rose-50');
+          setTimeout(() => {
+            b.classList.remove('border-rose-500', 'bg-rose-50', 'border-indigo-600', 'bg-indigo-50', 'border-purple-600', 'bg-purple-50');
+          }, 350);
+        });
       }
     }
-
-    renderSpeedMatch();
   }
 
-  /* ========================================================================
-     1-Minute Korean Typing Test
-     ======================================================================== */
   function startTypingTest() {
-    clearInterval(state.typingTimerInterval);
-    state.typingTimerInterval = null;
-    state.typingTimeLeft = 60;
-    state.typingStarted = false;
-    state.typingFinished = false;
-    state.typingCorrectWords = 0;
-    state.typingCorrectChars = 0;
-    state.typingTotalKeystrokes = 0;
-    state.typingCorrectKeystrokes = 0;
-    state.typingIndex = 0;
+    if (state.typingTimerInterval) {
+      clearInterval(state.typingTimerInterval);
+      state.typingTimerInterval = null;
+    }
 
     const deck = getActiveDeck();
-    const krCards = deck && Array.isArray(deck.cards) ? deck.cards.filter((c) => c.kr && c.kr.trim()) : [];
-    state.typingQueue = krCards.length > 0 ? shuffleArray(krCards) : [];
+    const cards = deck ? (deck.cards || []).filter((c) => c.kr && c.kr.trim()) : [];
+    state.typingQueue = cards.length > 0 ? shuffleArray(cards) : [];
+    state.typingIndex = 0;
+    state.typingStartTime = null;
+    state.typingSecondsLeft = 60;
+    state.typingCorrectWords = 0;
+    state.typingTotalKeystrokes = 0;
+    state.typingCorrectKeystrokes = 0;
+
+    els.typingSummaryContainer?.classList.add('hidden');
+    els.typingArenaContainer?.classList.remove('hidden');
 
     if (els.inputTypingBox) {
       els.inputTypingBox.value = '';
       els.inputTypingBox.disabled = state.typingQueue.length === 0;
     }
+    if (els.typingTimerBadge) els.typingTimerBadge.textContent = '⏱️ 60s';
+    if (els.typingWpmBadge) els.typingWpmBadge.textContent = '⚡ 0 WPM';
+    if (els.typingAccBadge) els.typingAccBadge.textContent = '🎯 100% Acc';
+    if (els.typingBestBadge) {
+      els.typingBestBadge.classList.toggle('hidden', !state.typingBestWpm);
+      if (state.typingBestWpm) {
+        els.typingBestBadge.textContent = `🏆 Best: ${state.typingBestWpm} WPM`;
+      }
+    }
 
-    els.typingArenaContainer?.classList.remove('hidden');
-    els.typingSummaryContainer?.classList.add('hidden');
     renderTypingView();
-
-    if (els.inputTypingBox && !els.inputTypingBox.disabled) {
-      requestAnimationFrame(() => {
-        els.inputTypingBox?.focus();
-      });
+    if (state.typingQueue.length > 0) {
+      setTimeout(() => els.inputTypingBox?.focus(), 40);
     }
   }
 
-  function ensureTypingTimerStarted() {
-    if (state.typingStarted || state.typingFinished) return;
-    state.typingStarted = true;
+  function renderTypingView() {
+    if (state.typingQueue.length === 0) {
+      const deck = getActiveDeck();
+      const cards = deck ? (deck.cards || []).filter((c) => c.kr && c.kr.trim()) : [];
+      if (cards.length > 0) {
+        state.typingQueue = shuffleArray(cards);
+      }
+    }
+
+    if (state.typingQueue.length === 0) {
+      if (els.typingTargetKr) els.typingTargetKr.textContent = 'No Korean words in this topic';
+      if (els.typingTargetEn) els.typingTargetEn.textContent = 'Switch to another topic or add words in Manage.';
+      if (els.typingQueueStrip) els.typingQueueStrip.innerHTML = '';
+      return;
+    }
+
+    const current = state.typingQueue[state.typingIndex % state.typingQueue.length];
+    if (els.typingTargetKr) els.typingTargetKr.textContent = current.kr;
+    if (els.typingTargetEn) {
+      els.typingTargetEn.textContent = current.note ? `${current.en} (${current.note})` : current.en;
+    }
+
+    if (els.typingQueueStrip) {
+      els.typingQueueStrip.innerHTML = '';
+      const previewCount = Math.min(8, state.typingQueue.length);
+      for (let i = 0; i < previewCount; i += 1) {
+        const item = state.typingQueue[(state.typingIndex + i) % state.typingQueue.length];
+        const chip = document.createElement('span');
+        chip.className =
+          i === 0
+            ? 'font-kr px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold'
+            : 'font-kr px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-semibold';
+        chip.textContent = item.kr;
+        els.typingQueueStrip.appendChild(chip);
+      }
+    }
+  }
+
+  function ensureTypingTimerRunning() {
+    if (state.typingStartTime || state.typingQueue.length === 0) return;
+    state.typingStartTime = Date.now();
     state.typingTimerInterval = setInterval(() => {
-      state.typingTimeLeft -= 1;
-      renderTypingBadges();
-      if (state.typingTimeLeft <= 0) {
+      state.typingSecondsLeft -= 1;
+      if (els.typingTimerBadge) {
+        els.typingTimerBadge.textContent = `⏱️ ${Math.max(0, state.typingSecondsLeft)}s`;
+      }
+      const elapsedMin = Math.max(1 / 60, (60 - state.typingSecondsLeft) / 60);
+      const wpm = Math.round(state.typingCorrectWords / elapsedMin);
+      if (els.typingWpmBadge) els.typingWpmBadge.textContent = `⚡ ${wpm} WPM`;
+
+      if (state.typingSecondsLeft <= 0) {
         finishTypingTest();
       }
     }, 1000);
   }
 
-  function finishTypingTest() {
-    clearInterval(state.typingTimerInterval);
-    state.typingTimerInterval = null;
-    state.typingFinished = true;
-    state.typingStarted = false;
-    if (els.inputTypingBox) els.inputTypingBox.disabled = true;
+  function handleTypingInput(forceSubmit = false) {
+    if (state.typingQueue.length === 0 || !els.inputTypingBox) return;
+    ensureTypingTimerRunning();
 
-    const elapsedMinutes = Math.max(1 / 60, (60 - Math.max(0, state.typingTimeLeft)) / 60);
-    const wpm = Math.round((state.typingCorrectChars / 5) / elapsedMinutes);
+    const current = state.typingQueue[state.typingIndex % state.typingQueue.length];
+    const target = (current.kr || '').trim();
+    const typed = (els.inputTypingBox.value || '').trim();
+
+    if (typed.length > 0) {
+      state.typingTotalKeystrokes += 1;
+      if (target.startsWith(typed)) {
+        state.typingCorrectKeystrokes += 1;
+      }
+    }
+
     const acc =
       state.typingTotalKeystrokes > 0
-        ? Math.round((state.typingCorrectKeystrokes / state.typingTotalKeystrokes) * 100)
+        ? Math.min(100, Math.round((state.typingCorrectKeystrokes / state.typingTotalKeystrokes) * 100))
+        : 100;
+    if (els.typingAccBadge) els.typingAccBadge.textContent = `🎯 ${acc}% Acc`;
+
+    if (typed === target || (forceSubmit && typed.length > 0)) {
+      if (typed === target) {
+        state.typingCorrectWords += 1;
+      }
+      state.typingIndex += 1;
+      els.inputTypingBox.value = '';
+      renderTypingView();
+    }
+  }
+
+  function finishTypingTest() {
+    if (state.typingTimerInterval) {
+      clearInterval(state.typingTimerInterval);
+      state.typingTimerInterval = null;
+    }
+    const wpm = state.typingCorrectWords;
+    const acc =
+      state.typingTotalKeystrokes > 0
+        ? Math.min(100, Math.round((state.typingCorrectKeystrokes / state.typingTotalKeystrokes) * 100))
         : 100;
 
     let isNewRecord = false;
     if (wpm > state.typingBestWpm) {
       state.typingBestWpm = wpm;
       isNewRecord = true;
+      saveState();
     }
-    saveState();
+
+    if (wpm > 0) {
+      awardStudyXp(Math.min(40, wpm * 2), `Typing Test (${wpm} WPM)`);
+    }
 
     els.typingArenaContainer?.classList.add('hidden');
     els.typingSummaryContainer?.classList.remove('hidden');
@@ -1795,545 +1924,561 @@
     if (els.typingResultAcc) els.typingResultAcc.textContent = `${acc}%`;
     if (els.typingResultRecordMsg) {
       els.typingResultRecordMsg.textContent = isNewRecord
-        ? `🎉 New Personal Best: ${wpm} WPM!`
+        ? `🎉 New Personal Record: ${wpm} WPM!`
         : `Personal Best: ${state.typingBestWpm} WPM`;
     }
-
-    if (state.typingCorrectWords > 0) {
-      awardStudyXp(Math.min(40, 10 + state.typingCorrectWords * 2), `Typing Test (${wpm} WPM)`);
-    }
   }
 
-  function renderTypingBadges() {
-    const elapsedSec = Math.max(1, 60 - state.typingTimeLeft);
-    const wpm = state.typingStarted || state.typingFinished
-      ? Math.round((state.typingCorrectChars / 5) / (elapsedSec / 60))
-      : 0;
-    const acc =
-      state.typingTotalKeystrokes > 0
-        ? Math.round((state.typingCorrectKeystrokes / state.typingTotalKeystrokes) * 100)
-        : 100;
-
-    if (els.typingTimerBadge) els.typingTimerBadge.textContent = `⏱️ ${state.typingTimeLeft}s`;
-    if (els.typingWpmBadge) els.typingWpmBadge.textContent = `⚡ ${wpm} WPM`;
-    if (els.typingAccBadge) els.typingAccBadge.textContent = `🎯 ${acc}% Acc`;
-    if (els.typingBestBadge) {
-      if (state.typingBestWpm > 0) {
-        els.typingBestBadge.textContent = `🏆 Best: ${state.typingBestWpm} WPM`;
-        els.typingBestBadge.classList.remove('hidden');
-      } else {
-        els.typingBestBadge.classList.add('hidden');
-      }
-    }
-  }
-
-  function renderTypingView() {
-    if (state.typingQueue.length === 0 && !state.typingFinished) {
-      const deck = getActiveDeck();
-      const krCards = deck && Array.isArray(deck.cards) ? deck.cards.filter((c) => c.kr && c.kr.trim()) : [];
-      if (krCards.length > 0) {
-        state.typingQueue = shuffleArray(krCards);
-        state.typingIndex = 0;
-        if (els.inputTypingBox) els.inputTypingBox.disabled = false;
-      }
-    }
-
-    renderTypingBadges();
-    if (state.typingQueue.length === 0) {
-      if (els.typingTargetKr) els.typingTargetKr.textContent = 'No Korean words in this topic';
-      if (els.typingTargetEn) els.typingTargetEn.textContent = 'Switch to another topic or add words in Manage.';
-      if (els.typingQueueStrip) els.typingQueueStrip.innerHTML = '';
-      return;
-    }
-
-    const len = state.typingQueue.length;
-    const current = state.typingQueue[state.typingIndex % len];
-    if (els.typingTargetKr) els.typingTargetKr.textContent = current.kr;
-    if (els.typingTargetEn) {
-      els.typingTargetEn.textContent = current.note ? `${current.en} (${current.note})` : current.en || '';
-    }
-
-    if (els.typingQueueStrip) {
-      els.typingQueueStrip.innerHTML = '';
-      const previewCount = Math.min(8, len);
-      for (let i = 0; i < previewCount; i += 1) {
-        const item = state.typingQueue[(state.typingIndex + i) % len];
-        const chip = document.createElement('span');
-        chip.className =
-          i === 0
-            ? 'font-kr px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-2xs'
-            : 'font-kr px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-semibold';
-        chip.textContent = item.kr;
-        els.typingQueueStrip.appendChild(chip);
-      }
-    }
-  }
-
-  function handleTypingInput(forceSubmit = false) {
-    if (state.typingFinished || state.typingQueue.length === 0 || !els.inputTypingBox) return;
-    ensureTypingTimerStarted();
-
-    const current = state.typingQueue[state.typingIndex % state.typingQueue.length];
-    const targetKr = (current.kr || '').trim();
-    const typedRaw = els.inputTypingBox.value;
-    const typedClean = typedRaw.trim();
-
-    state.typingTotalKeystrokes += 1;
-    if (targetKr.startsWith(typedClean) && typedClean.length > 0) {
-      state.typingCorrectKeystrokes += 1;
-    }
-
-    if (typedClean === targetKr || (forceSubmit && typedClean === targetKr)) {
-      state.typingCorrectWords += 1;
-      state.typingCorrectChars += targetKr.length;
-      state.typingIndex += 1;
-      els.inputTypingBox.value = '';
-      renderTypingView();
-    } else {
-      renderTypingBadges();
-    }
-  }
-
-  /* ========================================================================
-     Manage / Add / Bulk-Add Cards View
-     ======================================================================== */
   function renderManageView() {
     const deck = getActiveDeck();
     if (!deck || !els.manageCardsList) return;
-    const cards = Array.isArray(deck.cards) ? deck.cards : [];
+    const cards = deck.cards || [];
     els.manageCardsList.innerHTML = '';
 
     if (cards.length === 0) {
-      els.manageCardsList.innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-500">
-          No items yet in <strong>${escapeHtml(deck.title)}</strong>. Add one above or paste a list!
-        </div>
-      `;
+      els.manageCardsList.innerHTML =
+        '<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-500">No items in this topic yet. Add one above or paste a bulk list!</div>';
       return;
     }
 
     cards.forEach((card) => {
       const row = document.createElement('div');
       row.className =
-        'bg-white border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center justify-between gap-3';
+        'bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex items-center justify-between gap-3';
       row.innerHTML = `
-        <div class="min-w-0 space-y-0.5">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-kr text-base sm:text-lg font-bold text-slate-900">${escapeHtml(card.kr)}</span>
-            <span class="text-xs sm:text-sm font-semibold text-indigo-700">${escapeHtml(card.en)}</span>
-            ${card.mastered ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Mastered</span>' : ''}
+            <p class="font-kr text-sm sm:text-base font-bold text-slate-900">${escapeHtml(card.kr)}</p>
+            ${
+              card.mastered
+                ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">✓ Mastered</span>'
+                : ''
+            }
           </div>
-          ${card.note ? `<p class="text-xs text-slate-500 truncate">${escapeHtml(card.note)}</p>` : ''}
+          <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(card.en)}${
+        card.note ? ` <span class="text-slate-400">• ${escapeHtml(card.note)}</span>` : ''
+      }</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            data-speak-kr="${escapeAttr(card.kr)}"
-            class="btn-row-speak w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs flex items-center justify-center cursor-pointer"
-            title="Listen"
-          >
-            🐇
-          </button>
-          <button
-            type="button"
-            data-del-card="${escapeAttr(card.id)}"
-            class="btn-row-del w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center cursor-pointer"
-            title="Delete item"
-          >
-            ✕
-          </button>
+          <button type="button" data-action="speak" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs cursor-pointer" title="Listen">🐇</button>
+          <button type="button" data-action="delete" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer" title="Delete">✕</button>
         </div>
       `;
-      row.querySelector('.btn-row-speak')?.addEventListener('click', () => speakKorean(card.kr, 0.95));
-      row.querySelector('.btn-row-del')?.addEventListener('click', () => {
+
+      row.querySelector('[data-action="speak"]')?.addEventListener('click', () => {
+        speakKorean(card.kr, 1.0);
+      });
+      row.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
         deck.cards = deck.cards.filter((c) => c.id !== card.id);
-        rebuildStudyOrder(false);
         saveState();
         renderAll();
-        showToast('Removed item');
       });
+
       els.manageCardsList.appendChild(row);
     });
   }
 
-  function handleAddSingleCard(e) {
-    e.preventDefault();
-    const deck = getActiveDeck();
-    if (!deck) return;
-    const kr = (els.inputNewKr?.value || '').trim();
-    const en = (els.inputNewEn?.value || '').trim();
-    const note = (els.inputNewNote?.value || '').trim();
-    if (!kr || !en) return;
-
-    deck.cards.push({
-      id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      kr,
-      en,
-      note,
-      mastered: false
-    });
-
-    if (els.inputNewKr) els.inputNewKr.value = '';
-    if (els.inputNewEn) els.inputNewEn.value = '';
-    if (els.inputNewNote) els.inputNewNote.value = '';
-
-    rebuildStudyOrder(false);
-    saveState();
-    renderAll();
-    showToast(`Added "${kr}"`);
-  }
-
-  function handleBulkAddCards() {
-    const deck = getActiveDeck();
-    if (!deck || !els.textareaBulkList) return;
-    const lines = els.textareaBulkList.value
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-
-    if (lines.length === 0) {
-      showToast('Paste at least one line first');
-      return;
-    }
-
-    const existingKr = new Set((deck.cards || []).map((c) => (c.kr || '').trim()));
-    let addedCount = 0;
-    let skippedCount = 0;
-
-    lines.forEach((line, idx) => {
-      const parts = line.split(/\s*-\s*|\t+|\s*\|\s*/).map((p) => p.trim()).filter(Boolean);
-      if (parts.length < 2) return;
-      const kr = parts[0];
-      const en = parts[1];
-      const note = parts.slice(2).join(' - ');
-
-      if (existingKr.has(kr)) {
-        skippedCount += 1;
-        return;
-      }
-      existingKr.add(kr);
-      deck.cards.push({
-        id: `card-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
-        kr,
-        en,
-        note,
-        mastered: false
-      });
-      addedCount += 1;
-    });
-
-    els.textareaBulkList.value = '';
-    els.bulkAddPanel?.classList.add('hidden');
-    rebuildStudyOrder(false);
-    saveState();
-    renderAll();
-    showToast(`Added ${addedCount} item${addedCount === 1 ? '' : 's'}${skippedCount ? ` (${skippedCount} skipped)` : ''}`);
-  }
-
-  /* ========================================================================
-     Grammar Sentence Test View
-     ======================================================================== */
-  function populateGrammarTestSelectors() {
+  function initGrammarTestView() {
     const grammarDecks = state.decks.filter((d) => d.category === 'main-grammar');
-    const wordDecks = state.decks.filter((d) => d.category === 'main-words');
+    const wordDecks = state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
 
     if (els.selectGrammarPractice) {
-      const prev = state.selectedGrammarDeckId;
-      els.selectGrammarPractice.innerHTML = '<option value="all">All Grammar Topics</option>';
-      grammarDecks.forEach((gd) => {
+      els.selectGrammarPractice.innerHTML = '<option value="all">All Grammar Topics (Mixed)</option>';
+      grammarDecks.forEach((d) => {
         const opt = document.createElement('option');
-        opt.value = gd.id;
-        opt.textContent = `${gd.emoji || '📐'} ${gd.title}`;
+        opt.value = d.id;
+        opt.textContent = `${d.title} (${(d.cards || []).length})`;
         els.selectGrammarPractice.appendChild(opt);
       });
-      els.selectGrammarPractice.value =
-        prev === 'all' || grammarDecks.some((d) => d.id === prev) ? prev : 'all';
+      els.selectGrammarPractice.value = state.grammarSelectedGrammarDeckId;
     }
 
     if (els.selectWordSourceDeck) {
-      const prevW = state.selectedWordSourceDeckId;
-      els.selectWordSourceDeck.innerHTML = '<option value="all">All Word Topics</option>';
-      wordDecks.forEach((wd) => {
+      els.selectWordSourceDeck.innerHTML = '<option value="all">All Word Topics (Mixed)</option>';
+      wordDecks.forEach((d) => {
         const opt = document.createElement('option');
-        opt.value = wd.id;
-        opt.textContent = `${wd.emoji || '📚'} ${wd.title} (${(wd.cards || []).length})`;
+        opt.value = d.id;
+        opt.textContent = `${d.title} (${(d.cards || []).length})`;
         els.selectWordSourceDeck.appendChild(opt);
       });
-      els.selectWordSourceDeck.value =
-        prevW === 'all' || wordDecks.some((d) => d.id === prevW) ? prevW : 'all';
+      els.selectWordSourceDeck.value = state.grammarSelectedWordDeckId;
+    }
+
+    if (!state.grammarCurrentPrompt) {
+      generateNewGrammarSentencePrompt();
     }
   }
 
-  function generateGrammarSentencePrompt() {
+  function generateNewGrammarSentencePrompt() {
     const engine = window.KoreanGrammarEngine;
     if (!engine) return;
 
     const grammarDecks = state.decks.filter((d) => d.category === 'main-grammar');
-    const chosenGrammarDecks =
-      state.selectedGrammarDeckId && state.selectedGrammarDeckId !== 'all'
-        ? grammarDecks.filter((d) => d.id === state.selectedGrammarDeckId)
-        : grammarDecks;
+    const chosenGramDecks =
+      state.grammarSelectedGrammarDeckId === 'all'
+        ? grammarDecks
+        : grammarDecks.filter((d) => d.id === state.grammarSelectedGrammarDeckId);
 
     const grammarPool = [];
-    chosenGrammarDecks.forEach((gd) => {
-      (gd.cards || []).forEach((c) => grammarPool.push({ deck: gd, card: c }));
-    });
-
-    const wordDecks = state.decks.filter((d) => d.category === 'main-words');
-    const allWordCards = [];
-    wordDecks.forEach((wd) => {
-      (wd.cards || []).forEach((c) => allWordCards.push({ ...c, _deckTitle: wd.title }));
-    });
-
-    const primaryDecks =
-      state.selectedWordSourceDeckId && state.selectedWordSourceDeckId !== 'all'
-        ? wordDecks.filter((d) => d.id === state.selectedWordSourceDeckId)
-        : wordDecks;
-
-    const primaryWordCards = [];
-    let selectedDeckTitle = '';
-    primaryDecks.forEach((wd) => {
-      selectedDeckTitle = wd.title;
-      (wd.cards || []).forEach((c) => primaryWordCards.push({ ...c, _deckTitle: wd.title }));
+    chosenGramDecks.forEach((deck) => {
+      (deck.cards || []).forEach((card) => {
+        grammarPool.push({ deck, card });
+      });
     });
 
     if (grammarPool.length === 0) {
-      showToast('No grammar patterns available');
+      showToast('Add grammar rules first');
       return;
     }
+
+    const wordDecks = state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
+    const allWordCards = [];
+    const primaryWordCards = [];
+    let selectedDeckTitle = 'All Words';
+
+    wordDecks.forEach((deck) => {
+      const tagged = (deck.cards || []).map((c) => ({ ...c, _deckTitle: deck.title }));
+      allWordCards.push(...tagged);
+      if (state.grammarSelectedWordDeckId === 'all' || deck.id === state.grammarSelectedWordDeckId) {
+        primaryWordCards.push(...tagged);
+        if (deck.id === state.grammarSelectedWordDeckId) selectedDeckTitle = deck.title;
+      }
+    });
 
     const promptObj = engine.buildSentencePrompt(
       grammarPool,
-      primaryWordCards,
+      primaryWordCards.length > 0 ? primaryWordCards : allWordCards,
       allWordCards,
       selectedDeckTitle
     );
-    state.currentGrammarPrompt = promptObj;
 
-    if (els.inputKoreanAnswer) els.inputKoreanAnswer.value = '';
-    els.grammarFeedbackBox?.classList.add('hidden');
-    renderGrammarTestView();
-  }
-
-  function renderGrammarTestView() {
-    populateGrammarTestSelectors();
-    if (els.grammarTestScore) {
-      els.grammarTestScore.textContent = `📊 ${state.grammarCorrectCount} / ${state.grammarCheckedCount} passed`;
-    }
-
-    const p = state.currentGrammarPrompt;
-    if (!p) {
-      if (els.promptGrammarBadge) els.promptGrammarBadge.textContent = '📐 Ready to Practice';
-      if (els.promptVocabPills) els.promptVocabPills.innerHTML = '';
-      if (els.grammarEnglishPrompt) els.grammarEnglishPrompt.textContent = 'Click "New Random Prompt" to start.';
-      if (els.grammarPatternHint) {
-        els.grammarPatternHint.textContent = 'Choose your grammar rule and word source above, then click New Random Prompt.';
-      }
-      return;
-    }
+    state.grammarCurrentPrompt = promptObj;
+    state.grammarPracticeActive = true;
 
     if (els.promptGrammarBadge) {
-      els.promptGrammarBadge.textContent = `📐 ${p.grammarPattern}`;
+      els.promptGrammarBadge.textContent = `📐 ${promptObj.grammarDeckTitle}`;
     }
     if (els.promptVocabPills) {
       els.promptVocabPills.innerHTML = '';
-      (p.usedWords || []).forEach((w) => {
+      (promptObj.usedWords || []).forEach((w) => {
         const pill = document.createElement('span');
-        pill.className = 'px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[11px] font-semibold';
+        pill.className = 'px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-semibold';
         pill.textContent = w;
         els.promptVocabPills.appendChild(pill);
       });
     }
-    if (els.grammarEnglishPrompt) els.grammarEnglishPrompt.textContent = p.englishSentence;
+    if (els.grammarEnglishPrompt) els.grammarEnglishPrompt.textContent = promptObj.englishSentence;
     if (els.grammarPatternHint) {
-      els.grammarPatternHint.textContent = p.grammarExample
-        ? `Rule note: ${p.grammarExample}`
-        : `Grammar focus: ${p.grammarPattern}`;
+      els.grammarPatternHint.textContent = `Target pattern: ${promptObj.grammarPattern}`;
     }
+    if (els.inputKoreanAnswer) {
+      els.inputKoreanAnswer.value = '';
+      setTimeout(() => els.inputKoreanAnswer?.focus(), 40);
+    }
+    els.grammarFeedbackBox?.classList.add('hidden');
+    els.btnFinishGrammarPractice?.classList.remove('hidden');
   }
 
-  function checkCurrentKoreanAnswer() {
+  function checkCurrentGrammarTranslation() {
     const engine = window.KoreanGrammarEngine;
-    const p = state.currentGrammarPrompt;
-    if (!engine || !p) {
-      showToast('Generate a sentence prompt first');
-      return;
-    }
+    const promptObj = state.grammarCurrentPrompt;
+    if (!engine || !promptObj) return;
 
-    const userAns = els.inputKoreanAnswer?.value || '';
-    const evalResult = engine.evaluateUserKoreanTranslation(p, userAns);
+    const userInput = els.inputKoreanAnswer?.value || '';
+    const evalRes = engine.evaluateUserKoreanTranslation(promptObj, userInput);
 
     state.grammarCheckedCount += 1;
-    if (evalResult.allCorrect) {
+    if (evalRes.allCorrect) {
       state.grammarCorrectCount += 1;
-      awardStudyXp(20, 'Grammar sentence passed');
+      awardStudyXp(20, 'Sentence Translation Passed');
     }
 
-    els.grammarFeedbackBox?.classList.remove('hidden');
+    if (els.grammarTestScore) {
+      els.grammarTestScore.textContent = `📊 ${state.grammarCorrectCount} / ${state.grammarCheckedCount} passed`;
+    }
+
+    if (els.grammarFeedbackBox) {
+      els.grammarFeedbackBox.classList.remove('hidden', 'bg-emerald-50/70', 'border-emerald-200', 'bg-amber-50/70', 'border-amber-200');
+      if (evalRes.allCorrect) {
+        els.grammarFeedbackBox.classList.add('bg-emerald-50/70', 'border-emerald-200');
+      } else {
+        els.grammarFeedbackBox.classList.add('bg-amber-50/70', 'border-amber-200');
+      }
+    }
+
     if (els.feedbackStatusBadge) {
-      els.feedbackStatusBadge.textContent = evalResult.allCorrect ? '✓ Great Korean Sentence!' : '💡 Review Model & Hints';
-      els.feedbackStatusBadge.className = evalResult.allCorrect
+      els.feedbackStatusBadge.textContent = evalRes.allCorrect
+        ? '✓ Natural & Accurate!'
+        : '💡 Compare with Model Answer';
+      els.feedbackStatusBadge.className = evalRes.allCorrect
         ? 'text-xs font-bold px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800'
         : 'text-xs font-bold px-3 py-1 rounded-lg bg-amber-100 text-amber-800';
     }
+
     if (els.feedbackGrammarRule) {
-      els.feedbackGrammarRule.textContent = p.grammarPattern;
+      els.feedbackGrammarRule.textContent = promptObj.grammarPattern;
     }
 
     if (els.feedbackDiagnosticsList) {
       els.feedbackDiagnosticsList.innerHTML = '';
-      evalResult.diagnostics.forEach((d) => {
+      evalRes.diagnostics.forEach((d) => {
         const line = document.createElement('p');
-        line.className = d.ok ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold';
+        line.className = d.ok ? 'text-emerald-700 font-medium' : 'text-amber-800 font-medium';
         line.textContent = `${d.ok ? '✓' : '•'} ${d.text}`;
         els.feedbackDiagnosticsList.appendChild(line);
       });
     }
 
-    if (els.feedbackModelKorean) els.feedbackModelKorean.textContent = p.modelKorean;
+    if (els.feedbackModelKorean) els.feedbackModelKorean.textContent = promptObj.modelKorean;
     if (els.feedbackModelBreakdown) {
-      els.feedbackModelBreakdown.textContent = `Key parts: ${(p.expectedTokens || []).join('  •  ')}`;
+      els.feedbackModelBreakdown.textContent = promptObj.grammarExample
+        ? `Example: ${promptObj.grammarExample}`
+        : '';
     }
-
-    renderGrammarTestView();
   }
 
-  /* ========================================================================
-     Master View Router
-     ======================================================================== */
-  function setMode(newMode) {
-    if (newMode !== 'match' && state.matchTimerInterval) {
-      clearInterval(state.matchTimerInterval);
-      state.matchTimerInterval = null;
-    }
-    if (newMode !== 'typing' && state.typingTimerInterval) {
-      clearInterval(state.typingTimerInterval);
-      state.typingTimerInterval = null;
+  function getActiveKeyboardTargetInput() {
+    if (state.mode === 'typing') return els.inputTypingBox;
+    if (state.mode === 'grammar-test') return els.inputKoreanAnswer;
+    return null;
+  }
+
+  function handleVirtualHangulAction(keyObj) {
+    const targetInput = getActiveKeyboardTargetInput();
+    if (!targetInput) return;
+
+    if (keyObj.isAction === 'shift') {
+      state.kbdShift = !state.kbdShift;
+      renderAllHangulKeyboards();
+      return;
     }
 
-    state.mode = newMode;
+    if (keyObj.isAction === 'backspace') {
+      targetInput.value = backspaceHangul(targetInput.value);
+    } else if (keyObj.isAction === 'space') {
+      if (state.mode === 'typing') {
+        handleTypingInput(true);
+        return;
+      }
+      targetInput.value += ' ';
+    } else if (keyObj.isAction === 'submit') {
+      if (state.mode === 'typing') {
+        handleTypingInput(true);
+      } else if (state.mode === 'grammar-test') {
+        checkCurrentGrammarTranslation();
+      }
+      return;
+    } else if (keyObj.kr) {
+      targetInput.value = appendHangulJamo(targetInput.value, keyObj.kr);
+      if (state.kbdShift) {
+        state.kbdShift = false;
+        renderAllHangulKeyboards();
+      }
+    }
+
+    if (state.mode === 'typing') {
+      handleTypingInput(false);
+    }
+  }
+
+  function mountHangulKeyboard(containerEl, isVisible) {
+    if (!containerEl) return;
+    containerEl.classList.toggle('hidden', !isVisible);
+    if (!isVisible) return;
+
+    const rows = state.kbdShift ? KEYBOARD_ROWS_SHIFT : KEYBOARD_ROWS_NORMAL;
+    containerEl.innerHTML = '';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'p-2.5 sm:p-3 rounded-2xl bg-slate-100 border border-slate-200/90 space-y-1.5 select-none';
+
+    rows.forEach((row) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'flex items-center justify-center gap-1 sm:gap-1.5';
+
+      row.forEach((keyObj) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.kbdCode = keyObj.code;
+        const isShiftActive = keyObj.isAction === 'shift' && state.kbdShift;
+        btn.className = `${
+          keyObj.wide ? 'px-2.5 sm:px-3.5' : 'flex-1 max-w-[44px]'
+        } h-10 sm:h-11 rounded-xl border text-center flex flex-col items-center justify-center transition cursor-pointer ${
+          isShiftActive
+            ? 'bg-indigo-600 border-indigo-700 text-white font-bold'
+            : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-900 shadow-2xs'
+        }`;
+
+        if (keyObj.isAction) {
+          btn.innerHTML = `<span class="text-xs font-bold">${escapeHtml(keyObj.kr)}</span>`;
+        } else {
+          btn.innerHTML = `
+            <span class="kbd-kr font-kr text-sm sm:text-base font-extrabold leading-none">${escapeHtml(keyObj.kr)}</span>
+            <span class="kbd-en text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${escapeHtml(keyObj.en)}</span>
+          `;
+        }
+
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          btn.classList.add('kbd-key-active');
+          handleVirtualHangulAction(keyObj);
+          setTimeout(() => btn.classList.remove('kbd-key-active'), 160);
+        });
+
+        rowEl.appendChild(btn);
+      });
+
+      wrapper.appendChild(rowEl);
+    });
+
+    const bottomRow = document.createElement('div');
+    bottomRow.className = 'flex items-center justify-center gap-1.5 pt-0.5';
+
+    const spaceBtn = document.createElement('button');
+    spaceBtn.type = 'button';
+    spaceBtn.dataset.kbdCode = 'Space';
+    spaceBtn.className =
+      'flex-1 max-w-xs h-10 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs transition cursor-pointer';
+    spaceBtn.textContent = 'Space (띄어쓰기)';
+    spaceBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      spaceBtn.classList.add('kbd-key-active');
+      handleVirtualHangulAction({ isAction: 'space' });
+      setTimeout(() => spaceBtn.classList.remove('kbd-key-active'), 160);
+    });
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'button';
+    submitBtn.dataset.kbdCode = 'Enter';
+    submitBtn.className =
+      'px-4 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer';
+    submitBtn.textContent = 'Submit ↵';
+    submitBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      submitBtn.classList.add('kbd-key-active-primary');
+      handleVirtualHangulAction({ isAction: 'submit' });
+      setTimeout(() => submitBtn.classList.remove('kbd-key-active-primary'), 160);
+    });
+
+    bottomRow.appendChild(spaceBtn);
+    bottomRow.appendChild(submitBtn);
+    wrapper.appendChild(bottomRow);
+    containerEl.appendChild(wrapper);
+  }
+
+  function renderAllHangulKeyboards() {
+    mountHangulKeyboard(els.typingHangulKeyboard, state.typingKbdVisible);
+    mountHangulKeyboard(els.grammarHangulKeyboard, state.grammarKbdVisible);
+  }
+
+  function highlightOnScreenKey(code, isDown) {
+    if (!code) return;
+    document.querySelectorAll(`[data-kbd-code="${code}"]`).forEach((btn) => {
+      const cls = code === 'Enter' ? 'kbd-key-active-primary' : 'kbd-key-active';
+      btn.classList.toggle(cls, isDown);
+    });
+  }
+
+  function openTopicModal(deckToEdit) {
+    state.editingTopicId = deckToEdit ? deckToEdit.id : null;
+    if (els.topicModalTitle) {
+      els.topicModalTitle.textContent = deckToEdit ? 'Rename Topic' : 'New Topic';
+    }
+    if (els.inputTopicEmoji) {
+      els.inputTopicEmoji.value = deckToEdit ? deckToEdit.emoji || '📚' : '📚';
+    }
+    if (els.inputTopicName) {
+      els.inputTopicName.value = deckToEdit ? deckToEdit.title || '' : '';
+    }
+    els.topicModal?.classList.remove('hidden');
+    setTimeout(() => els.inputTopicName?.focus(), 40);
+  }
+
+  function closeTopicModal() {
+    els.topicModal?.classList.add('hidden');
+    state.editingTopicId = null;
+  }
+
+  function saveTopicModal() {
+    const title = (els.inputTopicName?.value || '').trim();
+    const emoji = (els.inputTopicEmoji?.value || '📚').trim() || '📚';
+    if (!title) {
+      showToast('Please enter a topic name');
+      return;
+    }
+
+    if (state.editingTopicId) {
+      const deck = state.decks.find((d) => d.id === state.editingTopicId);
+      if (deck) {
+        deck.title = title;
+        deck.emoji = emoji;
+      }
+      showToast('Topic updated');
+    } else {
+      const newDeck = {
+        id: `deck-${Date.now()}`,
+        category: state.mainCategory,
+        emoji,
+        title,
+        cards: []
+      };
+      state.decks.push(newDeck);
+      state.activeDeckIdByCategory[state.mainCategory] = newDeck.id;
+      showToast(`Added "${title}"`);
+    }
+
+    closeTopicModal();
     saveState();
     renderAll();
+  }
 
-    if (newMode === 'quiz') {
-      startDeckQuiz();
-    } else if (newMode === 'match') {
-      startSpeedMatch();
-    } else if (newMode === 'typing') {
-      startTypingTest();
-    } else if (newMode === 'grammar-test' && !state.currentGrammarPrompt) {
-      generateGrammarSentencePrompt();
+  function deleteActiveTopic() {
+    const list = getDecksForCurrentCategory();
+    if (list.length <= 1) {
+      showToast('Keep at least one topic in this category');
+      return;
     }
+    const deck = getActiveDeck();
+    if (!deck) return;
+    state.decks = state.decks.filter((d) => d.id !== deck.id);
+    const remaining = getDecksForCurrentCategory();
+    state.activeDeckIdByCategory[state.mainCategory] = remaining[0]?.id || '';
+    saveState();
+    renderAll();
+    showToast(`Deleted "${deck.title}"`);
+  }
 
-    if (newMode === 'typing' && els.inputTypingBox && !els.inputTypingBox.disabled) {
-      requestAnimationFrame(() => els.inputTypingBox?.focus());
-    } else if (newMode === 'grammar-test' && els.inputKoreanAnswer) {
-      requestAnimationFrame(() => els.inputKoreanAnswer?.focus());
+  async function syncFromGitHub() {
+    if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing from GitHub...';
+    for (let i = 0; i < GITHUB_RAW_URLS.length; i += 1) {
+      try {
+        const res = await fetch(`${GITHUB_RAW_URLS[i]}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const incomingDecks = Array.isArray(data) ? data : data?.decks;
+        if (Array.isArray(incomingDecks) && incomingDecks.length > 0) {
+          const masteredLookup = new Map();
+          state.decks.forEach((d) => {
+            (d.cards || []).forEach((c) => {
+              if (c.mastered && c.kr) masteredLookup.set(c.kr.trim(), true);
+            });
+          });
+
+          state.decks = incomingDecks.map((d) => ({
+            ...d,
+            category: d.category || 'main-words',
+            cards: Array.isArray(d.cards)
+              ? d.cards.map((c) => ({
+                  ...c,
+                  mastered: Boolean(c.mastered || masteredLookup.get((c.kr || '').trim()))
+                }))
+              : []
+          }));
+          ensureQuizWordsTabExists();
+          saveState();
+          renderAll();
+          if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
+          showToast('Synced latest topics from GitHub');
+          return;
+        }
+      } catch (_) {
+        // Try next URL
+      }
     }
+    if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local & GitHub deck.json ready';
+    showToast('Could not fetch GitHub deck.json (using local)');
+  }
+
+  function exportDecksJson() {
+    const blob = new Blob([JSON.stringify(state.decks, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'deck.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Exported deck.json');
+  }
+
+  function importDecksJsonFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const incoming = Array.isArray(parsed) ? parsed : parsed?.decks;
+        if (!Array.isArray(incoming) || incoming.length === 0) {
+          showToast('Invalid JSON format');
+          return;
+        }
+        state.decks = incoming.map((d) => ({
+          ...d,
+          category: d.category || 'main-words',
+          cards: Array.isArray(d.cards) ? d.cards : []
+        }));
+        ensureQuizWordsTabExists();
+        saveState();
+        renderAll();
+        showToast(`Imported ${state.decks.length} topics`);
+      } catch (_) {
+        showToast('Failed to parse JSON file');
+      }
+    };
+    reader.readAsText(file);
   }
 
   function renderAll() {
     renderHeaderRankBadge();
-    renderTopicNavigation();
-    renderDeckHeader();
-
-    const isGrammarTest = state.mode === 'grammar-test';
-    els.activeDeckBanner?.classList.toggle('hidden', isGrammarTest);
-    els.viewStudy?.classList.toggle('hidden', state.mode !== 'study');
-    els.viewQuiz?.classList.toggle('hidden', state.mode !== 'quiz');
-    els.viewMatch?.classList.toggle('hidden', state.mode !== 'match');
-    els.viewTyping?.classList.toggle('hidden', state.mode !== 'typing');
-    els.viewManage?.classList.toggle('hidden', state.mode !== 'manage');
-    els.viewGrammarTest?.classList.toggle('hidden', !isGrammarTest);
-
-    const modeMap = [
-      { btn: els.btnModeStudy, active: state.mode === 'study' },
-      { btn: els.btnModeQuiz, active: state.mode === 'quiz' },
-      { btn: els.btnModeMatch, active: state.mode === 'match' },
-      { btn: els.btnModeTyping, active: state.mode === 'typing' },
-      { btn: els.btnModeManage, active: state.mode === 'manage' }
-    ];
-    modeMap.forEach(({ btn, active }) => {
-      if (!btn) return;
-      btn.className = active
-        ? 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
-        : 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
-    });
-
+    renderCategoryHeader();
+    renderDeckTabs();
+    renderActiveDeckBanner();
+    renderModeViews();
     if (state.mode === 'study') renderStudyView();
-    else if (state.mode === 'quiz') renderQuizView();
-    else if (state.mode === 'match') renderSpeedMatch();
-    else if (state.mode === 'typing') renderTypingView();
-    else if (state.mode === 'manage') renderManageView();
-    else if (state.mode === 'grammar-test') renderGrammarTestView();
+    if (state.mode === 'manage') renderManageView();
+    renderAllHangulKeyboards();
   }
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function escapeAttr(str) {
-    return String(str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  /* ========================================================================
-     Event Bindings
-     ======================================================================== */
   function bindEvents() {
     els.btnToggleMainCategory?.addEventListener('click', () => {
-      state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
-      state.mode = 'study';
-      ensureActiveDeckExists();
-      rebuildStudyOrder(false);
-      saveState();
-      renderAll();
+      setMainCategory(state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words');
     });
 
     els.btnDataMenu?.addEventListener('click', (e) => {
       e.stopPropagation();
-      els.allTopicsDropdown?.classList.add('hidden');
       els.dataDropdownPanel?.classList.toggle('hidden');
     });
-
     els.btnAllTopicsMenu?.addEventListener('click', (e) => {
       e.stopPropagation();
-      els.dataDropdownPanel?.classList.add('hidden');
       els.allTopicsDropdown?.classList.toggle('hidden');
     });
-
     document.addEventListener('click', (e) => {
-      if (els.dataMenuContainer && !els.dataMenuContainer.contains(e.target)) {
+      if (!els.dataMenuContainer?.contains(e.target)) {
         els.dataDropdownPanel?.classList.add('hidden');
       }
-      if (els.allTopicsMenuContainer && !els.allTopicsMenuContainer.contains(e.target)) {
+      if (!els.allTopicsMenuContainer?.contains(e.target)) {
         els.allTopicsDropdown?.classList.add('hidden');
       }
     });
 
     els.btnSyncGithub?.addEventListener('click', () => {
       els.dataDropdownPanel?.classList.add('hidden');
-      syncFromGitHub(true);
+      syncFromGitHub();
     });
-
     els.btnExportJson?.addEventListener('click', () => {
       els.dataDropdownPanel?.classList.add('hidden');
       exportDecksJson();
     });
-
     els.inputImportJson?.addEventListener('change', (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (f) importDecksFromFile(f);
-      e.target.value = '';
       els.dataDropdownPanel?.classList.add('hidden');
+      importDecksJsonFile(e.target.files?.[0]);
+      e.target.value = '';
     });
 
     els.btnToggleTheme?.addEventListener('click', () => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(state.theme);
+      applyTheme();
       saveState();
     });
 
@@ -2347,18 +2492,18 @@
       pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(true));
     });
     els.btnSaveNickname?.addEventListener('click', () => {
-      const val = (els.inputUserNickname?.value || '').trim();
-      if (!val) {
-        showToast('Please enter your name');
+      const name = (els.inputUserNickname?.value || '').trim();
+      if (!name) {
+        showToast('Please enter a name');
         return;
       }
-      state.userProfile.name = val;
+      state.userProfile.name = name;
       state.userProfile.hasCustomName = true;
       saveState();
       renderHeaderRankBadge();
       renderRankingModal();
       pushDeviceScoreLive();
-      showToast(`Saved name "${val}" for this device`);
+      showToast('Saved device name');
     });
 
     els.btnSaveWelcomeUserName?.addEventListener('click', submitWelcomeDeviceName);
@@ -2369,552 +2514,343 @@
       }
     });
 
+    els.btnScrollTabsLeft?.addEventListener('click', () => {
+      els.deckTabsBar?.scrollBy({ left: -220, behavior: 'smooth' });
+    });
+    els.btnScrollTabsRight?.addEventListener('click', () => {
+      els.deckTabsBar?.scrollBy({ left: 220, behavior: 'smooth' });
+    });
+    els.btnAddTopic?.addEventListener('click', () => openTopicModal(null));
+    els.btnRenameDeck?.addEventListener('click', () => {
+      const deck = getActiveDeck();
+      if (deck) openTopicModal(deck);
+    });
+    els.btnDeleteDeckHeader?.addEventListener('click', deleteActiveTopic);
+    els.btnDeleteDeck?.addEventListener('click', deleteActiveTopic);
+    els.btnCancelTopicModal?.addEventListener('click', closeTopicModal);
+    els.btnSaveTopicModal?.addEventListener('click', saveTopicModal);
+    els.topicModal?.addEventListener('click', (e) => {
+      if (e.target === els.topicModal) closeTopicModal();
+    });
+
+    els.btnModeStudy?.addEventListener('click', () => setMode('study'));
+    els.btnModeQuiz?.addEventListener('click', () => setMode('quiz'));
+    els.btnModeMatch?.addEventListener('click', () => setMode('match'));
+    els.btnModeTyping?.addEventListener('click', () => setMode('typing'));
+    els.btnModeManage?.addEventListener('click', () => setMode('manage'));
+
+    els.filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter || 'all';
+        rebuildStudyOrder(false);
+        saveState();
+        renderStudyView();
+      });
+    });
+
+    els.btnShuffleCards?.addEventListener('click', () => {
+      rebuildStudyOrder(true);
+      renderStudyView();
+      showToast('Shuffled cards');
+    });
+
+    els.btnToggleDirection?.addEventListener('click', () => {
+      state.direction = state.direction === 'kr-en' ? 'en-kr' : 'kr-en';
+      state.isFlipped = false;
+      saveState();
+      renderStudyView();
+    });
+
+    els.flashcardInner?.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      flipStudyCard();
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    els.flashcardStage?.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    els.flashcardStage?.addEventListener(
+      'touchend',
+      (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          stepStudyCard(dx < 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+
+    const speakCurrentCard = (rate) => {
+      const card = getCurrentStudyCard();
+      if (card?.kr) speakKorean(card.kr, rate);
+    };
+    els.btnSpeakFrontSlow?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakCurrentCard(0.45);
+    });
+    els.btnSpeakFrontFast?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakCurrentCard(1.0);
+    });
+    els.btnSpeakBackSlow?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakCurrentCard(0.45);
+    });
+    els.btnSpeakBackFast?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakCurrentCard(1.0);
+    });
+
+    els.btnPrevCard?.addEventListener('click', () => stepStudyCard(-1));
+    els.btnNextCard?.addEventListener('click', () => stepStudyCard(1));
+    els.btnToggleMastered?.addEventListener('click', toggleCurrentCardMastered);
+
+    els.selectQuizDirection?.addEventListener('change', (e) => {
+      state.quizDirection = e.target.value || 'kr-en';
+      startDeckQuiz();
+    });
+    els.btnRestartQuiz?.addEventListener('click', startDeckQuiz);
+    els.btnQuizPlayAgain?.addEventListener('click', startDeckQuiz);
+    els.btnQuizNext?.addEventListener('click', () => {
+      state.quizIndex += 1;
+      state.quizAnswered = false;
+      renderQuizView();
+    });
+    els.btnQuizSpeakSlow?.addEventListener('click', () => {
+      const q = state.quizQuestions[state.quizIndex];
+      if (q?.card?.kr) speakKorean(q.card.kr, 0.45);
+    });
+    els.btnQuizSpeakFast?.addEventListener('click', () => {
+      const q = state.quizQuestions[state.quizIndex];
+      if (q?.card?.kr) speakKorean(q.card.kr, 1.0);
+    });
+
+    els.btnRestartMatch?.addEventListener('click', startSpeedMatch);
+    els.btnMatchPlayAgain?.addEventListener('click', startSpeedMatch);
+
+    els.btnRestartTyping?.addEventListener('click', startTypingTest);
+    els.btnTypingPlayAgain?.addEventListener('click', startTypingTest);
+    els.btnTypingSpeakFast?.addEventListener('click', () => {
+      if (state.typingQueue.length > 0) {
+        const cur = state.typingQueue[state.typingIndex % state.typingQueue.length];
+        if (cur?.kr) speakKorean(cur.kr, 1.0);
+      }
+    });
+    els.inputTypingBox?.addEventListener('input', () => handleTypingInput(false));
+    els.inputTypingBox?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        handleTypingInput(true);
+      }
+    });
+
     els.btnToggleTypingKbd?.addEventListener('click', () => {
-      els.typingHangulKeyboard?.classList.toggle('hidden');
+      state.typingKbdVisible = !state.typingKbdVisible;
+      renderAllHangulKeyboards();
     });
-
     els.btnToggleGrammarKbd?.addEventListener('click', () => {
-      els.grammarHangulKeyboard?.classList.toggle('hidden');
+      state.grammarKbdVisible = !state.grammarKbdVisible;
+      renderAllHangulKeyboards();
     });
 
-    els.formAddCard?.addEventListener('submit', handleAddSingleCard);
+    els.formAddCard?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const deck = getActiveDeck();
+      if (!deck) return;
+      const kr = (els.inputNewKr?.value || '').trim();
+      const en = (els.inputNewEn?.value || '').trim();
+      const note = (els.inputNewNote?.value || '').trim();
+      if (!kr || !en) return;
+
+      deck.cards.push({
+        id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        kr,
+        en,
+        note,
+        mastered: false
+      });
+      if (els.inputNewKr) els.inputNewKr.value = '';
+      if (els.inputNewEn) els.inputNewEn.value = '';
+      if (els.inputNewNote) els.inputNewNote.value = '';
+      saveState();
+      renderAll();
+      showToast('Added item');
+    });
+
     els.btnToggleBulkAdd?.addEventListener('click', () => {
       els.bulkAddPanel?.classList.toggle('hidden');
     });
     els.btnCloseBulkAdd?.addEventListener('click', () => {
       els.bulkAddPanel?.classList.add('hidden');
     });
-    els.btnSubmitBulkList?.addEventListener('click', handleBulkAddCards);
+    els.btnSubmitBulkList?.addEventListener('click', () => {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      const lines = (els.textareaBulkList?.value || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const existingKr = new Set((deck.cards || []).map((c) => (c.kr || '').trim()));
+      let addedCount = 0;
+
+      lines.forEach((line) => {
+        const parts = line.split(/\s+-\s+|\t/);
+        if (parts.length < 2) return;
+        const kr = parts[0].trim();
+        const en = parts[1].trim();
+        const note = parts.slice(2).join(' - ').trim();
+        if (!kr || !en || existingKr.has(kr)) return;
+        existingKr.add(kr);
+        deck.cards.push({
+          id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          kr,
+          en,
+          note,
+          mastered: false
+        });
+        addedCount += 1;
+      });
+
+      if (els.textareaBulkList) els.textareaBulkList.value = '';
+      els.bulkAddPanel?.classList.add('hidden');
+      saveState();
+      renderAll();
+      showToast(`Added ${addedCount} new item(s)`);
+    });
 
     els.selectGrammarPractice?.addEventListener('change', (e) => {
-      state.selectedGrammarDeckId = e.target.value || 'all';
-      generateGrammarSentencePrompt();
+      state.grammarSelectedGrammarDeckId = e.target.value || 'all';
+      generateNewGrammarSentencePrompt();
     });
     els.selectWordSourceDeck?.addEventListener('change', (e) => {
-      state.selectedWordSourceDeckId = e.target.value || 'all';
-      generateGrammarSentencePrompt();
+      state.grammarSelectedWordDeckId = e.target.value || 'all';
+      generateNewGrammarSentencePrompt();
     });
-    els.btnGenerateSentence?.addEventListener('click', generateGrammarSentencePrompt);
-    els.btnNextGrammarPrompt?.addEventListener('click', generateGrammarSentencePrompt);
-    els.btnCheckKoreanAnswer?.addEventListener('click', checkCurrentKoreanAnswer);
+    els.btnGenerateSentence?.addEventListener('click', generateNewGrammarSentencePrompt);
+    els.btnNextGrammarPrompt?.addEventListener('click', generateNewGrammarSentencePrompt);
+    els.btnCheckKoreanAnswer?.addEventListener('click', checkCurrentGrammarTranslation);
     els.btnClearKoreanInput?.addEventListener('click', () => {
-      if (els.inputKoreanAnswer) els.inputKoreanAnswer.value = '';
-      els.inputKoreanAnswer?.focus();
+      if (els.inputKoreanAnswer) {
+        els.inputKoreanAnswer.value = '';
+        els.inputKoreanAnswer.focus();
+      }
+    });
+    els.btnSpeakModelSlow?.addEventListener('click', () => {
+      if (state.grammarCurrentPrompt?.modelKorean) {
+        speakKorean(state.grammarCurrentPrompt.modelKorean, 0.45);
+      }
+    });
+    els.btnSpeakModelFast?.addEventListener('click', () => {
+      if (state.grammarCurrentPrompt?.modelKorean) {
+        speakKorean(state.grammarCurrentPrompt.modelKorean, 1.0);
+      }
+    });
+    els.btnFinishGrammarPractice?.addEventListener('click', () => {
+      state.grammarPracticeActive = false;
+      els.btnFinishGrammarPractice?.classList.add('hidden');
+      showToast(`Session summary: ${state.grammarCorrectCount}/${state.grammarCheckedCount} passed`);
     });
     els.inputKoreanAnswer?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        checkCurrentKoreanAnswer();
+        checkCurrentGrammarTranslation();
       }
-    });
-    els.btnSpeakModelSlow?.addEventListener('click', () => {
-      if (state.currentGrammarPrompt?.modelKorean) {
-        speakKorean(state.currentGrammarPrompt.modelKorean, 0.45);
-      }
-    });
-    els.btnSpeakModelFast?.addEventListener('click', () => {
-      if (state.currentGrammarPrompt?.modelKorean) {
-        speakKorean(state.currentGrammarPrompt.modelKorean, 1.0);
-      }
-    });
-    els.btnFinishGrammarPractice?.addEventListener('click', () => {
-      state.currentGrammarPrompt = null;
-      els.grammarFeedbackBox?.classList.add('hidden');
-      renderGrammarTestView();
     });
 
     document.addEventListener('keydown', (e) => {
-      const tag = (e.target && e.target.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (state.mode !== 'study') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        flipStudyCard();
-      } else if (e.key === 'ArrowRight') {
-        stepStudyCard(1);
-      } else if (e.key === 'ArrowLeft') {
-        stepStudyCard(-1);
-      }
-    });
-  }
+      const isTypingOrGrammar = state.mode === 'typing' || state.mode === 'grammar-test';
+      const activeTag = document.activeElement?.tagName;
+      const inOtherInput =
+        (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') &&
+        document.activeElement !== els.inputTypingBox &&
+        document.activeElement !== els.inputKoreanAnswer;
 
-  /* ========================================================================
-     Interactive Korean Hangul Virtual Keyboard + Syllable Composer
-     ======================================================================== */
-  const CHO_LIST = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-  const JUNG_LIST = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
-  const JONG_LIST = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+      if (inOtherInput) return;
 
-  const COMBINE_VOWELS = {
-    'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ',
-    'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ',
-    'ㅡㅣ': 'ㅢ'
-  };
+      if (isTypingOrGrammar && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        highlightOnScreenKey(e.code, true);
 
-  const SPLIT_VOWELS = {
-    'ㅘ': ['ㅗ', 'ㅏ'], 'ㅙ': ['ㅗ', 'ㅐ'], 'ㅚ': ['ㅗ', 'ㅣ'],
-    'ㅝ': ['ㅜ', 'ㅓ'], 'ㅞ': ['ㅜ', 'ㅔ'], 'ㅟ': ['ㅜ', 'ㅣ'],
-    'ㅢ': ['ㅡ', 'ㅣ']
-  };
-
-  const COMBINE_JONG = {
-    'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ',
-    'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ',
-    'ㅂㅅ': 'ㅄ'
-  };
-
-  const SPLIT_JONG = {
-    'ㄳ': ['ㄱ', 'ㅅ'], 'ㄵ': ['ㄴ', 'ㅈ'], 'ㄶ': ['ㄴ', 'ㅎ'],
-    'ㄺ': ['ㄹ', 'ㄱ'], 'ㄻ': ['ㄹ', 'ㅁ'], 'ㄼ': ['ㄹ', 'ㅂ'], 'ㄽ': ['ㄹ', 'ㅅ'],
-    'ㄾ': ['ㄹ', 'ㅌ'], 'ㄿ': ['ㄹ', 'ㅍ'], 'ㅀ': ['ㄹ', 'ㅎ'],
-    'ㅄ': ['ㅂ', 'ㅅ']
-  };
-
-  function decomposeHangulChar(ch) {
-    if (!ch) return null;
-    const code = ch.charCodeAt(0);
-    if (code >= 0xac00 && code <= 0xd7a3) {
-      const offset = code - 0xac00;
-      const cho = Math.floor(offset / 588);
-      const jung = Math.floor((offset % 588) / 28);
-      const jong = offset % 28;
-      return {
-        type: 'syllable',
-        cho: CHO_LIST[cho],
-        jung: JUNG_LIST[jung],
-        jong: JONG_LIST[jong]
-      };
-    }
-    if (CHO_LIST.includes(ch)) return { type: 'cho', cho: ch };
-    if (JUNG_LIST.includes(ch)) return { type: 'jung', jung: ch };
-    return null;
-  }
-
-  function composeHangulChar(cho, jung, jong = '') {
-    const choIdx = CHO_LIST.indexOf(cho);
-    const jungIdx = JUNG_LIST.indexOf(jung);
-    const jongIdx = JONG_LIST.indexOf(jong || '');
-    if (choIdx < 0 || jungIdx < 0 || jongIdx < 0) return `${cho}${jung}${jong || ''}`;
-    return String.fromCharCode(0xac00 + choIdx * 588 + jungIdx * 28 + jongIdx);
-  }
-
-  function insertHangulJamo(currentText, jamo) {
-    const isVowel = JUNG_LIST.includes(jamo);
-    const isConsonant = CHO_LIST.includes(jamo);
-    if (!isVowel && !isConsonant) return currentText + jamo;
-
-    if (!currentText) return jamo;
-    const prefix = currentText.slice(0, -1);
-    const lastChar = currentText.slice(-1);
-    const parsed = decomposeHangulChar(lastChar);
-
-    if (!parsed) return currentText + jamo;
-
-    if (parsed.type === 'cho') {
-      if (isVowel) {
-        return prefix + composeHangulChar(parsed.cho, jamo, '');
-      }
-      return currentText + jamo;
-    }
-
-    if (parsed.type === 'jung') {
-      if (isVowel && COMBINE_VOWELS[parsed.jung + jamo]) {
-        return prefix + COMBINE_VOWELS[parsed.jung + jamo];
-      }
-      return currentText + jamo;
-    }
-
-    if (parsed.type === 'syllable') {
-      if (!parsed.jong) {
-        if (isVowel) {
-          const combinedV = COMBINE_VOWELS[parsed.jung + jamo];
-          if (combinedV) {
-            return prefix + composeHangulChar(parsed.cho, combinedV, '');
+        if (e.key === 'Shift') {
+          if (!state.kbdShift) {
+            state.kbdShift = true;
+            renderAllHangulKeyboards();
           }
-          return currentText + jamo;
-        }
-        if (JONG_LIST.includes(jamo)) {
-          return prefix + composeHangulChar(parsed.cho, parsed.jung, jamo);
-        }
-        return currentText + jamo;
-      }
-
-      if (isVowel) {
-        const splitJ = SPLIT_JONG[parsed.jong];
-        if (splitJ) {
-          const leftSyllable = composeHangulChar(parsed.cho, parsed.jung, splitJ[0]);
-          const rightSyllable = composeHangulChar(splitJ[1], jamo, '');
-          return prefix + leftSyllable + rightSyllable;
-        }
-        const leftSyllable = composeHangulChar(parsed.cho, parsed.jung, '');
-        const rightSyllable = composeHangulChar(parsed.jong, jamo, '');
-        return prefix + leftSyllable + rightSyllable;
-      }
-
-      const combinedJ = COMBINE_JONG[parsed.jong + jamo];
-      if (combinedJ) {
-        return prefix + composeHangulChar(parsed.cho, parsed.jung, combinedJ);
-      }
-      return currentText + jamo;
-    }
-
-    return currentText + jamo;
-  }
-
-  function backspaceHangulText(currentText) {
-    if (!currentText) return '';
-    const prefix = currentText.slice(0, -1);
-    const lastChar = currentText.slice(-1);
-    const parsed = decomposeHangulChar(lastChar);
-    if (!parsed || parsed.type !== 'syllable') return prefix;
-
-    if (parsed.jong) {
-      const splitJ = SPLIT_JONG[parsed.jong];
-      if (splitJ) {
-        return prefix + composeHangulChar(parsed.cho, parsed.jung, splitJ[0]);
-      }
-      return prefix + composeHangulChar(parsed.cho, parsed.jung, '');
-    }
-
-    const splitV = SPLIT_VOWELS[parsed.jung];
-    if (splitV) {
-      return prefix + composeHangulChar(parsed.cho, splitV[0], '');
-    }
-
-    return prefix + parsed.cho;
-  }
-
-  const KEYBOARD_ROWS_NORMAL = [
-    [
-      { kr: 'ㅂ', en: 'Q' }, { kr: 'ㅈ', en: 'W' }, { kr: 'ㄷ', en: 'E' }, { kr: 'ㄱ', en: 'R' }, { kr: 'ㅅ', en: 'T' },
-      { kr: 'ㅛ', en: 'Y' }, { kr: 'ㅕ', en: 'U' }, { kr: 'ㅑ', en: 'I' }, { kr: 'ㅐ', en: 'O' }, { kr: 'ㅔ', en: 'P' }
-    ],
-    [
-      { kr: 'ㅁ', en: 'A' }, { kr: 'ㄴ', en: 'S' }, { kr: 'ㅇ', en: 'D' }, { kr: 'ㄹ', en: 'F' }, { kr: 'ㅎ', en: 'G' },
-      { kr: 'ㅗ', en: 'H' }, { kr: 'ㅓ', en: 'J' }, { kr: 'ㅏ', en: 'K' }, { kr: 'ㅣ', en: 'L' }
-    ],
-    [
-      { kr: 'ㅋ', en: 'Z' }, { kr: 'ㅌ', en: 'X' }, { kr: 'ㅊ', en: 'C' }, { kr: 'ㅍ', en: 'V' },
-      { kr: 'ㅠ', en: 'B' }, { kr: 'ㅜ', en: 'N' }, { kr: 'ㅡ', en: 'M' }
-    ]
-  ];
-
-  const KEYBOARD_ROWS_SHIFT = [
-    [
-      { kr: 'ㅃ', en: 'Q' }, { kr: 'ㅉ', en: 'W' }, { kr: 'ㄸ', en: 'E' }, { kr: 'ㄲ', en: 'R' }, { kr: 'ㅆ', en: 'T' },
-      { kr: 'ㅛ', en: 'Y' }, { kr: 'ㅕ', en: 'U' }, { kr: 'ㅑ', en: 'I' }, { kr: 'ㅒ', en: 'O' }, { kr: 'ㅖ', en: 'P' }
-    ],
-    [
-      { kr: 'ㅁ', en: 'A' }, { kr: 'ㄴ', en: 'S' }, { kr: 'ㅇ', en: 'D' }, { kr: 'ㄹ', en: 'F' }, { kr: 'ㅎ', en: 'G' },
-      { kr: 'ㅗ', en: 'H' }, { kr: 'ㅓ', en: 'J' }, { kr: 'ㅏ', en: 'K' }, { kr: 'ㅣ', en: 'L' }
-    ],
-    [
-      { kr: 'ㅋ', en: 'Z' }, { kr: 'ㅌ', en: 'X' }, { kr: 'ㅊ', en: 'C' }, { kr: 'ㅍ', en: 'V' },
-      { kr: 'ㅠ', en: 'B' }, { kr: 'ㅜ', en: 'N' }, { kr: 'ㅡ', en: 'M' }
-    ]
-  ];
-
-  function mountHangulKeyboard(containerEl, targetInputEl, onAfterEdit) {
-    if (!containerEl || !targetInputEl) return;
-    let isShift = false;
-    let shiftBtnEl = null;
-    let spaceBtnEl = null;
-    let enterBtnEl = null;
-    let bkspBtnEl = null;
-    const keyButtonsByCode = new Map();
-
-    // Disable OS/browser IME composition so only the website's Korean Hangul keyboard is active
-    targetInputEl.setAttribute('lang', 'ko');
-    targetInputEl.style.imeMode = 'disabled';
-
-    const isTouchDevice = () =>
-      (typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
-
-    if (isTouchDevice()) {
-      targetInputEl.setAttribute('inputmode', 'none');
-    }
-
-    const focusInputSafely = () => {
-      if (!isTouchDevice()) {
-        targetInputEl.focus();
-      }
-    };
-
-    const isOwnerViewActive = () => {
-      if (targetInputEl === els.inputTypingBox) return state.mode === 'typing' && !state.typingFinished;
-      if (targetInputEl === els.inputKoreanAnswer) return state.mode === 'grammar-test';
-      return document.activeElement === targetInputEl;
-    };
-
-    const CODE_TO_EN = {
-      KeyQ: 'Q', KeyW: 'W', KeyE: 'E', KeyR: 'R', KeyT: 'T',
-      KeyY: 'Y', KeyU: 'U', KeyI: 'I', KeyO: 'O', KeyP: 'P',
-      KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G',
-      KeyH: 'H', KeyJ: 'J', KeyK: 'K', KeyL: 'L',
-      KeyZ: 'Z', KeyX: 'X', KeyC: 'C', KeyV: 'V', KeyB: 'B',
-      KeyN: 'N', KeyM: 'M'
-    };
-
-    const setButtonPressedState = (btnEl, isPressed, isPrimaryAction = false) => {
-      if (!btnEl) return;
-      clearTimeout(btnEl._flashTimer);
-      if (isPressed) {
-        btnEl.dataset.kbdPressed = 'true';
-        if (isPrimaryAction) {
-          btnEl.classList.add('kbd-key-active-primary');
-        } else {
-          btnEl.classList.add('kbd-key-active');
-        }
-      } else {
-        delete btnEl.dataset.kbdPressed;
-        btnEl.classList.remove('kbd-key-active', 'kbd-key-active-primary');
-      }
-    };
-
-    const flashButtonHighlight = (btnEl, isPrimaryAction = false) => {
-      if (!btnEl) return;
-      setButtonPressedState(btnEl, true, isPrimaryAction);
-      btnEl._flashTimer = setTimeout(() => {
-        setButtonPressedState(btnEl, false, isPrimaryAction);
-      }, 220);
-    };
-
-    const updateShiftVisual = () => {
-      if (!shiftBtnEl) return;
-      shiftBtnEl.className = isShift
-        ? 'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer'
-        : 'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer';
-    };
-
-    const renderKeys = () => {
-      const rows = isShift ? KEYBOARD_ROWS_SHIFT : KEYBOARD_ROWS_NORMAL;
-      containerEl.innerHTML = '';
-      keyButtonsByCode.clear();
-
-      const wrapper = document.createElement('div');
-      wrapper.className = 'rounded-2xl bg-slate-100 border border-slate-200/90 p-2 sm:p-3 space-y-1.5 select-none';
-
-      rows.forEach((rowKeys, rowIdx) => {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'flex items-center justify-center gap-1 sm:gap-1.5';
-
-        if (rowIdx === 2) {
-          const shiftBtn = document.createElement('button');
-          shiftBtn.type = 'button';
-          shiftBtn.textContent = '⇧ Shift';
-          shiftBtn.addEventListener('click', () => {
-            isShift = !isShift;
-            renderKeys();
-          });
-          shiftBtnEl = shiftBtn;
-          updateShiftVisual();
-          rowDiv.appendChild(shiftBtn);
+          return;
         }
 
-        rowKeys.forEach((keyObj) => {
-          const keyBtn = document.createElement('button');
-          keyBtn.type = 'button';
-          keyBtn.className =
-            'font-kr flex-1 max-w-[46px] h-10 sm:h-11 rounded-xl bg-white hover:bg-indigo-50 active:scale-95 border border-slate-200 flex flex-col items-center justify-center shadow-2xs transition-all duration-75 cursor-pointer';
-          keyBtn.innerHTML = `
-            <span class="kbd-kr text-sm sm:text-base font-bold text-slate-900 leading-none">${keyObj.kr}</span>
-            <span class="kbd-en text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${keyObj.en}</span>
-          `;
-          keyButtonsByCode.set(`Key${keyObj.en}`, { btn: keyBtn, jamo: keyObj.kr });
+        const rows = state.kbdShift || e.shiftKey ? KEYBOARD_ROWS_SHIFT : KEYBOARD_ROWS_NORMAL;
+        const flatKeys = rows.flat();
+        const matched = flatKeys.find((k) => k.code === e.code && !k.isAction);
 
-          keyBtn.addEventListener('click', () => {
-            if (targetInputEl.disabled) return;
-            flashButtonHighlight(keyBtn);
-            targetInputEl.value = insertHangulJamo(targetInputEl.value, keyObj.kr);
-            if (isShift) {
-              isShift = false;
-              renderKeys();
-            }
-            focusInputSafely();
-            if (typeof onAfterEdit === 'function') onAfterEdit('char');
-          });
-          rowDiv.appendChild(keyBtn);
-        });
-
-        if (rowIdx === 2) {
-          const bkspBtn = document.createElement('button');
-          bkspBtn.type = 'button';
-          bkspBtn.className =
-            'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-white hover:bg-rose-50 active:scale-95 border border-slate-200 text-slate-700 hover:text-rose-600 text-xs sm:text-sm font-bold shadow-2xs transition-all duration-75 cursor-pointer';
-          bkspBtn.textContent = '⌫';
-          bkspBtn.title = 'Backspace';
-          bkspBtn.addEventListener('click', () => {
-            if (targetInputEl.disabled) return;
-            flashButtonHighlight(bkspBtn);
-            targetInputEl.value = backspaceHangulText(targetInputEl.value);
-            focusInputSafely();
-            if (typeof onAfterEdit === 'function') onAfterEdit('backspace');
-          });
-          bkspBtnEl = bkspBtn;
-          rowDiv.appendChild(bkspBtn);
-        }
-
-        wrapper.appendChild(rowDiv);
-      });
-
-      const bottomRow = document.createElement('div');
-      bottomRow.className = 'flex items-center justify-center gap-1.5 pt-0.5';
-
-      const spaceBtn = document.createElement('button');
-      spaceBtn.type = 'button';
-      spaceBtn.className =
-        'flex-1 max-w-xs h-9 sm:h-10 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 text-xs font-semibold text-slate-600 shadow-2xs transition-all duration-75 cursor-pointer';
-      spaceBtn.textContent = 'Space (띄어쓰기)';
-      spaceBtn.addEventListener('click', () => {
-        if (targetInputEl.disabled) return;
-        flashButtonHighlight(spaceBtn);
-        if (targetInputEl === els.inputTypingBox) {
-          handleTypingInput(true);
-        } else {
-          targetInputEl.value += ' ';
-          focusInputSafely();
-          if (typeof onAfterEdit === 'function') onAfterEdit('space');
-        }
-      });
-      spaceBtnEl = spaceBtn;
-
-      const enterBtn = document.createElement('button');
-      enterBtn.type = 'button';
-      enterBtn.className =
-        'px-4 h-9 sm:h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-2xs transition-all duration-75 cursor-pointer';
-      enterBtn.textContent = targetInputEl === els.inputTypingBox ? 'Submit ↵' : 'Check ↵';
-      enterBtn.addEventListener('click', () => {
-        if (targetInputEl.disabled) return;
-        flashButtonHighlight(enterBtn, true);
-        if (targetInputEl === els.inputTypingBox) {
-          handleTypingInput(true);
-        } else {
-          checkCurrentKoreanAnswer();
-        }
-      });
-      enterBtnEl = enterBtn;
-
-      bottomRow.appendChild(spaceBtn);
-      bottomRow.appendChild(enterBtn);
-      wrapper.appendChild(bottomRow);
-      containerEl.appendChild(wrapper);
-    };
-
-    // Website Korean Hangul Keyboard Only: always route physical key presses through the built-in Hangul composer
-    const handlePhysicalKeyDown = (e) => {
-      if (targetInputEl.disabled || !isOwnerViewActive()) return;
-      if (e.target && e.target !== targetInputEl && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
-        return;
-      }
-
-      if (document.activeElement !== targetInputEl && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        targetInputEl.focus();
-      }
-
-      if (e.key === 'Shift' && !isShift) {
-        isShift = true;
-        renderKeys();
-        return;
-      }
-
-      if (e.code === 'Backspace') {
-        setButtonPressedState(bkspBtnEl, true);
-        if (!e.isComposing) {
+        if (matched) {
           e.preventDefault();
-          targetInputEl.value = backspaceHangulText(targetInputEl.value);
-          if (typeof onAfterEdit === 'function') onAfterEdit('backspace');
+          const targetInput = getActiveKeyboardTargetInput();
+          if (targetInput) {
+            targetInput.focus();
+            targetInput.value = appendHangulJamo(targetInput.value, matched.kr);
+            if (state.mode === 'typing') handleTypingInput(false);
+          }
+          return;
         }
-        return;
+
+        if (e.code === 'Backspace') {
+          const targetInput = getActiveKeyboardTargetInput();
+          if (targetInput && document.activeElement !== targetInput) {
+            e.preventDefault();
+            targetInput.focus();
+            targetInput.value = backspaceHangul(targetInput.value);
+            if (state.mode === 'typing') handleTypingInput(false);
+          }
+          return;
+        }
       }
 
-      if (e.code === 'Space') {
-        setButtonPressedState(spaceBtnEl, true);
-        return;
+      if (state.mode === 'study' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipStudyCard();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          stepStudyCard(1);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          stepStudyCard(-1);
+        }
       }
-
-      if (e.key === 'Enter') {
-        setButtonPressedState(enterBtnEl, true, true);
-        return;
-      }
-
-      // Sync Shift state if held during letter press
-      if (e.shiftKey !== isShift && CODE_TO_EN[e.code]) {
-        isShift = e.shiftKey;
-        renderKeys();
-      }
-
-      const mapped = keyButtonsByCode.get(e.code);
-      if (mapped && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        setButtonPressedState(mapped.btn, true);
-        targetInputEl.value = insertHangulJamo(targetInputEl.value, mapped.jamo);
-        if (typeof onAfterEdit === 'function') onAfterEdit('char');
-      }
-    };
-
-    const handlePhysicalKeyUp = (e) => {
-      if (!isOwnerViewActive()) return;
-
-      if (e.key === 'Shift' && isShift) {
-        isShift = false;
-        renderKeys();
-        return;
-      }
-
-      if (e.code === 'Backspace') {
-        setButtonPressedState(bkspBtnEl, false);
-        return;
-      }
-
-      if (e.code === 'Space') {
-        setButtonPressedState(spaceBtnEl, false);
-        return;
-      }
-
-      if (e.key === 'Enter') {
-        setButtonPressedState(enterBtnEl, false, true);
-        return;
-      }
-
-      const mapped = keyButtonsByCode.get(e.code);
-      if (mapped) {
-        setButtonPressedState(mapped.btn, false);
-      }
-    };
-
-    document.addEventListener('keydown', handlePhysicalKeyDown);
-    document.addEventListener('keyup', handlePhysicalKeyUp);
-
-    window.addEventListener('blur', () => {
-      if (isShift) {
-        isShift = false;
-        renderKeys();
-      }
-      keyButtonsByCode.forEach(({ btn }) => setButtonPressedState(btn, false));
-      setButtonPressedState(bkspBtnEl, false);
-      setButtonPressedState(spaceBtnEl, false);
-      setButtonPressedState(enterBtnEl, false, true);
     });
 
-    renderKeys();
+    document.addEventListener('keyup', (e) => {
+      highlightOnScreenKey(e.code, false);
+      if (e.key === 'Shift' && state.kbdShift) {
+        state.kbdShift = false;
+        renderAllHangulKeyboards();
+      }
+    });
   }
 
   function init() {
     try {
+      cacheElements();
       loadState();
-      applyTheme(state.theme);
-      ensureActiveDeckExists();
-      rebuildStudyOrder(false);
+      applyTheme();
       bindEvents();
-      mountHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, () => handleTypingInput(false));
-      mountHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer, null);
       setMode(state.mode || 'study');
-      checkAndPromptNewDeviceName();
-      syncFromGitHub();
+      renderAll();
+      checkFirstTimeDeviceOnboarding();
       pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
     } catch (err) {
       console.error('Hangul Studio init error:', err);
-      showToast('Recovered from initialization issue');
     }
   }
 
