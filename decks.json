@@ -1,4 +1,5 @@
 {
+  "exportedAt": "2026-12-03T05:58:19.149Z",
   "decks": [
     {
       "id": "weather-default",
@@ -4448,6 +4449,224 @@
           "kr": "-을/를 기점으로",
           "en": "Starting from / Marking a turning point",
           "note": "이번 사건을 기점으로 제도가 크게 바뀌었다. (Marking this incident as a turning point, the system changed drastically.)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-quiz-words",
+      "category": "main-words",
+      "emoji": "📝",
+      "title": "Quiz Words",
+      "cards": [
+        {
+          "id": "card-1796277485310-0-i8os",
+          "kr": "강하다",
+          "en": "to be strong",
+          "note": "ganghada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-1-7npu",
+          "kr": "설탕",
+          "en": "sugar",
+          "note": "seoltang",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-2-vm9o",
+          "kr": "양",
+          "en": "amount / quantity",
+          "note": "yang",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-3-nwtj",
+          "kr": "대신에",
+          "en": "instead of",
+          "note": "daesine",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-4-c0vs",
+          "kr": "직접",
+          "en": "in person; directly",
+          "note": "jikjeop",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-5-lds2",
+          "kr": "방송",
+          "en": "broadcasting; TV program",
+          "note": "bangsong",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-6-9n2r",
+          "kr": "스트레스를 풀다",
+          "en": "to relieve stress",
+          "note": "seuteureseureul pulda",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-7-tvko",
+          "kr": "좋은 점 / 나쁜 점",
+          "en": "good point / bad point",
+          "note": "joeun jeom / nappeun jeom",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-8-z7ri",
+          "kr": "따라 하다",
+          "en": "to imitate; to follow",
+          "note": "ttara hada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-9-ti8c",
+          "kr": "초대",
+          "en": "invitation",
+          "note": "chodae",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-10-wyjd",
+          "kr": "잃어버리다",
+          "en": "to lose",
+          "note": "ireobeorida",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-11-n3mu",
+          "kr": "인기",
+          "en": "popularity",
+          "note": "ingi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-12-r8j5",
+          "kr": "삼계탕",
+          "en": "samgyetang (ginseng chicken soup)",
+          "note": "samgyetang",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-13-lzpu",
+          "kr": "피곤하다",
+          "en": "to be tired",
+          "note": "pigonhada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-14-babv",
+          "kr": "자리",
+          "en": "seat; place",
+          "note": "jari",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-15-1fyh",
+          "kr": "특히",
+          "en": "especially; in particular",
+          "note": "teukhi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-16-x6ku",
+          "kr": "배낭여행",
+          "en": "backpacking trip",
+          "note": "baenangyeohaeng",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-17-kquz",
+          "kr": "구경하다",
+          "en": "to look around; to go sightseeing",
+          "note": "gugyeonghada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-18-3br6",
+          "kr": "짐을 싸다",
+          "en": "to pack (luggage)",
+          "note": "jimeul ssada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-19-klgi",
+          "kr": "음악회",
+          "en": "concert",
+          "note": "eumakhoe",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-20-lkzf",
+          "kr": "미리",
+          "en": "in advance; beforehand",
+          "note": "miri",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-21-hkhp",
+          "kr": "신청하다",
+          "en": "to apply; to register",
+          "note": "sincheonghada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-22-dspq",
+          "kr": "무대",
+          "en": "stage",
+          "note": "mudae",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-23-52qq",
+          "kr": "올라가다",
+          "en": "to go up; to get on",
+          "note": "ollagada",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-24-3x2p",
+          "kr": "대회",
+          "en": "contest; competition",
+          "note": "daehoe",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-25-2dth",
+          "kr": "유학생",
+          "en": "international student",
+          "note": "yuhaksaeng",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-26-yypc",
+          "kr": "무료",
+          "en": "free of charge",
+          "note": "muryo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-27-1xbp",
+          "kr": "참가자",
+          "en": "participant",
+          "note": "chamgaja",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-28-1i8g",
+          "kr": "건강",
+          "en": "health",
+          "note": "geongang",
+          "mastered": false
+        },
+        {
+          "id": "card-1796277485310-29-2gf4",
+          "kr": "위험하다",
+          "en": "to be dangerous",
+          "note": "wiheomhada",
           "mastered": false
         }
       ]
