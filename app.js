@@ -8,8 +8,8 @@
   ];
 
   const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v1';
-  const JSONBLOB_API_BASE = 'https://jsonblob.com/api/jsonBlob';
-  const JSONBLOB_SEED_ID = '01950f4b-8d2a-7c3e-9a1b-4e8f7c2d1a90';
+  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
+  const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/json?poll=1&since=all`;
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
 
   const DEFAULT_WORD_DECKS = [
@@ -1010,38 +1010,98 @@
     saveState();
 
     try {
-      await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' }
-      })
-        .then(async (res) => {
-          if (!res.ok) return;
-          const doc = await res.json();
-          const users = doc && typeof doc.users === 'object' ? doc.users : {};
-          users[payload.deviceId] = payload;
-          await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              room: LIVE_LEADERBOARD_ROOM,
-              updatedAt: Date.now(),
-              users
-            })
-          });
-        })
-        .catch(() => {});
-
-      await fetch(NTFY_TOPIC_URL, {
+      const res = await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
+        headers: {
+          Title: `score-${payload.deviceId}`,
+          Tags: 'hangul-studio'
+        },
         body: JSON.stringify(payload)
-      }).catch(() => {});
+      });
 
-      state.lastLiveSyncAt = Date.now();
-      if (els.liveSyncStatusText) {
-        els.liveSyncStatusText.textContent = 'Live synced just now';
+      if (res.ok) {
+        state.lastLiveSyncAt = Date.now();
+        if (els.liveSyncStatusText) {
+          els.liveSyncStatusText.textContent = `Live synced • ${Object.keys(state.remoteUsers).length} device(s)`;
+        }
       }
     } catch (_) {
       // Offline fallback already saved locally
+    }
+  }
+
+  async function pullLiveScoresFromCloud(showFeedback = false) {
+    try {
+      const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const rawText = await res.text();
+        const lines = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        const incomingUsers = { ...state.remoteUsers };
+        lines.forEach((line) => {
+          try {
+            const envelope = JSON.parse(line);
+            const msgStr = envelope && typeof envelope.message === 'string' ? envelope.message : line;
+            const userObj = JSON.parse(msgStr);
+            if (userObj && userObj.deviceId && typeof userObj.name === 'string') {
+              const prev = incomingUsers[userObj.deviceId];
+              if (!prev || (userObj.updatedAt || 0) >= (prev.updatedAt || 0)) {
+                incomingUsers[userObj.deviceId] = userObj;
+              }
+            }
+          } catch (_) {
+            // Skip non-JSON lines
+          }
+        });
+
+        incomingUsers[state.userProfile.deviceId] = buildCurrentDevicePayload();
+        state.remoteUsers = consolidateAllDeviceEntries(incomingUsers);
+        saveState();
+
+        if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+          renderRankingModal();
+        }
+        if (els.liveSyncStatusText) {
+          els.liveSyncStatusText.textContent = `Connected • ${Object.keys(state.remoteUsers).length} device(s)`;
+        }
+        if (showFeedback) {
+          showToast(`Synced ${Object.keys(state.remoteUsers).length} device(s)`);
+        }
+        return;
+      }
+    } catch (_) {
+      // Ignore network errors
+    }
+    if (showFeedback) {
+      showToast('Using local leaderboard scores');
+    }
+  }
+
+  let livePollTimer = null;
+  function openRankingModal() {
+    if (!els.rankingModal) return;
+    renderRankingModal();
+    els.rankingModal.classList.remove('hidden');
+    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+    if (livePollTimer) clearInterval(livePollTimer);
+    livePollTimer = setInterval(() => {
+      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+        pullLiveScoresFromCloud(false);
+      }
+    }, 8000);
+  }
+
+  function closeRankingModal() {
+    els.rankingModal?.classList.add('hidden');
+    if (livePollTimer) {
+      clearInterval(livePollTimer);
+      livePollTimer = null;
     }
   }
 
