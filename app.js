@@ -466,6 +466,601 @@
   const DEVICE_INFO = detectDeviceInfo();
   const KV_BUCKET_BASE = 'https://keyvalue.immanuel.co/api/KeyVal';
 
+  const els = {};
+
+  const state = {
+    theme: 'light',
+    mainCategory: 'main-words',
+    mode: 'study',
+    filter: 'all',
+    direction: 'kr-en',
+    activeDeckIdByCategory: {
+      'main-words': 'deck-weather',
+      'main-grammar': 'gram-particles'
+    },
+    decks: [],
+    studyOrder: [],
+    studyIndex: 0,
+    isFlipped: false,
+    quizQuestions: [],
+    quizIndex: 0,
+    quizScore: 0,
+    quizAnswered: false,
+    quizDirection: 'kr-en',
+    matchPairs: [],
+    matchSelectedKr: null,
+    matchSelectedEn: null,
+    matchMatchedIds: new Set(),
+    matchStartTime: null,
+    matchTimerInterval: null,
+    matchBestTimes: {},
+    typingQueue: [],
+    typingIndex: 0,
+    typingStartTime: null,
+    typingSecondsLeft: 60,
+    typingTimerInterval: null,
+    typingCorrectWords: 0,
+    typingTotalKeystrokes: 0,
+    typingCorrectKeystrokes: 0,
+    typingBestWpm: 0,
+    typingKbdVisible: true,
+    grammarKbdVisible: true,
+    kbdShift: false,
+    editingTopicId: null,
+    grammarSelectedGrammarDeckId: 'all',
+    grammarSelectedWordDeckId: 'all',
+    grammarCurrentPrompt: null,
+    grammarPracticeActive: false,
+    grammarCheckedCount: 0,
+    grammarCorrectCount: 0,
+    showAllLeaderboardDevices: false,
+    lastLiveSyncAt: 0,
+    userProfile: {
+      deviceId: '',
+      name: DEVICE_INFO.defaultName,
+      hasCustomName: false,
+      totalXp: 0,
+      dailyXp: 0,
+      dailyDate: getTodayDateString(),
+      streak: 1,
+      lastActiveDate: getTodayDateString()
+    },
+    remoteUsers: {}
+  };
+
+  function cacheElements() {
+    const ids = [
+      'sync-status-label',
+      'btn-open-ranking-mobile',
+      'header-rank-icon-mobile',
+      'header-rank-xp-mobile',
+      'header-user-name-mobile',
+      'btn-toggle-main-category',
+      'toggle-category-icon',
+      'toggle-category-text',
+      'data-menu-container',
+      'btn-data-menu',
+      'data-dropdown-panel',
+      'btn-sync-github',
+      'btn-export-json',
+      'input-import-json',
+      'btn-toggle-theme',
+      'theme-toggle-icon',
+      'btn-open-ranking',
+      'header-rank-icon',
+      'header-rank-xp',
+      'header-user-name',
+      'toast-banner',
+      'toast-message',
+      'btn-scroll-tabs-left',
+      'deck-tabs-bar',
+      'btn-scroll-tabs-right',
+      'all-topics-menu-container',
+      'btn-all-topics-menu',
+      'all-topics-count-label',
+      'all-topics-dropdown',
+      'btn-add-topic',
+      'active-deck-banner',
+      'deck-emoji',
+      'deck-title',
+      'btn-rename-deck',
+      'btn-delete-deck-header',
+      'deck-stats',
+      'btn-mode-study',
+      'btn-mode-quiz',
+      'btn-mode-match',
+      'btn-mode-typing',
+      'btn-mode-manage',
+      'deck-progress-bar',
+      'view-study',
+      'count-all',
+      'count-learning',
+      'count-mastered',
+      'btn-shuffle-cards',
+      'btn-toggle-direction',
+      'flashcard-stage',
+      'flashcard-inner',
+      'card-front-lang',
+      'card-mastered-badge',
+      'btn-speak-front-slow',
+      'btn-speak-front-fast',
+      'card-front-text',
+      'card-front-sub',
+      'card-back-lang',
+      'btn-speak-back-slow',
+      'btn-speak-back-fast',
+      'card-back-text',
+      'card-back-note',
+      'empty-study-state',
+      'btn-prev-card',
+      'card-counter',
+      'btn-next-card',
+      'btn-toggle-mastered',
+      'view-quiz',
+      'quiz-progress-badge',
+      'quiz-score-badge',
+      'select-quiz-direction',
+      'btn-restart-quiz',
+      'quiz-question-container',
+      'quiz-prompt-label',
+      'quiz-question-text',
+      'quiz-audio-controls',
+      'btn-quiz-speak-slow',
+      'btn-quiz-speak-fast',
+      'quiz-options-grid',
+      'quiz-feedback-footer',
+      'quiz-feedback-text',
+      'btn-quiz-next',
+      'quiz-summary-container',
+      'quiz-final-score-text',
+      'btn-quiz-play-again',
+      'view-match',
+      'match-timer-badge',
+      'match-pairs-badge',
+      'match-best-badge',
+      'btn-restart-match',
+      'match-board-container',
+      'match-col-kr',
+      'match-col-en',
+      'match-summary-container',
+      'match-final-time-text',
+      'btn-match-play-again',
+      'view-typing',
+      'typing-timer-badge',
+      'typing-wpm-badge',
+      'typing-acc-badge',
+      'typing-best-badge',
+      'btn-restart-typing',
+      'typing-arena-container',
+      'typing-queue-strip',
+      'btn-typing-speak-fast',
+      'typing-target-kr',
+      'typing-target-en',
+      'input-typing-box',
+      'btn-toggle-typing-kbd',
+      'typing-hangul-keyboard',
+      'typing-summary-container',
+      'typing-result-wpm',
+      'typing-result-words',
+      'typing-result-acc',
+      'typing-result-record-msg',
+      'btn-typing-play-again',
+      'view-manage',
+      'form-add-card',
+      'btn-toggle-bulk-add',
+      'input-new-kr',
+      'input-new-en',
+      'input-new-note',
+      'btn-delete-deck',
+      'bulk-add-panel',
+      'btn-close-bulk-add',
+      'textarea-bulk-list',
+      'btn-submit-bulk-list',
+      'manage-cards-list',
+      'view-grammar-test',
+      'practice-config-card',
+      'btn-generate-sentence',
+      'select-grammar-practice',
+      'select-word-source-deck',
+      'prompt-grammar-badge',
+      'prompt-vocab-pills',
+      'grammar-test-score',
+      'grammar-english-prompt',
+      'grammar-pattern-hint',
+      'input-korean-answer',
+      'btn-toggle-grammar-kbd',
+      'btn-clear-korean-input',
+      'grammar-hangul-keyboard',
+      'btn-check-korean-answer',
+      'btn-speak-model-slow',
+      'btn-speak-model-fast',
+      'btn-finish-grammar-practice',
+      'btn-next-grammar-prompt',
+      'grammar-feedback-box',
+      'feedback-status-badge',
+      'feedback-grammar-rule',
+      'feedback-diagnostics-list',
+      'feedback-model-korean',
+      'feedback-model-breakdown',
+      'topic-modal',
+      'topic-modal-title',
+      'input-topic-emoji',
+      'input-topic-name',
+      'btn-cancel-topic-modal',
+      'btn-save-topic-modal',
+      'ranking-modal',
+      'ranking-date-subtitle',
+      'btn-close-ranking-modal',
+      'detected-device-icon',
+      'detected-device-label',
+      'live-sync-status-text',
+      'btn-force-live-sync',
+      'rank-card-badge',
+      'rank-card-tier',
+      'rank-card-xp-label',
+      'rank-card-position',
+      'rank-next-label',
+      'rank-next-xp',
+      'rank-progress-bar',
+      'input-user-nickname',
+      'btn-save-nickname',
+      'daily-leader-crown',
+      'ranking-leaderboard-list',
+      'welcome-device-modal',
+      'welcome-device-badge',
+      'input-welcome-user-name',
+      'btn-save-welcome-user-name'
+    ];
+    ids.forEach((id) => {
+      const camel = id.replace(/-([a-z0-9])/g, (_, ch) => ch.toUpperCase());
+      els[camel] = document.getElementById(id);
+    });
+    els.filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+  }
+
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!els.toastBanner || !els.toastMessage) return;
+    els.toastMessage.textContent = String(msg || '');
+    els.toastBanner.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toastBanner?.classList.add('hidden');
+    }, 2600);
+  }
+
+  function applyTheme() {
+    const isDark = state.theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    document.body.classList.toggle('dark', isDark);
+    if (els.themeToggleIcon) {
+      els.themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+    }
+  }
+
+  function speakKorean(text, rate = 1.0) {
+    const clean = String(text || '').trim();
+    if (!clean || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'ko-KR';
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const krVoice = voices.find((v) => /ko(-|_|$)/i.test(v.lang));
+      if (krVoice) utter.voice = krVoice;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      // Ignore speech synthesis errors
+    }
+  }
+
+  function getDecksForCurrentCategory() {
+    if (state.mainCategory === 'main-grammar') {
+      return state.decks.filter((d) => d.category === 'main-grammar');
+    }
+    return state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
+  }
+
+  function getRankTierForXp(xp) {
+    const val = Number(xp) || 0;
+    let current = RANK_TIERS[0];
+    for (let i = 0; i < RANK_TIERS.length; i += 1) {
+      if (val >= RANK_TIERS[i].minXp) {
+        current = RANK_TIERS[i];
+      }
+    }
+    return current;
+  }
+
+  function ensureDailyResetForUser() {
+    const today = getTodayDateString();
+    if (state.userProfile.dailyDate !== today) {
+      const yesterday = new Date(Date.now() - 86400000);
+      const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(
+        yesterday.getDate()
+      ).padStart(2, '0')}`;
+      if (state.userProfile.lastActiveDate === yStr && (state.userProfile.dailyXp || 0) > 0) {
+        state.userProfile.streak = (state.userProfile.streak || 1) + 1;
+      } else if (state.userProfile.lastActiveDate !== today) {
+        state.userProfile.streak = 1;
+      }
+      state.userProfile.dailyXp = 0;
+      state.userProfile.dailyDate = today;
+    }
+  }
+
+  function buildCurrentDevicePayload() {
+    ensureDailyResetForUser();
+    return {
+      deviceId: state.userProfile.deviceId || computeDeterministicDeviceId(),
+      name: state.userProfile.name || DEVICE_INFO.defaultName,
+      deviceType: DEVICE_INFO.deviceType,
+      deviceIcon: DEVICE_INFO.icon,
+      deviceLabel: DEVICE_INFO.label,
+      totalXp: Number(state.userProfile.totalXp) || 0,
+      dailyXp: Number(state.userProfile.dailyXp) || 0,
+      dailyDate: state.userProfile.dailyDate || getTodayDateString(),
+      streak: Number(state.userProfile.streak) || 1,
+      updatedAt: Date.now()
+    };
+  }
+
+  function consolidateAllDeviceEntries(usersMap) {
+    const clean = {};
+    if (!usersMap || typeof usersMap !== 'object') return clean;
+    const myId = state.userProfile.deviceId || computeDeterministicDeviceId();
+
+    Object.values(usersMap).forEach((raw) => {
+      if (!raw || typeof raw !== 'object') return;
+      const devId = String(raw.deviceId || '').trim();
+      if (!devId) return;
+
+      const existing = clean[devId];
+      if (!existing) {
+        clean[devId] = {
+          deviceId: devId,
+          name: String(raw.name || DEVICE_INFO.defaultName).trim() || DEVICE_INFO.defaultName,
+          deviceType: raw.deviceType || 'desktop',
+          deviceIcon: raw.deviceIcon || '💻',
+          deviceLabel: raw.deviceLabel || 'Device',
+          totalXp: Number(raw.totalXp) || 0,
+          dailyXp: Number(raw.dailyXp) || 0,
+          dailyDate: raw.dailyDate || getTodayDateString(),
+          streak: Number(raw.streak) || 1,
+          updatedAt: Number(raw.updatedAt) || 0
+        };
+      } else {
+        const rawNewer = (Number(raw.updatedAt) || 0) >= (Number(existing.updatedAt) || 0);
+        existing.totalXp = Math.max(existing.totalXp, Number(raw.totalXp) || 0);
+        if (raw.dailyDate === existing.dailyDate) {
+          existing.dailyXp = Math.max(existing.dailyXp, Number(raw.dailyXp) || 0);
+        } else if (rawNewer) {
+          existing.dailyXp = Number(raw.dailyXp) || 0;
+          existing.dailyDate = raw.dailyDate || getTodayDateString();
+        }
+        existing.streak = Math.max(existing.streak, Number(raw.streak) || 1);
+        if (rawNewer && raw.name) {
+          existing.name = String(raw.name).trim();
+        }
+        existing.updatedAt = Math.max(existing.updatedAt, Number(raw.updatedAt) || 0);
+      }
+    });
+
+    if (clean[myId]) {
+      const me = clean[myId];
+      if ((me.totalXp || 0) > (state.userProfile.totalXp || 0)) {
+        state.userProfile.totalXp = me.totalXp;
+      }
+      if (me.dailyDate === getTodayDateString() && (me.dailyXp || 0) > (state.userProfile.dailyXp || 0)) {
+        state.userProfile.dailyXp = me.dailyXp;
+        state.userProfile.dailyDate = me.dailyDate;
+      }
+    }
+
+    return clean;
+  }
+
+  function parseScoreFromRawMessage(rawStr) {
+    const s = String(rawStr || '').trim();
+    if (!s) return null;
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && typeof parsed.message === 'string') {
+        return parseScoreFromRawMessage(parsed.message);
+      }
+      if (parsed && parsed.deviceId) {
+        return parsed;
+      }
+    } catch (_) {
+      // Not plain JSON envelope; check SCORE: prefix
+    }
+    const idx = s.indexOf('SCORE:');
+    if (idx !== -1) {
+      try {
+        const jsonPart = s.slice(idx + 6).trim();
+        const obj = JSON.parse(jsonPart);
+        if (obj && obj.deviceId) return obj;
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function ingestIncomingScoreEntry(userObj) {
+    if (!userObj || !userObj.deviceId) return;
+    const prev = state.remoteUsers[userObj.deviceId];
+    if (!prev || (Number(userObj.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) {
+      state.remoteUsers[userObj.deviceId] = userObj;
+      state.remoteUsers = consolidateAllDeviceEntries(state.remoteUsers);
+      saveState();
+      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+        renderRankingModal();
+      }
+    }
+  }
+
+  function renderHeaderRankBadge() {
+    ensureDailyResetForUser();
+    const tier = getRankTierForXp(state.userProfile.totalXp || 0);
+    const xpText = `${state.userProfile.dailyXp || 0} XP`;
+    const nameText = state.userProfile.name || DEVICE_INFO.defaultName;
+
+    if (els.headerRankIcon) els.headerRankIcon.textContent = tier.icon;
+    if (els.headerRankXp) els.headerRankXp.textContent = xpText;
+    if (els.headerUserName) els.headerUserName.textContent = nameText;
+
+    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = tier.icon;
+    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = xpText;
+    if (els.headerUserNameMobile) els.headerUserNameMobile.textContent = nameText;
+  }
+
+  function awardStudyXp(points, reason = '') {
+    const pts = Number(points) || 0;
+    if (pts <= 0) return;
+    ensureDailyResetForUser();
+    state.userProfile.totalXp = (Number(state.userProfile.totalXp) || 0) + pts;
+    state.userProfile.dailyXp = (Number(state.userProfile.dailyXp) || 0) + pts;
+    state.userProfile.lastActiveDate = getTodayDateString();
+    saveState();
+    renderHeaderRankBadge();
+    if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+      renderRankingModal();
+    }
+    if (reason) {
+      showToast(`+${pts} XP • ${reason}`);
+    }
+    pushDeviceScoreLive();
+  }
+
+  function checkFirstTimeDeviceOnboarding() {
+    if (!state.userProfile.hasCustomName && els.welcomeDeviceModal) {
+      if (els.welcomeDeviceBadge) {
+        els.welcomeDeviceBadge.textContent = `${DEVICE_INFO.icon} ${DEVICE_INFO.label}`;
+      }
+      if (els.inputWelcomeUserName) {
+        els.inputWelcomeUserName.value = '';
+      }
+      els.welcomeDeviceModal.classList.remove('hidden');
+      setTimeout(() => els.inputWelcomeUserName?.focus(), 50);
+    }
+  }
+
+  function submitWelcomeDeviceName() {
+    const raw = (els.inputWelcomeUserName?.value || '').trim();
+    state.userProfile.name = raw || DEVICE_INFO.defaultName;
+    state.userProfile.hasCustomName = true;
+    saveState();
+    els.welcomeDeviceModal?.classList.add('hidden');
+    renderHeaderRankBadge();
+    pushDeviceScoreLive();
+    showToast(`Welcome, ${state.userProfile.name}!`);
+  }
+
+  function saveState() {
+    try {
+      const serializable = {
+        theme: state.theme,
+        mainCategory: state.mainCategory,
+        mode: state.mode,
+        filter: state.filter,
+        direction: state.direction,
+        activeDeckIdByCategory: state.activeDeckIdByCategory,
+        decks: state.decks,
+        matchBestTimes: state.matchBestTimes,
+        typingBestWpm: state.typingBestWpm,
+        typingKbdVisible: state.typingKbdVisible,
+        grammarKbdVisible: state.grammarKbdVisible,
+        grammarSelectedGrammarDeckId: state.grammarSelectedGrammarDeckId,
+        grammarSelectedWordDeckId: state.grammarSelectedWordDeckId,
+        userProfile: state.userProfile,
+        remoteUsers: state.remoteUsers
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadState() {
+    const devId = computeDeterministicDeviceId();
+    state.userProfile.deviceId = devId;
+    state.decks = buildInitialDecks();
+
+    let rawData = null;
+    try {
+      const current = localStorage.getItem(STORAGE_KEY);
+      if (current) {
+        rawData = JSON.parse(current);
+      } else {
+        for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i += 1) {
+          const legacyVal = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
+          if (legacyVal) {
+            rawData = JSON.parse(legacyVal);
+            break;
+          }
+        }
+      }
+    } catch (_) {
+      rawData = null;
+    }
+
+    if (rawData && typeof rawData === 'object') {
+      if (rawData.theme === 'dark' || rawData.theme === 'light') state.theme = rawData.theme;
+      if (rawData.mainCategory === 'main-words' || rawData.mainCategory === 'main-grammar') {
+        state.mainCategory = rawData.mainCategory;
+      }
+      if (rawData.mode) state.mode = rawData.mode;
+      if (rawData.filter) state.filter = rawData.filter;
+      if (rawData.direction) state.direction = rawData.direction;
+      if (rawData.activeDeckIdByCategory && typeof rawData.activeDeckIdByCategory === 'object') {
+        state.activeDeckIdByCategory = {
+          ...state.activeDeckIdByCategory,
+          ...rawData.activeDeckIdByCategory
+        };
+      }
+      if (Array.isArray(rawData.decks) && rawData.decks.length > 0) {
+        state.decks = rawData.decks.map((d) => ({
+          ...d,
+          category: d.category || 'main-words',
+          cards: Array.isArray(d.cards)
+            ? d.cards.map((c) => ({ ...c, mastered: Boolean(c.mastered) }))
+            : []
+        }));
+      }
+      if (rawData.matchBestTimes && typeof rawData.matchBestTimes === 'object') {
+        state.matchBestTimes = rawData.matchBestTimes;
+      }
+      if (typeof rawData.typingBestWpm === 'number') state.typingBestWpm = rawData.typingBestWpm;
+      if (typeof rawData.typingKbdVisible === 'boolean') state.typingKbdVisible = rawData.typingKbdVisible;
+      if (typeof rawData.grammarKbdVisible === 'boolean') state.grammarKbdVisible = rawData.grammarKbdVisible;
+      if (rawData.grammarSelectedGrammarDeckId) {
+        state.grammarSelectedGrammarDeckId = rawData.grammarSelectedGrammarDeckId;
+      }
+      if (rawData.grammarSelectedWordDeckId) {
+        state.grammarSelectedWordDeckId = rawData.grammarSelectedWordDeckId;
+      }
+      if (rawData.userProfile && typeof rawData.userProfile === 'object') {
+        state.userProfile = {
+          ...state.userProfile,
+          ...rawData.userProfile,
+          deviceId: devId
+        };
+      }
+      if (rawData.remoteUsers && typeof rawData.remoteUsers === 'object') {
+        state.remoteUsers = consolidateAllDeviceEntries(rawData.remoteUsers);
+      }
+    }
+
+    ensureQuizWordsTabExists();
+    ensureDailyResetForUser();
+    const me = buildCurrentDevicePayload();
+    state.remoteUsers[devId] = me;
+    saveState();
+  }
+
   function computeDeterministicDeviceId() {
     const storageKey = 'hangul_studio_stable_device_id_v1';
     try {
