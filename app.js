@@ -1765,10 +1765,6 @@
     if (isGrammarCategory && state.mode === 'typing') {
       state.mode = 'study';
     }
-    els.btnModeTyping?.classList.toggle('hidden', isGrammarCategory);
-    if (els.btnModeTyping) {
-      els.btnModeTyping.style.display = isGrammarCategory ? 'none' : '';
-    }
     els.activeDeckBanner?.classList.toggle('hidden', isGrammarTest);
     els.viewStudy?.classList.toggle('hidden', state.mode !== 'study');
     els.viewQuiz?.classList.toggle('hidden', state.mode !== 'quiz');
@@ -1786,6 +1782,12 @@
     ];
     modeButtons.forEach(({ el, mode }) => {
       if (!el) return;
+      if (mode === 'typing' && isGrammarCategory) {
+        el.className = 'hidden';
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = '';
       const active = state.mode === mode;
       el.className = active
         ? 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
