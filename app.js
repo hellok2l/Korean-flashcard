@@ -1985,67 +1985,70 @@
         rebuildStudyOrder(false);
       }
       renderStudyView();
-    } else if (state.mode === 'quiz') {
-      renderQuizView();
-    } else if (state.mode === 'match') {
-      renderMatchView();
-    } else if (state.mode === 'typing') {
-      renderTypingView();
-    } else if (state.mode === 'manage') {
-      renderManageView();
+  function decodeBase64Utf8(base64Str) {
+    const clean = (base64Str || '').replace(/\s+/g, '');
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
     }
+    return new TextDecoder('utf-8').decode(bytes);
   }
 
-  /* ========================================================================
-     GitHub Sync, Export, Import & Bulk Add
-     ======================================================================== */
-
-  function normalizeDeckCategory(deck) {
-    if (!deck || typeof deck !== 'object') return deck;
-    let cat = (deck.category || '').trim().toLowerCase();
-    if (cat === 'main-words' || cat === 'words' || cat === 'word') {
-      cat = 'main-words';
-    } else if (cat === 'main-grammar' || cat === 'grammar') {
-      cat = 'main-grammar';
-    } else {
-      const idOrTitle = `${deck.id || ''} ${deck.title || ''}`.toLowerCase();
-      cat = idOrTitle.includes('grammar') || idOrTitle.includes('particle') || idOrTitle.includes('tense')
-        ? 'main-grammar'
-        : 'main-words';
+  function extractDecksArray(payload) {
+    if (!payload) return null;
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload.decks)) return payload.decks;
+    if (typeof payload.content === 'string' && payload.encoding === 'base64') {
+      try {
+        const decoded = JSON.parse(decodeBase64Utf8(payload.content));
+        if (Array.isArray(decoded)) return decoded;
+        if (decoded && Array.isArray(decoded.decks)) return decoded.decks;
+      } catch (_) {
+        return null;
+      }
     }
-    return {
-      ...deck,
-      category: cat,
-      cards: Array.isArray(deck.cards) ? deck.cards : []
-    };
+    return null;
   }
 
   async function syncFromGitHub() {
     if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing with GitHub...';
-    const apiUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${GITHUB_DECKS_PATH}?ref=${GITHUB_BRANCH}&t=${Date.now()}`;
-    const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/${GITHUB_DECKS_PATH}?t=${Date.now()}`;
+    const bust = Date.now();
+    const localSiteUrl = `./${GITHUB_DECKS_PATH}?t=${bust}`;
+    const apiUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${GITHUB_DECKS_PATH}?ref=${GITHUB_BRANCH}`;
+    const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/${GITHUB_DECKS_PATH}?t=${bust}`;
 
     try {
-      let data = null;
+      let incomingDecks = null;
+
+      // 1. Try GitHub Contents API (instant, zero CDN cache, supports base64 UTF-8)
       try {
-        const apiRes = await fetch(apiUrl, {
-          cache: 'no-store',
-          headers: { Accept: 'application/vnd.github.raw+json' }
-        });
+        const apiRes = await fetch(apiUrl, { cache: 'no-store' });
         if (apiRes.ok) {
-          data = await apiRes.json();
+          const apiJson = await apiRes.json();
+          incomingDecks = extractDecksArray(apiJson);
         }
-      } catch (_) {
-        // Fallback to raw URL below
+      } catch (_) {}
+
+      // 2. Fallback to raw.githubusercontent.com
+      if (!incomingDecks || incomingDecks.length === 0) {
+        try {
+          const rawRes = await fetch(rawUrl, { cache: 'no-store' });
+          if (rawRes.ok) {
+            const rawJson = await rawRes.json();
+            incomingDecks = extractDecksArray(rawJson);
+          }
+        } catch (_) {}
       }
 
-      if (!data) {
-        const res = await fetch(rawUrl, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        data = await res.json();
+      // 3. Fallback to relative ./decks.json on GitHub Pages
+      if (!incomingDecks || incomingDecks.length === 0) {
+        const siteRes = await fetch(localSiteUrl, { cache: 'no-store' });
+        if (!siteRes.ok) throw new Error(`HTTP ${siteRes.status}`);
+        const siteJson = await siteRes.json();
+        incomingDecks = extractDecksArray(siteJson);
       }
 
-      const incomingDecks = Array.isArray(data) ? data : data.decks;
       if (!Array.isArray(incomingDecks) || incomingDecks.length === 0) {
         throw new Error('No decks found in decks.json');
       }
@@ -2079,7 +2082,6 @@
           mastered: masteredMap.has(`${c.kr}::${c.en}`) ? true : Boolean(c.mastered)
         }));
 
-        // Keep any extra cards added locally to this same topic that aren't in GitHub yet
         if (localMatch && Array.isArray(localMatch.cards)) {
           const remoteCardKeys = new Set(remoteCards.map((c) => `${(c.kr || '').trim()}::${(c.en || '').trim().toLowerCase()}`));
           localMatch.cards.forEach((lc) => {
@@ -2096,7 +2098,6 @@
         };
       });
 
-      // Preserve any new topic tabs created locally in the browser that aren't in GitHub's decks.json yet
       let localOnlyCount = 0;
       state.decks.forEach((localDeck) => {
         if (!matchedLocalIds.has(localDeck.id)) {
