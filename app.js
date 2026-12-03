@@ -84,6 +84,17 @@
       elapsedSeconds: 0,
       bestTimesByDeck: {}
     },
+    typing: {
+      queue: [],
+      currentIndex: 0,
+      timeLeft: 60,
+      started: false,
+      finished: false,
+      timerInterval: null,
+      correctWords: 0,
+      wrongWords: 0,
+      bestWpmByDeck: {}
+    },
     ranking: {
       todayKey: '',
       activeProfileId: 'player-1',
@@ -122,6 +133,7 @@
     btnModeStudy: document.getElementById('btn-mode-study'),
     btnModeQuiz: document.getElementById('btn-mode-quiz'),
     btnModeMatch: document.getElementById('btn-mode-match'),
+    btnModeTyping: document.getElementById('btn-mode-typing'),
     btnModeManage: document.getElementById('btn-mode-manage'),
 
     viewStudy: document.getElementById('view-study'),
@@ -179,6 +191,25 @@
     matchSummaryContainer: document.getElementById('match-summary-container'),
     matchFinalTimeText: document.getElementById('match-final-time-text'),
     btnMatchPlayAgain: document.getElementById('btn-match-play-again'),
+
+    viewTyping: document.getElementById('view-typing'),
+    typingTimerBadge: document.getElementById('typing-timer-badge'),
+    typingWpmBadge: document.getElementById('typing-wpm-badge'),
+    typingAccBadge: document.getElementById('typing-acc-badge'),
+    typingBestBadge: document.getElementById('typing-best-badge'),
+    btnRestartTyping: document.getElementById('btn-restart-typing'),
+    typingArenaContainer: document.getElementById('typing-arena-container'),
+    typingQueueStrip: document.getElementById('typing-queue-strip'),
+    btnTypingSpeakFast: document.getElementById('btn-typing-speak-fast'),
+    typingTargetKr: document.getElementById('typing-target-kr'),
+    typingTargetEn: document.getElementById('typing-target-en'),
+    inputTypingBox: document.getElementById('input-typing-box'),
+    typingSummaryContainer: document.getElementById('typing-summary-container'),
+    typingResultWpm: document.getElementById('typing-result-wpm'),
+    typingResultWords: document.getElementById('typing-result-words'),
+    typingResultAcc: document.getElementById('typing-result-acc'),
+    typingResultRecordMsg: document.getElementById('typing-result-record-msg'),
+    btnTypingPlayAgain: document.getElementById('btn-typing-play-again'),
 
     viewManage: document.getElementById('view-manage'),
     formAddCard: document.getElementById('form-add-card'),
@@ -358,6 +389,7 @@
           activeDeckId: state.activeDeckId,
           mainCategory: state.mainCategory,
           bestTimesByDeck: state.match.bestTimesByDeck,
+          bestWpmByDeck: state.typing.bestWpmByDeck,
           ranking: state.ranking
         })
       );
@@ -616,6 +648,9 @@
         if (parsed.bestTimesByDeck && typeof parsed.bestTimesByDeck === 'object') {
           state.match.bestTimesByDeck = parsed.bestTimesByDeck;
         }
+        if (parsed.bestWpmByDeck && typeof parsed.bestWpmByDeck === 'object') {
+          state.typing.bestWpmByDeck = parsed.bestWpmByDeck;
+        }
         if (parsed.ranking && Array.isArray(parsed.ranking.profiles)) {
           state.ranking = parsed.ranking;
         }
@@ -691,6 +726,8 @@
         startDeckQuiz();
       } else if (state.mode === 'match') {
         startSpeedMatchGame();
+      } else if (state.mode === 'typing') {
+        startTypingTest();
       }
       saveState();
       renderAll();
@@ -780,6 +817,8 @@
           startDeckQuiz();
         } else if (state.mode === 'match') {
           startSpeedMatchGame();
+        } else if (state.mode === 'typing') {
+          startTypingTest();
         }
         saveState();
         renderAll();
@@ -819,6 +858,7 @@
     els.btnModeStudy.className = state.mode === 'study' ? activeCls : inactiveCls;
     els.btnModeQuiz.className = state.mode === 'quiz' ? activeCls : inactiveCls;
     els.btnModeMatch.className = state.mode === 'match' ? activeCls : inactiveCls;
+    if (els.btnModeTyping) els.btnModeTyping.className = state.mode === 'typing' ? activeCls : inactiveCls;
     els.btnModeManage.className = state.mode === 'manage' ? activeCls : inactiveCls;
   }
 
@@ -1265,6 +1305,213 @@
     });
   }
 
+  function stopTypingTimer() {
+    if (state.typing.timerInterval) {
+      clearInterval(state.typing.timerInterval);
+      state.typing.timerInterval = null;
+    }
+  }
+
+  function buildTypingQueue(cards) {
+    let pool = [];
+    while (pool.length < 120) {
+      pool = pool.concat(shuffleArray(cards));
+    }
+    return pool.map((c) => ({
+      kr: c.kr.split('/')[0].trim(),
+      en: c.en || c.note || '',
+      note: c.note || ''
+    }));
+  }
+
+  function startTypingTest() {
+    stopTypingTimer();
+    const deck = getActiveDeck();
+    const t = state.typing;
+    t.timeLeft = 60;
+    t.started = false;
+    t.finished = false;
+    t.currentIndex = 0;
+    t.correctWords = 0;
+    t.wrongWords = 0;
+
+    if (!deck) {
+      t.queue = [];
+      renderTypingView();
+      return;
+    }
+
+    const validCards = deck.cards.filter((c) => c.kr && c.kr.trim().length > 0);
+    t.queue = validCards.length > 0 ? buildTypingQueue(validCards) : [];
+
+    if (els.inputTypingBox) {
+      els.inputTypingBox.value = '';
+      els.inputTypingBox.classList.remove('border-rose-500', 'bg-rose-50');
+    }
+    renderTypingView();
+    setTimeout(() => {
+      if (state.mode === 'typing' && els.inputTypingBox) els.inputTypingBox.focus();
+    }, 30);
+  }
+
+  function finishTypingTest() {
+    stopTypingTimer();
+    const t = state.typing;
+    t.finished = true;
+    t.started = false;
+
+    const wpm = t.correctWords;
+    const totalAttempts = t.correctWords + t.wrongWords;
+    const acc = totalAttempts === 0 ? 100 : Math.round((t.correctWords / totalAttempts) * 100);
+
+    const deck = getActiveDeck();
+    let isNewRecord = false;
+    if (deck && wpm > 0) {
+      const prevBest = t.bestWpmByDeck[deck.id] || 0;
+      if (wpm > prevBest) {
+        t.bestWpmByDeck[deck.id] = wpm;
+        isNewRecord = true;
+        saveState();
+      }
+    }
+
+    if (t.correctWords > 0) {
+      const xpEarned = Math.min(50, Math.max(15, t.correctWords * 2));
+      awardStudyXp(xpEarned, `Typing Test (${wpm} WPM)`);
+    }
+
+    renderTypingView(isNewRecord, acc);
+  }
+
+  function beginTypingCountdownIfNeeded() {
+    const t = state.typing;
+    if (t.started || t.finished || t.queue.length === 0) return;
+    t.started = true;
+    t.timerInterval = setInterval(() => {
+      if (state.mode !== 'typing') {
+        stopTypingTimer();
+        return;
+      }
+      t.timeLeft -= 1;
+      if (t.timeLeft <= 0) {
+        t.timeLeft = 0;
+        finishTypingTest();
+      } else {
+        updateTypingBadges();
+      }
+    }, 1000);
+  }
+
+  function submitCurrentTypingAttempt(forceSubmit) {
+    const t = state.typing;
+    if (t.finished || t.queue.length === 0) return;
+    const targetItem = t.queue[t.currentIndex];
+    if (!targetItem) return;
+
+    const typed = (els.inputTypingBox.value || '').trim();
+    if (!typed) return;
+
+    const targetClean = targetItem.kr.replace(/\s+/g, ' ').trim();
+    if (typed === targetClean) {
+      t.correctWords += 1;
+      t.currentIndex += 1;
+      els.inputTypingBox.value = '';
+      els.inputTypingBox.classList.remove('border-rose-500', 'bg-rose-50');
+      renderTypingView();
+    } else if (forceSubmit) {
+      t.wrongWords += 1;
+      t.currentIndex += 1;
+      els.inputTypingBox.value = '';
+      els.inputTypingBox.classList.add('border-rose-500', 'bg-rose-50');
+      setTimeout(() => {
+        els.inputTypingBox?.classList.remove('border-rose-500', 'bg-rose-50');
+      }, 220);
+      renderTypingView();
+    }
+  }
+
+  function updateTypingBadges() {
+    const t = state.typing;
+    const elapsed = Math.max(1, 60 - t.timeLeft);
+    const liveWpm = t.started || t.finished ? Math.round((t.correctWords / elapsed) * 60) : 0;
+    const totalAttempts = t.correctWords + t.wrongWords;
+    const acc = totalAttempts === 0 ? 100 : Math.round((t.correctWords / totalAttempts) * 100);
+
+    if (els.typingTimerBadge) els.typingTimerBadge.textContent = `⏱️ ${t.timeLeft}s`;
+    if (els.typingWpmBadge) els.typingWpmBadge.textContent = `⚡ ${t.finished ? t.correctWords : liveWpm} WPM`;
+    if (els.typingAccBadge) els.typingAccBadge.textContent = `🎯 ${acc}% Acc`;
+
+    const deck = getActiveDeck();
+    const best = deck ? t.bestWpmByDeck[deck.id] : 0;
+    if (els.typingBestBadge) {
+      if (best) {
+        els.typingBestBadge.textContent = `🏆 Best: ${best} WPM`;
+        els.typingBestBadge.classList.remove('hidden');
+      } else {
+        els.typingBestBadge.classList.add('hidden');
+      }
+    }
+  }
+
+  function renderTypingView(isNewRecord, finalAcc) {
+    const t = state.typing;
+    updateTypingBadges();
+
+    if (t.queue.length === 0) {
+      els.typingArenaContainer?.classList.remove('hidden');
+      els.typingSummaryContainer?.classList.add('hidden');
+      if (els.typingTargetKr) els.typingTargetKr.textContent = 'No words in this topic';
+      if (els.typingTargetEn) els.typingTargetEn.textContent = 'Add some Korean words in List & Add first.';
+      if (els.typingQueueStrip) els.typingQueueStrip.innerHTML = '';
+      return;
+    }
+
+    if (t.finished) {
+      els.typingArenaContainer?.classList.add('hidden');
+      els.typingSummaryContainer?.classList.remove('hidden');
+      const totalAttempts = t.correctWords + t.wrongWords;
+      const acc = typeof finalAcc === 'number'
+        ? finalAcc
+        : totalAttempts === 0
+          ? 100
+          : Math.round((t.correctWords / totalAttempts) * 100);
+
+      if (els.typingResultWpm) els.typingResultWpm.textContent = `${t.correctWords} WPM`;
+      if (els.typingResultWords) els.typingResultWords.textContent = `${t.correctWords} words`;
+      if (els.typingResultAcc) els.typingResultAcc.textContent = `${acc}%`;
+      if (els.typingResultRecordMsg) {
+        els.typingResultRecordMsg.textContent = isNewRecord
+          ? `🎉 New Personal Record for this topic: ${t.correctWords} words in 1 minute!`
+          : `You typed ${t.correctWords} Korean words in 60 seconds!`;
+      }
+      return;
+    }
+
+    els.typingArenaContainer?.classList.remove('hidden');
+    els.typingSummaryContainer?.classList.add('hidden');
+
+    const currentItem = t.queue[t.currentIndex];
+    if (els.typingTargetKr) els.typingTargetKr.textContent = currentItem.kr;
+    if (els.typingTargetEn) {
+      els.typingTargetEn.textContent = currentItem.note && currentItem.note !== currentItem.en
+        ? `${currentItem.en} (${currentItem.note})`
+        : currentItem.en;
+    }
+
+    if (els.typingQueueStrip) {
+      els.typingQueueStrip.innerHTML = '';
+      const upcoming = t.queue.slice(t.currentIndex, t.currentIndex + 8);
+      upcoming.forEach((item, idx) => {
+        const pill = document.createElement('span');
+        pill.className = idx === 0
+          ? 'font-kr px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-2xs'
+          : 'font-kr px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs sm:text-sm font-semibold';
+        pill.textContent = item.kr;
+        els.typingQueueStrip.appendChild(pill);
+      });
+    }
+  }
+
   function renderManageView() {
     const deck = getActiveDeck();
     els.manageCardsList.innerHTML = '';
@@ -1537,26 +1784,36 @@
     els.viewStudy.classList.add('hidden');
     els.viewQuiz.classList.add('hidden');
     els.viewMatch.classList.add('hidden');
+    els.viewTyping?.classList.add('hidden');
     els.viewManage.classList.add('hidden');
     els.viewGrammarTest.classList.add('hidden');
 
     if (isGrammarTestActive()) {
       stopMatchTimer();
+      stopTypingTimer();
       els.viewGrammarTest.classList.remove('hidden');
       renderGrammarTestView();
     } else if (state.mode === 'study') {
       stopMatchTimer();
+      stopTypingTimer();
       els.viewStudy.classList.remove('hidden');
       renderStudyView();
     } else if (state.mode === 'quiz') {
       stopMatchTimer();
+      stopTypingTimer();
       els.viewQuiz.classList.remove('hidden');
       renderQuizView();
     } else if (state.mode === 'match') {
+      stopTypingTimer();
       els.viewMatch.classList.remove('hidden');
       renderMatchView();
+    } else if (state.mode === 'typing') {
+      stopMatchTimer();
+      els.viewTyping?.classList.remove('hidden');
+      renderTypingView();
     } else {
       stopMatchTimer();
+      stopTypingTimer();
       els.viewManage.classList.remove('hidden');
       renderManageView();
     }
@@ -1631,12 +1888,12 @@
   }
 
   function bindEvents() {
-    els.btnToggleTheme.addEventListener('click', () => {
+    els.btnToggleTheme?.addEventListener('click', () => {
       const isDark = document.documentElement.classList.contains('dark');
       applyTheme(isDark ? 'light' : 'dark');
     });
 
-    els.btnToggleMainCategory.addEventListener('click', () => {
+    els.btnToggleMainCategory?.addEventListener('click', () => {
       state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
       if (state.mainCategory === 'main-grammar') {
         state.grammarSubView = 'test';
@@ -1647,9 +1904,9 @@
       renderAll();
     });
 
-    els.btnSyncGithub.addEventListener('click', () => syncFromGitHubDecksJson(false));
+    els.btnSyncGithub?.addEventListener('click', () => syncFromGitHubDecksJson(false));
 
-    els.btnExportJson.addEventListener('click', () => {
+    els.btnExportJson?.addEventListener('click', () => {
       const blob = new Blob([JSON.stringify({ decks: state.decks }, null, 2)], {
         type: 'application/json'
       });
@@ -1662,7 +1919,7 @@
       showToast('Exported decks.json');
     });
 
-    els.inputImportJson.addEventListener('change', (e) => {
+    els.inputImportJson?.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1686,68 +1943,107 @@
       e.target.value = '';
     });
 
-    els.btnAddTopic.addEventListener('click', () => openTopicModal('create'));
-    els.btnRenameDeck.addEventListener('click', () => openTopicModal('rename'));
-    els.btnDeleteDeckHeader.addEventListener('click', deleteCurrentActiveDeck);
-    els.btnDeleteDeck.addEventListener('click', deleteCurrentActiveDeck);
-    els.btnCancelTopicModal.addEventListener('click', closeTopicModal);
-    els.btnSaveTopicModal.addEventListener('click', handleSaveTopicModal);
+    els.btnAddTopic?.addEventListener('click', () => openTopicModal('create'));
+    els.btnRenameDeck?.addEventListener('click', () => openTopicModal('rename'));
+    els.btnDeleteDeckHeader?.addEventListener('click', deleteCurrentActiveDeck);
+    els.btnDeleteDeck?.addEventListener('click', deleteCurrentActiveDeck);
+    els.btnCancelTopicModal?.addEventListener('click', closeTopicModal);
+    els.btnSaveTopicModal?.addEventListener('click', handleSaveTopicModal);
 
-    els.btnModeStudy.addEventListener('click', () => {
+    els.btnModeStudy?.addEventListener('click', () => {
       state.mode = 'study';
       rebuildStudyOrder(false);
       renderAll();
     });
 
-    els.btnModeQuiz.addEventListener('click', () => {
+    els.btnModeQuiz?.addEventListener('click', () => {
       state.mode = 'quiz';
       startDeckQuiz();
       renderAll();
     });
 
-    els.btnModeMatch.addEventListener('click', () => {
+    els.btnModeMatch?.addEventListener('click', () => {
       state.mode = 'match';
       startSpeedMatchGame();
       renderAll();
     });
 
-    els.btnModeManage.addEventListener('click', () => {
+    els.btnModeTyping?.addEventListener('click', () => {
+      state.mode = 'typing';
+      startTypingTest();
+      renderAll();
+    });
+
+    els.btnModeManage?.addEventListener('click', () => {
       state.mode = 'manage';
       renderAll();
     });
 
-    els.btnRestartMatch.addEventListener('click', () => {
+    els.btnRestartMatch?.addEventListener('click', () => {
       startSpeedMatchGame();
     });
 
-    els.btnMatchPlayAgain.addEventListener('click', () => {
+    els.btnMatchPlayAgain?.addEventListener('click', () => {
       startSpeedMatchGame();
     });
 
-    els.selectQuizDirection.addEventListener('change', () => {
+    els.btnRestartTyping?.addEventListener('click', () => {
+      startTypingTest();
+    });
+
+    els.btnTypingPlayAgain?.addEventListener('click', () => {
+      startTypingTest();
+    });
+
+    els.btnTypingSpeakFast?.addEventListener('click', () => {
+      const currentItem = state.typing.queue[state.typing.currentIndex];
+      if (currentItem) speakKorean(currentItem.kr, 'fast');
+    });
+
+    els.inputTypingBox?.addEventListener('input', () => {
+      beginTypingCountdownIfNeeded();
+      submitCurrentTypingAttempt(false);
+    });
+
+    els.inputTypingBox?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        beginTypingCountdownIfNeeded();
+        submitCurrentTypingAttempt(true);
+      } else if (e.key === ' ') {
+        const currentItem = state.typing.queue[state.typing.currentIndex];
+        if (currentItem && !currentItem.kr.includes(' ')) {
+          e.preventDefault();
+          beginTypingCountdownIfNeeded();
+          submitCurrentTypingAttempt(true);
+        }
+      }
+    });
+
+    els.selectQuizDirection?.addEventListener('change', () => {
       startDeckQuiz();
     });
 
-    els.btnRestartQuiz.addEventListener('click', () => {
+    els.btnRestartQuiz?.addEventListener('click', () => {
       startDeckQuiz();
     });
 
-    els.btnQuizPlayAgain.addEventListener('click', () => {
+    els.btnQuizPlayAgain?.addEventListener('click', () => {
       startDeckQuiz();
     });
 
-    els.btnQuizNext.addEventListener('click', () => {
+    els.btnQuizNext?.addEventListener('click', () => {
       state.quiz.currentIndex += 1;
       state.quiz.answered = false;
       renderQuizView();
     });
 
-    els.btnQuizSpeakSlow.addEventListener('click', () => {
+    els.btnQuizSpeakSlow?.addEventListener('click', () => {
       const currentQ = state.quiz.questions[state.quiz.currentIndex];
       if (currentQ) speakKorean(currentQ.koreanAudioText, 'slow');
     });
 
-    els.btnQuizSpeakFast.addEventListener('click', () => {
+    els.btnQuizSpeakFast?.addEventListener('click', () => {
       const currentQ = state.quiz.questions[state.quiz.currentIndex];
       if (currentQ) speakKorean(currentQ.koreanAudioText, 'fast');
     });
@@ -1760,65 +2056,65 @@
       });
     });
 
-    els.btnShuffleCards.addEventListener('click', () => {
+    els.btnShuffleCards?.addEventListener('click', () => {
       rebuildStudyOrder(true);
       renderStudyView();
       showToast('Shuffled cards');
     });
 
-    els.btnToggleDirection.addEventListener('click', () => {
+    els.btnToggleDirection?.addEventListener('click', () => {
       state.direction = state.direction === 'kr-en' ? 'en-kr' : 'kr-en';
       state.isFlipped = false;
       renderStudyView();
     });
 
-    els.flashcardInner.addEventListener('click', (e) => {
+    els.flashcardInner?.addEventListener('click', (e) => {
       if (e.target.closest('button')) return;
       state.isFlipped = !state.isFlipped;
       els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
     });
 
-    els.btnSpeakFrontSlow.addEventListener('click', (e) => {
+    els.btnSpeakFrontSlow?.addEventListener('click', (e) => {
       e.stopPropagation();
       const deck = getActiveDeck();
       const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (card) speakKorean(card.kr, 'slow');
     });
 
-    els.btnSpeakFrontFast.addEventListener('click', (e) => {
+    els.btnSpeakFrontFast?.addEventListener('click', (e) => {
       e.stopPropagation();
       const deck = getActiveDeck();
       const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (card) speakKorean(card.kr, 'fast');
     });
 
-    els.btnSpeakBackSlow.addEventListener('click', (e) => {
+    els.btnSpeakBackSlow?.addEventListener('click', (e) => {
       e.stopPropagation();
       const deck = getActiveDeck();
       const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (card) speakKorean(card.kr, 'slow');
     });
 
-    els.btnSpeakBackFast.addEventListener('click', (e) => {
+    els.btnSpeakBackFast?.addEventListener('click', (e) => {
       e.stopPropagation();
       const deck = getActiveDeck();
       const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (card) speakKorean(card.kr, 'fast');
     });
 
-    els.btnPrevCard.addEventListener('click', () => {
+    els.btnPrevCard?.addEventListener('click', () => {
       state.studyIndex -= 1;
       state.isFlipped = false;
       renderStudyView();
     });
 
-    els.btnNextCard.addEventListener('click', () => {
+    els.btnNextCard?.addEventListener('click', () => {
       state.studyIndex += 1;
       state.isFlipped = false;
       renderStudyView();
     });
 
-    els.btnToggleMastered.addEventListener('click', () => {
+    els.btnToggleMastered?.addEventListener('click', () => {
       const deck = getActiveDeck();
       const card = deck && deck.cards.find((c) => c.id === state.studyOrder[state.studyIndex]);
       if (!card) return;
@@ -1828,7 +2124,7 @@
       renderAll();
     });
 
-    els.formAddCard.addEventListener('submit', (e) => {
+    els.formAddCard?.addEventListener('submit', (e) => {
       e.preventDefault();
       const deck = getActiveDeck();
       if (!deck) return;
@@ -1861,21 +2157,21 @@
       showToast('Added item!');
     });
 
-    els.btnToggleBulkAdd.addEventListener('click', () => {
-      els.bulkAddPanel.classList.toggle('hidden');
-      if (!els.bulkAddPanel.classList.contains('hidden')) {
-        els.textareaBulkList.focus();
+    els.btnToggleBulkAdd?.addEventListener('click', () => {
+      els.bulkAddPanel?.classList.toggle('hidden');
+      if (els.bulkAddPanel && !els.bulkAddPanel.classList.contains('hidden')) {
+        els.textareaBulkList?.focus();
       }
     });
 
-    els.btnCloseBulkAdd.addEventListener('click', () => {
-      els.bulkAddPanel.classList.add('hidden');
+    els.btnCloseBulkAdd?.addEventListener('click', () => {
+      els.bulkAddPanel?.classList.add('hidden');
     });
 
-    els.btnSubmitBulkList.addEventListener('click', () => {
+    els.btnSubmitBulkList?.addEventListener('click', () => {
       const deck = getActiveDeck();
       if (!deck) return;
-      const rawText = els.textareaBulkList.value || '';
+      const rawText = els.textareaBulkList?.value || '';
       const lines = rawText
         .split(/\r?\n/)
         .map((l) => l.trim())
@@ -1921,43 +2217,45 @@
         addedCount += 1;
       });
 
-      els.textareaBulkList.value = '';
+      if (els.textareaBulkList) els.textareaBulkList.value = '';
       saveState();
       renderAll();
       showToast(`Added ${addedCount} new items (${skippedCount} already existed).`);
     });
 
-    els.selectGrammarPractice.addEventListener('change', (e) => {
+    els.selectGrammarPractice?.addEventListener('change', (e) => {
       state.selectedGrammarTarget = e.target.value;
     });
 
-    els.selectWordSourceDeck.addEventListener('change', (e) => {
+    els.selectWordSourceDeck?.addEventListener('change', (e) => {
       state.wordSourceDeckId = e.target.value;
     });
 
-    els.btnGenerateSentence.addEventListener('click', generateNewGrammarPrompt);
-    els.btnNextGrammarPrompt.addEventListener('click', generateNewGrammarPrompt);
-    els.btnFinishGrammarPractice.addEventListener('click', resetGrammarPracticeSession);
-    els.btnCheckKoreanAnswer.addEventListener('click', checkCurrentKoreanAnswer);
+    els.btnGenerateSentence?.addEventListener('click', generateNewGrammarPrompt);
+    els.btnNextGrammarPrompt?.addEventListener('click', generateNewGrammarPrompt);
+    els.btnFinishGrammarPractice?.addEventListener('click', resetGrammarPracticeSession);
+    els.btnCheckKoreanAnswer?.addEventListener('click', checkCurrentKoreanAnswer);
 
-    els.btnSpeakModelSlow.addEventListener('click', () => {
+    els.btnSpeakModelSlow?.addEventListener('click', () => {
       if (state.currentTestPrompt) {
         speakKorean(state.currentTestPrompt.modelKorean, 'slow');
       }
     });
 
-    els.btnSpeakModelFast.addEventListener('click', () => {
+    els.btnSpeakModelFast?.addEventListener('click', () => {
       if (state.currentTestPrompt) {
         speakKorean(state.currentTestPrompt.modelKorean, 'fast');
       }
     });
 
-    els.btnClearKoreanInput.addEventListener('click', () => {
-      els.inputKoreanAnswer.value = '';
-      els.inputKoreanAnswer.focus();
+    els.btnClearKoreanInput?.addEventListener('click', () => {
+      if (els.inputKoreanAnswer) {
+        els.inputKoreanAnswer.value = '';
+        els.inputKoreanAnswer.focus();
+      }
     });
 
-    els.inputKoreanAnswer.addEventListener('keydown', (e) => {
+    els.inputKoreanAnswer?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         checkCurrentKoreanAnswer();
