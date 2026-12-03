@@ -441,7 +441,6 @@
     typingTargetKr: document.getElementById('typing-target-kr'),
     typingTargetEn: document.getElementById('typing-target-en'),
     inputTypingBox: document.getElementById('input-typing-box'),
-    typingKbdLangBadge: document.getElementById('typing-kbd-lang-badge'),
     btnToggleTypingKbd: document.getElementById('btn-toggle-typing-kbd'),
     typingHangulKeyboard: document.getElementById('typing-hangul-keyboard'),
     typingSummaryContainer: document.getElementById('typing-summary-container'),
@@ -473,7 +472,6 @@
     grammarTestScore: document.getElementById('grammar-test-score'),
     grammarEnglishPrompt: document.getElementById('grammar-english-prompt'),
     grammarPatternHint: document.getElementById('grammar-pattern-hint'),
-    grammarKbdLangBadge: document.getElementById('grammar-kbd-lang-badge'),
     btnToggleGrammarKbd: document.getElementById('btn-toggle-grammar-kbd'),
     btnClearKoreanInput: document.getElementById('btn-clear-korean-input'),
     inputKoreanAnswer: document.getElementById('input-korean-answer'),
@@ -2793,7 +2791,7 @@
     ]
   ];
 
-  function mountHangulKeyboard(containerEl, targetInputEl, onAfterEdit, langBadgeEl = null) {
+  function mountHangulKeyboard(containerEl, targetInputEl, onAfterEdit) {
     if (!containerEl || !targetInputEl) return;
     let isShift = false;
     let shiftBtnEl = null;
@@ -2802,18 +2800,9 @@
     let bkspBtnEl = null;
     const keyButtonsByCode = new Map();
 
-    const updateDetectedKbdLang = (mode) => {
-      if (!langBadgeEl) return;
-      if (mode === 'korean') {
-        langBadgeEl.textContent = '🇰🇷 한국어 IME';
-        langBadgeEl.className =
-          'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition';
-      } else {
-        langBadgeEl.textContent = '🇺🇸 English (Auto 한글)';
-        langBadgeEl.className =
-          'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold transition';
-      }
-    };
+    // Disable OS/browser IME composition so only the website's Korean Hangul keyboard is active
+    targetInputEl.setAttribute('lang', 'ko');
+    targetInputEl.style.imeMode = 'disabled';
 
     const isOwnerViewActive = () => {
       if (targetInputEl === els.inputTypingBox) return state.mode === 'typing' && !state.typingFinished;
@@ -2975,7 +2964,7 @@
       containerEl.appendChild(wrapper);
     };
 
-    // Real-time Physical Keyboard Tracking & Auto-Hangul Composition
+    // Website Korean Hangul Keyboard Only: always route physical key presses through the built-in Hangul composer
     const handlePhysicalKeyDown = (e) => {
       if (targetInputEl.disabled || !isOwnerViewActive()) return;
       if (e.target && e.target !== targetInputEl && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
@@ -2986,12 +2975,6 @@
         targetInputEl.focus();
       }
 
-      if (e.isComposing || e.key === 'Process' || e.keyCode === 229) {
-        updateDetectedKbdLang('korean');
-      } else if (/^[a-zA-Z]$/.test(e.key)) {
-        updateDetectedKbdLang('english');
-      }
-
       if (e.key === 'Shift' && !isShift) {
         isShift = true;
         renderKeys();
@@ -3000,6 +2983,11 @@
 
       if (e.code === 'Backspace') {
         setButtonPressedState(bkspBtnEl, true);
+        if (!e.isComposing) {
+          e.preventDefault();
+          targetInputEl.value = backspaceHangulText(targetInputEl.value);
+          if (typeof onAfterEdit === 'function') onAfterEdit('backspace');
+        }
         return;
       }
 
@@ -3021,15 +3009,10 @@
 
       const mapped = keyButtonsByCode.get(e.code);
       if (mapped && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
         setButtonPressedState(mapped.btn, true);
-
-        // If user's physical keyboard is in Latin/English mode (not Korean IME),
-        // intercept and compose Hangul syllables automatically!
-        if (!e.isComposing && e.key !== 'Process' && e.keyCode !== 229 && /^[a-zA-Z]$/.test(e.key)) {
-          e.preventDefault();
-          targetInputEl.value = insertHangulJamo(targetInputEl.value, mapped.jamo);
-          if (typeof onAfterEdit === 'function') onAfterEdit('char');
-        }
+        targetInputEl.value = insertHangulJamo(targetInputEl.value, mapped.jamo);
+        if (typeof onAfterEdit === 'function') onAfterEdit('char');
       }
     };
 
@@ -3063,8 +3046,6 @@
       }
     };
 
-    targetInputEl.addEventListener('compositionstart', () => updateDetectedKbdLang('korean'));
-    targetInputEl.addEventListener('compositionupdate', () => updateDetectedKbdLang('korean'));
     document.addEventListener('keydown', handlePhysicalKeyDown);
     document.addEventListener('keyup', handlePhysicalKeyUp);
 
@@ -3088,8 +3069,8 @@
     ensureActiveDeckExists();
     rebuildStudyOrder(false);
     bindEvents();
-    mountHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, () => handleTypingInput(false), els.typingKbdLangBadge);
-    mountHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer, null, els.grammarKbdLangBadge);
+    mountHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, () => handleTypingInput(false));
+    mountHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer, null);
     setMode(state.mode || 'study');
     syncFromGitHub();
     pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
