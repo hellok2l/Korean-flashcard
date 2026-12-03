@@ -1911,22 +1911,16 @@
 
     els.btnToggleMainCategory?.addEventListener('click', () => {
       state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
+      stopMatchTimer();
+      stopTypingTimer();
       if (state.mainCategory === 'main-grammar') {
         state.grammarSubView = 'test';
-        if (state.mode === 'typing') {
-          stopTypingTimer();
-          state.mode = 'study';
-        }
+        state.mode = 'study';
+      } else {
+        state.mode = 'study';
       }
       ensureActiveDeckExists();
       rebuildStudyOrder(false);
-      if (state.mode === 'quiz') {
-        startDeckQuiz();
-      } else if (state.mode === 'match') {
-        startSpeedMatchGame();
-      } else if (state.mode === 'typing') {
-        startTypingTest();
-      }
       saveState();
       renderAll();
     });
