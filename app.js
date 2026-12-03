@@ -768,6 +768,7 @@
   }
 
   function renderHeaderCategoryToggle() {
+    if (!els.toggleCategoryIcon || !els.toggleCategoryText) return;
     const grammarCount = state.decks.filter((d) => d.category === 'main-grammar').length;
     const wordsCount = state.decks.filter((d) => d.category === 'main-words').length;
     if (state.mainCategory === 'main-words') {
@@ -780,6 +781,7 @@
   }
 
   function renderDeckTabs() {
+    if (!els.deckTabsBar) return;
     const decks = getDecksInActiveCategory();
     els.deckTabsBar.innerHTML = '';
 
@@ -836,6 +838,7 @@
   }
 
   function renderActiveDeckBanner() {
+    if (!els.activeDeckBanner) return;
     if (isGrammarTestActive()) {
       els.activeDeckBanner.classList.add('hidden');
       return;
@@ -1810,31 +1813,31 @@
     renderDeckTabs();
     renderActiveDeckBanner();
 
-    els.viewStudy.classList.add('hidden');
-    els.viewQuiz.classList.add('hidden');
-    els.viewMatch.classList.add('hidden');
+    els.viewStudy?.classList.add('hidden');
+    els.viewQuiz?.classList.add('hidden');
+    els.viewMatch?.classList.add('hidden');
     els.viewTyping?.classList.add('hidden');
-    els.viewManage.classList.add('hidden');
-    els.viewGrammarTest.classList.add('hidden');
+    els.viewManage?.classList.add('hidden');
+    els.viewGrammarTest?.classList.add('hidden');
 
     if (isGrammarTestActive()) {
       stopMatchTimer();
       stopTypingTimer();
-      els.viewGrammarTest.classList.remove('hidden');
+      els.viewGrammarTest?.classList.remove('hidden');
       renderGrammarTestView();
     } else if (state.mode === 'study') {
       stopMatchTimer();
       stopTypingTimer();
-      els.viewStudy.classList.remove('hidden');
+      els.viewStudy?.classList.remove('hidden');
       renderStudyView();
     } else if (state.mode === 'quiz') {
       stopMatchTimer();
       stopTypingTimer();
-      els.viewQuiz.classList.remove('hidden');
+      els.viewQuiz?.classList.remove('hidden');
       renderQuizView();
     } else if (state.mode === 'match') {
       stopTypingTimer();
-      els.viewMatch.classList.remove('hidden');
+      els.viewMatch?.classList.remove('hidden');
       renderMatchView();
     } else if (state.mode === 'typing') {
       stopMatchTimer();
@@ -1843,7 +1846,7 @@
     } else {
       stopMatchTimer();
       stopTypingTimer();
-      els.viewManage.classList.remove('hidden');
+      els.viewManage?.classList.remove('hidden');
       renderManageView();
     }
   }
