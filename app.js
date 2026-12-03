@@ -2797,23 +2797,28 @@
       KeyN: 'N', KeyM: 'M'
     };
 
+    const setButtonPressedState = (btnEl, isPressed, isPrimaryAction = false) => {
+      if (!btnEl) return;
+      clearTimeout(btnEl._flashTimer);
+      if (isPressed) {
+        btnEl.dataset.kbdPressed = 'true';
+        if (isPrimaryAction) {
+          btnEl.classList.add('kbd-key-active-primary');
+        } else {
+          btnEl.classList.add('kbd-key-active');
+        }
+      } else {
+        delete btnEl.dataset.kbdPressed;
+        btnEl.classList.remove('kbd-key-active', 'kbd-key-active-primary');
+      }
+    };
+
     const flashButtonHighlight = (btnEl, isPrimaryAction = false) => {
       if (!btnEl) return;
-      const activeClasses = isPrimaryAction
-        ? ['!bg-indigo-800', 'scale-95', 'ring-2', 'ring-indigo-300']
-        : ['!bg-indigo-600', '!text-white', '!border-indigo-600', 'scale-95', 'shadow-md'];
-      btnEl.classList.add(...activeClasses);
-      const krSpan = btnEl.querySelector('.kbd-kr');
-      const enSpan = btnEl.querySelector('.kbd-en');
-      if (krSpan) krSpan.classList.add('!text-white');
-      if (enSpan) enSpan.classList.add('!text-indigo-200');
-
-      clearTimeout(btnEl._flashTimer);
+      setButtonPressedState(btnEl, true, isPrimaryAction);
       btnEl._flashTimer = setTimeout(() => {
-        btnEl.classList.remove(...activeClasses);
-        if (krSpan) krSpan.classList.remove('!text-white');
-        if (enSpan) enSpan.classList.remove('!text-indigo-200');
-      }, 160);
+        setButtonPressedState(btnEl, false, isPrimaryAction);
+      }, 220);
     };
 
     const updateShiftVisual = () => {
@@ -2852,7 +2857,7 @@
           const keyBtn = document.createElement('button');
           keyBtn.type = 'button';
           keyBtn.className =
-            'font-kr flex-1 max-w-[46px] h-10 sm:h-11 rounded-xl bg-white hover:bg-indigo-50 active:scale-95 border border-slate-200 flex flex-col items-center justify-center shadow-2xs transition-all duration-100 cursor-pointer';
+            'font-kr flex-1 max-w-[46px] h-10 sm:h-11 rounded-xl bg-white hover:bg-indigo-50 active:scale-95 border border-slate-200 flex flex-col items-center justify-center shadow-2xs transition-all duration-75 cursor-pointer';
           keyBtn.innerHTML = `
             <span class="kbd-kr text-sm sm:text-base font-bold text-slate-900 leading-none">${keyObj.kr}</span>
             <span class="kbd-en text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${keyObj.en}</span>
@@ -2861,6 +2866,7 @@
 
           keyBtn.addEventListener('click', () => {
             if (targetInputEl.disabled) return;
+            flashButtonHighlight(keyBtn);
             targetInputEl.value = insertHangulJamo(targetInputEl.value, keyObj.kr);
             if (isShift) {
               isShift = false;
@@ -2876,11 +2882,12 @@
           const bkspBtn = document.createElement('button');
           bkspBtn.type = 'button';
           bkspBtn.className =
-            'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-white hover:bg-rose-50 active:scale-95 border border-slate-200 text-slate-700 hover:text-rose-600 text-xs sm:text-sm font-bold shadow-2xs transition-all duration-100 cursor-pointer';
+            'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-white hover:bg-rose-50 active:scale-95 border border-slate-200 text-slate-700 hover:text-rose-600 text-xs sm:text-sm font-bold shadow-2xs transition-all duration-75 cursor-pointer';
           bkspBtn.textContent = '⌫';
           bkspBtn.title = 'Backspace';
           bkspBtn.addEventListener('click', () => {
             if (targetInputEl.disabled) return;
+            flashButtonHighlight(bkspBtn);
             targetInputEl.value = backspaceHangulText(targetInputEl.value);
             targetInputEl.focus();
             if (typeof onAfterEdit === 'function') onAfterEdit('backspace');
@@ -2898,10 +2905,11 @@
       const spaceBtn = document.createElement('button');
       spaceBtn.type = 'button';
       spaceBtn.className =
-        'flex-1 max-w-xs h-9 sm:h-10 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 text-xs font-semibold text-slate-600 shadow-2xs transition-all duration-100 cursor-pointer';
+        'flex-1 max-w-xs h-9 sm:h-10 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 text-xs font-semibold text-slate-600 shadow-2xs transition-all duration-75 cursor-pointer';
       spaceBtn.textContent = 'Space (띄어쓰기)';
       spaceBtn.addEventListener('click', () => {
         if (targetInputEl.disabled) return;
+        flashButtonHighlight(spaceBtn);
         if (targetInputEl === els.inputTypingBox) {
           handleTypingInput(true);
         } else {
@@ -2915,10 +2923,11 @@
       const enterBtn = document.createElement('button');
       enterBtn.type = 'button';
       enterBtn.className =
-        'px-4 h-9 sm:h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-2xs transition-all duration-100 cursor-pointer';
+        'px-4 h-9 sm:h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-2xs transition-all duration-75 cursor-pointer';
       enterBtn.textContent = targetInputEl === els.inputTypingBox ? 'Submit ↵' : 'Check ↵';
       enterBtn.addEventListener('click', () => {
         if (targetInputEl.disabled) return;
+        flashButtonHighlight(enterBtn, true);
         if (targetInputEl === els.inputTypingBox) {
           handleTypingInput(true);
         } else {
@@ -2934,8 +2943,11 @@
     };
 
     // Real-time Physical Keyboard Tracking & Auto-Hangul Composition
-    targetInputEl.addEventListener('keydown', (e) => {
+    const handlePhysicalKeyDown = (e) => {
       if (targetInputEl.disabled) return;
+      const isTargetFocused = document.activeElement === targetInputEl;
+      const isVisible = !containerEl.classList.contains('hidden');
+      if (!isTargetFocused && !isVisible) return;
 
       if (e.key === 'Shift' && !isShift) {
         isShift = true;
@@ -2944,17 +2956,17 @@
       }
 
       if (e.code === 'Backspace') {
-        flashButtonHighlight(bkspBtnEl);
+        setButtonPressedState(bkspBtnEl, true);
         return;
       }
 
       if (e.code === 'Space') {
-        flashButtonHighlight(spaceBtnEl);
+        setButtonPressedState(spaceBtnEl, true);
         return;
       }
 
       if (e.key === 'Enter') {
-        flashButtonHighlight(enterBtnEl, true);
+        setButtonPressedState(enterBtnEl, true, true);
         return;
       }
 
@@ -2966,30 +2978,58 @@
 
       const mapped = keyButtonsByCode.get(e.code);
       if (mapped && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        flashButtonHighlight(mapped.btn);
+        setButtonPressedState(mapped.btn, true);
 
         // If user's physical keyboard is in Latin/English mode (not Korean IME),
         // intercept and compose Hangul syllables automatically!
-        if (!e.isComposing && /^[a-zA-Z]$/.test(e.key)) {
+        if (isTargetFocused && !e.isComposing && /^[a-zA-Z]$/.test(e.key)) {
           e.preventDefault();
           targetInputEl.value = insertHangulJamo(targetInputEl.value, mapped.jamo);
           if (typeof onAfterEdit === 'function') onAfterEdit('char');
         }
       }
-    });
+    };
 
-    targetInputEl.addEventListener('keyup', (e) => {
+    const handlePhysicalKeyUp = (e) => {
       if (e.key === 'Shift' && isShift) {
         isShift = false;
         renderKeys();
+        return;
       }
-    });
+
+      if (e.code === 'Backspace') {
+        setButtonPressedState(bkspBtnEl, false);
+        return;
+      }
+
+      if (e.code === 'Space') {
+        setButtonPressedState(spaceBtnEl, false);
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        setButtonPressedState(enterBtnEl, false, true);
+        return;
+      }
+
+      const mapped = keyButtonsByCode.get(e.code);
+      if (mapped) {
+        setButtonPressedState(mapped.btn, false);
+      }
+    };
+
+    targetInputEl.addEventListener('keydown', handlePhysicalKeyDown);
+    targetInputEl.addEventListener('keyup', handlePhysicalKeyUp);
 
     window.addEventListener('blur', () => {
       if (isShift) {
         isShift = false;
         renderKeys();
       }
+      keyButtonsByCode.forEach(({ btn }) => setButtonPressedState(btn, false));
+      setButtonPressedState(bkspBtnEl, false);
+      setButtonPressedState(spaceBtnEl, false);
+      setButtonPressedState(enterBtnEl, false, true);
     });
 
     renderKeys();
