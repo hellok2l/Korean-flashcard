@@ -1913,13 +1913,14 @@
       state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
       stopMatchTimer();
       stopTypingTimer();
+      state.mode = 'study';
+      state.filter = 'all';
+      state.isFlipped = false;
       if (state.mainCategory === 'main-grammar') {
         state.grammarSubView = 'test';
-        state.mode = 'study';
-      } else {
-        state.mode = 'study';
       }
       ensureActiveDeckExists();
+      state.studyOrder = [];
       rebuildStudyOrder(false);
       saveState();
       renderAll();
