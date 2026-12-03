@@ -111,6 +111,9 @@
     btnToggleMainCategory: document.getElementById('btn-toggle-main-category'),
     toggleCategoryIcon: document.getElementById('toggle-category-icon'),
     toggleCategoryText: document.getElementById('toggle-category-text'),
+    dataMenuContainer: document.getElementById('data-menu-container'),
+    btnDataMenu: document.getElementById('btn-data-menu'),
+    dataDropdownPanel: document.getElementById('data-dropdown-panel'),
     btnSyncGithub: document.getElementById('btn-sync-github'),
     btnExportJson: document.getElementById('btn-export-json'),
     inputImportJson: document.getElementById('input-import-json'),
@@ -1936,9 +1939,27 @@
       renderAll();
     });
 
-    els.btnSyncGithub?.addEventListener('click', () => syncFromGitHubDecksJson(false));
+    els.btnDataMenu?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = els.dataDropdownPanel?.classList.contains('hidden');
+      els.dataDropdownPanel?.classList.toggle('hidden', !isHidden);
+      els.btnDataMenu?.setAttribute('aria-expanded', String(Boolean(isHidden)));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (els.dataMenuContainer && !els.dataMenuContainer.contains(e.target)) {
+        els.dataDropdownPanel?.classList.add('hidden');
+        els.btnDataMenu?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    els.btnSyncGithub?.addEventListener('click', () => {
+      els.dataDropdownPanel?.classList.add('hidden');
+      syncFromGitHubDecksJson(false);
+    });
 
     els.btnExportJson?.addEventListener('click', () => {
+      els.dataDropdownPanel?.classList.add('hidden');
       const blob = new Blob([JSON.stringify({ decks: state.decks }, null, 2)], {
         type: 'application/json'
       });
@@ -1952,6 +1973,7 @@
     });
 
     els.inputImportJson?.addEventListener('change', (e) => {
+      els.dataDropdownPanel?.classList.add('hidden');
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
