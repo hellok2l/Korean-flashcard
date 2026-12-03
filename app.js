@@ -17,7 +17,7 @@
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json'
   ];
 
-  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v1';
+  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v2';
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
   const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/json?poll=1&since=all`;
 
@@ -1035,10 +1035,11 @@
       const res = await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
         headers: {
-          Title: `score-${payload.deviceId}`,
-          Tags: 'hangul-studio'
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Title': `score-${payload.deviceId}`,
+          'X-Cache': 'yes'
         },
-        body: JSON.stringify(payload)
+        body: `SCORE:${JSON.stringify(payload)}`
       });
 
       if (res.ok) {
@@ -1070,7 +1071,8 @@
           try {
             const envelope = JSON.parse(line);
             const msgStr = envelope && typeof envelope.message === 'string' ? envelope.message : line;
-            const userObj = JSON.parse(msgStr);
+            const jsonPart = msgStr.startsWith('SCORE:') ? msgStr.slice(6) : msgStr;
+            const userObj = JSON.parse(jsonPart);
             if (userObj && userObj.deviceId && typeof userObj.name === 'string') {
               const prev = incomingUsers[userObj.deviceId];
               if (!prev || (userObj.updatedAt || 0) >= (prev.updatedAt || 0)) {
@@ -1241,6 +1243,7 @@
       els.rankingLeaderboardList.appendChild(toggleBtn);
     }
   }
+
   async function syncFromGitHub(silent = false) {
     if (!silent && els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing from GitHub...';
     for (let i = 0; i < GITHUB_RAW_URLS.length; i += 1) {
