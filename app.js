@@ -739,6 +739,7 @@
       if (getRes.ok) {
         const doc = await getRes.json();
         remoteUsers = doc && typeof doc.users === 'object' ? doc.users : {};
+      }
       const combinedUsers = adoptAndDeduplicateSameDeviceEntries(
         mergeRemoteUserMaps(
           mergeRemoteUserMaps(state.remoteUsers, remoteUsers),
@@ -810,6 +811,8 @@
     const ntfyUsers = await fetchNtfyRecentUsers();
     if (Object.keys(ntfyUsers).length > 0) {
       combined = mergeRemoteUserMaps(combined, ntfyUsers);
+      fetchedAny = true;
+    }
     // Always ensure current device is present and deduplicated
     const selfPayload = buildCurrentDevicePayload();
     combined = adoptAndDeduplicateSameDeviceEntries(
@@ -2998,6 +3001,19 @@
     targetInputEl.setAttribute('lang', 'ko');
     targetInputEl.style.imeMode = 'disabled';
 
+    const isTouchDevice = () =>
+      (typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
+
+    if (isTouchDevice()) {
+      targetInputEl.setAttribute('inputmode', 'none');
+    }
+
+    const focusInputSafely = () => {
+      if (!isTouchDevice()) {
+        targetInputEl.focus();
+      }
+    };
+
     const isOwnerViewActive = () => {
       if (targetInputEl === els.inputTypingBox) return state.mode === 'typing' && !state.typingFinished;
       if (targetInputEl === els.inputKoreanAnswer) return state.mode === 'grammar-test';
@@ -3088,7 +3104,7 @@
               isShift = false;
               renderKeys();
             }
-            targetInputEl.focus();
+            focusInputSafely();
             if (typeof onAfterEdit === 'function') onAfterEdit('char');
           });
           rowDiv.appendChild(keyBtn);
@@ -3105,7 +3121,7 @@
             if (targetInputEl.disabled) return;
             flashButtonHighlight(bkspBtn);
             targetInputEl.value = backspaceHangulText(targetInputEl.value);
-            targetInputEl.focus();
+            focusInputSafely();
             if (typeof onAfterEdit === 'function') onAfterEdit('backspace');
           });
           bkspBtnEl = bkspBtn;
@@ -3130,7 +3146,7 @@
           handleTypingInput(true);
         } else {
           targetInputEl.value += ' ';
-          targetInputEl.focus();
+          focusInputSafely();
           if (typeof onAfterEdit === 'function') onAfterEdit('space');
         }
       });
