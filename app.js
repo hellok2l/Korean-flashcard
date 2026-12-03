@@ -352,753 +352,174 @@
       } else {
         const splitJong = JONG_SPLIT[parts.jong];
         if (splitJong) {
-  function ensureSharedBlobId() {
-    const blobId = getStoredBlobId();
-    if (blobId) return Promise.resolve(blobId);
-    return Promise.resolve(SHARED_STORE_SEED_ID);
-  }
-
-  async function pushDeviceScoreLive() {
-    const payload = buildCurrentDevicePayload();
-    state.remoteUsers[payload.deviceId] = payload;
-    saveState();
-
-    // Broadcast immediately to other open tabs/windows on this device
-    try {
-      if (typeof BroadcastChannel !== 'undefined') {
-        const bc = new BroadcastChannel(LIVE_BROADCAST_CHANNEL);
-        bc.postMessage({ type: 'SCORE_UPDATE', payload });
-        bc.close();
+          const movedJong = splitJong[1];
+          const keptJong = splitJong[0];
+          const firstPart = composeSyllable(parts.cho, parts.jung, keptJong);
+          const secondPart = isVowelJamo(jamo)
+            ? composeSyllable(movedJong, jamo, '')
+            : `${keptJong ? firstPart : composeSyllable(parts.cho, parts.jung, '')}${movedJong}${jamo}`;
+          if (keptJong) {
+            return rest + firstPart + (isVowelJamo(jamo) ? composeSyllable(movedJong, jamo, '') : movedJong + jamo);
+          }
+          return rest + composeSyllable(parts.cho, parts.jung, '') + (isVowelJamo(jamo) ? composeSyllable(movedJong, jamo, '') : movedJong + jamo);
+        }
+        if (isVowelJamo(jamo) && CHO_LIST.includes(parts.jong)) {
+          return rest + composeSyllable(parts.cho, parts.jung, '') + composeSyllable(parts.jong, jamo, '');
+        }
+        return str + jamo;
       }
-    } catch (_) {
-      // Ignore BroadcastChannel errors
     }
 
-    let syncedAny = false;
+    if (isConsonantJamo(jamo)) {
+      if (!parts.jong && JONG_LIST.includes(jamo)) {
+        return rest + composeSyllable(parts.cho, parts.jung, jamo);
+      }
+      if (parts.jong) {
+        const mergedJong = JONG_COMBINE[`${parts.jong}+${jamo}`];
+        if (mergedJong) {
+          return rest + composeSyllable(parts.cho, parts.jung, mergedJong);
+        }
+      }
+      return str + jamo;
+    }
 
-    // 1. Publish real-time event via ntfy.sh
+    return str + jamo;
+  }
+
+  function backspaceHangul(text) {
+    const str = text || '';
+    if (!str) return '';
+    const last = str[str.length - 1];
+    const rest = str.slice(0, -1);
+    const parts = decomposeSyllable(last);
+    if (!parts) return rest;
+
+    if (parts.jong) {
+      const splitJong = JONG_SPLIT[parts.jong];
+      if (splitJong) {
+        return rest + composeSyllable(parts.cho, parts.jung, splitJong[0]);
+      }
+      return rest + composeSyllable(parts.cho, parts.jung, '');
+    }
+
+    const splitVowel = VOWEL_SPLIT[parts.jung];
+    if (splitVowel) {
+      return rest + composeSyllable(parts.cho, splitVowel[0], '');
+    }
+
+    return rest + parts.cho;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function shuffleArray(arr) {
+    const copy = Array.isArray(arr) ? arr.slice() : [];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function titleStartsWithEmoji(title) {
+    if (!title) return false;
+    return /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(String(title).trim());
+  }
+
+  function getFirstGrapheme(str) {
+    const s = String(str || '').trim();
+    if (!s) return '한';
+    const chars = Array.from(s);
+    return chars[0] || '한';
+  }
+
+  function getTodayDateString() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function detectDeviceInfo() {
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+    const isPhone = /iPhone|Android.+Mobile|Windows Phone/i.test(ua);
+    const isTablet = /iPad|Android(?!.*Mobile)|Tablet/i.test(ua);
+    if (isPhone) {
+      return { deviceType: 'phone', icon: '📱', label: 'Mobile Phone', defaultName: 'Phone User', isPhone: true };
+    }
+    if (isTablet) {
+      return { deviceType: 'tablet', icon: '📟', label: 'Tablet', defaultName: 'Tablet User', isPhone: false };
+    }
+    return { deviceType: 'desktop', icon: '💻', label: 'Laptop / PC', defaultName: 'Desktop User', isPhone: false };
+  }
+
+  const DEVICE_INFO = detectDeviceInfo();
+  const KV_BUCKET_BASE = 'https://keyvalue.immanuel.co/api/KeyVal';
+
+  function computeDeterministicDeviceId() {
+    const storageKey = 'hangul_studio_stable_device_id_v1';
     try {
-      const res = await fetch(NTFY_TOPIC_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'X-Title': `score-${payload.deviceId}`,
-          'X-Cache': 'yes'
-        },
-        body: `SCORE:${JSON.stringify(payload)}`
+      const saved = localStorage.getItem(storageKey);
+      if (saved) return saved;
+    } catch (_) {
+      // Ignore storage read errors
+    }
+
+    const parts = [
+      DEVICE_INFO.deviceType,
+      typeof navigator !== 'undefined' ? navigator.platform || '' : '',
+      typeof navigator !== 'undefined' ? navigator.language || '' : '',
+      typeof screen !== 'undefined' ? `${screen.width}x${screen.height}` : ''
+    ].join('|');
+
+    let hash = 2166136261;
+    for (let i = 0; i < parts.length; i += 1) {
+      hash ^= parts.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const id = `dev-${(hash >>> 0).toString(16)}`;
+    try {
+      localStorage.setItem(storageKey, id);
+    } catch (_) {
+      // Ignore storage write errors
+    }
+    return id;
+  }
+
+  function buildInitialDecks() {
+    return [
+      ...DEFAULT_WORD_DECKS.map((d) => ({
+        ...d,
+        cards: (d.cards || []).map((c) => ({ ...c, mastered: Boolean(c.mastered) }))
+      })),
+      ...DEFAULT_GRAMMAR_DECKS.map((d) => ({
+        ...d,
+        cards: (d.cards || []).map((c) => ({ ...c, mastered: Boolean(c.mastered) }))
+      }))
+    ];
+  }
+
+  function ensureQuizWordsTabExists() {
+    const exists = state.decks.some((d) => d.id === 'deck-quiz-words');
+    if (!exists) {
+      state.decks.push({
+        id: 'deck-quiz-words',
+        category: 'main-words',
+        emoji: '📝',
+        title: 'Quiz Words',
+        cards: []
       });
-      if (res.ok) syncedAny = true;
-    } catch (_) {
-      // Ignore network errors
     }
-
-    // 2. Persistent JSON store sync (GET latest, merge by deviceId, PUT back)
-    try {
-      let blobId = getStoredBlobId();
-      let currentRes = blobId
-        ? await fetch(`${SHARED_STORE_API}/${blobId}`, {
-            method: 'GET',
-            headers: { Accept: 'application/json' },
-            cache: 'no-store'
-          })
-        : null;
-
-      if (!currentRes || !currentRes.ok) {
-        const createRes = await fetch(SHARED_STORE_API, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            users: consolidateAllDeviceEntries(state.remoteUsers),
-            updatedAt: Date.now()
-          })
-        });
-        if (createRes.ok) {
-          const locationHeader = createRes.headers.get('Location') || createRes.headers.get('X-jsonblob') || '';
-          const createdId = locationHeader.split('/').filter(Boolean).pop();
-          if (createdId) {
-            blobId = createdId;
-            setStoredBlobId(blobId);
-            state.remoteUsers = consolidateAllDeviceEntries(state.remoteUsers);
-            saveState();
-            syncedAny = true;
-          }
-        }
-      } else {
-        const remoteDoc = await currentRes.json();
-        const mergedUsers = consolidateAllDeviceEntries({
-          ...(remoteDoc && typeof remoteDoc.users === 'object' ? remoteDoc.users : {}),
-          ...state.remoteUsers,
-          [payload.deviceId]: payload
-        });
-
-        const putRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({ users: mergedUsers, updatedAt: Date.now() })
-        });
-
-        if (putRes.ok) {
-          state.remoteUsers = mergedUsers;
-          saveState();
-          syncedAny = true;
-        }
-      }
-    } catch (_) {
-      // Ignore fallback errors
-    }
-
-    if (syncedAny) {
-      state.lastLiveSyncAt = Date.now();
-      if (els.liveSyncStatusText) {
-        els.liveSyncStatusText.textContent = `Live synced • ${Object.keys(state.remoteUsers).length} device(s)`;
-      }
-    }
-  }
-
-  async function pullLiveScoresFromCloud(showFeedback = false) {
-    let incomingUsers = { ...state.remoteUsers };
-    let fetchedAny = false;
-
-    // 1. Pull latest published device scores from ntfy.sh
-    try {
-      const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, {
-        method: 'GET',
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const rawText = await res.text();
-        const lines = rawText
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-
-        lines.forEach((line) => {
-          const userObj = parseScoreFromRawMessage(line);
-          if (userObj) {
-            const prev = incomingUsers[userObj.deviceId];
-            const merged = consolidateAllDeviceEntries({
-              ...(prev ? { [userObj.deviceId]: prev } : {}),
-              [userObj.deviceId]: userObj
-            });
-            incomingUsers[userObj.deviceId] = merged[userObj.deviceId];
-          }
-        });
-        fetchedAny = true;
-      }
-    } catch (_) {
-      // Ignore network errors
-    }
-
-    // 2. Merge persistent JSON store snapshot if available
-    try {
-      const blobId = getStoredBlobId();
-      if (blobId) {
-        const res = await fetch(`${SHARED_STORE_API}/${blobId}?t=${Date.now()}`, {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-          cache: 'no-store'
-        });
-        if (res.ok) {
-          const remoteDoc = await res.json();
-          if (remoteDoc && typeof remoteDoc.users === 'object') {
-            incomingUsers = consolidateAllDeviceEntries({
-              ...incomingUsers,
-              ...remoteDoc.users
-            });
-            fetchedAny = true;
-          }
-        }
-      }
-    } catch (_) {
-      // Ignore fallback errors
-    }
-
-    incomingUsers[state.userProfile.deviceId] = buildCurrentDevicePayload();
-    state.remoteUsers = consolidateAllDeviceEntries(incomingUsers);
-    saveState();
-
-    if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-      renderRankingModal();
-    }
-
-    const deviceCount = Object.keys(state.remoteUsers).length;
-    if (els.liveSyncStatusText) {
-      els.liveSyncStatusText.textContent = fetchedAny
-        ? `Connected • ${deviceCount} device(s)`
-        : `Local cache • ${deviceCount} device(s)`;
-    }
-    if (showFeedback) {
-      showToast(
-        fetchedAny
-          ? `Synced ${deviceCount} device(s)`
-          : `Showing ${deviceCount} local device(s) (network offline)`
-      );
-    }
-  }
-
-  function getDecksForCurrentCategory() {
-    return state.decks.filter((d) => (d.category || 'main-words') === state.mainCategory);
-  }
-
-  const state = {
-    decks: [],
-    mainCategory: 'main-words',
-    activeDeckIdByCategory: {
-      'main-words': 'deck-weather',
-      'main-grammar': 'gram-particles'
-    },
-    mode: 'study',
-    filter: 'all',
-    direction: 'kr-en',
-    isFlipped: false,
-    studyOrder: [],
-    studyIndex: 0,
-    theme: 'light',
-    quizDirection: 'kr-en',
-    quizQuestions: [],
-    quizIndex: 0,
-    quizScore: 0,
-    quizAnswered: false,
-    matchPairs: [],
-    matchSelectedKr: null,
-    matchSelectedEn: null,
-    matchMatchedIds: new Set(),
-    matchStartTime: null,
-    matchTimerInterval: null,
-    matchBestTimes: {},
-    typingQueue: [],
-    typingIndex: 0,
-    typingStartTime: null,
-    typingTimerInterval: null,
-    typingSecondsLeft: 60,
-    typingCorrectWords: 0,
-    typingTotalKeystrokes: 0,
-    typingCorrectKeystrokes: 0,
-    typingBestWpm: 0,
-    typingKbdVisible: true,
-    grammarKbdVisible: true,
-    kbdShift: false,
-    grammarPracticeActive: false,
-    grammarSelectedGrammarDeckId: 'all',
-    grammarSelectedWordDeckId: 'all',
-    grammarCurrentPrompt: null,
-    grammarCheckedCount: 0,
-    grammarCorrectCount: 0,
-    userProfile: {
-      deviceId: computeDeterministicDeviceId(),
-      deviceType: DEVICE_INFO.deviceType,
-      deviceIcon: DEVICE_INFO.icon,
-      deviceLabel: DEVICE_INFO.label,
-      name: DEVICE_INFO.defaultName,
-      hasCustomName: false,
-      dailyXp: 0,
-      totalXp: 0,
-      streak: 1,
-      dailyDate: getTodayDateString()
-    },
-    remoteUsers: {},
-    showAllLeaderboardDevices: false,
-    lastLiveSyncAt: 0,
-    editingTopicId: null
-  };
-
-  const els = {};
-
-  function cacheElements() {
-    els.syncStatusLabel = document.getElementById('sync-status-label');
-    els.btnOpenRankingMobile = document.getElementById('btn-open-ranking-mobile');
-    els.headerRankIconMobile = document.getElementById('header-rank-icon-mobile');
-    els.headerRankXpMobile = document.getElementById('header-rank-xp-mobile');
-    els.headerUserNameMobile = document.getElementById('header-user-name-mobile');
-
-    els.btnToggleMainCategory = document.getElementById('btn-toggle-main-category');
-    els.toggleCategoryIcon = document.getElementById('toggle-category-icon');
-    els.toggleCategoryText = document.getElementById('toggle-category-text');
-
-    els.dataMenuContainer = document.getElementById('data-menu-container');
-    els.btnDataMenu = document.getElementById('btn-data-menu');
-    els.dataDropdownPanel = document.getElementById('data-dropdown-panel');
-    els.btnSyncGithub = document.getElementById('btn-sync-github');
-    els.btnExportJson = document.getElementById('btn-export-json');
-    els.inputImportJson = document.getElementById('input-import-json');
-
-    els.btnToggleTheme = document.getElementById('btn-toggle-theme');
-    els.themeToggleIcon = document.getElementById('theme-toggle-icon');
-
-    els.btnOpenRanking = document.getElementById('btn-open-ranking');
-    els.headerRankIcon = document.getElementById('header-rank-icon');
-    els.headerRankXp = document.getElementById('header-rank-xp');
-    els.headerUserName = document.getElementById('header-user-name');
-
-    els.toastBanner = document.getElementById('toast-banner');
-    els.toastMessage = document.getElementById('toast-message');
-
-    els.btnScrollTabsLeft = document.getElementById('btn-scroll-tabs-left');
-    els.deckTabsBar = document.getElementById('deck-tabs-bar');
-    els.btnScrollTabsRight = document.getElementById('btn-scroll-tabs-right');
-    els.allTopicsMenuContainer = document.getElementById('all-topics-menu-container');
-    els.btnAllTopicsMenu = document.getElementById('btn-all-topics-menu');
-    els.allTopicsCountLabel = document.getElementById('all-topics-count-label');
-    els.allTopicsDropdown = document.getElementById('all-topics-dropdown');
-    els.btnAddTopic = document.getElementById('btn-add-topic');
-
-    els.activeDeckBanner = document.getElementById('active-deck-banner');
-    els.deckEmoji = document.getElementById('deck-emoji');
-    els.deckTitle = document.getElementById('deck-title');
-    els.btnRenameDeck = document.getElementById('btn-rename-deck');
-    els.btnDeleteDeckHeader = document.getElementById('btn-delete-deck-header');
-    els.deckStats = document.getElementById('deck-stats');
-    els.deckProgressBar = document.getElementById('deck-progress-bar');
-
-    els.btnModeStudy = document.getElementById('btn-mode-study');
-    els.btnModeQuiz = document.getElementById('btn-mode-quiz');
-    els.btnModeMatch = document.getElementById('btn-mode-match');
-    els.btnModeTyping = document.getElementById('btn-mode-typing');
-    els.btnModeManage = document.getElementById('btn-mode-manage');
-
-    els.viewStudy = document.getElementById('view-study');
-    els.filterBtns = document.querySelectorAll('.filter-btn');
-    els.countAll = document.getElementById('count-all');
-    els.countLearning = document.getElementById('count-learning');
-    els.countMastered = document.getElementById('count-mastered');
-    els.btnShuffleCards = document.getElementById('btn-shuffle-cards');
-    els.btnToggleDirection = document.getElementById('btn-toggle-direction');
-
-    els.flashcardStage = document.getElementById('flashcard-stage');
-    els.flashcardInner = document.getElementById('flashcard-inner');
-    els.cardFrontLang = document.getElementById('card-front-lang');
-    els.cardMasteredBadge = document.getElementById('card-mastered-badge');
-    els.btnSpeakFrontSlow = document.getElementById('btn-speak-front-slow');
-    els.btnSpeakFrontFast = document.getElementById('btn-speak-front-fast');
-    els.cardFrontText = document.getElementById('card-front-text');
-    els.cardFrontSub = document.getElementById('card-front-sub');
-
-    els.cardBackLang = document.getElementById('card-back-lang');
-    els.btnSpeakBackSlow = document.getElementById('btn-speak-back-slow');
-    els.btnSpeakBackFast = document.getElementById('btn-speak-back-fast');
-    els.cardBackText = document.getElementById('card-back-text');
-    els.cardBackNote = document.getElementById('card-back-note');
-
-    els.emptyStudyState = document.getElementById('empty-study-state');
-    els.btnPrevCard = document.getElementById('btn-prev-card');
-    els.cardCounter = document.getElementById('card-counter');
-    els.btnNextCard = document.getElementById('btn-next-card');
-    els.btnToggleMastered = document.getElementById('btn-toggle-mastered');
-
-    els.viewQuiz = document.getElementById('view-quiz');
-    els.quizProgressBadge = document.getElementById('quiz-progress-badge');
-    els.quizScoreBadge = document.getElementById('quiz-score-badge');
-    els.selectQuizDirection = document.getElementById('select-quiz-direction');
-    els.btnRestartQuiz = document.getElementById('btn-restart-quiz');
-    els.quizQuestionContainer = document.getElementById('quiz-question-container');
-    els.quizPromptLabel = document.getElementById('quiz-prompt-label');
-    els.quizQuestionText = document.getElementById('quiz-question-text');
-    els.quizAudioControls = document.getElementById('quiz-audio-controls');
-    els.btnQuizSpeakSlow = document.getElementById('btn-quiz-speak-slow');
-    els.btnQuizSpeakFast = document.getElementById('btn-quiz-speak-fast');
-    els.quizOptionsGrid = document.getElementById('quiz-options-grid');
-    els.quizFeedbackFooter = document.getElementById('quiz-feedback-footer');
-    els.quizFeedbackText = document.getElementById('quiz-feedback-text');
-    els.btnQuizNext = document.getElementById('btn-quiz-next');
-    els.quizSummaryContainer = document.getElementById('quiz-summary-container');
-    els.quizFinalScoreText = document.getElementById('quiz-final-score-text');
-    els.btnQuizPlayAgain = document.getElementById('btn-quiz-play-again');
-
-    els.viewMatch = document.getElementById('view-match');
-    els.matchTimerBadge = document.getElementById('match-timer-badge');
-    els.matchPairsBadge = document.getElementById('match-pairs-badge');
-    els.matchBestBadge = document.getElementById('match-best-badge');
-    els.btnRestartMatch = document.getElementById('btn-restart-match');
-    els.matchBoardContainer = document.getElementById('match-board-container');
-    els.matchColKr = document.getElementById('match-col-kr');
-    els.matchColEn = document.getElementById('match-col-en');
-    els.matchSummaryContainer = document.getElementById('match-summary-container');
-    els.matchFinalTimeText = document.getElementById('match-final-time-text');
-    els.btnMatchPlayAgain = document.getElementById('btn-match-play-again');
-
-    els.viewTyping = document.getElementById('view-typing');
-    els.typingTimerBadge = document.getElementById('typing-timer-badge');
-    els.typingWpmBadge = document.getElementById('typing-wpm-badge');
-    els.typingAccBadge = document.getElementById('typing-acc-badge');
-    els.typingBestBadge = document.getElementById('typing-best-badge');
-    els.btnRestartTyping = document.getElementById('btn-restart-typing');
-    els.typingArenaContainer = document.getElementById('typing-arena-container');
-    els.typingQueueStrip = document.getElementById('typing-queue-strip');
-    els.btnTypingSpeakFast = document.getElementById('btn-typing-speak-fast');
-    els.typingTargetKr = document.getElementById('typing-target-kr');
-    els.typingTargetEn = document.getElementById('typing-target-en');
-    els.inputTypingBox = document.getElementById('input-typing-box');
-    els.btnToggleTypingKbd = document.getElementById('btn-toggle-typing-kbd');
-    els.typingHangulKeyboard = document.getElementById('typing-hangul-keyboard');
-    els.typingSummaryContainer = document.getElementById('typing-summary-container');
-    els.typingResultWpm = document.getElementById('typing-result-wpm');
-    els.typingResultWords = document.getElementById('typing-result-words');
-    els.typingResultAcc = document.getElementById('typing-result-acc');
-    els.typingResultRecordMsg = document.getElementById('typing-result-record-msg');
-    els.btnTypingPlayAgain = document.getElementById('btn-typing-play-again');
-
-    els.viewManage = document.getElementById('view-manage');
-    els.formAddCard = document.getElementById('form-add-card');
-    els.btnToggleBulkAdd = document.getElementById('btn-toggle-bulk-add');
-    els.inputNewKr = document.getElementById('input-new-kr');
-    els.inputNewEn = document.getElementById('input-new-en');
-    els.inputNewNote = document.getElementById('input-new-note');
-    els.btnDeleteDeck = document.getElementById('btn-delete-deck');
-    els.bulkAddPanel = document.getElementById('bulk-add-panel');
-    els.btnCloseBulkAdd = document.getElementById('btn-close-bulk-add');
-    els.textareaBulkList = document.getElementById('textarea-bulk-list');
-    els.btnSubmitBulkList = document.getElementById('btn-submit-bulk-list');
-    els.manageCardsList = document.getElementById('manage-cards-list');
-
-    els.viewGrammarTest = document.getElementById('view-grammar-test');
-    els.practiceConfigCard = document.getElementById('practice-config-card');
-    els.btnGenerateSentence = document.getElementById('btn-generate-sentence');
-    els.selectGrammarPractice = document.getElementById('select-grammar-practice');
-    els.selectWordSourceDeck = document.getElementById('select-word-source-deck');
-    els.promptGrammarBadge = document.getElementById('prompt-grammar-badge');
-    els.promptVocabPills = document.getElementById('prompt-vocab-pills');
-    els.grammarTestScore = document.getElementById('grammar-test-score');
-    els.grammarEnglishPrompt = document.getElementById('grammar-english-prompt');
-    els.grammarPatternHint = document.getElementById('grammar-pattern-hint');
-    els.btnToggleGrammarKbd = document.getElementById('btn-toggle-grammar-kbd');
-    els.btnClearKoreanInput = document.getElementById('btn-clear-korean-input');
-    els.inputKoreanAnswer = document.getElementById('input-korean-answer');
-    els.grammarHangulKeyboard = document.getElementById('grammar-hangul-keyboard');
-    els.btnCheckKoreanAnswer = document.getElementById('btn-check-korean-answer');
-    els.btnSpeakModelSlow = document.getElementById('btn-speak-model-slow');
-    els.btnSpeakModelFast = document.getElementById('btn-speak-model-fast');
-    els.btnFinishGrammarPractice = document.getElementById('btn-finish-grammar-practice');
-    els.btnNextGrammarPrompt = document.getElementById('btn-next-grammar-prompt');
-    els.grammarFeedbackBox = document.getElementById('grammar-feedback-box');
-    els.feedbackStatusBadge = document.getElementById('feedback-status-badge');
-    els.feedbackGrammarRule = document.getElementById('feedback-grammar-rule');
-    els.feedbackDiagnosticsList = document.getElementById('feedback-diagnostics-list');
-    els.feedbackModelKorean = document.getElementById('feedback-model-korean');
-    els.feedbackModelBreakdown = document.getElementById('feedback-model-breakdown');
-
-    els.topicModal = document.getElementById('topic-modal');
-    els.topicModalTitle = document.getElementById('topic-modal-title');
-    els.inputTopicEmoji = document.getElementById('input-topic-emoji');
-    els.inputTopicName = document.getElementById('input-topic-name');
-    els.btnCancelTopicModal = document.getElementById('btn-cancel-topic-modal');
-    els.btnSaveTopicModal = document.getElementById('btn-save-topic-modal');
-
-    els.rankingModal = document.getElementById('ranking-modal');
-    els.rankingDateSubtitle = document.getElementById('ranking-date-subtitle');
-    els.btnCloseRankingModal = document.getElementById('btn-close-ranking-modal');
-    els.detectedDeviceIcon = document.getElementById('detected-device-icon');
-    els.detectedDeviceLabel = document.getElementById('detected-device-label');
-    els.liveSyncStatusText = document.getElementById('live-sync-status-text');
-    els.btnForceLiveSync = document.getElementById('btn-force-live-sync');
-    els.rankCardBadge = document.getElementById('rank-card-badge');
-    els.rankCardTier = document.getElementById('rank-card-tier');
-    els.rankCardXpLabel = document.getElementById('rank-card-xp-label');
-    els.rankCardPosition = document.getElementById('rank-card-position');
-    els.rankNextLabel = document.getElementById('rank-next-label');
-    els.rankNextXp = document.getElementById('rank-next-xp');
-    els.rankProgressBar = document.getElementById('rank-progress-bar');
-    els.inputUserNickname = document.getElementById('input-user-nickname');
-    els.btnSaveNickname = document.getElementById('btn-save-nickname');
-    els.dailyLeaderCrown = document.getElementById('daily-leader-crown');
-    els.rankingLeaderboardList = document.getElementById('ranking-leaderboard-list');
-
-    els.welcomeDeviceModal = document.getElementById('welcome-device-modal');
-    els.welcomeDeviceBadge = document.getElementById('welcome-device-badge');
-    els.inputWelcomeUserName = document.getElementById('input-welcome-user-name');
-    els.btnSaveWelcomeUserName = document.getElementById('btn-save-welcome-user-name');
-  }
-
-  let toastTimer = null;
-  function showToast(msg) {
-    if (!els.toastBanner || !els.toastMessage) return;
-    els.toastMessage.textContent = msg;
-    els.toastBanner.classList.remove('hidden');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      els.toastBanner.classList.add('hidden');
-    }, 2800);
-  }
-
-  function applyTheme() {
-    const isDark = state.theme === 'dark';
-    document.documentElement.classList.toggle('dark', isDark);
-    document.body.classList.toggle('dark', isDark);
-    if (els.themeToggleIcon) {
-      els.themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
-    }
-  }
-
-  function speakKorean(text, rate = 1.0) {
-    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ko-KR';
-      utter.rate = rate;
-      const voices = window.speechSynthesis.getVoices();
-      const koVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ko'));
-      if (koVoice) utter.voice = koVoice;
-      window.speechSynthesis.speak(utter);
-    } catch (_) {
-      // Ignore speech synthesis errors on restricted browsers
-    }
-  }
-
-  function saveState() {
-    try {
-      const serializable = {
-        decks: state.decks,
-        mainCategory: state.mainCategory,
-        activeDeckIdByCategory: state.activeDeckIdByCategory,
-        mode: state.mode,
-        filter: state.filter,
-        direction: state.direction,
-        theme: state.theme,
-        matchBestTimes: state.matchBestTimes,
-        typingBestWpm: state.typingBestWpm,
-        userProfile: state.userProfile,
-        remoteUsers: state.remoteUsers
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
-    } catch (_) {
-      // Ignore quota errors
-    }
-  }
-
-  function loadState() {
-    state.decks = buildInitialDecks();
-    try {
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i += 1) {
-          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
-          if (legacyRaw) {
-            raw = legacyRaw;
-            break;
-          }
-        }
-      }
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
-          state.decks = parsed.decks;
-        }
-        if (parsed.mainCategory) state.mainCategory = parsed.mainCategory;
-        if (parsed.activeDeckIdByCategory) {
-          state.activeDeckIdByCategory = {
-            ...state.activeDeckIdByCategory,
-            ...parsed.activeDeckIdByCategory
-          };
-        }
-        if (parsed.mode) state.mode = parsed.mode;
-        if (parsed.filter) state.filter = parsed.filter;
-        if (parsed.direction) state.direction = parsed.direction;
-        if (parsed.theme) state.theme = parsed.theme;
-        if (parsed.matchBestTimes) state.matchBestTimes = parsed.matchBestTimes;
-        if (typeof parsed.typingBestWpm === 'number') state.typingBestWpm = parsed.typingBestWpm;
-        if (parsed.userProfile && typeof parsed.userProfile === 'object') {
-          state.userProfile = {
-            ...state.userProfile,
-            ...parsed.userProfile,
-            deviceId: computeDeterministicDeviceId(),
-            deviceType: DEVICE_INFO.deviceType,
-            deviceIcon: DEVICE_INFO.icon,
-            deviceLabel: DEVICE_INFO.label
-          };
-        }
-        if (parsed.remoteUsers && typeof parsed.remoteUsers === 'object') {
-          state.remoteUsers = parsed.remoteUsers;
-        }
-      }
-    } catch (_) {
-      // Fall back to defaults
-    }
-
-    ensureQuizWordsTabExists();
-    ensureDailyResetForUser();
-  }
-
-  function ensureDailyResetForUser() {
-    const today = getTodayDateString();
-    if (state.userProfile.dailyDate !== today) {
-      state.userProfile.dailyDate = today;
-      state.userProfile.dailyXp = 0;
-      state.userProfile.streak = (state.userProfile.streak || 0) + 1;
-    }
-  }
-
-  function getRankTierForXp(totalXp) {
-    let tier = RANK_TIERS[0];
-    for (let i = 0; i < RANK_TIERS.length; i += 1) {
-      if ((totalXp || 0) >= RANK_TIERS[i].minXp) {
-        tier = RANK_TIERS[i];
-      }
-    }
-    return tier;
-  }
-
-  function renderHeaderRankBadge() {
-    ensureDailyResetForUser();
-    const me = state.userProfile;
-    const tier = getRankTierForXp(me.totalXp || 0);
-    const displayName = (me.name || DEVICE_INFO.defaultName).trim();
-    const xpLabel = `${me.dailyXp || 0} XP`;
-
-    if (els.headerRankIcon) els.headerRankIcon.textContent = tier.icon;
-    if (els.headerRankXp) els.headerRankXp.textContent = xpLabel;
-    if (els.headerUserName) els.headerUserName.textContent = displayName;
-
-    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = tier.icon;
-    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = xpLabel;
-    if (els.headerUserNameMobile) els.headerUserNameMobile.textContent = displayName;
-  }
-
-  function awardStudyXp(points, reasonLabel) {
-    if (!points || points <= 0) return;
-    ensureDailyResetForUser();
-    state.userProfile.dailyXp = (state.userProfile.dailyXp || 0) + points;
-    state.userProfile.totalXp = (state.userProfile.totalXp || 0) + points;
-    saveState();
-    renderHeaderRankBadge();
-    pushDeviceScoreLive();
-    if (reasonLabel) {
-      showToast(`+${points} XP • ${reasonLabel}`);
-    }
-  }
-
-  function submitWelcomeDeviceName() {
-    const val = (els.inputWelcomeUserName?.value || '').trim();
-    if (!val) {
-      showToast('Please enter your name first');
-      els.inputWelcomeUserName?.focus();
-      return;
-    }
-    state.userProfile.name = val;
-    state.userProfile.hasCustomName = true;
-    saveState();
-    renderHeaderRankBadge();
-    els.welcomeDeviceModal?.classList.add('hidden');
-    pushDeviceScoreLive();
-    showToast(`Welcome, ${val}!`);
-  }
-
-  function checkFirstTimeDeviceOnboarding() {
-    if (!state.userProfile.hasCustomName && els.welcomeDeviceModal) {
-      if (els.welcomeDeviceBadge) {
-        els.welcomeDeviceBadge.textContent = `${DEVICE_INFO.icon} ${DEVICE_INFO.label}`;
-      }
-      els.welcomeDeviceModal.classList.remove('hidden');
-      setTimeout(() => els.inputWelcomeUserName?.focus(), 80);
-    }
-  }
-
-  function buildCurrentDevicePayload() {
-    ensureDailyResetForUser();
-    const me = state.userProfile;
-    return {
-      deviceId: me.deviceId,
-      deviceType: me.deviceType || DEVICE_INFO.deviceType,
-      deviceIcon: me.deviceIcon || DEVICE_INFO.icon,
-      deviceLabel: me.deviceLabel || DEVICE_INFO.label,
-      name: (me.name || DEVICE_INFO.defaultName).trim(),
-      dailyXp: me.dailyXp || 0,
-      totalXp: me.totalXp || 0,
-      streak: me.streak || 1,
-      dailyDate: me.dailyDate || getTodayDateString(),
-      updatedAt: Date.now()
-    };
-  }
-
-  function consolidateAllDeviceEntries(rawMap) {
-    const result = {};
-    if (!rawMap || typeof rawMap !== 'object') return result;
-
-    Object.values(rawMap).forEach((entry) => {
-      if (!entry || typeof entry !== 'object' || !entry.deviceId) return;
-      const existing = result[entry.deviceId];
-      if (!existing) {
-        result[entry.deviceId] = { ...entry };
-        return;
-      }
-
-      // Prefer higher XP for the same day if timestamps are close or missing, otherwise latest updatedAt
-      const sameDay = existing.dailyDate && entry.dailyDate && existing.dailyDate === entry.dailyDate;
-      const entryXp = Number(entry.dailyXp || 0);
-      const existingXp = Number(existing.dailyXp || 0);
-      const entryTime = Number(entry.updatedAt || 0);
-      const existingTime = Number(existing.updatedAt || 0);
-
-      if (sameDay && entryXp > existingXp && entryTime + 5000 >= existingTime) {
-        result[entry.deviceId] = { ...existing, ...entry, updatedAt: Math.max(entryTime, existingTime) };
-      } else if (entryTime >= existingTime) {
-        result[entry.deviceId] = { ...existing, ...entry };
-      }
-    });
-    return result;
-  }
-
-  function ingestIncomingScoreEntry(userObj) {
-    if (!userObj || !userObj.deviceId || typeof userObj.name !== 'string') return false;
-    const prev = state.remoteUsers[userObj.deviceId];
-    const merged = consolidateAllDeviceEntries({
-      ...(prev ? { [userObj.deviceId]: prev } : {}),
-      [userObj.deviceId]: userObj
-    });
-    const nextEntry = merged[userObj.deviceId];
-    if (!nextEntry) return false;
-
-    const changed =
-      !prev ||
-      prev.name !== nextEntry.name ||
-      prev.dailyXp !== nextEntry.dailyXp ||
-      prev.totalXp !== nextEntry.totalXp ||
-      prev.deviceLabel !== nextEntry.deviceLabel ||
-      (prev.updatedAt || 0) !== (nextEntry.updatedAt || 0);
-
-    if (changed) {
-      state.remoteUsers[userObj.deviceId] = nextEntry;
-      saveState();
-      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-        renderRankingModal();
-      }
-    }
-    return changed;
-  }
-
-  function parseScoreFromRawMessage(rawText) {
-    if (!rawText || typeof rawText !== 'string') return null;
-    const trimmed = rawText.trim();
-    if (!trimmed) return null;
-
-    try {
-      const envelope = JSON.parse(trimmed);
-      if (envelope && envelope.event && envelope.event !== 'message') {
-        return null;
-      }
-      const msgStr = envelope && typeof envelope.message === 'string' ? envelope.message : trimmed;
-      const jsonPart = msgStr.startsWith('SCORE:') ? msgStr.slice(6) : msgStr;
-      const parsed = JSON.parse(jsonPart);
-      if (parsed && parsed.deviceId && typeof parsed.name === 'string') {
-        return parsed;
-      }
-    } catch (_) {
-      const jsonPart = trimmed.startsWith('SCORE:') ? trimmed.slice(6) : trimmed;
-      try {
-        const parsed = JSON.parse(jsonPart);
-        if (parsed && parsed.deviceId && typeof parsed.name === 'string') {
-          return parsed;
-        }
-      } catch (_) {
-        return null;
-      }
-    }
-    return null;
   }
 
   function getStoredBlobId() {
