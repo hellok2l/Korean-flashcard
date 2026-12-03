@@ -355,9 +355,6 @@
           const movedJong = splitJong[1];
           const keptJong = splitJong[0];
           const firstPart = composeSyllable(parts.cho, parts.jung, keptJong);
-          const secondPart = isVowelJamo(jamo)
-            ? composeSyllable(movedJong, jamo, '')
-            : `${keptJong ? firstPart : composeSyllable(parts.cho, parts.jung, '')}${movedJong}${jamo}`;
           if (keptJong) {
             return rest + firstPart + (isVowelJamo(jamo) ? composeSyllable(movedJong, jamo, '') : movedJong + jamo);
           }
@@ -848,6 +845,35 @@
       }
     });
 
+    // Enforce 1 Device = 1 User by collapsing duplicate hardware deviceType+deviceLabel entries into the highest-activity entry
+    const byPhysicalDevice = {};
+    Object.values(clean).forEach((entry) => {
+      if (entry.deviceId === myId) return;
+      const hwKey = `${entry.deviceType || 'unknown'}::${entry.deviceLabel || 'unknown'}`;
+      const prevHw = byPhysicalDevice[hwKey];
+      if (!prevHw) {
+        byPhysicalDevice[hwKey] = entry;
+      } else {
+        const keepEntry =
+          (entry.dailyXp || 0) > (prevHw.dailyXp || 0) ||
+          ((entry.dailyXp || 0) === (prevHw.dailyXp || 0) && (entry.totalXp || 0) > (prevHw.totalXp || 0)) ||
+          ((entry.dailyXp || 0) === (prevHw.dailyXp || 0) &&
+            (entry.totalXp || 0) === (prevHw.totalXp || 0) &&
+            (entry.updatedAt || 0) > (prevHw.updatedAt || 0));
+
+        const winner = keepEntry ? entry : prevHw;
+        const loser = keepEntry ? prevHw : entry;
+        winner.totalXp = Math.max(winner.totalXp || 0, loser.totalXp || 0);
+        if (winner.dailyDate === loser.dailyDate) {
+          winner.dailyXp = Math.max(winner.dailyXp || 0, loser.dailyXp || 0);
+        }
+        winner.streak = Math.max(winner.streak || 1, loser.streak || 1);
+        winner.updatedAt = Math.max(winner.updatedAt || 0, loser.updatedAt || 0);
+        delete clean[loser.deviceId];
+        byPhysicalDevice[hwKey] = winner;
+      }
+    });
+
     if (clean[myId]) {
       const me = clean[myId];
       if ((me.totalXp || 0) > (state.userProfile.totalXp || 0)) {
@@ -985,9 +1011,28 @@
   }
 
   function loadState() {
-    const devId = computeDeterministicDeviceId();
+    let devId = '';
+    try {
+      devId = computeDeterministicDeviceId();
+    } catch (_) {
+      devId = `dev-${DEVICE_INFO.deviceType}`;
+    }
     state.userProfile.deviceId = devId;
-    state.decks = buildInitialDecks();
+
+    try {
+      state.decks = buildInitialDecks();
+    } catch (_) {
+      state.decks = [
+        ...DEFAULT_WORD_DECKS.map((d) => ({
+          ...d,
+          cards: (d.cards || []).map((c) => ({ ...c, mastered: Boolean(c.mastered) }))
+        })),
+        ...DEFAULT_GRAMMAR_DECKS.map((d) => ({
+          ...d,
+          cards: (d.cards || []).map((c) => ({ ...c, mastered: Boolean(c.mastered) }))
+        }))
+      ];
+    }
 
     let rawData = null;
     try {
@@ -1136,6 +1181,27 @@
   async function ensureSharedBlobId() {
     const blobId = getStoredBlobId();
     if (blobId) return blobId;
+    try {
+      const res = await fetch(SHARED_STORE_API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({ users: state.remoteUsers || {}, updatedAt: Date.now() })
+      });
+      if (res.ok) {
+        const loc = res.headers.get('Location') || '';
+        const match = loc.match(/\/([^/?#]+)$/);
+        const createdId = match ? match[1] : '';
+        if (createdId) {
+          setStoredBlobId(createdId);
+          return createdId;
+        }
+      }
+    } catch (_) {
+      // Fallback to seed ID
+    }
     return SHARED_STORE_SEED_ID;
   }
 
@@ -1157,45 +1223,7 @@
 
     let syncedAny = false;
 
-    // 1. Sync via KeyValue store (reliable CORS read/write across devices)
-    try {
-      const getRes = await fetch(`${KV_BUCKET_BASE}/leaderboard_users?t=${Date.now()}`, {
-        method: 'GET',
-        cache: 'no-store'
-      });
-      let mergedUsers = { ...state.remoteUsers };
-      if (getRes.ok) {
-        const rawText = await getRes.text();
-        if (rawText) {
-          const parsedDoc = JSON.parse(rawText);
-          if (parsedDoc && typeof parsedDoc.users === 'object') {
-            mergedUsers = consolidateAllDeviceEntries({
-              ...parsedDoc.users,
-              ...state.remoteUsers,
-              [payload.deviceId]: payload
-            });
-          }
-        }
-      }
-      const postRes = await fetch(
-        `${KV_BUCKET_BASE}/leaderboard_users/${encodeURIComponent(
-          JSON.stringify({ users: mergedUsers, updatedAt: Date.now() })
-        )}`,
-        {
-          method: 'POST',
-          cache: 'no-store'
-        }
-      );
-      if (postRes.ok) {
-        state.remoteUsers = mergedUsers;
-        saveState();
-        syncedAny = true;
-      }
-    } catch (_) {
-      // Ignore KeyValue store errors
-    }
-
-    // 2. Publish real-time event via ntfy.sh
+    // 1. Publish real-time event via ntfy.sh
     try {
       const res = await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
@@ -1211,42 +1239,69 @@
       // Ignore network errors
     }
 
-    // 3. Persistent JSON store fallback
+    // 2. Persistent JSON store read-merge-write across devices
     try {
-      const blobId = await ensureSharedBlobId();
-      if (blobId) {
-        const currentRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-          cache: 'no-store'
-        });
+      let blobId = await ensureSharedBlobId();
+      let currentRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
 
-        let mergedUsers = { ...state.remoteUsers };
-        if (currentRes.ok) {
-          const remoteDoc = await currentRes.json();
-          if (remoteDoc && typeof remoteDoc.users === 'object') {
-            mergedUsers = consolidateAllDeviceEntries({
-              ...remoteDoc.users,
-              ...state.remoteUsers,
-              [payload.deviceId]: payload
-            });
-          }
+      if (currentRes.status === 404) {
+        try {
+          localStorage.removeItem(SHARED_STORE_STORAGE_KEY);
+        } catch (_) {
+          // Ignore storage error
         }
-
-        const putRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
-          method: 'PUT',
+        const createRes = await fetch(SHARED_STORE_API, {
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json'
           },
-          body: JSON.stringify({ users: mergedUsers, updatedAt: Date.now() })
+          body: JSON.stringify({ users: state.remoteUsers, updatedAt: Date.now() })
         });
-
-        if (putRes.ok) {
-          state.remoteUsers = mergedUsers;
-          saveState();
-          syncedAny = true;
+        if (createRes.ok) {
+          const loc = createRes.headers.get('Location') || '';
+          const match = loc.match(/\/([^/?#]+)$/);
+          if (match && match[1]) {
+            blobId = match[1];
+            setStoredBlobId(blobId);
+            currentRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
+              method: 'GET',
+              headers: { Accept: 'application/json' },
+              cache: 'no-store'
+            });
+          }
         }
+      }
+
+      let mergedUsers = { ...state.remoteUsers };
+      if (currentRes.ok) {
+        const remoteDoc = await currentRes.json();
+        if (remoteDoc && typeof remoteDoc.users === 'object') {
+          mergedUsers = consolidateAllDeviceEntries({
+            ...remoteDoc.users,
+            ...state.remoteUsers,
+            [payload.deviceId]: payload
+          });
+        }
+      }
+
+      const putRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({ users: mergedUsers, updatedAt: Date.now() })
+      });
+
+      if (putRes.ok) {
+        state.remoteUsers = mergedUsers;
+        saveState();
+        syncedAny = true;
       }
     } catch (_) {
       // Ignore fallback errors
@@ -1264,30 +1319,7 @@
     let incomingUsers = { ...state.remoteUsers };
     let fetchedAny = false;
 
-    // 1. Pull shared leaderboard state from KeyValue store
-    try {
-      const res = await fetch(`${KV_BUCKET_BASE}/leaderboard_users?t=${Date.now()}`, {
-        method: 'GET',
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const rawText = await res.text();
-        if (rawText) {
-          const parsedDoc = JSON.parse(rawText);
-          if (parsedDoc && typeof parsedDoc.users === 'object') {
-            incomingUsers = consolidateAllDeviceEntries({
-              ...incomingUsers,
-              ...parsedDoc.users
-            });
-            fetchedAny = true;
-          }
-        }
-      }
-    } catch (_) {
-      // Ignore KeyValue store errors
-    }
-
-    // 2. Pull latest published device scores from ntfy.sh
+    // 1. Pull latest published device scores from ntfy.sh
     try {
       const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, {
         method: 'GET',
@@ -1317,7 +1349,7 @@
       // Ignore network errors
     }
 
-    // 3. Merge persistent JSON store snapshot if available
+    // 2. Merge persistent JSON store snapshot across devices
     try {
       const blobId = await ensureSharedBlobId();
       if (blobId) {
@@ -3161,7 +3193,6 @@
       }
     });
 
-    // Listen for cross-tab updates and storage changes
     try {
       if (typeof BroadcastChannel !== 'undefined') {
         const bc = new BroadcastChannel(LIVE_BROADCAST_CHANNEL);
