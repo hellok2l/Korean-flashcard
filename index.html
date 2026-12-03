@@ -650,14 +650,23 @@
               <p class="text-[11px] font-medium text-slate-400">
                 Timer starts on your first keystroke • Auto-advances on exact match
               </p>
-              <button
-                id="btn-toggle-typing-kbd"
-                type="button"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer"
-              >
-                <span>⌨️</span>
-                <span>한글 Keyboard</span>
-              </button>
+              <div class="flex items-center gap-2">
+                <span
+                  id="typing-kbd-lang-badge"
+                  class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold transition"
+                  title="Detected OS keyboard language mode"
+                >
+                  🇺🇸 English (Auto 한글)
+                </span>
+                <button
+                  id="btn-toggle-typing-kbd"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer"
+                >
+                  <span>⌨️</span>
+                  <span>한글 Keyboard</span>
+                </button>
+              </div>
             </div>
             <div id="typing-hangul-keyboard" class="pt-1"></div>
           </div>
@@ -876,7 +885,14 @@
             <label for="input-korean-answer" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Your Korean Translation (한국어)
             </label>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <span
+                id="grammar-kbd-lang-badge"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold transition"
+                title="Detected OS keyboard language mode"
+              >
+                🇺🇸 English (Auto 한글)
+              </span>
               <button
                 id="btn-toggle-grammar-kbd"
                 type="button"
@@ -1141,7 +1157,7 @@
   </div>
 
   <!-- Split JavaScript Modules -->
-  <script src="korean-grammar.js?v=26"></script>
-  <script src="app.js?v=26"></script>
+  <script src="korean-grammar.js?v=27"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>
