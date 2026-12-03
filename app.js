@@ -184,385 +184,45 @@
     return uid;
   }
 
-  function createDefaultRankingState() {
-    const today = getTodayDateKey();
-    const device = detectCurrentDeviceInfo();
-    const deviceId = getOrCreateDeviceId();
-    return {
-      deviceId,
-      deviceLabel: device.label,
-      deviceIcon: device.icon,
-      user: {
-        id: deviceId,
-        name: device.shortName,
-        deviceLabel: device.label,
-        deviceIcon: device.icon,
-        totalXp: 0,
-        dailyXp: 0,
-        dailyDate: today,
-        streak: 1,
-        lastActiveDate: today,
-        updatedAt: Date.now()
-      },
-      peers: {}
-    };
+  function shuffleArray(arr) {
+    const copy = Array.isArray(arr) ? arr.slice() : [];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
 
-  const state = {
-    theme: 'light',
-    mainCategory: 'main-words',
-    grammarSubView: 'deck', // 'deck' | 'test'
-    activeDeckId: 'deck-weather',
-    mode: 'study', // 'study' | 'quiz' | 'match' | 'typing' | 'manage'
-    filter: 'all', // 'all' | 'learning' | 'mastered'
-    direction: 'kr-en', // 'kr-en' | 'en-kr'
-    isFlipped: false,
-    studyOrder: [],
-    currentIndex: 0,
-    decks: [],
-    editingDeckId: null,
-    bestTimesByDeck: {},
-    bestWpmByDeck: {},
-    ranking: createDefaultRankingState(),
-
-    quiz: {
-      direction: 'kr-en',
-      questions: [],
-      index: 0,
-      score: 0,
-      answered: false
-    },
-
-    match: {
-      pairs: [],
-      leftItems: [],
-      rightItems: [],
-      selectedLeftId: null,
-      selectedRightId: null,
-      matchedIds: new Set(),
-      startTime: 0,
-      timerStarted: false,
-      elapsedSec: 0,
-      timerHandle: null
-    },
-
-    typing: {
-      queue: [],
-      index: 0,
-      timeLeft: 60,
-      running: false,
-      finished: false,
-      timerHandle: null,
-      wordsTyped: 0,
-      correctChars: 0,
-      totalChars: 0
-    },
-
-    grammarTest: {
-      locked: false,
-      selectedGrammarDeckId: 'all',
-      selectedWordDeckId: 'all',
-      currentPrompt: null,
-      checkedCount: 0,
-      correctCount: 0
-    }
-  };
-
-  const els = {
-    btnToggleMainCategory: document.getElementById('btn-toggle-main-category'),
-    toggleCategoryIcon: document.getElementById('toggle-category-icon'),
-    toggleCategoryText: document.getElementById('toggle-category-text'),
-    syncStatusLabel: document.getElementById('sync-status-label'),
-
-    dataMenuContainer: document.getElementById('data-menu-container'),
-    btnDataMenu: document.getElementById('btn-data-menu'),
-    dataDropdownPanel: document.getElementById('data-dropdown-panel'),
-    btnSyncGithub: document.getElementById('btn-sync-github'),
-    btnExportJson: document.getElementById('btn-export-json'),
-    inputImportJson: document.getElementById('input-import-json'),
-
-    btnToggleTheme: document.getElementById('btn-toggle-theme'),
-    themeToggleIcon: document.getElementById('theme-toggle-icon'),
-
-    btnOpenRanking: document.getElementById('btn-open-ranking'),
-    headerRankIcon: document.getElementById('header-rank-icon'),
-    headerRankXp: document.getElementById('header-rank-xp'),
-    btnOpenRankingMobile: document.getElementById('btn-open-ranking-mobile'),
-    headerRankIconMobile: document.getElementById('header-rank-icon-mobile'),
-    headerRankXpMobile: document.getElementById('header-rank-xp-mobile'),
-
-    toastBanner: document.getElementById('toast-banner'),
-    toastMessage: document.getElementById('toast-message'),
-
-    deckTabsBar: document.getElementById('deck-tabs-bar'),
-    btnScrollTabsLeft: document.getElementById('btn-scroll-tabs-left'),
-    btnScrollTabsRight: document.getElementById('btn-scroll-tabs-right'),
-    allTopicsMenuContainer: document.getElementById('all-topics-menu-container'),
-    btnAllTopicsMenu: document.getElementById('btn-all-topics-menu'),
-    allTopicsCountLabel: document.getElementById('all-topics-count-label'),
-    allTopicsDropdown: document.getElementById('all-topics-dropdown'),
-    btnAddTopic: document.getElementById('btn-add-topic'),
-    activeDeckBanner: document.getElementById('active-deck-banner'),
-
-    deckEmoji: document.getElementById('deck-emoji'),
-    deckTitle: document.getElementById('deck-title'),
-    deckStats: document.getElementById('deck-stats'),
-    deckProgressBar: document.getElementById('deck-progress-bar'),
-    btnRenameDeck: document.getElementById('btn-rename-deck'),
-    btnDeleteDeckHeader: document.getElementById('btn-delete-deck-header'),
-
-    btnModeStudy: document.getElementById('btn-mode-study'),
-    btnModeQuiz: document.getElementById('btn-mode-quiz'),
-    btnModeMatch: document.getElementById('btn-mode-match'),
-    btnModeTyping: document.getElementById('btn-mode-typing'),
-    btnModeManage: document.getElementById('btn-mode-manage'),
-
-    viewStudy: document.getElementById('view-study'),
-    countAll: document.getElementById('count-all'),
-    countLearning: document.getElementById('count-learning'),
-    countMastered: document.getElementById('count-mastered'),
-    btnShuffleCards: document.getElementById('btn-shuffle-cards'),
-    btnToggleDirection: document.getElementById('btn-toggle-direction'),
-
-    flashcardStage: document.getElementById('flashcard-stage'),
-    flashcardInner: document.getElementById('flashcard-inner'),
-    cardFrontLang: document.getElementById('card-front-lang'),
-    cardMasteredBadge: document.getElementById('card-mastered-badge'),
-    btnSpeakFrontSlow: document.getElementById('btn-speak-front-slow'),
-    btnSpeakFrontFast: document.getElementById('btn-speak-front-fast'),
-    cardFrontText: document.getElementById('card-front-text'),
-    cardFrontSub: document.getElementById('card-front-sub'),
-
-    cardBackLang: document.getElementById('card-back-lang'),
-    btnSpeakBackSlow: document.getElementById('btn-speak-back-slow'),
-    btnSpeakBackFast: document.getElementById('btn-speak-back-fast'),
-    cardBackText: document.getElementById('card-back-text'),
-    cardBackNote: document.getElementById('card-back-note'),
-
-    emptyStudyState: document.getElementById('empty-study-state'),
-    btnPrevCard: document.getElementById('btn-prev-card'),
-    cardCounter: document.getElementById('card-counter'),
-    btnNextCard: document.getElementById('btn-next-card'),
-    btnToggleMastered: document.getElementById('btn-toggle-mastered'),
-
-    viewQuiz: document.getElementById('view-quiz'),
-    quizProgressBadge: document.getElementById('quiz-progress-badge'),
-    quizScoreBadge: document.getElementById('quiz-score-badge'),
-    selectQuizDirection: document.getElementById('select-quiz-direction'),
-    btnRestartQuiz: document.getElementById('btn-restart-quiz'),
-    quizQuestionContainer: document.getElementById('quiz-question-container'),
-    quizPromptLabel: document.getElementById('quiz-prompt-label'),
-    quizQuestionText: document.getElementById('quiz-question-text'),
-    quizAudioControls: document.getElementById('quiz-audio-controls'),
-    btnQuizSpeakSlow: document.getElementById('btn-quiz-speak-slow'),
-    btnQuizSpeakFast: document.getElementById('btn-quiz-speak-fast'),
-    quizOptionsGrid: document.getElementById('quiz-options-grid'),
-    quizFeedbackFooter: document.getElementById('quiz-feedback-footer'),
-    quizFeedbackText: document.getElementById('quiz-feedback-text'),
-    btnQuizNext: document.getElementById('btn-quiz-next'),
-    quizSummaryContainer: document.getElementById('quiz-summary-container'),
-    quizFinalScoreText: document.getElementById('quiz-final-score-text'),
-    btnQuizPlayAgain: document.getElementById('btn-quiz-play-again'),
-
-    viewMatch: document.getElementById('view-match'),
-    matchTimerBadge: document.getElementById('match-timer-badge'),
-    matchPairsBadge: document.getElementById('match-pairs-badge'),
-    matchBestBadge: document.getElementById('match-best-badge'),
-    btnRestartMatch: document.getElementById('btn-restart-match'),
-    matchBoardContainer: document.getElementById('match-board-container'),
-    matchColKr: document.getElementById('match-col-kr'),
-    matchColEn: document.getElementById('match-col-en'),
-    matchSummaryContainer: document.getElementById('match-summary-container'),
-    matchFinalTimeText: document.getElementById('match-final-time-text'),
-    btnMatchPlayAgain: document.getElementById('btn-match-play-again'),
-
-    viewTyping: document.getElementById('view-typing'),
-    typingTimerBadge: document.getElementById('typing-timer-badge'),
-    typingWpmBadge: document.getElementById('typing-wpm-badge'),
-    typingAccBadge: document.getElementById('typing-acc-badge'),
-    typingBestBadge: document.getElementById('typing-best-badge'),
-    btnRestartTyping: document.getElementById('btn-restart-typing'),
-    typingArenaContainer: document.getElementById('typing-arena-container'),
-    typingQueueStrip: document.getElementById('typing-queue-strip'),
-    btnTypingSpeakFast: document.getElementById('btn-typing-speak-fast'),
-    typingTargetKr: document.getElementById('typing-target-kr'),
-    typingTargetEn: document.getElementById('typing-target-en'),
-    inputTypingBox: document.getElementById('input-typing-box'),
-    typingSummaryContainer: document.getElementById('typing-summary-container'),
-    typingResultWpm: document.getElementById('typing-result-wpm'),
-    typingResultWords: document.getElementById('typing-result-words'),
-    typingResultAcc: document.getElementById('typing-result-acc'),
-    typingResultRecordMsg: document.getElementById('typing-result-record-msg'),
-    btnTypingPlayAgain: document.getElementById('btn-typing-play-again'),
-
-    viewManage: document.getElementById('view-manage'),
-    formAddCard: document.getElementById('form-add-card'),
-    btnToggleBulkAdd: document.getElementById('btn-toggle-bulk-add'),
-    inputNewKr: document.getElementById('input-new-kr'),
-    inputNewEn: document.getElementById('input-new-en'),
-    inputNewNote: document.getElementById('input-new-note'),
-    btnDeleteDeck: document.getElementById('btn-delete-deck'),
-    bulkAddPanel: document.getElementById('bulk-add-panel'),
-    btnCloseBulkAdd: document.getElementById('btn-close-bulk-add'),
-    textareaBulkList: document.getElementById('textarea-bulk-list'),
-    btnSubmitBulkList: document.getElementById('btn-submit-bulk-list'),
-    manageCardsList: document.getElementById('manage-cards-list'),
-
-    viewGrammarTest: document.getElementById('view-grammar-test'),
-    practiceConfigCard: document.getElementById('practice-config-card'),
-    btnGenerateSentence: document.getElementById('btn-generate-sentence'),
-    selectGrammarPractice: document.getElementById('select-grammar-practice'),
-    selectWordSourceDeck: document.getElementById('select-word-source-deck'),
-    promptGrammarBadge: document.getElementById('prompt-grammar-badge'),
-    promptVocabPills: document.getElementById('prompt-vocab-pills'),
-    grammarTestScore: document.getElementById('grammar-test-score'),
-    grammarEnglishPrompt: document.getElementById('grammar-english-prompt'),
-    grammarPatternHint: document.getElementById('grammar-pattern-hint'),
-    btnClearKoreanInput: document.getElementById('btn-clear-korean-input'),
-    inputKoreanAnswer: document.getElementById('input-korean-answer'),
-    btnCheckKoreanAnswer: document.getElementById('btn-check-korean-answer'),
-    btnSpeakModelSlow: document.getElementById('btn-speak-model-slow'),
-    btnSpeakModelFast: document.getElementById('btn-speak-model-fast'),
-    btnFinishGrammarPractice: document.getElementById('btn-finish-grammar-practice'),
-    btnNextGrammarPrompt: document.getElementById('btn-next-grammar-prompt'),
-    grammarFeedbackBox: document.getElementById('grammar-feedback-box'),
-    feedbackStatusBadge: document.getElementById('feedback-status-badge'),
-    feedbackGrammarRule: document.getElementById('feedback-grammar-rule'),
-    feedbackDiagnosticsList: document.getElementById('feedback-diagnostics-list'),
-    feedbackModelKorean: document.getElementById('feedback-model-korean'),
-    feedbackModelBreakdown: document.getElementById('feedback-model-breakdown'),
-
-    topicModal: document.getElementById('topic-modal'),
-    topicModalTitle: document.getElementById('topic-modal-title'),
-    inputTopicEmoji: document.getElementById('input-topic-emoji'),
-    inputTopicName: document.getElementById('input-topic-name'),
-    btnCancelTopicModal: document.getElementById('btn-cancel-topic-modal'),
-    btnSaveTopicModal: document.getElementById('btn-save-topic-modal'),
-
-    rankingModal: document.getElementById('ranking-modal'),
-    rankingDateSubtitle: document.getElementById('ranking-date-subtitle'),
-    btnCloseRankingModal: document.getElementById('btn-close-ranking-modal'),
-    detectedDeviceIcon: document.getElementById('detected-device-icon'),
-    detectedDeviceLabel: document.getElementById('detected-device-label'),
-    liveSyncStatusText: document.getElementById('live-sync-status-text'),
-    btnForceLiveSync: document.getElementById('btn-force-live-sync'),
-    rankCardBadge: document.getElementById('rank-card-badge'),
-    rankCardTier: document.getElementById('rank-card-tier'),
-    rankCardXpLabel: document.getElementById('rank-card-xp-label'),
-    rankCardPosition: document.getElementById('rank-card-position'),
-    rankNextLabel: document.getElementById('rank-next-label'),
-    rankNextXp: document.getElementById('rank-next-xp'),
-    rankProgressBar: document.getElementById('rank-progress-bar'),
-    inputUserNickname: document.getElementById('input-user-nickname'),
-    btnSaveNickname: document.getElementById('btn-save-nickname'),
-    dailyLeaderCrown: document.getElementById('daily-leader-crown'),
-    rankingLeaderboardList: document.getElementById('ranking-leaderboard-list')
-  };
-
-  let liveSyncPollHandle = null;
-
-  function ensureDailyResetForProfiles() {
-    const today = getTodayDateKey();
-    const device = detectCurrentDeviceInfo();
-    const deviceId = getOrCreateDeviceId();
-
-    if (!state.ranking || !state.ranking.user) {
-      // Migrate from legacy multi-profile state if present
-      let legacyProfile = null;
-      if (state.ranking && Array.isArray(state.ranking.profiles)) {
-        legacyProfile =
-          state.ranking.profiles.find((p) => p.id === state.ranking.activeProfileId) ||
-          state.ranking.profiles[0];
-      }
-      state.ranking = createDefaultRankingState();
-      if (legacyProfile) {
-        if (legacyProfile.name && legacyProfile.name !== 'Me') {
-          state.ranking.user.name = legacyProfile.name;
-        }
-        state.ranking.user.totalXp = legacyProfile.totalXp || 0;
-        state.ranking.user.dailyXp = legacyProfile.dailyDate === today ? (legacyProfile.dailyXp || 0) : 0;
-        state.ranking.user.streak = legacyProfile.streak || 1;
-      }
-    }
-
-    state.ranking.deviceId = deviceId;
-    state.ranking.deviceLabel = device.label;
-    state.ranking.deviceIcon = device.icon;
-    state.ranking.user.id = deviceId;
-    state.ranking.user.deviceLabel = device.label;
-    state.ranking.user.deviceIcon = device.icon;
-
-    if (state.ranking.user.dailyDate !== today) {
-      state.ranking.user.dailyXp = 0;
-      state.ranking.user.dailyDate = today;
-    }
-    if (!state.ranking.user.lastActiveDate) {
-      state.ranking.user.lastActiveDate = today;
-    }
-    if (!state.ranking.peers || typeof state.ranking.peers !== 'object') {
-      state.ranking.peers = {};
-    }
-
-    Object.values(state.ranking.peers).forEach((peer) => {
-      if (peer && peer.dailyDate !== today) {
-        peer.dailyXp = 0;
-        peer.dailyDate = today;
-      }
-    });
+  function getFirstGrapheme(str) {
+    const clean = (str || '').trim();
+    if (!clean) return '한';
+    return Array.from(clean)[0];
   }
 
-  function getActivePlayerProfile() {
-    ensureDailyResetForProfiles();
-    return state.ranking.user;
+  function titleStartsWithEmoji(title) {
+    const first = getFirstGrapheme(title);
+    return /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(first);
   }
 
-  function getRankTierForXp(xp) {
-    let current = RANK_TIERS[0];
-    let next = RANK_TIERS[1] || null;
-    for (let i = 0; i < RANK_TIERS.length; i++) {
-      if (xp >= RANK_TIERS[i].minXp) {
-        current = RANK_TIERS[i];
-        next = RANK_TIERS[i + 1] || null;
-      }
-    }
-    return { current, next };
+  let toastTimeout = null;
+  function showToast(msg) {
+    if (!els.toastBanner || !els.toastMessage) return;
+    els.toastMessage.textContent = msg;
+    els.toastBanner.classList.remove('hidden');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      els.toastBanner.classList.add('hidden');
+    }, 3000);
   }
 
-  function renderHeaderRankBadge() {
-    const player = getActivePlayerProfile();
-    const { current } = getRankTierForXp(player.totalXp);
-    const devIcon = player.deviceIcon || detectDeviceInfo().icon;
-    if (els.headerRankIcon) els.headerRankIcon.textContent = current.icon;
-    if (els.headerRankXp) els.headerRankXp.textContent = `${devIcon} ${player.name}: ${player.dailyXp} XP`;
-    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = devIcon;
-    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = `${player.dailyXp} XP`;
-  }
-
-  function awardStudyXp(amount, reasonLabel) {
-    if (!amount || amount <= 0) return;
-    const player = getActivePlayerProfile();
-    const today = getTodayDateKey();
-    const prevTier = getRankTierForXp(player.totalXp).current;
-
-    if (player.lastActiveDate !== today) {
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      player.streak = player.lastActiveDate === yesterday ? (player.streak || 1) + 1 : 1;
-      player.lastActiveDate = today;
-    }
-
-    player.dailyXp = (player.dailyXp || 0) + amount;
-    player.totalXp = (player.totalXp || 0) + amount;
-    player.updatedAt = Date.now();
-    const newTier = getRankTierForXp(player.totalXp).current;
-
-    saveState();
-    renderHeaderRankBadge();
-    pushDeviceScoreLive();
-
-    if (newTier.level > prevTier.level) {
-      showToast(`🎉 Rank Up! ${player.name} reached ${newTier.icon} ${newTier.title}!`);
-    } else if (reasonLabel) {
-      showToast(`✨ +${amount} XP (${player.name}) • ${reasonLabel}`);
+  function applyTheme(theme) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    if (state.theme === 'dark') {
+      document.documentElement.classList.add('dark');
+      if (els.themeToggleIcon) els.themeToggleIcon.textContent = '☀️';
+    } else {
+      document.documentElement.classList.remove('dark');
+      if (els.themeToggleIcon) els.themeToggleIcon.textContent = '🌙';
     }
   }
 
@@ -578,14 +238,14 @@
         dailyXp: user.dailyXp || 0,
         totalXp: user.totalXp || 0,
         streak: user.streak || 1,
-        dailyDate: user.dailyDate || getTodayDateKey(),
-        updatedAt: Date.now()
-      };
-      await fetch(LIVE_SYNC_TOPIC_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-    } catch (_) {}
+  function renderHeaderRankBadge() {
+    const player = getActivePlayerProfile();
+    const { current } = getRankTierForXp(player.totalXp);
+    const devIcon = player.deviceIcon || detectCurrentDeviceInfo().icon;
+    if (els.headerRankIcon) els.headerRankIcon.textContent = current.icon;
+    if (els.headerRankXp) els.headerRankXp.textContent = `${devIcon} ${player.name}: ${player.dailyXp} XP`;
+    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = devIcon;
+    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = `${player.dailyXp} XP`;
   }
 
   async function pullLiveScoresFromCloud(showFeedback = false) {
@@ -2534,63 +2194,6 @@
       renderRankingModal();
       pushDeviceScoreLive();
       showToast(`Saved name "${val}" on this ${activePlayer.deviceLabel}!`);
-    });
-
-    els.rankingModal?.addEventListener('click', (e) => {
-      if (e.target === els.rankingModal) {
-        clearInterval(liveSyncPollHandle);
-        els.rankingModal.classList.add('hidden');
-      }
-    });
-
-    els.btnAddPlayerProfile?.addEventListener('click', () => {
-      const idx = state.ranking.profiles.length + 1;
-      const today = getTodayDateKey();
-      const dev = detectDeviceInfo();
-      const newProfile = {
-        id: `player-${Date.now()}`,
-        name: `Player ${idx}`,
-        deviceType: dev.type,
-        deviceIcon: dev.icon,
-        totalXp: 0,
-        dailyXp: 0,
-        dailyDate: today,
-        streak: 1,
-        lastActiveDate: today
-      };
-      state.ranking.profiles.push(newProfile);
-      state.ranking.activeProfileId = newProfile.id;
-      saveState();
-      renderHeaderRankBadge();
-      renderRankingModal();
-      syncLiveLeaderboard(true);
-      showToast(`Added & switched to ${newProfile.name}!`);
-    });
-
-    els.btnSaveNickname?.addEventListener('click', () => {
-      const val = (els.inputUserNickname?.value || '').trim();
-      if (!val) return;
-      const activePlayer = getActivePlayerProfile();
-      activePlayer.name = val;
-      saveState();
-      renderHeaderRankBadge();
-      renderRankingModal();
-      syncLiveLeaderboard(false);
-    });
-
-    els.btnForceLiveSync?.addEventListener('click', () => {
-      syncLiveLeaderboard(false);
-    });
-
-    els.btnSaveLiveRoom?.addEventListener('click', () => {
-      const room = (els.inputLiveRoomCode?.value || '').trim();
-      if (!room) {
-        showToast('Enter a shared room name.');
-        return;
-      }
-      state.ranking.roomCode = room;
-      saveState();
-      syncLiveLeaderboard(false);
     });
 
     els.btnAddTopic?.addEventListener('click', () => openTopicModal(null));
