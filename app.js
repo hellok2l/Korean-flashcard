@@ -2774,6 +2774,25 @@
     ],
     [
       { kr: 'ㅋ', en: 'Z' }, { kr: 'ㅌ', en: 'X' }, { kr: 'ㅊ', en: 'C' }, { kr: 'ㅍ', en: 'V' },
+      { kr: 'ㅠ', en: 'B' }, { kr: 'ㅜ', en: 'N' }, { kr: 'ㅡ', en: 'M' }
+    ]
+  ];
+
+  const KEYBOARD_ROWS_SHIFT = [
+    [
+      { kr: 'ㅃ', en: 'Q' }, { kr: 'ㅉ', en: 'W' }, { kr: 'ㄸ', en: 'E' }, { kr: 'ㄲ', en: 'R' }, { kr: 'ㅆ', en: 'T' },
+      { kr: 'ㅛ', en: 'Y' }, { kr: 'ㅕ', en: 'U' }, { kr: 'ㅑ', en: 'I' }, { kr: 'ㅒ', en: 'O' }, { kr: 'ㅖ', en: 'P' }
+    ],
+    [
+      { kr: 'ㅁ', en: 'A' }, { kr: 'ㄴ', en: 'S' }, { kr: 'ㅇ', en: 'D' }, { kr: 'ㄹ', en: 'F' }, { kr: 'ㅎ', en: 'G' },
+      { kr: 'ㅗ', en: 'H' }, { kr: 'ㅓ', en: 'J' }, { kr: 'ㅏ', en: 'K' }, { kr: 'ㅣ', en: 'L' }
+    ],
+    [
+      { kr: 'ㅋ', en: 'Z' }, { kr: 'ㅌ', en: 'X' }, { kr: 'ㅊ', en: 'C' }, { kr: 'ㅍ', en: 'V' },
+      { kr: 'ㅠ', en: 'B' }, { kr: 'ㅜ', en: 'N' }, { kr: 'ㅡ', en: 'M' }
+    ]
+  ];
+
   function mountHangulKeyboard(containerEl, targetInputEl, onAfterEdit, langBadgeEl = null) {
     if (!containerEl || !targetInputEl) return;
     let isShift = false;
