@@ -2000,13 +2000,51 @@
      GitHub Sync, Export, Import & Bulk Add
      ======================================================================== */
 
+  function normalizeDeckCategory(deck) {
+    if (!deck || typeof deck !== 'object') return deck;
+    let cat = (deck.category || '').trim().toLowerCase();
+    if (cat === 'main-words' || cat === 'words' || cat === 'word') {
+      cat = 'main-words';
+    } else if (cat === 'main-grammar' || cat === 'grammar') {
+      cat = 'main-grammar';
+    } else {
+      const idOrTitle = `${deck.id || ''} ${deck.title || ''}`.toLowerCase();
+      cat = idOrTitle.includes('grammar') || idOrTitle.includes('particle') || idOrTitle.includes('tense')
+        ? 'main-grammar'
+        : 'main-words';
+    }
+    return {
+      ...deck,
+      category: cat,
+      cards: Array.isArray(deck.cards) ? deck.cards : []
+    };
+  }
+
   async function syncFromGitHub() {
     if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing with GitHub...';
+    const apiUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${GITHUB_DECKS_PATH}?ref=${GITHUB_BRANCH}&t=${Date.now()}`;
     const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/${GITHUB_DECKS_PATH}?t=${Date.now()}`;
+
     try {
-      const res = await fetch(rawUrl, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      let data = null;
+      try {
+        const apiRes = await fetch(apiUrl, {
+          cache: 'no-store',
+          headers: { Accept: 'application/vnd.github.raw+json' }
+        });
+        if (apiRes.ok) {
+          data = await apiRes.json();
+        }
+      } catch (_) {
+        // Fallback to raw URL below
+      }
+
+      if (!data) {
+        const res = await fetch(rawUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        data = await res.json();
+      }
+
       const incomingDecks = Array.isArray(data) ? data : data.decks;
       if (!Array.isArray(incomingDecks) || incomingDecks.length === 0) {
         throw new Error('No decks found in decks.json');
@@ -2024,7 +2062,9 @@
         });
       });
 
-      const normalizedIncoming = migrateSplitGrammarDecks(incomingDecks);
+      const normalizedIncoming = migrateSplitGrammarDecks(
+        incomingDecks.map(normalizeDeckCategory)
+      );
       const matchedLocalIds = new Set();
 
       const merged = normalizedIncoming.map((remoteDeck) => {
