@@ -2004,7 +2004,7 @@
     if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing with GitHub...';
     const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/${GITHUB_DECKS_PATH}?t=${Date.now()}`;
     try {
-      const res = await fetch(rawUrl);
+      const res = await fetch(rawUrl, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const incomingDecks = Array.isArray(data) ? data : data.decks;
@@ -2013,26 +2013,68 @@
       }
 
       const masteredMap = new Map();
+      const localDeckById = new Map();
+      const localDeckByTitle = new Map();
+
       state.decks.forEach((d) => {
-        d.cards.forEach((c) => {
+        localDeckById.set(d.id, d);
+        localDeckByTitle.set(`${d.category}::${(d.title || '').trim().toLowerCase()}`, d);
+        (d.cards || []).forEach((c) => {
           if (c.mastered) masteredMap.set(`${c.kr}::${c.en}`, true);
         });
       });
 
-      const merged = migrateSplitGrammarDecks(incomingDecks).map((d) => ({
-        ...d,
-        cards: (d.cards || []).map((c) => ({
+      const normalizedIncoming = migrateSplitGrammarDecks(incomingDecks);
+      const matchedLocalIds = new Set();
+
+      const merged = normalizedIncoming.map((remoteDeck) => {
+        const titleKey = `${remoteDeck.category}::${(remoteDeck.title || '').trim().toLowerCase()}`;
+        const localMatch = localDeckById.get(remoteDeck.id) || localDeckByTitle.get(titleKey);
+        if (localMatch) {
+          matchedLocalIds.add(localMatch.id);
+        }
+
+        const remoteCards = (remoteDeck.cards || []).map((c) => ({
           ...c,
           mastered: masteredMap.has(`${c.kr}::${c.en}`) ? true : Boolean(c.mastered)
-        }))
-      }));
+        }));
+
+        // Keep any extra cards added locally to this same topic that aren't in GitHub yet
+        if (localMatch && Array.isArray(localMatch.cards)) {
+          const remoteCardKeys = new Set(remoteCards.map((c) => `${(c.kr || '').trim()}::${(c.en || '').trim().toLowerCase()}`));
+          localMatch.cards.forEach((lc) => {
+            const k = `${(lc.kr || '').trim()}::${(lc.en || '').trim().toLowerCase()}`;
+            if (!remoteCardKeys.has(k)) {
+              remoteCards.push(lc);
+            }
+          });
+        }
+
+        return {
+          ...remoteDeck,
+          cards: remoteCards
+        };
+      });
+
+      // Preserve any new topic tabs created locally in the browser that aren't in GitHub's decks.json yet
+      let localOnlyCount = 0;
+      state.decks.forEach((localDeck) => {
+        if (!matchedLocalIds.has(localDeck.id)) {
+          merged.push(localDeck);
+          localOnlyCount += 1;
+        }
+      });
 
       state.decks = merged;
       ensureActiveDeckExists();
       rebuildStudyOrder(false);
       saveState();
       renderAll();
-      if (els.syncStatusLabel) els.syncStatusLabel.textContent = `Synced with GitHub (${state.decks.length} topics)`;
+
+      const extraNote = localOnlyCount > 0 ? ` + ${localOnlyCount} local tab` : '';
+      if (els.syncStatusLabel) {
+        els.syncStatusLabel.textContent = `Synced with GitHub (${state.decks.length} topics${extraNote})`;
+      }
       showToast(`Synced ${state.decks.length} topics from GitHub!`);
     } catch (err) {
       if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local storage active (GitHub sync offline)';
