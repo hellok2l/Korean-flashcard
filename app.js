@@ -847,32 +847,32 @@
 
     // Enforce 1 Device = 1 User by collapsing duplicate hardware deviceType+deviceLabel entries into the highest-activity entry
     const byPhysicalDevice = {};
+    // Enforce 1 Device = 1 User strictly by unique deviceId so two different PCs/laptops never overwrite each other
+    const byUniqueDeviceId = {};
     Object.values(clean).forEach((entry) => {
-      if (entry.deviceId === myId) return;
-      const hwKey = `${entry.deviceType || 'unknown'}::${entry.deviceLabel || 'unknown'}`;
-      const prevHw = byPhysicalDevice[hwKey];
-      if (!prevHw) {
-        byPhysicalDevice[hwKey] = entry;
+      const idKey = String(entry.deviceId || '').trim();
+      if (!idKey) return;
+      const prev = byUniqueDeviceId[idKey];
+      if (!prev) {
+        byUniqueDeviceId[idKey] = entry;
       } else {
-        const keepEntry =
-          (entry.dailyXp || 0) > (prevHw.dailyXp || 0) ||
-          ((entry.dailyXp || 0) === (prevHw.dailyXp || 0) && (entry.totalXp || 0) > (prevHw.totalXp || 0)) ||
-          ((entry.dailyXp || 0) === (prevHw.dailyXp || 0) &&
-            (entry.totalXp || 0) === (prevHw.totalXp || 0) &&
-            (entry.updatedAt || 0) > (prevHw.updatedAt || 0));
-
-        const winner = keepEntry ? entry : prevHw;
-        const loser = keepEntry ? prevHw : entry;
-        winner.totalXp = Math.max(winner.totalXp || 0, loser.totalXp || 0);
+        const keepNew = (Number(entry.updatedAt) || 0) >= (Number(prev.updatedAt) || 0);
+        const winner = keepNew ? entry : prev;
+        const loser = keepNew ? prev : entry;
+        winner.totalXp = Math.max(Number(winner.totalXp) || 0, Number(loser.totalXp) || 0);
         if (winner.dailyDate === loser.dailyDate) {
-          winner.dailyXp = Math.max(winner.dailyXp || 0, loser.dailyXp || 0);
+          winner.dailyXp = Math.max(Number(winner.dailyXp) || 0, Number(loser.dailyXp) || 0);
         }
-        winner.streak = Math.max(winner.streak || 1, loser.streak || 1);
-        winner.updatedAt = Math.max(winner.updatedAt || 0, loser.updatedAt || 0);
-        delete clean[loser.deviceId];
-        byPhysicalDevice[hwKey] = winner;
+        winner.streak = Math.max(Number(winner.streak) || 1, Number(loser.streak) || 1);
+        winner.updatedAt = Math.max(Number(winner.updatedAt) || 0, Number(loser.updatedAt) || 0);
+        byUniqueDeviceId[idKey] = winner;
       }
     });
+
+    Object.keys(clean).forEach((k) => {
+      delete clean[k];
+    });
+    Object.assign(clean, byUniqueDeviceId);
 
     if (clean[myId]) {
       const me = clean[myId];
@@ -1107,7 +1107,7 @@
   }
 
   function computeDeterministicDeviceId() {
-    const storageKey = 'hangul_studio_stable_device_id_v1';
+    const storageKey = 'hangul_studio_stable_device_id_v2';
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) return saved;
@@ -1115,11 +1115,29 @@
       // Ignore storage read errors
     }
 
+    let canvasSig = '';
+    try {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.textBaseline = 'top';
+        ctx.font = '14px Arial';
+        ctx.fillText('hangul-studio-device', 2, 2);
+        canvasSig = canvas.toDataURL().slice(-32);
+      }
+    } catch (_) {
+      canvasSig = '';
+    }
+
     const parts = [
       DEVICE_INFO.deviceType,
+      typeof navigator !== 'undefined' ? navigator.userAgent || '' : '',
       typeof navigator !== 'undefined' ? navigator.platform || '' : '',
       typeof navigator !== 'undefined' ? navigator.language || '' : '',
-      typeof screen !== 'undefined' ? `${screen.width}x${screen.height}` : ''
+      typeof navigator !== 'undefined' ? String(navigator.hardwareConcurrency || '') : '',
+      typeof screen !== 'undefined' ? `${screen.width}x${screen.height}x${screen.colorDepth || ''}` : '',
+      typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone || '' : '',
+      canvasSig
     ].join('|');
 
     let hash = 2166136261;
@@ -1626,6 +1644,8 @@
       // keep grammar-test
     } else if (category === 'main-words' && state.mode === 'grammar-test') {
       state.mode = 'study';
+    } else if (category === 'main-grammar' && state.mode === 'typing') {
+      state.mode = 'study';
     }
     rebuildStudyOrder(false);
     saveState();
@@ -1633,6 +1653,9 @@
   }
 
   function setMode(mode) {
+    if (state.mainCategory === 'main-grammar' && mode === 'typing') {
+      mode = 'study';
+    }
     state.mode = mode;
     saveState();
     renderModeViews();
@@ -1738,11 +1761,16 @@
 
   function renderModeViews() {
     const isGrammarTest = state.mode === 'grammar-test';
+    const isGrammarCategory = state.mainCategory === 'main-grammar';
+    if (isGrammarCategory && state.mode === 'typing') {
+      state.mode = 'study';
+    }
+    els.btnModeTyping?.classList.toggle('hidden', isGrammarCategory);
     els.activeDeckBanner?.classList.toggle('hidden', isGrammarTest);
     els.viewStudy?.classList.toggle('hidden', state.mode !== 'study');
     els.viewQuiz?.classList.toggle('hidden', state.mode !== 'quiz');
     els.viewMatch?.classList.toggle('hidden', state.mode !== 'match');
-    els.viewTyping?.classList.toggle('hidden', state.mode !== 'typing');
+    els.viewTyping?.classList.toggle('hidden', state.mode !== 'typing' || isGrammarCategory);
     els.viewManage?.classList.toggle('hidden', state.mode !== 'manage');
     els.viewGrammarTest?.classList.toggle('hidden', !isGrammarTest);
 
