@@ -858,7 +858,12 @@
     els.btnModeStudy.className = state.mode === 'study' ? activeCls : inactiveCls;
     els.btnModeQuiz.className = state.mode === 'quiz' ? activeCls : inactiveCls;
     els.btnModeMatch.className = state.mode === 'match' ? activeCls : inactiveCls;
-    if (els.btnModeTyping) els.btnModeTyping.className = state.mode === 'typing' ? activeCls : inactiveCls;
+    if (els.btnModeTyping) {
+      els.btnModeTyping.classList.toggle('hidden', state.mainCategory !== 'main-words');
+      els.btnModeTyping.className =
+        (state.mainCategory !== 'main-words' ? 'hidden ' : '') +
+        (state.mode === 'typing' ? activeCls : inactiveCls);
+    }
     els.btnModeManage.className = state.mode === 'manage' ? activeCls : inactiveCls;
   }
 
@@ -1897,6 +1902,10 @@
       state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
       if (state.mainCategory === 'main-grammar') {
         state.grammarSubView = 'test';
+        if (state.mode === 'typing') {
+          stopTypingTimer();
+          state.mode = 'study';
+        }
       }
       ensureActiveDeckExists();
       rebuildStudyOrder(false);
