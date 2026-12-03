@@ -3200,17 +3200,26 @@
   }
 
   function init() {
-    loadState();
-    applyTheme(state.theme);
-    ensureActiveDeckExists();
-    rebuildStudyOrder(false);
-    bindEvents();
-    mountHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, () => handleTypingInput(false));
-    mountHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer, null);
-    setMode(state.mode || 'study');
-    syncFromGitHub();
-    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+    try {
+      loadState();
+      applyTheme(state.theme);
+      ensureActiveDeckExists();
+      rebuildStudyOrder(false);
+      bindEvents();
+      mountHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, () => handleTypingInput(false));
+      mountHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer, null);
+      setMode(state.mode || 'study');
+      syncFromGitHub();
+      pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+    } catch (err) {
+      console.error('Hangul Studio init error:', err);
+      showToast('Recovered from initialization issue');
+    }
   }
 
-  init();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
