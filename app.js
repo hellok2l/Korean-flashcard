@@ -1472,10 +1472,18 @@
 
   function getCurrentStudyCard() {
     const deck = getActiveDeck();
-    if (!deck || !deck.cards) return null;
-    if (state.studyOrder.length === 0) rebuildStudyOrder(false);
+    if (!deck || !deck.cards || deck.cards.length === 0) return null;
+    const filtered = getFilteredCardsForActiveDeck();
+    if (filtered.length === 0) return null;
+    const validIds = new Set(filtered.map((c) => c.id));
+    const orderIsValid =
+      state.studyOrder.length === filtered.length &&
+      state.studyOrder.every((id) => validIds.has(id));
+    if (!orderIsValid) {
+      rebuildStudyOrder(false);
+    }
     const id = state.studyOrder[state.studyIndex];
-    return deck.cards.find((c) => c.id === id) || null;
+    return filtered.find((c) => c.id === id) || filtered[0] || null;
   }
 
   function renderStudyView() {
@@ -1488,6 +1496,12 @@
     if (els.countLearning) els.countLearning.textContent = String(learningCount);
     if (els.countMastered) els.countMastered.textContent = String(masteredCount);
 
+    let filtered = getFilteredCardsForActiveDeck();
+    if (filtered.length === 0 && allCards.length > 0 && state.filter !== 'all') {
+      state.filter = 'all';
+      filtered = allCards;
+    }
+
     els.filterBtns.forEach((btn) => {
       const isAct = btn.dataset.filter === state.filter;
       btn.className = isAct
@@ -1498,11 +1512,6 @@
     if (els.btnToggleDirection) {
       els.btnToggleDirection.textContent =
         state.direction === 'kr-en' ? '⇄ Korean → English' : '⇄ English → Korean';
-    }
-
-    const filtered = getFilteredCardsForActiveDeck();
-    if (state.studyOrder.length !== filtered.length) {
-      rebuildStudyOrder(false);
     }
 
     const card = getCurrentStudyCard();
