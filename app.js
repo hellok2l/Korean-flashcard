@@ -247,6 +247,9 @@
     btnOpenRanking: document.getElementById('btn-open-ranking'),
     headerRankIcon: document.getElementById('header-rank-icon'),
     headerRankXp: document.getElementById('header-rank-xp'),
+    btnOpenRankingMobile: document.getElementById('btn-open-ranking-mobile'),
+    headerRankIconMobile: document.getElementById('header-rank-icon-mobile'),
+    headerRankXpMobile: document.getElementById('header-rank-xp-mobile'),
 
     toastBanner: document.getElementById('toast-banner'),
     toastMessage: document.getElementById('toast-message'),
@@ -520,6 +523,8 @@
     const { current } = getRankTierForXp(player.totalXp);
     if (els.headerRankIcon) els.headerRankIcon.textContent = current.icon;
     if (els.headerRankXp) els.headerRankXp.textContent = `${player.name}: ${player.dailyXp} XP`;
+    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = current.icon;
+    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = `${player.dailyXp} XP`;
   }
 
   function awardStudyXp(amount, reasonLabel) {
@@ -596,8 +601,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = isSelected
-          ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer'
-          : 'px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer';
+          ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer';
         btn.textContent = `${isSelected ? '✓ ' : ''}${p.name} (${p.dailyXp} XP)`;
         btn.addEventListener('click', () => {
           state.ranking.activeProfileId = p.id;
@@ -646,22 +651,22 @@
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
         const row = document.createElement('div');
         row.className = entry.isCurrent
-          ? 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-indigo-50 border border-indigo-200'
-          : 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80';
+          ? 'flex items-center justify-between gap-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200'
+          : 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80';
 
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-7 text-center text-sm font-extrabold">${medal}</span>
+            <span class="w-7 text-center text-sm font-bold">${medal}</span>
             <span class="text-lg">${tier.icon}</span>
             <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
-                ${entry.name} ${entry.isCurrent ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white ml-1">ACTIVE</span>' : ''}
+              <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                ${entry.name} ${entry.isCurrent ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white ml-1">ACTIVE</span>' : ''}
               </p>
-              <p class="text-[11px] text-slate-500 font-semibold">${tier.title} • All-time ${entry.totalXp} XP • 🔥 ${entry.streak}d</p>
+              <p class="text-[11px] text-slate-500 font-medium">${tier.title} • All-time ${entry.totalXp} XP • 🔥 ${entry.streak}d</p>
             </div>
           </div>
           <div class="text-right shrink-0">
-            <span class="text-xs sm:text-sm font-extrabold text-indigo-700">${entry.dailyXp} XP</span>
+            <span class="text-xs sm:text-sm font-bold text-indigo-700">${entry.dailyXp} XP</span>
             <p class="text-[10px] text-slate-400 font-bold">TODAY</p>
           </div>
         `;
@@ -878,12 +883,17 @@
 
     if (state.mainCategory === 'main-words') {
       if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = '📐';
-      if (els.toggleCategoryText) els.toggleCategoryText.textContent = `Switch to Grammar (${grammarCount})`;
+      if (els.toggleCategoryText) els.toggleCategoryText.textContent = `Grammar (${grammarCount})`;
     } else {
       if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = '📚';
-      if (els.toggleCategoryText) els.toggleCategoryText.textContent = `Switch to Words (${wordCount})`;
+      if (els.toggleCategoryText) els.toggleCategoryText.textContent = `Words (${wordCount})`;
     }
   }
+
+  let isDraggingTabs = false;
+  let hasDraggedTabs = false;
+  let dragStartX = 0;
+  let dragStartScrollLeft = 0;
 
   function renderDeckTabs() {
     if (!els.deckTabsBar) return;
@@ -924,6 +934,7 @@
         : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer';
       testTab.innerHTML = '<span>✍️</span><span>Sentence Test</span>';
       testTab.addEventListener('click', () => {
+        if (hasDraggedTabs) return;
         state.grammarSubView = 'test';
         renderAll();
       });
@@ -958,7 +969,10 @@
 
       const iconHtml = deck.emoji && !titleStartsWithEmoji(deck.title) ? `<span>${deck.emoji}</span>` : '';
       btn.innerHTML = `${iconHtml}<span>${deck.title}</span><span class="opacity-70 text-[11px] tabular-nums">(${deck.cards.length})</span>`;
-      btn.addEventListener('click', () => selectDeck(deck.id));
+      btn.addEventListener('click', () => {
+        if (hasDraggedTabs) return;
+        selectDeck(deck.id);
+      });
       els.deckTabsBar.appendChild(btn);
 
       if (isSelected) {
@@ -1020,8 +1034,8 @@
       }
     }
 
-    const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
-    const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+    const activeCls = 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center';
+    const inactiveCls = 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
     if (els.btnModeStudy) els.btnModeStudy.className = state.mode === 'study' ? activeCls : inactiveCls;
     if (els.btnModeQuiz) els.btnModeQuiz.className = state.mode === 'quiz' ? activeCls : inactiveCls;
     if (els.btnModeMatch) els.btnModeMatch.className = state.mode === 'match' ? activeCls : inactiveCls;
@@ -1050,8 +1064,8 @@
     document.querySelectorAll('.filter-btn').forEach((btn) => {
       const isActive = btn.dataset.filter === state.filter;
       btn.className = isActive
-        ? 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer'
-        : 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        ? 'filter-btn px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
+        : 'filter-btn px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
     });
 
     if (els.btnToggleDirection) {
@@ -1090,8 +1104,8 @@
     if (els.btnToggleMastered) {
       els.btnToggleMastered.textContent = card.mastered ? '↺ Unmark Mastered' : '✓ Mark Mastered';
       els.btnToggleMastered.className = card.mastered
-        ? 'px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition cursor-pointer'
-        : 'px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer';
+        ? 'w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition cursor-pointer text-center'
+        : 'w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-semibold transition cursor-pointer text-center';
     }
 
     if (state.direction === 'kr-en') {
@@ -1204,7 +1218,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className =
-        'w-full text-left px-4 py-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 text-sm sm:text-base font-bold text-slate-800 transition cursor-pointer';
+        'w-full text-left px-4 py-3.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 text-sm sm:text-base font-semibold text-slate-800 transition cursor-pointer';
       btn.textContent = currentQ.direction === 'kr-en' ? choiceCard.en : choiceCard.kr;
       if (currentQ.direction === 'en-kr') {
         btn.classList.add('font-kr');
@@ -1227,13 +1241,13 @@
           b.classList.remove('hover:bg-indigo-50/70', 'cursor-pointer');
           if (c.id === currentQ.targetCard.id) {
             b.className =
-              'w-full text-left px-4 py-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-sm sm:text-base font-extrabold text-emerald-800 transition';
+              'w-full text-left px-4 py-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-sm sm:text-base font-bold text-emerald-800 transition';
           } else if (c.id === choiceCard.id && !isCorrect) {
             b.className =
-              'w-full text-left px-4 py-3.5 rounded-2xl bg-rose-50 border-2 border-rose-500 text-sm sm:text-base font-extrabold text-rose-800 transition';
+              'w-full text-left px-4 py-3.5 rounded-xl bg-rose-50 border-2 border-rose-500 text-sm sm:text-base font-bold text-rose-800 transition';
           } else {
             b.className =
-              'w-full text-left px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-semibold text-slate-400 opacity-60 transition';
+              'w-full text-left px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-medium text-slate-400 opacity-60 transition';
           }
         });
 
@@ -1241,10 +1255,10 @@
         if (els.quizFeedbackFooter) els.quizFeedbackFooter.classList.remove('hidden');
         if (els.quizFeedbackText) {
           if (isCorrect) {
-            els.quizFeedbackText.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+            els.quizFeedbackText.className = 'text-xs sm:text-sm font-bold text-emerald-700';
             els.quizFeedbackText.textContent = `✓ Correct! ${currentQ.targetCard.kr} = ${currentQ.targetCard.en}`;
           } else {
-            els.quizFeedbackText.className = 'text-xs sm:text-sm font-extrabold text-rose-700';
+            els.quizFeedbackText.className = 'text-xs sm:text-sm font-bold text-rose-700';
             els.quizFeedbackText.textContent = `✕ Answer: ${currentQ.targetCard.kr} = ${currentQ.targetCard.en}`;
           }
         }
@@ -1389,16 +1403,16 @@
 
         if (isMatched) {
           btn.className =
-            'font-kr w-full px-3.5 py-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm sm:text-base font-bold text-emerald-700 opacity-50 transition';
+            'font-kr w-full px-3 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm sm:text-base font-bold text-emerald-700 opacity-50 transition';
         } else if (isWrong) {
           btn.className =
-            'font-kr w-full px-3.5 py-3.5 rounded-2xl bg-rose-50 border-2 border-rose-500 text-sm sm:text-base font-extrabold text-rose-700 transition';
+            'font-kr w-full px-3 py-3 rounded-xl bg-rose-50 border-2 border-rose-500 text-sm sm:text-base font-bold text-rose-700 transition';
         } else if (isSelected) {
           btn.className =
-            'font-kr w-full px-3.5 py-3.5 rounded-2xl bg-indigo-600 border-2 border-indigo-600 text-sm sm:text-base font-extrabold text-white shadow-sm transition cursor-pointer';
+            'font-kr w-full px-3 py-3 rounded-xl bg-indigo-600 border-2 border-indigo-600 text-sm sm:text-base font-bold text-white transition cursor-pointer';
         } else {
           btn.className =
-            'font-kr w-full px-3.5 py-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-200 text-sm sm:text-base font-extrabold text-slate-900 transition cursor-pointer';
+            'font-kr w-full px-3 py-3 rounded-xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 transition cursor-pointer';
         }
 
         btn.addEventListener('click', () => {
@@ -1428,16 +1442,16 @@
 
         if (isMatched) {
           btn.className =
-            'w-full px-3.5 py-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-700 opacity-50 transition';
+            'w-full px-3 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-700 opacity-50 transition';
         } else if (isWrong) {
           btn.className =
-            'w-full px-3.5 py-3.5 rounded-2xl bg-rose-50 border-2 border-rose-500 text-xs sm:text-sm font-extrabold text-rose-700 transition';
+            'w-full px-3 py-3 rounded-xl bg-rose-50 border-2 border-rose-500 text-xs sm:text-sm font-bold text-rose-700 transition';
         } else if (isSelected) {
           btn.className =
-            'w-full px-3.5 py-3.5 rounded-2xl bg-purple-600 border-2 border-purple-600 text-xs sm:text-sm font-extrabold text-white shadow-sm transition cursor-pointer';
+            'w-full px-3 py-3 rounded-xl bg-purple-600 border-2 border-purple-600 text-xs sm:text-sm font-bold text-white transition cursor-pointer';
         } else {
           btn.className =
-            'w-full px-3.5 py-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50/80 border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 transition cursor-pointer';
+            'w-full px-3 py-3 rounded-xl bg-slate-50 hover:bg-purple-50/80 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer';
         }
 
         btn.addEventListener('click', () => {
@@ -1629,8 +1643,8 @@
         const cleanWord = cleanKoreanTypingTarget(c.kr);
         pill.className =
           idx === 0
-            ? 'font-kr px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-2xs'
-            : 'font-kr px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600';
+            ? 'font-kr px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs sm:text-sm font-bold'
+            : 'font-kr px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-600';
         pill.textContent = cleanWord;
         els.typingQueueStrip.appendChild(pill);
       });
@@ -1679,7 +1693,7 @@
     els.manageCardsList.innerHTML = '';
     if (deck.cards.length === 0) {
       els.manageCardsList.innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-3xl p-8 text-center text-xs sm:text-sm text-slate-500">
+        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-500">
           No items in this topic yet. Add one above or paste a full list!
         </div>
       `;
@@ -1689,21 +1703,21 @@
     deck.cards.forEach((card) => {
       const row = document.createElement('div');
       row.className =
-        'bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-2xs';
+        'bg-white border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-2xs';
 
       row.innerHTML = `
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <span class="font-kr text-base sm:text-lg font-extrabold text-slate-900 truncate">${card.kr}</span>
-            ${card.mastered ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Mastered</span>' : ''}
+            <span class="font-kr text-base sm:text-lg font-bold text-slate-900 truncate">${card.kr}</span>
+            ${card.mastered ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Mastered</span>' : ''}
           </div>
           <p class="text-xs sm:text-sm font-medium text-slate-600 truncate">${card.en}</p>
           ${card.note ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${card.note}</p>` : ''}
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-action="slow" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-xs flex items-center justify-center cursor-pointer" title="Slow">🐢</button>
-          <button type="button" data-action="fast" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center cursor-pointer" title="Fast">🐇</button>
-          <button type="button" data-action="delete" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 text-rose-500 text-xs font-bold flex items-center justify-center cursor-pointer" title="Delete">✕</button>
+          <button type="button" data-action="slow" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs flex items-center justify-center cursor-pointer" title="Slow">🐢</button>
+          <button type="button" data-action="fast" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs flex items-center justify-center cursor-pointer" title="Fast">🐇</button>
+          <button type="button" data-action="delete" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-rose-500 text-xs font-bold flex items-center justify-center cursor-pointer" title="Delete">✕</button>
         </div>
       `;
 
@@ -1856,7 +1870,7 @@
       els.promptVocabPills.innerHTML = '';
       (promptObj.usedWords || []).forEach((w) => {
         const pill = document.createElement('span');
-        pill.className = 'px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-bold';
+        pill.className = 'px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-semibold';
         pill.textContent = w;
         els.promptVocabPills.appendChild(pill);
       });
@@ -1901,15 +1915,15 @@
     if (els.grammarFeedbackBox) {
       els.grammarFeedbackBox.classList.remove('hidden');
       els.grammarFeedbackBox.className = result.allCorrect
-        ? 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 space-y-3'
-        : 'rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 space-y-3';
+        ? 'rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 space-y-3'
+        : 'rounded-xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 space-y-3';
     }
 
     if (els.feedbackStatusBadge) {
       els.feedbackStatusBadge.textContent = result.allCorrect ? '✓ Great Korean Sentence!' : '💡 Compare With Model Answer';
       els.feedbackStatusBadge.className = result.allCorrect
-        ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white'
-        : 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500 text-white';
+        ? 'text-xs font-bold px-3 py-1 rounded-lg bg-emerald-600 text-white'
+        : 'text-xs font-bold px-3 py-1 rounded-lg bg-amber-500 text-white';
     }
 
     if (els.feedbackGrammarRule) els.feedbackGrammarRule.textContent = state.grammarTest.currentPrompt.grammarDeckTitle;
@@ -2153,7 +2167,6 @@
      ======================================================================== */
 
   function bindEvents() {
-    // Switch between Words & Grammar (always opens Words on Flashcards cleanly)
     els.btnToggleMainCategory?.addEventListener('click', () => {
       stopMatchTimer();
       stopTypingTimer();
@@ -2169,7 +2182,7 @@
       renderAll();
     });
 
-    // Data Dropdown (Sync / Export / Import)
+    // Data Dropdown
     els.btnDataMenu?.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!els.dataDropdownPanel) return;
@@ -2187,20 +2200,50 @@
       }
     });
 
+    // Topic Tabs Scroll Buttons, Wheel Scroll & Desktop Click-Drag Scroll
     els.btnScrollTabsLeft?.addEventListener('click', () => {
-      els.deckTabsBar?.scrollBy({ left: -260, behavior: 'smooth' });
+      if (!els.deckTabsBar) return;
+      els.deckTabsBar.scrollLeft -= 240;
     });
 
     els.btnScrollTabsRight?.addEventListener('click', () => {
-      els.deckTabsBar?.scrollBy({ left: 260, behavior: 'smooth' });
+      if (!els.deckTabsBar) return;
+      els.deckTabsBar.scrollLeft += 240;
     });
 
     els.deckTabsBar?.addEventListener('wheel', (e) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      if (!els.deckTabsBar) return;
+      if (e.deltaY !== 0) {
         e.preventDefault();
         els.deckTabsBar.scrollLeft += e.deltaY;
       }
     }, { passive: false });
+
+    els.deckTabsBar?.addEventListener('mousedown', (e) => {
+      if (!els.deckTabsBar) return;
+      isDraggingTabs = true;
+      hasDraggedTabs = false;
+      dragStartX = e.pageX - els.deckTabsBar.offsetLeft;
+      dragStartScrollLeft = els.deckTabsBar.scrollLeft;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingTabs || !els.deckTabsBar) return;
+      const x = e.pageX - els.deckTabsBar.offsetLeft;
+      const walk = x - dragStartX;
+      if (Math.abs(walk) > 4) {
+        hasDraggedTabs = true;
+        els.deckTabsBar.scrollLeft = dragStartScrollLeft - walk;
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDraggingTabs) return;
+      isDraggingTabs = false;
+      setTimeout(() => {
+        hasDraggedTabs = false;
+      }, 40);
+    });
 
     els.btnAllTopicsMenu?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2231,11 +2274,13 @@
       saveState();
     });
 
-    // Ranking Modal
-    els.btnOpenRanking?.addEventListener('click', () => {
+    // Ranking Modal (Desktop & Mobile buttons)
+    const openRankingModal = () => {
       renderRankingModal();
       els.rankingModal?.classList.remove('hidden');
-    });
+    };
+    els.btnOpenRanking?.addEventListener('click', openRankingModal);
+    els.btnOpenRankingMobile?.addEventListener('click', openRankingModal);
 
     els.btnCloseRankingModal?.addEventListener('click', () => {
       els.rankingModal?.classList.add('hidden');
@@ -2422,6 +2467,30 @@
       state.isFlipped = !state.isFlipped;
       renderStudyView();
     });
+
+    // Touch Swipe Gestures for Flashcard Navigation on Mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+    els.flashcardStage?.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    els.flashcardStage?.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length === 0 || state.studyOrder.length === 0) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0) {
+          state.currentIndex = (state.currentIndex + 1) % state.studyOrder.length;
+        } else {
+          state.currentIndex = (state.currentIndex - 1 + state.studyOrder.length) % state.studyOrder.length;
+        }
+        state.isFlipped = false;
+        renderStudyView();
+      }
+    }, { passive: true });
 
     const speakCurrentCard = (rate) => {
       const card = getCurrentStudyCard();
