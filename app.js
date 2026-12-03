@@ -811,6 +811,10 @@
         state.activeDeckId = deck.id;
         if (state.mainCategory === 'main-grammar') {
           state.grammarSubView = 'deck';
+          if (state.mode === 'typing') {
+            stopTypingTimer();
+            state.mode = 'study';
+          }
         }
         rebuildStudyOrder(false);
         if (state.mode === 'quiz') {
@@ -839,6 +843,12 @@
       return;
     }
 
+    const isWordsCategory = state.mainCategory === 'main-words' && deck.category === 'main-words';
+    if (!isWordsCategory && state.mode === 'typing') {
+      stopTypingTimer();
+      state.mode = 'study';
+    }
+
     els.activeDeckBanner.classList.remove('hidden');
     const showBannerEmoji = Boolean(deck.emoji && !titleStartsWithEmoji(deck.title));
     els.deckEmoji.textContent = showBannerEmoji ? deck.emoji : '';
@@ -859,9 +869,10 @@
     els.btnModeQuiz.className = state.mode === 'quiz' ? activeCls : inactiveCls;
     els.btnModeMatch.className = state.mode === 'match' ? activeCls : inactiveCls;
     if (els.btnModeTyping) {
-      els.btnModeTyping.classList.toggle('hidden', state.mainCategory !== 'main-words');
+      els.btnModeTyping.style.display = isWordsCategory ? '' : 'none';
+      els.btnModeTyping.classList.toggle('hidden', !isWordsCategory);
       els.btnModeTyping.className =
-        (state.mainCategory !== 'main-words' ? 'hidden ' : '') +
+        (!isWordsCategory ? 'hidden ' : '') +
         (state.mode === 'typing' ? activeCls : inactiveCls);
     }
     els.btnModeManage.className = state.mode === 'manage' ? activeCls : inactiveCls;
