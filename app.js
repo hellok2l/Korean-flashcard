@@ -1124,55 +1124,30 @@
   }
 
   function renderRankingModal() {
-  async function syncFromGitHub(silent = false) {
-    if (!silent && els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing from GitHub...';
-    for (let i = 0; i < GITHUB_RAW_URLS.length; i += 1) {
-      try {
-        const res = await fetch(`${GITHUB_RAW_URLS[i]}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const incomingDecks = Array.isArray(data) ? data : data?.decks;
-        if (Array.isArray(incomingDecks) && incomingDecks.length > 0) {
-          const masteredLookup = new Map();
-          const localExtraDecks = [];
-          const incomingIds = new Set(incomingDecks.map((d) => d.id));
+    ensureDailyResetForUser();
+    const today = getTodayDateString();
+    const mePayload = buildCurrentDevicePayload();
+    state.remoteUsers[mePayload.deviceId] = mePayload;
 
-          state.decks.forEach((d) => {
-            (d.cards || []).forEach((c) => {
-              if (c.mastered && c.kr) masteredLookup.set(c.kr.trim(), true);
-            });
-            if (!incomingIds.has(d.id) && (d.id === 'deck-quiz-words' || (d.cards && d.cards.length > 0))) {
-              localExtraDecks.push(d);
-            }
-          });
+    const allBoardEntries = Object.values(state.remoteUsers)
+      .map((u) => ({
+        ...u,
+        isMe: u.deviceId === mePayload.deviceId,
+        effectiveDailyXp: u.dailyDate === today ? u.dailyXp || 0 : 0
+      }))
+      .sort(
+        (a, b) =>
+          b.effectiveDailyXp - a.effectiveDailyXp ||
+          (b.totalXp || 0) - (a.totalXp || 0) ||
+          (b.updatedAt || 0) - (a.updatedAt || 0)
+      );
 
-          state.decks = [
-            ...incomingDecks.map((d) => ({
-              ...d,
-              category: d.category || 'main-words',
-              cards: Array.isArray(d.cards)
-                ? d.cards.map((c) => ({
-                    ...c,
-                    mastered: Boolean(c.mastered || masteredLookup.get((c.kr || '').trim()))
-                  }))
-                : []
-            })),
-            ...localExtraDecks
-          ];
-          ensureQuizWordsTabExists();
-          saveState();
-          renderAll();
-          if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
-          if (!silent) showToast(`Synced ${state.decks.length} topics from GitHub`);
-          return;
-        }
-      } catch (_) {
-        // Try next URL
-      }
+    const myRankPos = Math.max(1, allBoardEntries.findIndex((e) => e.isMe) + 1);
+    const tier = getRankTierForXp(mePayload.totalXp || 0);
+
+    if (els.rankingDateSubtitle) {
+      els.rankingDateSubtitle.textContent = `1 Device = 1 User • ${today} • Real-time sync`;
     }
-    if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local & GitHub deck.json ready';
-    if (!silent) showToast('Could not fetch GitHub deck.json (using local)');
-  }
     if (els.detectedDeviceIcon) els.detectedDeviceIcon.textContent = DEVICE_INFO.icon;
     if (els.detectedDeviceLabel) {
       els.detectedDeviceLabel.textContent = `Detected Device: ${DEVICE_INFO.label}`;
@@ -1262,9 +1237,54 @@
       els.rankingLeaderboardList.appendChild(toggleBtn);
     }
   }
+  async function syncFromGitHub(silent = false) {
+    if (!silent && els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing from GitHub...';
+    for (let i = 0; i < GITHUB_RAW_URLS.length; i += 1) {
+      try {
+        const res = await fetch(`${GITHUB_RAW_URLS[i]}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const incomingDecks = Array.isArray(data) ? data : data?.decks;
+        if (Array.isArray(incomingDecks) && incomingDecks.length > 0) {
+          const masteredLookup = new Map();
+          const localExtraDecks = [];
+          const incomingIds = new Set(incomingDecks.map((d) => d.id));
 
-  function getDecksForCurrentCategory() {
-    return state.decks.filter((d) => (d.category || 'main-words') === state.mainCategory);
+          state.decks.forEach((d) => {
+            (d.cards || []).forEach((c) => {
+              if (c.mastered && c.kr) masteredLookup.set(c.kr.trim(), true);
+            });
+            if (!incomingIds.has(d.id) && (d.id === 'deck-quiz-words' || (d.cards && d.cards.length > 0))) {
+              localExtraDecks.push(d);
+            }
+          });
+
+          state.decks = [
+            ...incomingDecks.map((d) => ({
+              ...d,
+              category: d.category || 'main-words',
+              cards: Array.isArray(d.cards)
+                ? d.cards.map((c) => ({
+                    ...c,
+                    mastered: Boolean(c.mastered || masteredLookup.get((c.kr || '').trim()))
+                  }))
+                : []
+            })),
+            ...localExtraDecks
+          ];
+          ensureQuizWordsTabExists();
+          saveState();
+          renderAll();
+          if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
+          if (!silent) showToast(`Synced ${state.decks.length} topics from GitHub`);
+          return;
+        }
+      } catch (_) {
+        // Try next URL
+      }
+    }
+    if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local & GitHub deck.json ready';
+    if (!silent) showToast('Could not fetch GitHub deck.json (using local)');
   }
 
   function getActiveDeck() {
