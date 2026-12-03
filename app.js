@@ -1766,6 +1766,9 @@
       state.mode = 'study';
     }
     els.btnModeTyping?.classList.toggle('hidden', isGrammarCategory);
+    if (els.btnModeTyping) {
+      els.btnModeTyping.style.display = isGrammarCategory ? 'none' : '';
+    }
     els.activeDeckBanner?.classList.toggle('hidden', isGrammarTest);
     els.viewStudy?.classList.toggle('hidden', state.mode !== 'study');
     els.viewQuiz?.classList.toggle('hidden', state.mode !== 'quiz');
