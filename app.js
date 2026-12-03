@@ -21,9 +21,8 @@
   const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/json?poll=1&since=all`;
   const NTFY_STREAM_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/sse?since=10m`;
   const SHARED_STORE_API = 'https://jsonblob.com/api/jsonBlob';
-  const SHARED_STORE_STORAGE_KEY = 'hangul_studio_shared_blob_id_v2';
+  const SHARED_STORE_STORAGE_KEY = 'hangul_studio_shared_blob_id_v3';
   const SHARED_STORE_SEED_ID = '019a5d7c-8e4b-7f2a-9c1d-3e5f7a9b1c3d';
-  const KV_BUCKET_BASE = `https://keyvalue.immanuel.co/api/KeyVal/v1/KeyValue/hellok2l_korean_flashcard_v3`;
   const LIVE_BROADCAST_CHANNEL = 'hangul_studio_live_scores_v1';
   const DEFAULT_WORD_DECKS = [
     {
@@ -353,193 +352,193 @@
       } else {
         const splitJong = JONG_SPLIT[parts.jong];
         if (splitJong) {
-          const left = composeSyllable(parts.cho, parts.jung, splitJong[0]);
-          const right = composeSyllable(splitJong[1], jamo, '');
-          return rest + left + right;
-        }
-        if (CHO_LIST.includes(parts.jong)) {
-          const left = composeSyllable(parts.cho, parts.jung, '');
-          const right = composeSyllable(parts.jong, jamo, '');
-          return rest + left + right;
-        }
-        return str + jamo;
+  function ensureSharedBlobId() {
+    const blobId = getStoredBlobId();
+    if (blobId) return Promise.resolve(blobId);
+    return Promise.resolve(SHARED_STORE_SEED_ID);
+  }
+
+  async function pushDeviceScoreLive() {
+    const payload = buildCurrentDevicePayload();
+    state.remoteUsers[payload.deviceId] = payload;
+    saveState();
+
+    // Broadcast immediately to other open tabs/windows on this device
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel(LIVE_BROADCAST_CHANNEL);
+        bc.postMessage({ type: 'SCORE_UPDATE', payload });
+        bc.close();
       }
+    } catch (_) {
+      // Ignore BroadcastChannel errors
     }
 
-    if (isConsonantJamo(jamo)) {
-      if (!parts.jong) {
-        if (JONG_LIST.includes(jamo)) {
-          return rest + composeSyllable(parts.cho, parts.jung, jamo);
-        }
-        return str + jamo;
-      } else {
-        const mergedJong = JONG_COMBINE[`${parts.jong}+${jamo}`];
-        if (mergedJong) {
-          return rest + composeSyllable(parts.cho, parts.jung, mergedJong);
-        }
-        return str + jamo;
-      }
-    }
+    let syncedAny = false;
 
-    return str + jamo;
-  }
-
-  function backspaceHangul(text) {
-    const str = text || '';
-    if (!str) return '';
-    const last = str[str.length - 1];
-    const rest = str.slice(0, -1);
-    const parts = decomposeSyllable(last);
-    if (!parts) return rest;
-
-    if (parts.jong) {
-      const splitJong = JONG_SPLIT[parts.jong];
-      if (splitJong) {
-        return rest + composeSyllable(parts.cho, parts.jung, splitJong[0]);
-      }
-      return rest + composeSyllable(parts.cho, parts.jung, '');
-    }
-
-    const splitVowel = VOWEL_SPLIT[parts.jung];
-    if (splitVowel) {
-      return rest + composeSyllable(parts.cho, splitVowel[0], '');
-    }
-
-    return rest + parts.cho;
-  }
-
-  function detectDeviceInfo() {
-    const ua = navigator.userAgent || '';
-    const platform = navigator.platform || '';
-    const isIPad = /iPad/i.test(ua) || (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isIPhone = /iPhone|iPod/i.test(ua);
-    const isAndroid = /Android/i.test(ua);
-    const isMobile = isIPhone || (isAndroid && /Mobile/i.test(ua));
-    const isTablet = isIPad || (isAndroid && !/Mobile/i.test(ua));
-
-    let deviceType = 'desktop';
-    let icon = '💻';
-    let label = 'Windows PC';
-    let defaultName = 'Windows User';
-
-    if (isIPhone) {
-      deviceType = 'phone';
-      icon = '📱';
-      label = 'iPhone';
-      defaultName = 'iPhone User';
-    } else if (isMobile) {
-      deviceType = 'phone';
-      icon = '📱';
-      label = 'Android Phone';
-      defaultName = 'Phone User';
-    } else if (isIPad) {
-      deviceType = 'tablet';
-      icon = '📲';
-      label = 'iPad';
-      defaultName = 'iPad User';
-    } else if (isTablet) {
-      deviceType = 'tablet';
-      icon = '📲';
-      label = 'Android Tablet';
-      defaultName = 'Tablet User';
-    } else if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) {
-      deviceType = 'desktop';
-      icon = '💻';
-      label = 'Mac';
-      defaultName = 'Mac User';
-    }
-
-    return { deviceType, icon, label, defaultName, isPhone: deviceType === 'phone' };
-  }
-
-  const DEVICE_INFO = detectDeviceInfo();
-
-  function computeDeterministicDeviceId() {
-    const parts = [
-      DEVICE_INFO.deviceType,
-      DEVICE_INFO.label,
-      navigator.platform || '',
-      `${screen.width}x${screen.height}`,
-      String(navigator.hardwareConcurrency || ''),
-      Intl.DateTimeFormat().resolvedOptions().timeZone || ''
-    ].join('|');
-
-    let hash = 2166136261;
-    for (let i = 0; i < parts.length; i += 1) {
-      hash ^= parts.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    return `dev-${DEVICE_INFO.deviceType}-${(hash >>> 0).toString(36)}`;
-  }
-
-  function getTodayDateString() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function shuffleArray(arr) {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
-
-  function getFirstGrapheme(str) {
-    if (!str) return '';
-    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-      const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
-      const first = seg.segment(str)[Symbol.iterator]().next();
-      return first && first.value ? first.value.segment : '';
-    }
-    return Array.from(str)[0] || '';
-  }
-
-  function titleStartsWithEmoji(title) {
-    const first = getFirstGrapheme((title || '').trim());
-    return /\p{Extended_Pictographic}/u.test(first);
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function buildInitialDecks() {
-    return [
-      ...DEFAULT_WORD_DECKS.map((d) => ({
-        ...d,
-        cards: Array.isArray(d.cards) ? d.cards.map((c) => ({ ...c })) : []
-      })),
-      ...DEFAULT_GRAMMAR_DECKS.map((d) => ({
-        ...d,
-        cards: Array.isArray(d.cards) ? d.cards.map((c) => ({ ...c })) : []
-      }))
-    ];
-  }
-
-  function ensureQuizWordsTabExists() {
-    const exists = state.decks.some(
-      (d) =>
-        d.category === 'main-words' &&
-        (d.id === 'deck-quiz-words' || (d.title || '').trim().toLowerCase() === 'quiz words')
-    );
-    if (!exists) {
-      state.decks.push({
-        id: 'deck-quiz-words',
-        category: 'main-words',
-        emoji: '📝',
-        title: 'Quiz Words',
-        cards: []
+    // 1. Publish real-time event via ntfy.sh
+    try {
+      const res = await fetch(NTFY_TOPIC_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Title': `score-${payload.deviceId}`,
+          'X-Cache': 'yes'
+        },
+        body: `SCORE:${JSON.stringify(payload)}`
       });
+      if (res.ok) syncedAny = true;
+    } catch (_) {
+      // Ignore network errors
+    }
+
+    // 2. Persistent JSON store sync (GET latest, merge by deviceId, PUT back)
+    try {
+      let blobId = getStoredBlobId();
+      let currentRes = blobId
+        ? await fetch(`${SHARED_STORE_API}/${blobId}`, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store'
+          })
+        : null;
+
+      if (!currentRes || !currentRes.ok) {
+        const createRes = await fetch(SHARED_STORE_API, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            users: consolidateAllDeviceEntries(state.remoteUsers),
+            updatedAt: Date.now()
+          })
+        });
+        if (createRes.ok) {
+          const locationHeader = createRes.headers.get('Location') || createRes.headers.get('X-jsonblob') || '';
+          const createdId = locationHeader.split('/').filter(Boolean).pop();
+          if (createdId) {
+            blobId = createdId;
+            setStoredBlobId(blobId);
+            state.remoteUsers = consolidateAllDeviceEntries(state.remoteUsers);
+            saveState();
+            syncedAny = true;
+          }
+        }
+      } else {
+        const remoteDoc = await currentRes.json();
+        const mergedUsers = consolidateAllDeviceEntries({
+          ...(remoteDoc && typeof remoteDoc.users === 'object' ? remoteDoc.users : {}),
+          ...state.remoteUsers,
+          [payload.deviceId]: payload
+        });
+
+        const putRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({ users: mergedUsers, updatedAt: Date.now() })
+        });
+
+        if (putRes.ok) {
+          state.remoteUsers = mergedUsers;
+          saveState();
+          syncedAny = true;
+        }
+      }
+    } catch (_) {
+      // Ignore fallback errors
+    }
+
+    if (syncedAny) {
+      state.lastLiveSyncAt = Date.now();
+      if (els.liveSyncStatusText) {
+        els.liveSyncStatusText.textContent = `Live synced • ${Object.keys(state.remoteUsers).length} device(s)`;
+      }
+    }
+  }
+
+  async function pullLiveScoresFromCloud(showFeedback = false) {
+    let incomingUsers = { ...state.remoteUsers };
+    let fetchedAny = false;
+
+    // 1. Pull latest published device scores from ntfy.sh
+    try {
+      const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const rawText = await res.text();
+        const lines = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        lines.forEach((line) => {
+          const userObj = parseScoreFromRawMessage(line);
+          if (userObj) {
+            const prev = incomingUsers[userObj.deviceId];
+            const merged = consolidateAllDeviceEntries({
+              ...(prev ? { [userObj.deviceId]: prev } : {}),
+              [userObj.deviceId]: userObj
+            });
+            incomingUsers[userObj.deviceId] = merged[userObj.deviceId];
+          }
+        });
+        fetchedAny = true;
+      }
+    } catch (_) {
+      // Ignore network errors
+    }
+
+    // 2. Merge persistent JSON store snapshot if available
+    try {
+      const blobId = getStoredBlobId();
+      if (blobId) {
+        const res = await fetch(`${SHARED_STORE_API}/${blobId}?t=${Date.now()}`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const remoteDoc = await res.json();
+          if (remoteDoc && typeof remoteDoc.users === 'object') {
+            incomingUsers = consolidateAllDeviceEntries({
+              ...incomingUsers,
+              ...remoteDoc.users
+            });
+            fetchedAny = true;
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore fallback errors
+    }
+
+    incomingUsers[state.userProfile.deviceId] = buildCurrentDevicePayload();
+    state.remoteUsers = consolidateAllDeviceEntries(incomingUsers);
+    saveState();
+
+    if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+      renderRankingModal();
+    }
+
+    const deviceCount = Object.keys(state.remoteUsers).length;
+    if (els.liveSyncStatusText) {
+      els.liveSyncStatusText.textContent = fetchedAny
+        ? `Connected • ${deviceCount} device(s)`
+        : `Local cache • ${deviceCount} device(s)`;
+    }
+    if (showFeedback) {
+      showToast(
+        fetchedAny
+          ? `Synced ${deviceCount} device(s)`
+          : `Showing ${deviceCount} local device(s) (network offline)`
+      );
     }
   }
 
