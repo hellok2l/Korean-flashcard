@@ -6,7 +6,7 @@
   const GITHUB_REPO_OWNER = 'hellok2l';
   const GITHUB_REPO_NAME = 'Korean-Flashcard';
   const GITHUB_BRANCH = 'main';
-  const GITHUB_DECKS_PATH = 'decks.json';
+  const GITHUB_DECKS_PATHS = ['deck.json', 'decks.json'];
 
   const RANK_TIERS = [
     { level: 1, icon: '🌱', title: '입문자 (Beginner)', minXp: 0 },
@@ -1987,6 +1987,12 @@
 
   function normalizeDeckCategory(deck) {
     if (!deck) return deck;
+    if (deck.category === 'main-words' || deck.category === 'main-grammar') {
+      return {
+        ...deck,
+        cards: Array.isArray(deck.cards) ? deck.cards : []
+      };
+    }
     const rawCat = (deck.category || '').toLowerCase();
     const rawTitle = (deck.title || '').toLowerCase();
     const isGrammar =
@@ -2029,40 +2035,52 @@
   async function syncFromGitHub() {
     if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing with GitHub...';
     const bust = Date.now();
-    const localSiteUrl = `./${GITHUB_DECKS_PATH}?t=${bust}`;
-    const apiUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${GITHUB_DECKS_PATH}?ref=${GITHUB_BRANCH}`;
-    const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/${GITHUB_DECKS_PATH}?t=${bust}`;
 
     try {
       let incomingDecks = null;
+      let syncedFileName = 'deck.json';
 
-      try {
-        const apiRes = await fetch(apiUrl, { cache: 'no-store' });
-        if (apiRes.ok) {
-          const apiJson = await apiRes.json();
-          incomingDecks = extractDecksArray(apiJson);
-        }
-      } catch (_) {}
+      for (const fileName of GITHUB_DECKS_PATHS) {
+        const localSiteUrl = `./${fileName}?t=${bust}`;
+        const apiUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${fileName}?ref=${GITHUB_BRANCH}`;
+        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/${fileName}?t=${bust}`;
 
-      if (!incomingDecks || incomingDecks.length === 0) {
         try {
-          const rawRes = await fetch(rawUrl, { cache: 'no-store' });
-          if (rawRes.ok) {
-            const rawJson = await rawRes.json();
-            incomingDecks = extractDecksArray(rawJson);
+          const apiRes = await fetch(apiUrl, { cache: 'no-store' });
+          if (apiRes.ok) {
+            const apiJson = await apiRes.json();
+            incomingDecks = extractDecksArray(apiJson);
           }
         } catch (_) {}
-      }
 
-      if (!incomingDecks || incomingDecks.length === 0) {
-        const siteRes = await fetch(localSiteUrl, { cache: 'no-store' });
-        if (!siteRes.ok) throw new Error(`HTTP ${siteRes.status}`);
-        const siteJson = await siteRes.json();
-        incomingDecks = extractDecksArray(siteJson);
+        if (!incomingDecks || incomingDecks.length === 0) {
+          try {
+            const rawRes = await fetch(rawUrl, { cache: 'no-store' });
+            if (rawRes.ok) {
+              const rawJson = await rawRes.json();
+              incomingDecks = extractDecksArray(rawJson);
+            }
+          } catch (_) {}
+        }
+
+        if (!incomingDecks || incomingDecks.length === 0) {
+          try {
+            const siteRes = await fetch(localSiteUrl, { cache: 'no-store' });
+            if (siteRes.ok) {
+              const siteJson = await siteRes.json();
+              incomingDecks = extractDecksArray(siteJson);
+            }
+          } catch (_) {}
+        }
+
+        if (Array.isArray(incomingDecks) && incomingDecks.length > 0) {
+          syncedFileName = fileName;
+          break;
+        }
       }
 
       if (!Array.isArray(incomingDecks) || incomingDecks.length === 0) {
-        throw new Error('No decks found in decks.json');
+        throw new Error('No decks found in deck.json or decks.json');
       }
 
       const masteredMap = new Map();
@@ -2126,12 +2144,12 @@
 
       const extraNote = localOnlyCount > 0 ? ` + ${localOnlyCount} local tab` : '';
       if (els.syncStatusLabel) {
-        els.syncStatusLabel.textContent = `Synced with GitHub (${state.decks.length} topics${extraNote})`;
+        els.syncStatusLabel.textContent = `Synced ${syncedFileName} (${state.decks.length} topics${extraNote})`;
       }
-      showToast(`Synced ${state.decks.length} topics from GitHub!`);
+      showToast(`Synced ${state.decks.length} topics from GitHub (${syncedFileName})!`);
     } catch (err) {
       if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local storage active (GitHub sync offline)';
-      showToast('Using local data (GitHub decks.json not reachable).');
+      showToast('Using local data (GitHub deck.json not reachable).');
     }
   }
 
@@ -2144,10 +2162,10 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'decks.json';
+    a.download = 'deck.json';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Exported decks.json!');
+    showToast('Exported deck.json!');
   }
 
   function handleImportJsonFile(file) {
