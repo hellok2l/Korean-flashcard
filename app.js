@@ -16,13 +16,14 @@
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/deck.json',
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json'
   ];
-
-  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v2';
+  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v3';
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
   const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/json?poll=1&since=all`;
+  const NTFY_STREAM_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/sse?since=10m`;
   const SHARED_STORE_API = 'https://jsonblob.com/api/jsonBlob';
-  const SHARED_STORE_STORAGE_KEY = 'hangul_studio_shared_blob_id_v1';
+  const SHARED_STORE_STORAGE_KEY = 'hangul_studio_shared_blob_id_v2';
   const SHARED_STORE_SEED_ID = '019a5d7c-8e4b-7f2a-9c1d-3e5f7a9b1c3d';
+  const KV_BUCKET_BASE = `https://keyvalue.immanuel.co/api/KeyVal/v1/KeyValue/hellok2l_korean_flashcard_v3`;
   const LIVE_BROADCAST_CHANNEL = 'hangul_studio_live_scores_v1';
   const DEFAULT_WORD_DECKS = [
     {
@@ -1022,11 +1023,83 @@
     Object.values(rawMap).forEach((entry) => {
       if (!entry || typeof entry !== 'object' || !entry.deviceId) return;
       const existing = result[entry.deviceId];
-      if (!existing || (entry.updatedAt || 0) >= (existing.updatedAt || 0)) {
+      if (!existing) {
         result[entry.deviceId] = { ...entry };
+        return;
+      }
+
+      // Prefer higher XP for the same day if timestamps are close or missing, otherwise latest updatedAt
+      const sameDay = existing.dailyDate && entry.dailyDate && existing.dailyDate === entry.dailyDate;
+      const entryXp = Number(entry.dailyXp || 0);
+      const existingXp = Number(existing.dailyXp || 0);
+      const entryTime = Number(entry.updatedAt || 0);
+      const existingTime = Number(existing.updatedAt || 0);
+
+      if (sameDay && entryXp > existingXp && entryTime + 5000 >= existingTime) {
+        result[entry.deviceId] = { ...existing, ...entry, updatedAt: Math.max(entryTime, existingTime) };
+      } else if (entryTime >= existingTime) {
+        result[entry.deviceId] = { ...existing, ...entry };
       }
     });
     return result;
+  }
+
+  function ingestIncomingScoreEntry(userObj) {
+    if (!userObj || !userObj.deviceId || typeof userObj.name !== 'string') return false;
+    const prev = state.remoteUsers[userObj.deviceId];
+    const merged = consolidateAllDeviceEntries({
+      ...(prev ? { [userObj.deviceId]: prev } : {}),
+      [userObj.deviceId]: userObj
+    });
+    const nextEntry = merged[userObj.deviceId];
+    if (!nextEntry) return false;
+
+    const changed =
+      !prev ||
+      prev.name !== nextEntry.name ||
+      prev.dailyXp !== nextEntry.dailyXp ||
+      prev.totalXp !== nextEntry.totalXp ||
+      prev.deviceLabel !== nextEntry.deviceLabel ||
+      (prev.updatedAt || 0) !== (nextEntry.updatedAt || 0);
+
+    if (changed) {
+      state.remoteUsers[userObj.deviceId] = nextEntry;
+      saveState();
+      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+        renderRankingModal();
+      }
+    }
+    return changed;
+  }
+
+  function parseScoreFromRawMessage(rawText) {
+    if (!rawText || typeof rawText !== 'string') return null;
+    const trimmed = rawText.trim();
+    if (!trimmed) return null;
+
+    try {
+      const envelope = JSON.parse(trimmed);
+      if (envelope && envelope.event && envelope.event !== 'message') {
+        return null;
+      }
+      const msgStr = envelope && typeof envelope.message === 'string' ? envelope.message : trimmed;
+      const jsonPart = msgStr.startsWith('SCORE:') ? msgStr.slice(6) : msgStr;
+      const parsed = JSON.parse(jsonPart);
+      if (parsed && parsed.deviceId && typeof parsed.name === 'string') {
+        return parsed;
+      }
+    } catch (_) {
+      const jsonPart = trimmed.startsWith('SCORE:') ? trimmed.slice(6) : trimmed;
+      try {
+        const parsed = JSON.parse(jsonPart);
+        if (parsed && parsed.deviceId && typeof parsed.name === 'string') {
+          return parsed;
+        }
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
   }
 
   function getStoredBlobId() {
@@ -1046,29 +1119,8 @@
   }
 
   async function ensureSharedBlobId() {
-    let blobId = getStoredBlobId();
+    const blobId = getStoredBlobId();
     if (blobId) return blobId;
-    try {
-      const res = await fetch(SHARED_STORE_API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify({ users: state.remoteUsers || {} })
-      });
-      if (res.ok) {
-        const loc = res.headers.get('Location') || '';
-        const match = loc.match(/([a-f0-9-]{36})$/i);
-        if (match && match[1]) {
-          blobId = match[1];
-          setStoredBlobId(blobId);
-          return blobId;
-        }
-      }
-    } catch (_) {
-      // Ignore create errors
-    }
     return SHARED_STORE_SEED_ID;
   }
 
@@ -1090,6 +1142,61 @@
 
     let syncedAny = false;
 
+    // 1. Sync via KeyValue store (reliable CORS read/write across devices)
+    try {
+      const getRes = await fetch(`${KV_BUCKET_BASE}/leaderboard_users?t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      let mergedUsers = { ...state.remoteUsers };
+      if (getRes.ok) {
+        const rawText = await getRes.text();
+        if (rawText) {
+          const parsedDoc = JSON.parse(rawText);
+          if (parsedDoc && typeof parsedDoc.users === 'object') {
+            mergedUsers = consolidateAllDeviceEntries({
+              ...parsedDoc.users,
+              ...state.remoteUsers,
+              [payload.deviceId]: payload
+            });
+          }
+        }
+      }
+      const postRes = await fetch(
+        `${KV_BUCKET_BASE}/leaderboard_users/${encodeURIComponent(
+          JSON.stringify({ users: mergedUsers, updatedAt: Date.now() })
+        )}`,
+        {
+          method: 'POST',
+          cache: 'no-store'
+        }
+      );
+      if (postRes.ok) {
+        state.remoteUsers = mergedUsers;
+        saveState();
+        syncedAny = true;
+      }
+    } catch (_) {
+      // Ignore KeyValue store errors
+    }
+
+    // 2. Publish real-time event via ntfy.sh
+    try {
+      const res = await fetch(NTFY_TOPIC_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Title': `score-${payload.deviceId}`,
+          'X-Cache': 'yes'
+        },
+        body: `SCORE:${JSON.stringify(payload)}`
+      });
+      if (res.ok) syncedAny = true;
+    } catch (_) {
+      // Ignore network errors
+    }
+
+    // 3. Persistent JSON store fallback
     try {
       const blobId = await ensureSharedBlobId();
       if (blobId) {
@@ -1127,22 +1234,7 @@
         }
       }
     } catch (_) {
-      // Fallback to ntfy below
-    }
-
-    try {
-      const res = await fetch(NTFY_TOPIC_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'X-Title': `score-${payload.deviceId}`,
-          'X-Cache': 'yes'
-        },
-        body: `SCORE:${JSON.stringify(payload)}`
-      });
-      if (res.ok) syncedAny = true;
-    } catch (_) {
-      // Ignore offline errors
+      // Ignore fallback errors
     }
 
     if (syncedAny) {
@@ -1157,6 +1249,60 @@
     let incomingUsers = { ...state.remoteUsers };
     let fetchedAny = false;
 
+    // 1. Pull shared leaderboard state from KeyValue store
+    try {
+      const res = await fetch(`${KV_BUCKET_BASE}/leaderboard_users?t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const rawText = await res.text();
+        if (rawText) {
+          const parsedDoc = JSON.parse(rawText);
+          if (parsedDoc && typeof parsedDoc.users === 'object') {
+            incomingUsers = consolidateAllDeviceEntries({
+              ...incomingUsers,
+              ...parsedDoc.users
+            });
+            fetchedAny = true;
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore KeyValue store errors
+    }
+
+    // 2. Pull latest published device scores from ntfy.sh
+    try {
+      const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const rawText = await res.text();
+        const lines = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        lines.forEach((line) => {
+          const userObj = parseScoreFromRawMessage(line);
+          if (userObj) {
+            const prev = incomingUsers[userObj.deviceId];
+            const merged = consolidateAllDeviceEntries({
+              ...(prev ? { [userObj.deviceId]: prev } : {}),
+              [userObj.deviceId]: userObj
+            });
+            incomingUsers[userObj.deviceId] = merged[userObj.deviceId];
+          }
+        });
+        fetchedAny = true;
+      }
+    } catch (_) {
+      // Ignore network errors
+    }
+
+    // 3. Merge persistent JSON store snapshot if available
     try {
       const blobId = await ensureSharedBlobId();
       if (blobId) {
@@ -1177,41 +1323,7 @@
         }
       }
     } catch (_) {
-      // Try ntfy fallback
-    }
-
-    try {
-      const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, {
-        method: 'GET',
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const rawText = await res.text();
-        const lines = rawText
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-
-        lines.forEach((line) => {
-          try {
-            const envelope = JSON.parse(line);
-            const msgStr = envelope && typeof envelope.message === 'string' ? envelope.message : line;
-            const jsonPart = msgStr.startsWith('SCORE:') ? msgStr.slice(6) : msgStr;
-            const userObj = JSON.parse(jsonPart);
-            if (userObj && userObj.deviceId && typeof userObj.name === 'string') {
-              const prev = incomingUsers[userObj.deviceId];
-              if (!prev || (userObj.updatedAt || 0) >= (prev.updatedAt || 0)) {
-                incomingUsers[userObj.deviceId] = userObj;
-              }
-            }
-          } catch (_) {
-            // Skip non-JSON lines
-          }
-        });
-        fetchedAny = true;
-      }
-    } catch (_) {
-      // Ignore network errors
+      // Ignore fallback errors
     }
 
     incomingUsers[state.userProfile.deviceId] = buildCurrentDevicePayload();
@@ -1226,27 +1338,45 @@
     if (els.liveSyncStatusText) {
       els.liveSyncStatusText.textContent = `Connected • ${deviceCount} device(s)`;
     }
-    if (showFeedback) {
-      showToast(
-        fetchedAny
-          ? `Synced ${deviceCount} device(s)`
-          : 'Using local leaderboard scores'
-      );
+    if (showFeedback && fetchedAny) {
+      showToast(`Synced ${deviceCount} device(s)`);
     }
   }
 
   let livePollTimer = null;
+  let liveEventSource = null;
+
+  function startLiveStreamListener() {
+    if (typeof EventSource === 'undefined') return;
+    if (liveEventSource) return;
+    try {
+      liveEventSource = new EventSource(NTFY_STREAM_URL);
+      liveEventSource.onmessage = (event) => {
+        const userObj = parseScoreFromRawMessage(event?.data || '');
+        if (userObj) {
+          ingestIncomingScoreEntry(userObj);
+        }
+      };
+      liveEventSource.onerror = () => {
+        // EventSource automatically reconnects; keep polling as backup
+      };
+    } catch (_) {
+      // Ignore EventSource errors
+    }
+  }
+
   function openRankingModal() {
     if (!els.rankingModal) return;
     renderRankingModal();
     els.rankingModal.classList.remove('hidden');
+    startLiveStreamListener();
     pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
     if (livePollTimer) clearInterval(livePollTimer);
     livePollTimer = setInterval(() => {
       if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
         pullLiveScoresFromCloud(false);
       }
-    }, 8000);
+    }, 5000);
   }
 
   function closeRankingModal() {
@@ -3068,7 +3198,11 @@
       renderAll();
       checkFirstTimeDeviceOnboarding();
       syncFromGitHub(true);
+      startLiveStreamListener();
       pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+      setInterval(() => {
+        pullLiveScoresFromCloud(false);
+      }, 15000);
     } catch (err) {
       console.error('Hangul Studio init error:', err);
     }
