@@ -23,6 +23,9 @@
   const SHARED_STORE_API = 'https://jsonblob.com/api/jsonBlob';
   const SHARED_STORE_STORAGE_KEY = 'hangul_studio_shared_blob_id_v1';
   const SHARED_STORE_SEED_ID = '019a5d7c-8e4b-7f2a-9c1d-3e5f7a9b1c3d';
+  const LIVE_BROADCAST_CHANNEL = 'hangul_studio_live_scores_v1';
+  const DEFAULT_WORD_DECKS = [
+    {
       id: 'deck-weather',
       category: 'main-words',
       emoji: '🌤️',
@@ -1074,6 +1077,17 @@
     state.remoteUsers[payload.deviceId] = payload;
     saveState();
 
+    // Broadcast immediately to other open tabs/windows on this device
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel(LIVE_BROADCAST_CHANNEL);
+        bc.postMessage({ type: 'SCORE_UPDATE', payload });
+        bc.close();
+      }
+    } catch (_) {
+      // Ignore BroadcastChannel errors
+    }
+
     let syncedAny = false;
 
     try {
@@ -1218,60 +1232,6 @@
           ? `Synced ${deviceCount} device(s)`
           : 'Using local leaderboard scores'
       );
-    }
-  }
-
-  async function pullLiveScoresFromCloud(showFeedback = false) {
-    try {
-      const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, {
-        method: 'GET',
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const rawText = await res.text();
-        const lines = rawText
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-
-        const incomingUsers = { ...state.remoteUsers };
-        lines.forEach((line) => {
-          try {
-            const envelope = JSON.parse(line);
-            const msgStr = envelope && typeof envelope.message === 'string' ? envelope.message : line;
-            const jsonPart = msgStr.startsWith('SCORE:') ? msgStr.slice(6) : msgStr;
-            const userObj = JSON.parse(jsonPart);
-            if (userObj && userObj.deviceId && typeof userObj.name === 'string') {
-              const prev = incomingUsers[userObj.deviceId];
-              if (!prev || (userObj.updatedAt || 0) >= (prev.updatedAt || 0)) {
-                incomingUsers[userObj.deviceId] = userObj;
-              }
-            }
-          } catch (_) {
-            // Skip non-JSON lines
-          }
-        });
-
-        incomingUsers[state.userProfile.deviceId] = buildCurrentDevicePayload();
-        state.remoteUsers = consolidateAllDeviceEntries(incomingUsers);
-        saveState();
-
-        if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-          renderRankingModal();
-        }
-        if (els.liveSyncStatusText) {
-          els.liveSyncStatusText.textContent = `Connected • ${Object.keys(state.remoteUsers).length} device(s)`;
-        }
-        if (showFeedback) {
-          showToast(`Synced ${Object.keys(state.remoteUsers).length} device(s)`);
-        }
-        return;
-      }
-    } catch (_) {
-      // Ignore network errors
-    }
-    if (showFeedback) {
-      showToast('Using local leaderboard scores');
     }
   }
 
@@ -3053,6 +3013,47 @@
       if (e.key === 'Shift' && state.kbdShift) {
         state.kbdShift = false;
         renderAllHangulKeyboards();
+      }
+    });
+
+    // Listen for cross-tab updates and storage changes
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel(LIVE_BROADCAST_CHANNEL);
+        bc.onmessage = (event) => {
+          const data = event?.data;
+          if (data && data.type === 'SCORE_UPDATE' && data.payload?.deviceId) {
+            const prev = state.remoteUsers[data.payload.deviceId];
+            if (!prev || (data.payload.updatedAt || 0) >= (prev.updatedAt || 0)) {
+              state.remoteUsers[data.payload.deviceId] = data.payload;
+              saveState();
+              if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+                renderRankingModal();
+              }
+            }
+          }
+        };
+      }
+    } catch (_) {
+      // Ignore BroadcastChannel errors
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && typeof parsed.remoteUsers === 'object') {
+            state.remoteUsers = consolidateAllDeviceEntries({
+              ...state.remoteUsers,
+              ...parsed.remoteUsers
+            });
+            if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+              renderRankingModal();
+            }
+          }
+        } catch (_) {
+          // Ignore parse errors
+        }
       }
     });
   }
