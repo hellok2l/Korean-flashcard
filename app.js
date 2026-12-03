@@ -50,6 +50,13 @@
         { id: 'p-7', kr: '공항', en: 'Airport', note: 'gonghang', mastered: false },
         { id: 'p-8', kr: '집', en: 'House / Home', note: 'jip', mastered: false }
       ]
+    },
+    {
+      id: 'deck-quiz-words',
+      category: 'main-words',
+      emoji: '📝',
+      title: 'Quiz Words',
+      cards: []
     }
   ];
 
@@ -709,6 +716,20 @@
     if (!hasGrammarDecks) {
       result.push(...JSON.parse(JSON.stringify(DEFAULT_GRAMMAR_DECKS)));
     }
+    const hasQuizWordsDeck = result.some(
+      (d) =>
+        d.category === 'main-words' &&
+        (d.id === 'deck-quiz-words' || (d.title || '').trim().toLowerCase() === 'quiz words' || (d.title || '').trim().toLowerCase() === 'quiz')
+    );
+    if (!hasQuizWordsDeck) {
+      result.push({
+        id: 'deck-quiz-words',
+        category: 'main-words',
+        emoji: '📝',
+        title: 'Quiz Words',
+        cards: []
+      });
+    }
     return result;
   }
 
@@ -948,7 +969,8 @@
     decks.forEach((deck) => {
       const isSelected =
         deck.id === state.activeDeckId &&
-        (state.mainCategory === 'main-words' || state.grammarSubView === 'deck');
+        (state.mainCategory === 'main-words' ||
+          (state.mainCategory === 'main-grammar' && state.grammarSubView === 'deck'));
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1128,7 +1150,9 @@
 
   function startDeckQuiz() {
     const deck = getActiveDeck();
-    if (!deck || deck.cards.length === 0) {
+    const sourceCards = deck ? deck.cards : [];
+
+    if (sourceCards.length === 0) {
       state.quiz.questions = [];
       renderQuizView();
       return;
@@ -1137,24 +1161,15 @@
     const dirSetting = els.selectQuizDirection ? els.selectQuizDirection.value : state.quiz.direction;
     state.quiz.direction = dirSetting;
 
-    const pool = shuffleArray(deck.cards).slice(0, Math.min(10, deck.cards.length));
+    const questionLimit = Math.min(10, sourceCards.length);
+    const pool = shuffleArray(sourceCards).slice(0, questionLimit);
 
     state.quiz.questions = pool.map((targetCard) => {
       const qDir =
         dirSetting === 'mixed' ? (Math.random() < 0.5 ? 'kr-en' : 'en-kr') : dirSetting;
 
-      // Pick distractors strictly from the selected topic tab first
-      let distractorsPool = deck.cards.filter((c) => c.id !== targetCard.id);
-
-      // Only fall back to other decks if the active topic has fewer than 4 total cards
-      if (distractorsPool.length < 3) {
-        const extraFromCategory = getDecksInActiveCategory()
-          .filter((d) => d.id !== deck.id)
-          .flatMap((d) => d.cards)
-          .filter((c) => c.id !== targetCard.id);
-        distractorsPool = [...distractorsPool, ...extraFromCategory];
-      }
-
+      // Pick distractors strictly from the selected topic tab
+      const distractorsPool = deck.cards.filter((c) => c.id !== targetCard.id);
       const distractors = shuffleArray(distractorsPool).slice(0, 3);
       const choices = shuffleArray([targetCard, ...distractors]);
 
@@ -1200,11 +1215,15 @@
     if (els.quizScoreBadge) els.quizScoreBadge.textContent = `Score: ${state.quiz.score} / ${state.quiz.index}`;
 
     if (currentQ.direction === 'kr-en') {
-      if (els.quizPromptLabel) els.quizPromptLabel.textContent = 'SELECT THE MATCHING ENGLISH MEANING';
+      if (els.quizPromptLabel) {
+        els.quizPromptLabel.textContent = 'SELECT THE MATCHING ENGLISH MEANING';
+      }
       if (els.quizQuestionText) els.quizQuestionText.textContent = currentQ.targetCard.kr;
       if (els.quizAudioControls) els.quizAudioControls.classList.remove('hidden');
     } else {
-      if (els.quizPromptLabel) els.quizPromptLabel.textContent = 'SELECT THE MATCHING KOREAN TERM';
+      if (els.quizPromptLabel) {
+        els.quizPromptLabel.textContent = 'SELECT THE MATCHING KOREAN TERM';
+      }
       if (els.quizQuestionText) els.quizQuestionText.textContent = currentQ.targetCard.en;
       if (els.quizAudioControls) els.quizAudioControls.classList.add('hidden');
     }
@@ -2286,6 +2305,7 @@
       stopMatchTimer();
       stopTypingTimer();
       state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
+      state.wordsSubView = 'deck';
       state.grammarSubView = 'deck';
       state.mode = 'study';
       state.filter = 'all';
@@ -2515,11 +2535,11 @@
       }
 
       closeTopicModal();
-      saveState();
-      renderAll();
-    });
-
-    els.btnModeStudy?.addEventListener('click', () => {
+    els.btnToggleMainCategory?.addEventListener('click', () => {
+      stopMatchTimer();
+      stopTypingTimer();
+      state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
+      state.grammarSubView = 'deck';
       state.mode = 'study';
       rebuildStudyOrder(false);
       renderAll();
