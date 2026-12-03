@@ -1658,6 +1658,7 @@
     }
     state.mode = mode;
     saveState();
+    renderDeckTabs();
     renderModeViews();
     if (mode === 'study') {
       rebuildStudyOrder(false);
