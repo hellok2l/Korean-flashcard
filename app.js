@@ -161,18 +161,31 @@
   }
 
   function getOrCreateDeviceId() {
-    try {
-      let id = localStorage.getItem('hangul_studio_device_id_v1');
-      if (!id) {
-        const info = detectDeviceInfo();
-        const rand = Math.random().toString(36).slice(2, 9);
-        id = `dev-${info.deviceType}-${Date.now().toString(36)}-${rand}`;
-        localStorage.setItem('hangul_studio_device_id_v1', id);
-      }
-      return id;
-    } catch (_) {
-      return 'dev-default-local';
+    const info = detectDeviceInfo();
+    // Deterministic hardware/device signature so multiple browsers or tabs on the exact same PC share 1 profile
+    const sigParts = [
+      info.deviceType,
+      info.label,
+      navigator.platform || '',
+      navigator.language || '',
+      `${screen.width}x${screen.height}x${screen.colorDepth || 24}`,
+      String(navigator.hardwareConcurrency || 4),
+      Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+    ].join('|');
+
+    let hash = 2166136261;
+    for (let i = 0; i < sigParts.length; i += 1) {
+      hash ^= sigParts.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
     }
+    const stableId = `dev-${info.deviceType}-${(hash >>> 0).toString(36)}`;
+
+    try {
+      localStorage.setItem('hangul_studio_device_id_v1', stableId);
+    } catch (_) {
+      // Ignore storage errors
+    }
+    return stableId;
   }
 
   function applyTheme(theme) {
@@ -613,6 +626,51 @@
     return merged;
   }
 
+  function adoptAndDeduplicateSameDeviceEntries(userMap) {
+    const today = getTodayDateString();
+    const prof = state.userProfile;
+    const sameTypeEntries = Object.values(userMap || {}).filter(
+      (u) => u && u.deviceId && u.deviceLabel === prof.deviceLabel
+    );
+
+    if (sameTypeEntries.length > 0) {
+      // Find the best existing profile for this exact device type (e.g., "Lykaing" with 100 XP)
+      const namedOrHigher = sameTypeEntries
+        .filter((u) => u.deviceId !== prof.deviceId)
+        .sort((a, b) => {
+          const aCustom = a.name && a.name !== DEVICE_INFO.defaultName ? 1 : 0;
+          const bCustom = b.name && b.name !== DEVICE_INFO.defaultName ? 1 : 0;
+          if (bCustom !== aCustom) return bCustom - aCustom;
+          return (b.totalXp || 0) - (a.totalXp || 0);
+        })[0];
+
+      if (namedOrHigher) {
+        if ((!prof.name || prof.name === DEVICE_INFO.defaultName) && namedOrHigher.name) {
+          prof.name = namedOrHigher.name;
+        }
+        if ((namedOrHigher.totalXp || 0) > (prof.totalXp || 0)) {
+          prof.totalXp = namedOrHigher.totalXp;
+        }
+        if (namedOrHigher.dailyDate === today && (namedOrHigher.dailyXp || 0) > (prof.dailyXp || 0)) {
+          prof.dailyXp = namedOrHigher.dailyXp;
+          prof.dailyDate = today;
+        }
+      }
+    }
+
+    // Remove stale duplicate entries with the exact same deviceLabel (keep only our unified deviceId)
+    const cleaned = {};
+    Object.entries(userMap || {}).forEach(([id, entry]) => {
+      if (!entry || !entry.deviceId) return;
+      if (entry.deviceLabel === prof.deviceLabel && entry.deviceId !== prof.deviceId) {
+        return;
+      }
+      cleaned[id] = entry;
+    });
+    cleaned[prof.deviceId] = buildCurrentDevicePayload();
+    return cleaned;
+  }
+
   async function fetchNtfyRecentUsers() {
     try {
       const res = await fetch(`${NTFY_TOPIC_URL}/json?poll=1&since=24h`, {
@@ -681,11 +739,11 @@
       if (getRes.ok) {
         const doc = await getRes.json();
         remoteUsers = doc && typeof doc.users === 'object' ? doc.users : {};
-      }
-
-      const combinedUsers = mergeRemoteUserMaps(
-        mergeRemoteUserMaps(state.remoteUsers, remoteUsers),
-        { [payload.deviceId]: payload }
+      const combinedUsers = adoptAndDeduplicateSameDeviceEntries(
+        mergeRemoteUserMaps(
+          mergeRemoteUserMaps(state.remoteUsers, remoteUsers),
+          { [payload.deviceId]: payload }
+        )
       );
       state.remoteUsers = combinedUsers;
 
@@ -752,14 +810,14 @@
     const ntfyUsers = await fetchNtfyRecentUsers();
     if (Object.keys(ntfyUsers).length > 0) {
       combined = mergeRemoteUserMaps(combined, ntfyUsers);
-      fetchedAny = true;
-    }
-
-    // Always ensure current device is present
+    // Always ensure current device is present and deduplicated
     const selfPayload = buildCurrentDevicePayload();
-    combined = mergeRemoteUserMaps(combined, { [selfPayload.deviceId]: selfPayload });
+    combined = adoptAndDeduplicateSameDeviceEntries(
+      mergeRemoteUserMaps(combined, { [selfPayload.deviceId]: selfPayload })
+    );
     state.remoteUsers = combined;
     saveState();
+    renderHeaderRankBadge();
 
     if (fetchedAny) {
       state.lastLiveSyncAt = new Date().toLocaleTimeString([], {
