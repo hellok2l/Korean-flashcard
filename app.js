@@ -131,20 +131,10 @@
     const isTablet = isIPad || (isAndroid && !/Mobile/i.test(ua));
 
     if (isIPhone) {
-      return {
-        deviceType: 'phone',
-        icon: '📱',
-        label: 'iPhone',
-        defaultName: 'iPhone User'
-      };
+      return { deviceType: 'phone', icon: '📱', label: 'iPhone', defaultName: 'iPhone User' };
     }
     if (isAndroid && !isTablet) {
-      return {
-        deviceType: 'phone',
-        icon: '📱',
-        label: 'Android Phone',
-        defaultName: 'Android User'
-      };
+      return { deviceType: 'phone', icon: '📱', label: 'Android Phone', defaultName: 'Android User' };
     }
     if (isTablet) {
       return {
@@ -155,27 +145,12 @@
       };
     }
     if (/Mac/i.test(platform) || /Mac/i.test(ua)) {
-      return {
-        deviceType: 'desktop',
-        icon: '💻',
-        label: 'MacBook / Mac',
-        defaultName: 'Mac User'
-      };
+      return { deviceType: 'desktop', icon: '💻', label: 'MacBook / Mac', defaultName: 'Mac User' };
     }
     if (/Win/i.test(platform) || /Windows/i.test(ua)) {
-      return {
-        deviceType: 'desktop',
-        icon: '💻',
-        label: 'Windows PC',
-        defaultName: 'Windows User'
-      };
+      return { deviceType: 'desktop', icon: '💻', label: 'Windows PC', defaultName: 'Windows User' };
     }
-    return {
-      deviceType: 'desktop',
-      icon: '💻',
-      label: 'Laptop / PC',
-      defaultName: 'PC User'
-    };
+    return { deviceType: 'desktop', icon: '💻', label: 'Laptop / PC', defaultName: 'PC User' };
   }
 
   function getOrCreateDeviceId() {
@@ -286,16 +261,15 @@
   const state = {
     mainCategory: 'main-words',
     activeDeckId: 'deck-weather',
-    mode: 'study', // 'study' | 'quiz' | 'match' | 'typing' | 'manage' | 'grammar-test'
-    filter: 'all', // 'all' | 'learning' | 'mastered'
-    direction: 'kr-en', // 'kr-en' | 'en-kr'
+    mode: 'study',
+    filter: 'all',
+    direction: 'kr-en',
     isFlipped: false,
     studyOrder: [],
     studyPos: 0,
     theme: 'light',
     decks: [],
 
-    // 1 Device = 1 User Profile
     userProfile: {
       deviceId: DEVICE_ID,
       deviceType: DEVICE_INFO.deviceType,
@@ -311,15 +285,15 @@
     remoteUsers: {},
     lastLiveSyncAt: null,
 
-    // Quiz state
     quizQuestions: [],
     quizIndex: 0,
     quizScore: 0,
     quizAnswered: false,
     quizDirection: 'kr-en',
 
-    // Speed Match state
     matchPairs: [],
+    matchLeftOrder: [],
+    matchRightOrder: [],
     matchSelectedKr: null,
     matchSelectedEn: null,
     matchMatchedIds: [],
@@ -328,7 +302,6 @@
     matchTimerInterval: null,
     matchBestTimes: {},
 
-    // 1-Minute Korean Typing Test state
     typingQueue: [],
     typingIndex: 0,
     typingTimeLeft: 60,
@@ -341,14 +314,12 @@
     typingBestWpm: 0,
     typingTimerInterval: null,
 
-    // Grammar Sentence Test state
     selectedGrammarDeckId: 'all',
     selectedWordSourceDeckId: 'all',
     currentGrammarPrompt: null,
     grammarCheckedCount: 0,
     grammarCorrectCount: 0,
 
-    // Topic modal state
     editingDeckId: null
   };
 
@@ -547,6 +518,14 @@
   /* ========================================================================
      1 Device = 1 User Profile, Daily Reset & Live Cross-Device Sync
      ======================================================================== */
+  function isYesterday(prevStr, todayStr) {
+    if (!prevStr || !todayStr) return false;
+    const p = new Date(`${prevStr}T00:00:00`);
+    const t = new Date(`${todayStr}T00:00:00`);
+    const diffDays = Math.round((t - p) / (1000 * 60 * 60 * 24));
+    return diffDays === 1;
+  }
+
   function ensureDailyResetForUser() {
     const today = getTodayDateString();
     const prof = state.userProfile;
@@ -559,14 +538,6 @@
       prof.dailyXp = 0;
       prof.dailyDate = today;
     }
-  }
-
-  function isYesterday(prevStr, todayStr) {
-    if (!prevStr || !todayStr) return false;
-    const p = new Date(`${prevStr}T00:00:00`);
-    const t = new Date(`${todayStr}T00:00:00`);
-    const diffDays = Math.round((t - p) / (1000 * 60 * 60 * 24));
-    return diffDays === 1;
   }
 
   function awardStudyXp(xpAmount, reasonLabel = '') {
@@ -631,7 +602,7 @@
           }
         }
       } catch (_) {
-        // Proceed with local map if GET fails
+        // Proceed with local map
       }
 
       existingMap[prof.deviceId] = payload;
@@ -906,7 +877,7 @@
           return;
         }
       } catch (_) {
-        // Fall through to default initialization
+        // Fall through to defaults
       }
     }
 
@@ -1038,7 +1009,6 @@
         });
       });
 
-      // Keep any extra cards added locally in this deck
       (matchedLocal?.cards || []).forEach((lc) => {
         if (!seenCardIds.has(lc.id) && !(lc.kr && remoteCards.some((rc) => (rc.kr || '').trim() === (lc.kr || '').trim()))) {
           mergedCards.push({ ...lc });
@@ -1056,7 +1026,6 @@
       });
     });
 
-    // Preserve any newly added local-only topic tabs (like user-created tabs not yet on GitHub)
     state.decks.forEach((ld) => {
       if (!seenIds.has(ld.id)) {
         merged.push({
@@ -1129,6 +1098,9 @@
       ensureActiveDeckExists();
       rebuildStudyOrder(false);
       saveState();
+      if (state.mode === 'typing') {
+        state.typingQueue = [];
+      }
       renderAll();
       if (els.syncStatusLabel) {
         els.syncStatusLabel.textContent = `Synced with ${result.sourceFile} (${state.decks.length} topics)`;
@@ -1191,6 +1163,19 @@
   /* ========================================================================
      Topic Tabs, All Topics Dropdown & Topic CRUD
      ======================================================================== */
+  function selectTopicById(deckId) {
+    state.activeDeckId = deckId;
+    if (state.mode === 'grammar-test') {
+      state.mode = 'study';
+    }
+    rebuildStudyOrder(false);
+    saveState();
+    if (state.mode === 'quiz') startDeckQuiz();
+    else if (state.mode === 'match') startSpeedMatch();
+    else if (state.mode === 'typing') startTypingTest();
+    renderAll();
+  }
+
   function renderTopicNavigation() {
     const catDecks = getDecksInActiveCategory();
     if (els.allTopicsCountLabel) {
@@ -1216,13 +1201,7 @@
           <span class="${isActive ? 'text-indigo-200' : 'text-slate-400'} text-[11px] font-semibold">(${count})</span>
         `;
         btn.addEventListener('click', () => {
-          state.activeDeckId = deck.id;
-          if (state.mode === 'grammar-test') {
-            state.mode = 'study';
-          }
-          rebuildStudyOrder(false);
-          saveState();
-          renderAll();
+          selectTopicById(deck.id);
           btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         });
         els.deckTabsBar.appendChild(btn);
@@ -1246,11 +1225,7 @@
           <span class="text-[11px] text-slate-400 shrink-0">${(deck.cards || []).length}</span>
         `;
         item.addEventListener('click', () => {
-          state.activeDeckId = deck.id;
-          if (state.mode === 'grammar-test') state.mode = 'study';
-          rebuildStudyOrder(false);
-          saveState();
-          renderAll();
+          selectTopicById(deck.id);
           els.allTopicsDropdown?.classList.add('hidden');
         });
         els.allTopicsDropdown.appendChild(item);
@@ -1501,11 +1476,9 @@
         dir = Math.random() < 0.5 ? 'kr-en' : 'en-kr';
       }
 
-      // Strictly pull distractors from the active topic tab first
       const sameTabPool = deckCards.filter((c) => c.id !== targetCard.id);
       let distractors = shuffleArray(sameTabPool).slice(0, 3);
 
-      // Only borrow from other tabs if the selected topic tab itself has < 4 cards
       if (distractors.length < 3) {
         const usedIds = new Set([targetCard.id, ...distractors.map((d) => d.id)]);
         const fallbackPool = shuffleArray(otherCards.filter((c) => !usedIds.has(c.id)));
@@ -1749,12 +1722,10 @@
           awardStudyXp(25, `Speed Match (${finalSec.toFixed(1)}s)`);
         }
       } else {
-        const wrongKr = state.matchSelectedKr;
-        const wrongEn = state.matchSelectedEn;
         state.matchSelectedKr = null;
         state.matchSelectedEn = null;
         renderSpeedMatch();
-        showToast(`Mismatch — check ${wrongKr === wrongEn ? '' : 'pair'}`);
+        showToast('Not a match — try again!');
         return;
       }
     }
@@ -1882,55 +1853,26 @@
       return;
     }
 
-    const current = state.typingQueue[state.typingIndex % state.typingQueue.length];
+    const len = state.typingQueue.length;
+    const current = state.typingQueue[state.typingIndex % len];
     if (els.typingTargetKr) els.typingTargetKr.textContent = current.kr;
-    if (els.typingTargetEn) els.typingTargetEn.textContent = current.en || '';
-        btn.addEventListener('click', () => {
-          state.activeDeckId = deck.id;
-          if (state.mode === 'grammar-test') {
-            state.mode = 'study';
-          }
-          rebuildStudyOrder(false);
-          saveState();
-          if (state.mode === 'quiz') startDeckQuiz();
-          else if (state.mode === 'match') startSpeedMatch();
-          else if (state.mode === 'typing') startTypingTest();
-          renderAll();
-          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        });
-        els.deckTabsBar.appendChild(btn);
-      });
+    if (els.typingTargetEn) {
+      els.typingTargetEn.textContent = current.note ? `${current.en} (${current.note})` : current.en || '';
     }
 
-    if (els.allTopicsDropdown) {
-      els.allTopicsDropdown.innerHTML = '';
-      catDecks.forEach((deck) => {
-        const item = document.createElement('button');
-        item.type = 'button';
-        const isActive = deck.id === state.activeDeckId;
-        item.className = isActive
-          ? 'w-full px-3.5 py-2 text-left text-xs font-bold bg-indigo-50 text-indigo-700 flex items-center justify-between gap-2 cursor-pointer'
-          : 'w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer';
-        item.innerHTML = `
-          <span class="flex items-center gap-2 truncate">
-            <span>${escapeHtml(deck.emoji || getFirstGrapheme(deck.title))}</span>
-            <span class="font-kr truncate">${escapeHtml(deck.title)}</span>
-          </span>
-          <span class="text-[11px] text-slate-400 shrink-0">${(deck.cards || []).length}</span>
-        `;
-        item.addEventListener('click', () => {
-          state.activeDeckId = deck.id;
-          if (state.mode === 'grammar-test') state.mode = 'study';
-          rebuildStudyOrder(false);
-          saveState();
-          if (state.mode === 'quiz') startDeckQuiz();
-          else if (state.mode === 'match') startSpeedMatch();
-          else if (state.mode === 'typing') startTypingTest();
-          renderAll();
-          els.allTopicsDropdown?.classList.add('hidden');
-        });
-        els.allTopicsDropdown.appendChild(item);
-      });
+    if (els.typingQueueStrip) {
+      els.typingQueueStrip.innerHTML = '';
+      const previewCount = Math.min(8, len);
+      for (let i = 0; i < previewCount; i += 1) {
+        const item = state.typingQueue[(state.typingIndex + i) % len];
+        const chip = document.createElement('span');
+        chip.className =
+          i === 0
+            ? 'font-kr px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-2xs'
+            : 'font-kr px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-semibold';
+        chip.textContent = item.kr;
+        els.typingQueueStrip.appendChild(chip);
+      }
     }
   }
 
@@ -2340,7 +2282,7 @@
   }
 
   /* ========================================================================
-     Event Bindings (Desktop Wheel/Drag Tabs + Mobile Flashcard Swipe)
+     Event Bindings
      ======================================================================== */
   function bindEvents() {
     els.btnToggleMainCategory?.addEventListener('click', () => {
@@ -2396,7 +2338,6 @@
       saveState();
     });
 
-    // Ranking & 1-Device-1-User Events
     els.btnOpenRanking?.addEventListener('click', openRankingModal);
     els.btnOpenRankingMobile?.addEventListener('click', openRankingModal);
     els.btnCloseRankingModal?.addEventListener('click', closeRankingModal);
@@ -2419,7 +2360,6 @@
       showToast(`Saved name "${val}" for this device`);
     });
 
-    // Topic Tabs Horizontal Scroll (Left/Right buttons, Wheel, and Click-Drag on PC)
     els.btnScrollTabsLeft?.addEventListener('click', () => {
       if (!els.deckTabsBar) return;
       els.deckTabsBar.scrollBy({ left: -240, behavior: 'smooth' });
@@ -2463,7 +2403,6 @@
       });
     }
 
-    // Topic Add / Rename / Delete Modal
     els.btnAddTopic?.addEventListener('click', () => openTopicModal(null));
     els.btnRenameDeck?.addEventListener('click', () => openTopicModal(getActiveDeck()));
     els.btnDeleteDeckHeader?.addEventListener('click', deleteActiveTopic);
@@ -2474,14 +2413,12 @@
       if (e.target === els.topicModal) closeTopicModal();
     });
 
-    // Mode Tabs
     els.btnModeStudy?.addEventListener('click', () => setMode('study'));
     els.btnModeQuiz?.addEventListener('click', () => setMode('quiz'));
     els.btnModeMatch?.addEventListener('click', () => setMode('match'));
     els.btnModeTyping?.addEventListener('click', () => setMode('typing'));
     els.btnModeManage?.addEventListener('click', () => setMode('manage'));
 
-    // Study Controls + Mobile Swipe
     els.filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filter = btn.dataset.filter || 'all';
@@ -2539,7 +2476,6 @@
     els.btnNextCard?.addEventListener('click', () => stepStudyCard(1));
     els.btnToggleMastered?.addEventListener('click', toggleCurrentCardMastered);
 
-    // Speech buttons in Study
     const getCardKorean = () => {
       const c = getCurrentStudyCard();
       return c ? c.kr : '';
@@ -2561,7 +2497,6 @@
       speakKorean(getCardKorean(), 1.0);
     });
 
-    // Quiz Events
     els.selectQuizDirection?.addEventListener('change', (e) => {
       state.quizDirection = e.target.value || 'kr-en';
       startDeckQuiz();
@@ -2582,11 +2517,9 @@
       if (q?.card?.kr) speakKorean(q.card.kr, 1.0);
     });
 
-    // Speed Match Events
     els.btnRestartMatch?.addEventListener('click', startSpeedMatch);
     els.btnMatchPlayAgain?.addEventListener('click', startSpeedMatch);
 
-    // Typing Events
     els.btnRestartTyping?.addEventListener('click', startTypingTest);
     els.btnTypingPlayAgain?.addEventListener('click', startTypingTest);
     els.btnTypingSpeakFast?.addEventListener('click', () => {
@@ -2609,7 +2542,6 @@
       els.grammarHangulKeyboard?.classList.toggle('hidden');
     });
 
-    // Manage / Add / Bulk Add Events
     els.formAddCard?.addEventListener('submit', handleAddSingleCard);
     els.btnToggleBulkAdd?.addEventListener('click', () => {
       els.bulkAddPanel?.classList.toggle('hidden');
@@ -2619,7 +2551,6 @@
     });
     els.btnSubmitBulkList?.addEventListener('click', handleBulkAddCards);
 
-    // Grammar Sentence Test Events
     els.selectGrammarPractice?.addEventListener('change', (e) => {
       state.selectedGrammarDeckId = e.target.value || 'all';
       generateGrammarSentencePrompt();
@@ -2657,7 +2588,6 @@
       renderGrammarTestView();
     });
 
-    // Keyboard shortcuts in Flashcard Study mode
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -2676,7 +2606,6 @@
   /* ========================================================================
      Interactive Korean Hangul Virtual Keyboard + Syllable Composer
      ======================================================================== */
-
   const CHO_LIST = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
   const JUNG_LIST = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
   const JONG_LIST = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
