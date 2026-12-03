@@ -1,7 +1,17 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'hangul_studio_state_v29';
+  const STORAGE_KEY = 'hangul_studio_state_v30';
+  const LEGACY_STORAGE_KEYS = [
+    'hangul_studio_state_v29',
+    'hangul_studio_state_v28',
+    'hangul_studio_state_v27',
+    'hangul_studio_state_v26',
+    'hangul_studio_state_v25',
+    'hangul_studio_state_v24',
+    'hangul_studio_state_v20',
+    'hangul_studio_state_v1'
+  ];
   const GITHUB_RAW_URLS = [
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/deck.json',
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json'
@@ -10,7 +20,6 @@
   const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v1';
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
   const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/json?poll=1&since=all`;
-  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
 
   const DEFAULT_WORD_DECKS = [
     {
@@ -858,7 +867,16 @@
   function loadState() {
     state.decks = buildInitialDecks();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i += 1) {
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
+          if (legacyRaw) {
+            raw = legacyRaw;
+            break;
+          }
+        }
+      }
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
@@ -1105,84 +1123,56 @@
     }
   }
 
-  async function pullLiveScoresFromCloud(showFeedback = false) {
-    try {
-      const res = await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const doc = await res.json();
-        if (doc && doc.users && typeof doc.users === 'object') {
-          state.remoteUsers = consolidateAllDeviceEntries({
-            ...state.remoteUsers,
-            ...doc.users,
-            [state.userProfile.deviceId]: buildCurrentDevicePayload()
+  function renderRankingModal() {
+  async function syncFromGitHub(silent = false) {
+    if (!silent && els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing from GitHub...';
+    for (let i = 0; i < GITHUB_RAW_URLS.length; i += 1) {
+      try {
+        const res = await fetch(`${GITHUB_RAW_URLS[i]}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const incomingDecks = Array.isArray(data) ? data : data?.decks;
+        if (Array.isArray(incomingDecks) && incomingDecks.length > 0) {
+          const masteredLookup = new Map();
+          const localExtraDecks = [];
+          const incomingIds = new Set(incomingDecks.map((d) => d.id));
+
+          state.decks.forEach((d) => {
+            (d.cards || []).forEach((c) => {
+              if (c.mastered && c.kr) masteredLookup.set(c.kr.trim(), true);
+            });
+            if (!incomingIds.has(d.id) && (d.id === 'deck-quiz-words' || (d.cards && d.cards.length > 0))) {
+              localExtraDecks.push(d);
+            }
           });
+
+          state.decks = [
+            ...incomingDecks.map((d) => ({
+              ...d,
+              category: d.category || 'main-words',
+              cards: Array.isArray(d.cards)
+                ? d.cards.map((c) => ({
+                    ...c,
+                    mastered: Boolean(c.mastered || masteredLookup.get((c.kr || '').trim()))
+                  }))
+                : []
+            })),
+            ...localExtraDecks
+          ];
+          ensureQuizWordsTabExists();
           saveState();
-          if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-            renderRankingModal();
-          }
-          if (els.liveSyncStatusText) {
-            els.liveSyncStatusText.textContent = `Connected • ${Object.keys(state.remoteUsers).length} device(s)`;
-          }
-          if (showFeedback) {
-            showToast('Leaderboard synced');
-          }
+          renderAll();
+          if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
+          if (!silent) showToast(`Synced ${state.decks.length} topics from GitHub`);
           return;
         }
+      } catch (_) {
+        // Try next URL
       }
-    } catch (_) {
-      // Ignore network errors
     }
-    if (showFeedback) {
-      showToast('Using local leaderboard scores');
-    }
+    if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local & GitHub deck.json ready';
+    if (!silent) showToast('Could not fetch GitHub deck.json (using local)');
   }
-
-  function openRankingModal() {
-    if (!els.rankingModal) return;
-    renderRankingModal();
-    els.rankingModal.classList.remove('hidden');
-    pullLiveScoresFromCloud(false);
-  }
-
-  function closeRankingModal() {
-    els.rankingModal?.classList.add('hidden');
-  }
-
-  function renderRankingModal() {
-    ensureDailyResetForUser();
-    const today = getTodayDateString();
-    const mePayload = buildCurrentDevicePayload();
-    const mergedMap = consolidateAllDeviceEntries({
-      ...state.remoteUsers,
-      [mePayload.deviceId]: mePayload
-    });
-    state.remoteUsers = mergedMap;
-
-    const allBoardEntries = Object.values(mergedMap)
-      .map((u) => {
-        const effectiveDailyXp = u.dailyDate === today ? u.dailyXp || 0 : 0;
-        return {
-          ...u,
-          effectiveDailyXp,
-          isMe: u.deviceId === mePayload.deviceId
-        };
-      })
-      .sort((a, b) => {
-        if (b.effectiveDailyXp !== a.effectiveDailyXp) return b.effectiveDailyXp - a.effectiveDailyXp;
-        return (b.totalXp || 0) - (a.totalXp || 0);
-      });
-
-    const myIndex = allBoardEntries.findIndex((x) => x.isMe);
-    const myRankPos = myIndex >= 0 ? myIndex + 1 : 1;
-    const tier = getRankTierForXp(mePayload.totalXp || 0);
-
-    if (els.rankingDateSubtitle) {
-      els.rankingDateSubtitle.textContent = `1 Device = 1 User • ${today} • Real-time sync`;
-    }
     if (els.detectedDeviceIcon) els.detectedDeviceIcon.textContent = DEVICE_INFO.icon;
     if (els.detectedDeviceLabel) {
       els.detectedDeviceLabel.textContent = `Detected Device: ${DEVICE_INFO.label}`;
@@ -2908,6 +2898,7 @@
       setMode(state.mode || 'study');
       renderAll();
       checkFirstTimeDeviceOnboarding();
+      syncFromGitHub(true);
       pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
     } catch (err) {
       console.error('Hangul Studio init error:', err);
