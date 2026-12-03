@@ -7,6 +7,8 @@
   const GITHUB_REPO_NAME = 'Korean-Flashcard';
   const GITHUB_BRANCH = 'main';
   const GITHUB_DECKS_PATHS = ['deck.json', 'decks.json'];
+  const LIVE_SYNC_ROOM_KEY = 'hellok2l-korean-flashcard-live-v1';
+  const LIVE_SYNC_TOPIC_URL = `https://ntfy.sh/${LIVE_SYNC_ROOM_KEY}`;
 
   const RANK_TIERS = [
     { level: 1, icon: '🌱', title: '입문자 (Beginner)', minXp: 0 },
@@ -143,31 +145,66 @@
     return `${y}-${m}-${d}`;
   }
 
+  function detectCurrentDeviceInfo() {
+    const ua = navigator.userAgent || '';
+    const platform = navigator.platform || '';
+    const maxTouch = navigator.maxTouchPoints || 0;
+
+    if (/iPhone/i.test(ua)) {
+      return { icon: '📱', label: 'iPhone', shortName: 'iPhone User' };
+    }
+    if (/iPad/i.test(ua) || (platform === 'MacIntel' && maxTouch > 1)) {
+      return { icon: '📲', label: 'iPad', shortName: 'iPad User' };
+    }
+    if (/Android/i.test(ua)) {
+      const isMobile = /Mobile/i.test(ua);
+      return isMobile
+        ? { icon: '📱', label: 'Android Phone', shortName: 'Android User' }
+        : { icon: '📲', label: 'Android Tablet', shortName: 'Tablet User' };
+    }
+    if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) {
+      return { icon: '💻', label: 'MacBook / Mac', shortName: 'Mac User' };
+    }
+    if (/Win/i.test(platform) || /Windows/i.test(ua)) {
+      return { icon: '💻', label: 'Windows PC', shortName: 'Windows User' };
+    }
+    if (/Linux/i.test(platform) || /Linux/i.test(ua)) {
+      return { icon: '💻', label: 'Linux PC', shortName: 'Linux User' };
+    }
+    return { icon: '💻', label: 'Web Device', shortName: 'Student' };
+  }
+
+  function getOrCreateDeviceId() {
+    const key = 'hangul_studio_device_uid_v1';
+    let uid = localStorage.getItem(key);
+    if (!uid) {
+      uid = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem(key, uid);
+    }
+    return uid;
+  }
+
   function createDefaultRankingState() {
     const today = getTodayDateKey();
+    const device = detectCurrentDeviceInfo();
+    const deviceId = getOrCreateDeviceId();
     return {
-      activeProfileId: 'player-me',
-      profiles: [
-        {
-          id: 'player-me',
-          name: 'Me',
-          totalXp: 0,
-          dailyXp: 0,
-          dailyDate: today,
-          streak: 1,
-          lastActiveDate: today
-        },
-        {
-          id: 'player-brother',
-          name: 'Brother',
-          totalXp: 0,
-          dailyXp: 0,
-          dailyDate: today,
-          streak: 1,
-          lastActiveDate: today
-        }
-      ],
-      rivals: []
+      deviceId,
+      deviceLabel: device.label,
+      deviceIcon: device.icon,
+      user: {
+        id: deviceId,
+        name: device.shortName,
+        deviceLabel: device.label,
+        deviceIcon: device.icon,
+        totalXp: 0,
+        dailyXp: 0,
+        dailyDate: today,
+        streak: 1,
+        lastActiveDate: today,
+        updatedAt: Date.now()
+      },
+      peers: {}
     };
   }
 
@@ -405,8 +442,10 @@
     rankingModal: document.getElementById('ranking-modal'),
     rankingDateSubtitle: document.getElementById('ranking-date-subtitle'),
     btnCloseRankingModal: document.getElementById('btn-close-ranking-modal'),
-    playerProfilesBar: document.getElementById('player-profiles-bar'),
-    btnAddPlayerProfile: document.getElementById('btn-add-player-profile'),
+    detectedDeviceIcon: document.getElementById('detected-device-icon'),
+    detectedDeviceLabel: document.getElementById('detected-device-label'),
+    liveSyncStatusText: document.getElementById('live-sync-status-text'),
+    btnForceLiveSync: document.getElementById('btn-force-live-sync'),
     rankCardBadge: document.getElementById('rank-card-badge'),
     rankCardTier: document.getElementById('rank-card-tier'),
     rankCardXpLabel: document.getElementById('rank-card-xp-label'),
@@ -416,90 +455,65 @@
     rankProgressBar: document.getElementById('rank-progress-bar'),
     inputUserNickname: document.getElementById('input-user-nickname'),
     btnSaveNickname: document.getElementById('btn-save-nickname'),
-    btnCopyScoreCode: document.getElementById('btn-copy-score-code'),
-    inputImportRivalCode: document.getElementById('input-import-rival-code'),
-    btnImportRivalCode: document.getElementById('btn-import-rival-code'),
     dailyLeaderCrown: document.getElementById('daily-leader-crown'),
     rankingLeaderboardList: document.getElementById('ranking-leaderboard-list')
   };
 
-  let toastTimeout = null;
-  function showToast(msg) {
-    if (!els.toastBanner || !els.toastMessage) return;
-    els.toastMessage.textContent = msg;
-    els.toastBanner.classList.remove('hidden');
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
-      els.toastBanner.classList.add('hidden');
-    }, 3200);
-  }
-
-  function applyTheme(themeName) {
-    state.theme = themeName === 'dark' ? 'dark' : 'light';
-    if (state.theme === 'dark') {
-      document.documentElement.classList.add('dark');
-      if (els.themeToggleIcon) els.themeToggleIcon.textContent = '☀️';
-    } else {
-      document.documentElement.classList.remove('dark');
-      if (els.themeToggleIcon) els.themeToggleIcon.textContent = '🌙';
-    }
-  }
-
-  function shuffleArray(arr) {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
-
-  function titleStartsWithEmoji(title) {
-    if (!title) return false;
-    return /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(title.trim());
-  }
-
-  function getFirstGrapheme(str) {
-    const clean = (str || '').trim();
-    if (!clean) return '한';
-    const chars = Array.from(clean);
-    return chars[0] || '한';
-  }
+  let liveSyncPollHandle = null;
 
   function ensureDailyResetForProfiles() {
     const today = getTodayDateKey();
-    if (!state.ranking || !Array.isArray(state.ranking.profiles) || state.ranking.profiles.length === 0) {
-      state.ranking = createDefaultRankingState();
-    }
-    state.ranking.profiles.forEach((p) => {
-      if (p.dailyDate !== today) {
-        p.dailyXp = 0;
-        p.dailyDate = today;
+    const device = detectCurrentDeviceInfo();
+    const deviceId = getOrCreateDeviceId();
+
+    if (!state.ranking || !state.ranking.user) {
+      // Migrate from legacy multi-profile state if present
+      let legacyProfile = null;
+      if (state.ranking && Array.isArray(state.ranking.profiles)) {
+        legacyProfile =
+          state.ranking.profiles.find((p) => p.id === state.ranking.activeProfileId) ||
+          state.ranking.profiles[0];
       }
-      if (!p.lastActiveDate) {
-        p.lastActiveDate = today;
+      state.ranking = createDefaultRankingState();
+      if (legacyProfile) {
+        if (legacyProfile.name && legacyProfile.name !== 'Me') {
+          state.ranking.user.name = legacyProfile.name;
+        }
+        state.ranking.user.totalXp = legacyProfile.totalXp || 0;
+        state.ranking.user.dailyXp = legacyProfile.dailyDate === today ? (legacyProfile.dailyXp || 0) : 0;
+        state.ranking.user.streak = legacyProfile.streak || 1;
+      }
+    }
+
+    state.ranking.deviceId = deviceId;
+    state.ranking.deviceLabel = device.label;
+    state.ranking.deviceIcon = device.icon;
+    state.ranking.user.id = deviceId;
+    state.ranking.user.deviceLabel = device.label;
+    state.ranking.user.deviceIcon = device.icon;
+
+    if (state.ranking.user.dailyDate !== today) {
+      state.ranking.user.dailyXp = 0;
+      state.ranking.user.dailyDate = today;
+    }
+    if (!state.ranking.user.lastActiveDate) {
+      state.ranking.user.lastActiveDate = today;
+    }
+    if (!state.ranking.peers || typeof state.ranking.peers !== 'object') {
+      state.ranking.peers = {};
+    }
+
+    Object.values(state.ranking.peers).forEach((peer) => {
+      if (peer && peer.dailyDate !== today) {
+        peer.dailyXp = 0;
+        peer.dailyDate = today;
       }
     });
-    if (Array.isArray(state.ranking.rivals)) {
-      state.ranking.rivals.forEach((r) => {
-        if (r.dailyDate !== today) {
-          r.dailyXp = 0;
-          r.dailyDate = today;
-        }
-      });
-    } else {
-      state.ranking.rivals = [];
-    }
   }
 
   function getActivePlayerProfile() {
     ensureDailyResetForProfiles();
-    let active = state.ranking.profiles.find((p) => p.id === state.ranking.activeProfileId);
-    if (!active) {
-      active = state.ranking.profiles[0];
-      state.ranking.activeProfileId = active.id;
-    }
-    return active;
+    return state.ranking.user;
   }
 
   function getRankTierForXp(xp) {
@@ -517,9 +531,10 @@
   function renderHeaderRankBadge() {
     const player = getActivePlayerProfile();
     const { current } = getRankTierForXp(player.totalXp);
+    const devIcon = player.deviceIcon || detectDeviceInfo().icon;
     if (els.headerRankIcon) els.headerRankIcon.textContent = current.icon;
-    if (els.headerRankXp) els.headerRankXp.textContent = `${player.name}: ${player.dailyXp} XP`;
-    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = current.icon;
+    if (els.headerRankXp) els.headerRankXp.textContent = `${devIcon} ${player.name}: ${player.dailyXp} XP`;
+    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = devIcon;
     if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = `${player.dailyXp} XP`;
   }
 
@@ -537,10 +552,12 @@
 
     player.dailyXp = (player.dailyXp || 0) + amount;
     player.totalXp = (player.totalXp || 0) + amount;
+    player.updatedAt = Date.now();
     const newTier = getRankTierForXp(player.totalXp).current;
 
     saveState();
     renderHeaderRankBadge();
+    pushDeviceScoreLive();
 
     if (newTier.level > prevTier.level) {
       showToast(`🎉 Rank Up! ${player.name} reached ${newTier.icon} ${newTier.title}!`);
@@ -549,27 +566,116 @@
     }
   }
 
+  async function pushDeviceScoreLive() {
+    try {
+      const user = getActivePlayerProfile();
+      const payload = {
+        type: 'HANGUL_STUDIO_SCORE_V1',
+        deviceId: user.id,
+        name: user.name,
+        deviceLabel: user.deviceLabel,
+        deviceIcon: user.deviceIcon,
+        dailyXp: user.dailyXp || 0,
+        totalXp: user.totalXp || 0,
+        streak: user.streak || 1,
+        dailyDate: user.dailyDate || getTodayDateKey(),
+        updatedAt: Date.now()
+      };
+      await fetch(LIVE_SYNC_TOPIC_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+    } catch (_) {}
+  }
+
+  async function pullLiveScoresFromCloud(showFeedback = false) {
+    if (els.liveSyncStatusText) {
+      els.liveSyncStatusText.textContent = 'Syncing live points across devices...';
+    }
+    try {
+      const res = await fetch(`${LIVE_SYNC_TOPIC_URL}/json?poll=1&since=24h`, {
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('Sync unreachable');
+      const text = await res.text();
+      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      const myId = getActivePlayerProfile().id;
+      const today = getTodayDateKey();
+      let updatedPeers = 0;
+
+      lines.forEach((line) => {
+        try {
+          const envelope = JSON.parse(line);
+          if (!envelope || !envelope.message) return;
+          const msg = JSON.parse(envelope.message);
+          if (msg && msg.type === 'HANGUL_STUDIO_SCORE_V1' && msg.deviceId && msg.deviceId !== myId) {
+            const existing = state.ranking.peers[msg.deviceId];
+            if (!existing || (msg.updatedAt || 0) >= (existing.updatedAt || 0)) {
+              state.ranking.peers[msg.deviceId] = {
+                id: msg.deviceId,
+                name: msg.name || msg.deviceLabel || 'Student',
+                deviceLabel: msg.deviceLabel || 'Device',
+                deviceIcon: msg.deviceIcon || '📱',
+                dailyXp: msg.dailyDate === today ? (msg.dailyXp || 0) : 0,
+                totalXp: msg.totalXp || 0,
+                streak: msg.streak || 1,
+                dailyDate: today,
+                updatedAt: msg.updatedAt || Date.now()
+              };
+              updatedPeers += 1;
+            }
+          }
+        } catch (_) {}
+      });
+
+      saveState();
+      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+        renderRankingModal();
+      }
+      if (els.liveSyncStatusText) {
+        const peerCount = Object.keys(state.ranking.peers).length;
+        els.liveSyncStatusText.textContent =
+          peerCount > 0
+            ? `Live synced • ${peerCount + 1} active device${peerCount + 1 > 1 ? 's' : ''} connected`
+            : 'Live synced • Share GitHub link to compete live!';
+      }
+      if (showFeedback) {
+        showToast('Live leaderboard synced!');
+      }
+    } catch (_) {
+      if (els.liveSyncStatusText) {
+        els.liveSyncStatusText.textContent = 'Offline mode • Scores saved on this device';
+      }
+    }
+  }
+
   function getCombinedDailyLeaderboard() {
     ensureDailyResetForProfiles();
-    const entries = state.ranking.profiles.map((p) => ({
-      id: p.id,
-      name: p.name,
-      dailyXp: p.dailyXp || 0,
-      totalXp: p.totalXp || 0,
-      streak: p.streak || 1,
-      isCurrent: p.id === state.ranking.activeProfileId,
-      isLocalProfile: true
-    }));
+    const me = state.ranking.user;
+    const entries = [
+      {
+        id: me.id,
+        name: me.name,
+        deviceLabel: me.deviceLabel || 'This Device',
+        deviceIcon: me.deviceIcon || '💻',
+        dailyXp: me.dailyXp || 0,
+        totalXp: me.totalXp || 0,
+        streak: me.streak || 1,
+        isCurrent: true
+      }
+    ];
 
-    (state.ranking.rivals || []).forEach((r) => {
+    Object.values(state.ranking.peers || {}).forEach((peer) => {
+      if (!peer || peer.id === me.id) return;
       entries.push({
-        id: r.id,
-        name: r.name,
-        dailyXp: r.dailyXp || 0,
-        totalXp: r.totalXp || 0,
-        streak: r.streak || 1,
-        isCurrent: false,
-        isLocalProfile: false
+        id: peer.id,
+        name: peer.name,
+        deviceLabel: peer.deviceLabel || 'Device',
+        deviceIcon: peer.deviceIcon || '📱',
+        dailyXp: peer.dailyXp || 0,
+        totalXp: peer.totalXp || 0,
+        streak: peer.streak || 1,
+        isCurrent: false
       });
     });
 
@@ -587,27 +693,14 @@
     const myRankIndex = leaderboard.findIndex((e) => e.isCurrent);
 
     if (els.rankingDateSubtitle) {
-      els.rankingDateSubtitle.textContent = `Today (${getTodayDateKey()}) • Resets daily at midnight`;
+      els.rankingDateSubtitle.textContent = `Today (${getTodayDateKey()}) • 1 Device = 1 User`;
     }
 
-    if (els.playerProfilesBar) {
-      els.playerProfilesBar.innerHTML = '';
-      state.ranking.profiles.forEach((p) => {
-        const isSelected = p.id === activePlayer.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = isSelected
-          ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold transition cursor-pointer'
-          : 'px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer';
-        btn.textContent = `${isSelected ? '✓ ' : ''}${p.name} (${p.dailyXp} XP)`;
-        btn.addEventListener('click', () => {
-          state.ranking.activeProfileId = p.id;
-          saveState();
-          renderHeaderRankBadge();
-          renderRankingModal();
-        });
-        els.playerProfilesBar.appendChild(btn);
-      });
+    if (els.detectedDeviceIcon) {
+      els.detectedDeviceIcon.textContent = activePlayer.deviceIcon || '💻';
+    }
+    if (els.detectedDeviceLabel) {
+      els.detectedDeviceLabel.textContent = `Detected Device: ${activePlayer.deviceLabel}`;
     }
 
     if (els.rankCardBadge) els.rankCardBadge.textContent = current.icon;
@@ -656,7 +749,9 @@
             <span class="text-lg">${tier.icon}</span>
             <div class="min-w-0">
               <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                ${entry.name} ${entry.isCurrent ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white ml-1">ACTIVE</span>' : ''}
+                ${entry.name}
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 ml-1">${entry.deviceIcon} ${entry.deviceLabel}</span>
+                ${entry.isCurrent ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white ml-1">THIS DEVICE</span>' : ''}
               </p>
               <p class="text-[11px] text-slate-500 font-medium">${tier.title} • All-time ${entry.totalXp} XP • 🔥 ${entry.streak}d</p>
             </div>
@@ -755,7 +850,7 @@
           state.activeDeckId = parsed.activeDeckId || state.decks[0].id;
           state.bestTimesByDeck = parsed.bestTimesByDeck || {};
           state.bestWpmByDeck = parsed.bestWpmByDeck || {};
-          if (parsed.ranking && Array.isArray(parsed.ranking.profiles)) {
+          if (parsed.ranking) {
             state.ranking = parsed.ranking;
           }
           ensureDailyResetForProfiles();
@@ -2409,9 +2504,14 @@
     const openRankingModal = () => {
       renderRankingModal();
       els.rankingModal?.classList.remove('hidden');
+      pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
     };
     els.btnOpenRanking?.addEventListener('click', openRankingModal);
     els.btnOpenRankingMobile?.addEventListener('click', openRankingModal);
+
+    els.btnForceLiveSync?.addEventListener('click', () => {
+      pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(true));
+    });
 
     els.btnCloseRankingModal?.addEventListener('click', () => {
       els.rankingModal?.classList.add('hidden');
@@ -2423,12 +2523,35 @@
       }
     });
 
+    els.btnSaveNickname?.addEventListener('click', () => {
+      const val = (els.inputUserNickname?.value || '').trim();
+      if (!val) return;
+      const activePlayer = getActivePlayerProfile();
+      activePlayer.name = val;
+      activePlayer.updatedAt = Date.now();
+      saveState();
+      renderHeaderRankBadge();
+      renderRankingModal();
+      pushDeviceScoreLive();
+      showToast(`Saved name "${val}" on this ${activePlayer.deviceLabel}!`);
+    });
+
+    els.rankingModal?.addEventListener('click', (e) => {
+      if (e.target === els.rankingModal) {
+        clearInterval(liveSyncPollHandle);
+        els.rankingModal.classList.add('hidden');
+      }
+    });
+
     els.btnAddPlayerProfile?.addEventListener('click', () => {
       const idx = state.ranking.profiles.length + 1;
       const today = getTodayDateKey();
+      const dev = detectDeviceInfo();
       const newProfile = {
         id: `player-${Date.now()}`,
         name: `Player ${idx}`,
+        deviceType: dev.type,
+        deviceIcon: dev.icon,
         totalXp: 0,
         dailyXp: 0,
         dailyDate: today,
@@ -2440,6 +2563,7 @@
       saveState();
       renderHeaderRankBadge();
       renderRankingModal();
+      syncLiveLeaderboard(true);
       showToast(`Added & switched to ${newProfile.name}!`);
     });
 
@@ -2451,53 +2575,22 @@
       saveState();
       renderHeaderRankBadge();
       renderRankingModal();
-      showToast(`Updated name to "${val}"!`);
+      syncLiveLeaderboard(false);
     });
 
-    els.btnCopyScoreCode?.addEventListener('click', async () => {
-      const p = getActivePlayerProfile();
-      const code = `KR-RANK|${p.name}|${p.dailyXp}|${p.totalXp}|${p.streak || 1}|${getTodayDateKey()}`;
-      try {
-        await navigator.clipboard.writeText(code);
-        showToast('Copied score code! Send it to your brother.');
-      } catch (err) {
-        showToast(`Score Code: ${code}`);
-      }
+    els.btnForceLiveSync?.addEventListener('click', () => {
+      syncLiveLeaderboard(false);
     });
 
-    els.btnImportRivalCode?.addEventListener('click', () => {
-      const raw = (els.inputImportRivalCode?.value || '').trim();
-      const parts = raw.split('|');
-      if (parts.length < 5 || parts[0] !== 'KR-RANK') {
-        showToast('Invalid score code format (expected KR-RANK|...).');
+    els.btnSaveLiveRoom?.addEventListener('click', () => {
+      const room = (els.inputLiveRoomCode?.value || '').trim();
+      if (!room) {
+        showToast('Enter a shared room name.');
         return;
       }
-      const rivalName = parts[1].trim() || 'Brother';
-      const rivalDaily = parseInt(parts[2], 10) || 0;
-      const rivalTotal = parseInt(parts[3], 10) || 0;
-      const rivalStreak = parseInt(parts[4], 10) || 1;
-      const rivalDate = parts[5] || getTodayDateKey();
-
-      const existing = state.ranking.rivals.find((r) => r.name.toLowerCase() === rivalName.toLowerCase());
-      if (existing) {
-        existing.dailyXp = rivalDaily;
-        existing.totalXp = rivalTotal;
-        existing.streak = rivalStreak;
-        existing.dailyDate = rivalDate;
-      } else {
-        state.ranking.rivals.push({
-          id: `rival-${Date.now()}`,
-          name: rivalName,
-          dailyXp: rivalDaily,
-          totalXp: rivalTotal,
-          streak: rivalStreak,
-          dailyDate: rivalDate
-        });
-      }
-      if (els.inputImportRivalCode) els.inputImportRivalCode.value = '';
+      state.ranking.roomCode = room;
       saveState();
-      renderRankingModal();
-      showToast(`Updated ${rivalName}'s daily score (${rivalDaily} XP)!`);
+      syncLiveLeaderboard(false);
     });
 
     els.btnAddTopic?.addEventListener('click', () => openTopicModal(null));
@@ -2808,6 +2901,7 @@
     bindEvents();
     renderAll();
     syncFromGitHub();
+    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
   }
 
   init();
