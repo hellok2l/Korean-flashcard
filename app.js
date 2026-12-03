@@ -1985,6 +1985,32 @@
         rebuildStudyOrder(false);
       }
       renderStudyView();
+    } else if (state.mode === 'quiz') {
+      renderQuizView();
+    } else if (state.mode === 'match') {
+      renderMatchView();
+    } else if (state.mode === 'typing') {
+      renderTypingView();
+    } else if (state.mode === 'manage') {
+      renderManageView();
+    }
+  }
+
+  function normalizeDeckCategory(deck) {
+    if (!deck) return deck;
+    const rawCat = (deck.category || '').toLowerCase();
+    const rawTitle = (deck.title || '').toLowerCase();
+    const isGrammar =
+      rawCat.includes('grammar') ||
+      (deck.id || '').toLowerCase().includes('grammar') ||
+      /grammar|particle|tense/.test(rawTitle);
+    return {
+      ...deck,
+      category: isGrammar ? 'main-grammar' : 'main-words',
+      cards: Array.isArray(deck.cards) ? deck.cards : []
+    };
+  }
+
   function decodeBase64Utf8(base64Str) {
     const clean = (base64Str || '').replace(/\s+/g, '');
     const binary = atob(clean);
