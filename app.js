@@ -2535,13 +2535,13 @@
       }
 
       closeTopicModal();
-    els.btnToggleMainCategory?.addEventListener('click', () => {
-      stopMatchTimer();
-      stopTypingTimer();
-      state.mainCategory = state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words';
-      state.grammarSubView = 'deck';
+      saveState();
+      renderAll();
+      showToast(`Saved "${name}"!`);
+    });
+
+    els.btnModeStudy?.addEventListener('click', () => {
       state.mode = 'study';
-      rebuildStudyOrder(false);
       renderAll();
     });
 
