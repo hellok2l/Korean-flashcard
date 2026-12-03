@@ -1864,6 +1864,16 @@
   }
 
   function renderTypingView() {
+    if (state.typingQueue.length === 0 && !state.typingFinished) {
+      const deck = getActiveDeck();
+      const krCards = deck && Array.isArray(deck.cards) ? deck.cards.filter((c) => c.kr && c.kr.trim()) : [];
+      if (krCards.length > 0) {
+        state.typingQueue = shuffleArray(krCards);
+        state.typingIndex = 0;
+        if (els.inputTypingBox) els.inputTypingBox.disabled = false;
+      }
+    }
+
     renderTypingBadges();
     if (state.typingQueue.length === 0) {
       if (els.typingTargetKr) els.typingTargetKr.textContent = 'No Korean words in this topic';
@@ -1875,19 +1885,52 @@
     const current = state.typingQueue[state.typingIndex % state.typingQueue.length];
     if (els.typingTargetKr) els.typingTargetKr.textContent = current.kr;
     if (els.typingTargetEn) els.typingTargetEn.textContent = current.en || '';
+        btn.addEventListener('click', () => {
+          state.activeDeckId = deck.id;
+          if (state.mode === 'grammar-test') {
+            state.mode = 'study';
+          }
+          rebuildStudyOrder(false);
+          saveState();
+          if (state.mode === 'quiz') startDeckQuiz();
+          else if (state.mode === 'match') startSpeedMatch();
+          else if (state.mode === 'typing') startTypingTest();
+          renderAll();
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        });
+        els.deckTabsBar.appendChild(btn);
+      });
+    }
 
-    if (els.typingQueueStrip) {
-      els.typingQueueStrip.innerHTML = '';
-      for (let offset = 0; offset < Math.min(8, state.typingQueue.length); offset += 1) {
-        const item = state.typingQueue[(state.typingIndex + offset) % state.typingQueue.length];
-        const chip = document.createElement('span');
-        chip.className =
-          offset === 0
-            ? 'font-kr px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-2xs'
-            : 'font-kr px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-semibold';
-        chip.textContent = item.kr;
-        els.typingQueueStrip.appendChild(chip);
-      }
+    if (els.allTopicsDropdown) {
+      els.allTopicsDropdown.innerHTML = '';
+      catDecks.forEach((deck) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        const isActive = deck.id === state.activeDeckId;
+        item.className = isActive
+          ? 'w-full px-3.5 py-2 text-left text-xs font-bold bg-indigo-50 text-indigo-700 flex items-center justify-between gap-2 cursor-pointer'
+          : 'w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer';
+        item.innerHTML = `
+          <span class="flex items-center gap-2 truncate">
+            <span>${escapeHtml(deck.emoji || getFirstGrapheme(deck.title))}</span>
+            <span class="font-kr truncate">${escapeHtml(deck.title)}</span>
+          </span>
+          <span class="text-[11px] text-slate-400 shrink-0">${(deck.cards || []).length}</span>
+        `;
+        item.addEventListener('click', () => {
+          state.activeDeckId = deck.id;
+          if (state.mode === 'grammar-test') state.mode = 'study';
+          rebuildStudyOrder(false);
+          saveState();
+          if (state.mode === 'quiz') startDeckQuiz();
+          else if (state.mode === 'match') startSpeedMatch();
+          else if (state.mode === 'typing') startTypingTest();
+          renderAll();
+          els.allTopicsDropdown?.classList.add('hidden');
+        });
+        els.allTopicsDropdown.appendChild(item);
+      });
     }
   }
 
@@ -2927,7 +2970,7 @@
     bindEvents();
     mountHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, () => handleTypingInput(false));
     mountHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer);
-    renderAll();
+    setMode(state.mode || 'study');
     syncFromGitHub();
     pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
   }
