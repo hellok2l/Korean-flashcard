@@ -11,7 +11,14 @@
   const GITHUB_BRANCH = 'main';
   const GITHUB_DECK_FILES = ['deck.json', 'decks.json'];
   const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v1';
-  const LIVE_LEADERBOARD_API = `https://kvdb.io/${LIVE_LEADERBOARD_ROOM}/leaderboard.json`;
+  const JSONBLOB_SEED_PAYLOAD = {
+    room: 'hellok2l-korean-flashcard-live-v1',
+    created: '2026-12-03',
+    users: {}
+  };
+  const JSONBLOB_API_BASE = 'https://jsonblob.com/api/jsonBlob';
+  const JSONBLOB_SEED_ID = '019ae38f-1c4a-7e31-98a4-f62d88b1e409';
+  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
 
   const RANK_TIERS = [
     { level: 1, icon: '🌱', title: '입문자 (Beginner)', minXp: 0 },
@@ -575,10 +582,10 @@
     if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = label;
   }
 
-  async function pushDeviceScoreLive() {
+  function buildCurrentDevicePayload() {
     ensureDailyResetForUser();
     const prof = state.userProfile;
-    const payload = {
+    return {
       deviceId: prof.deviceId,
       deviceType: prof.deviceType,
       deviceIcon: prof.deviceIcon || DEVICE_INFO.icon,
@@ -590,61 +597,190 @@
       dailyDate: prof.dailyDate || getTodayDateString(),
       updatedAt: Date.now()
     };
+  }
 
-    try {
-      let existingMap = { ...(state.remoteUsers || {}) };
-      try {
-        const getRes = await fetch(`${LIVE_LEADERBOARD_API}?t=${Date.now()}`, { cache: 'no-store' });
-        if (getRes.ok) {
-          const remoteJson = await getRes.json();
-          if (remoteJson && typeof remoteJson === 'object' && !Array.isArray(remoteJson)) {
-            existingMap = { ...existingMap, ...remoteJson };
-          }
-        }
-      } catch (_) {
-        // Proceed with local map
+  function mergeRemoteUserMaps(baseMap, incomingMap) {
+    const merged = { ...(baseMap || {}) };
+    if (!incomingMap || typeof incomingMap !== 'object') return merged;
+
+    Object.entries(incomingMap).forEach(([devId, entry]) => {
+      if (!entry || typeof entry !== 'object' || !entry.deviceId) return;
+      const existing = merged[devId];
+      if (!existing || (entry.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        merged[devId] = entry;
       }
+    });
+    return merged;
+  }
 
-      existingMap[prof.deviceId] = payload;
-      state.remoteUsers = existingMap;
+  async function fetchNtfyRecentUsers() {
+    try {
+      const res = await fetch(`${NTFY_TOPIC_URL}/json?poll=1&since=24h`, {
+        cache: 'no-store'
+      });
+      if (!res.ok) return {};
+      const text = await res.text();
+      const users = {};
+      text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .forEach((line) => {
+          try {
+            const evt = JSON.parse(line);
+            if (evt && evt.event === 'message' && typeof evt.message === 'string') {
+              const parsed = JSON.parse(evt.message);
+              if (parsed && parsed.deviceId) {
+                const prev = users[parsed.deviceId];
+                if (!prev || (parsed.updatedAt || 0) >= (prev.updatedAt || 0)) {
+                  users[parsed.deviceId] = parsed;
+                }
+              }
+            }
+          } catch (_) {
+            // Skip malformed lines
+          }
+        });
+      return users;
+    } catch (_) {
+      return {};
+    }
+  }
 
-      const putRes = await fetch(LIVE_LEADERBOARD_API, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(existingMap),
+  async function publishNtfyUserPayload(payload) {
+    try {
+      const res = await fetch(NTFY_TOPIC_URL, {
+        method: 'POST',
+        headers: {
+          Title: 'HangulStudioScore',
+          'Content-Type': 'text/plain; charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function pushDeviceScoreLive() {
+    const payload = buildCurrentDevicePayload();
+    state.remoteUsers = mergeRemoteUserMaps(state.remoteUsers, { [payload.deviceId]: payload });
+
+    let syncedOk = false;
+
+    // 1. Try JSONBlob shared room document
+    try {
+      const blobUrl = `${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`;
+      let remoteUsers = {};
+      const getRes = await fetch(blobUrl, {
+        headers: { Accept: 'application/json' },
         cache: 'no-store'
       });
 
+      if (getRes.ok) {
+        const doc = await getRes.json();
+        remoteUsers = doc && typeof doc.users === 'object' ? doc.users : {};
+      }
+
+      const combinedUsers = mergeRemoteUserMaps(
+        mergeRemoteUserMaps(state.remoteUsers, remoteUsers),
+        { [payload.deviceId]: payload }
+      );
+      state.remoteUsers = combinedUsers;
+
+      const putRes = await fetch(blobUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          ...JSONBLOB_SEED_PAYLOAD,
+          updatedAt: Date.now(),
+          users: combinedUsers
+        })
+      });
+
       if (putRes.ok) {
-        state.lastLiveSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        saveState();
-        updateLiveSyncIndicator(`Live synced at ${state.lastLiveSyncAt}`);
+        syncedOk = true;
       }
     } catch (_) {
-      updateLiveSyncIndicator('Offline mode — local device XP saved');
+      // Fall back to ntfy live stream
+    }
+
+    // 2. Also broadcast via ntfy.sh CORS-enabled live room for instant cross-device discovery
+    const ntfyOk = await publishNtfyUserPayload(payload);
+    if (ntfyOk) syncedOk = true;
+
+    if (syncedOk) {
+      state.lastLiveSyncAt = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      saveState();
+      updateLiveSyncIndicator(`Live synced at ${state.lastLiveSyncAt}`);
+    } else {
+      saveState();
+      updateLiveSyncIndicator('Local device XP saved • Retry Sync Now when online');
     }
   }
 
   async function pullLiveScoresFromCloud(showFeedback = false) {
+    let fetchedAny = false;
+    let combined = { ...(state.remoteUsers || {}) };
+
+    // 1. Pull from JSONBlob shared room
     try {
-      const res = await fetch(`${LIVE_LEADERBOARD_API}?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (data && typeof data === 'object' && !Array.isArray(data)) {
-        state.remoteUsers = data;
-        state.lastLiveSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        saveState();
-        updateLiveSyncIndicator(`Live synced at ${state.lastLiveSyncAt}`);
-        if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-          renderRankingModal();
-        }
-        if (showFeedback) {
-          showToast('Synced live scores across devices');
+      const res = await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const doc = await res.json();
+        if (doc && doc.users && typeof doc.users === 'object') {
+          combined = mergeRemoteUserMaps(combined, doc.users);
+          fetchedAny = true;
         }
       }
     } catch (_) {
+      // Continue to ntfy fallback
+    }
+
+    // 2. Pull recent 24h updates from ntfy.sh live stream
+    const ntfyUsers = await fetchNtfyRecentUsers();
+    if (Object.keys(ntfyUsers).length > 0) {
+      combined = mergeRemoteUserMaps(combined, ntfyUsers);
+      fetchedAny = true;
+    }
+
+    // Always ensure current device is present
+    const selfPayload = buildCurrentDevicePayload();
+    combined = mergeRemoteUserMaps(combined, { [selfPayload.deviceId]: selfPayload });
+    state.remoteUsers = combined;
+    saveState();
+
+    if (fetchedAny) {
+      state.lastLiveSyncAt = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      updateLiveSyncIndicator(`Live synced at ${state.lastLiveSyncAt}`);
+      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+        renderRankingModal();
+      }
       if (showFeedback) {
-        showToast('Could not refresh cloud scores right now');
+        showToast('Synced live scores across devices');
+      }
+    } else {
+      updateLiveSyncIndicator('Ready • Showing this device & cached scores');
+      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+        renderRankingModal();
+      }
+      if (showFeedback) {
+        showToast('Device score saved locally — ready for other devices');
       }
     }
   }
