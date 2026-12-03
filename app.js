@@ -296,6 +296,7 @@
       deviceIcon: DEVICE_INFO.icon,
       deviceLabel: DEVICE_INFO.label,
       name: DEVICE_INFO.defaultName,
+      hasCustomName: false,
       dailyXp: 0,
       totalXp: 0,
       streak: 1,
@@ -303,6 +304,7 @@
       dailyDate: getTodayDateString()
     },
     remoteUsers: {},
+    showAllLeaderboardDevices: false,
     lastLiveSyncAt: null,
 
     quizQuestions: [],
@@ -361,17 +363,17 @@
 
     btnOpenRanking: document.getElementById('btn-open-ranking'),
     headerRankIcon: document.getElementById('header-rank-icon'),
+    headerUserName: document.getElementById('header-user-name'),
     headerRankXp: document.getElementById('header-rank-xp'),
     btnOpenRankingMobile: document.getElementById('btn-open-ranking-mobile'),
     headerRankIconMobile: document.getElementById('header-rank-icon-mobile'),
+    headerUserNameMobile: document.getElementById('header-user-name-mobile'),
     headerRankXpMobile: document.getElementById('header-rank-xp-mobile'),
 
-    toastBanner: document.getElementById('toast-banner'),
-    toastMessage: document.getElementById('toast-message'),
-
-    btnScrollTabsLeft: document.getElementById('btn-scroll-tabs-left'),
-    deckTabsBar: document.getElementById('deck-tabs-bar'),
-    btnScrollTabsRight: document.getElementById('btn-scroll-tabs-right'),
+    welcomeDeviceModal: document.getElementById('welcome-device-modal'),
+    welcomeDeviceBadge: document.getElementById('welcome-device-badge'),
+    inputWelcomeUserName: document.getElementById('input-welcome-user-name'),
+    btnSaveWelcomeUserName: document.getElementById('btn-save-welcome-user-name'),
     allTopicsMenuContainer: document.getElementById('all-topics-menu-container'),
     btnAllTopicsMenu: document.getElementById('btn-all-topics-menu'),
     allTopicsCountLabel: document.getElementById('all-topics-count-label'),
@@ -589,295 +591,56 @@
     const prof = state.userProfile;
     const tier = getRankTierForXp(prof.totalXp);
     const label = `${prof.dailyXp || 0} XP`;
+    const displayName = (prof.name || DEVICE_INFO.defaultName).trim();
     if (els.headerRankIcon) els.headerRankIcon.textContent = tier.icon;
+    if (els.headerUserName) els.headerUserName.textContent = displayName;
     if (els.headerRankXp) els.headerRankXp.textContent = label;
     if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = tier.icon;
+    if (els.headerUserNameMobile) els.headerUserNameMobile.textContent = displayName;
     if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = label;
   }
 
-  function buildCurrentDevicePayload() {
-    ensureDailyResetForUser();
+  function isDefaultPlaceholderName(nameStr) {
+    const clean = (nameStr || '').trim();
+    if (!clean) return true;
+    return /^(iPhone User|Android User|iPad User|Tablet User|Mac User|Windows User|PC User)$/i.test(clean);
+  }
+
+  function checkAndPromptNewDeviceName() {
     const prof = state.userProfile;
-    return {
-      deviceId: prof.deviceId,
-      deviceType: prof.deviceType,
-      deviceIcon: prof.deviceIcon || DEVICE_INFO.icon,
-      deviceLabel: prof.deviceLabel || DEVICE_INFO.label,
-      name: (prof.name || DEVICE_INFO.defaultName).trim() || DEVICE_INFO.defaultName,
-      dailyXp: prof.dailyXp || 0,
-      totalXp: prof.totalXp || 0,
-      streak: prof.streak || 1,
-      dailyDate: prof.dailyDate || getTodayDateString(),
-      updatedAt: Date.now()
-    };
-  }
-
-  function mergeRemoteUserMaps(baseMap, incomingMap) {
-    const merged = { ...(baseMap || {}) };
-    if (!incomingMap || typeof incomingMap !== 'object') return merged;
-
-    Object.entries(incomingMap).forEach(([devId, entry]) => {
-      if (!entry || typeof entry !== 'object' || !entry.deviceId) return;
-      const existing = merged[devId];
-      if (!existing || (entry.updatedAt || 0) >= (existing.updatedAt || 0)) {
-        merged[devId] = entry;
-      }
+    const alreadyNamed = Boolean(prof.hasCustomName) || !isDefaultPlaceholderName(prof.name);
+    if (alreadyNamed) {
+      prof.hasCustomName = true;
+      els.welcomeDeviceModal?.classList.add('hidden');
+      return;
+    }
+    if (els.welcomeDeviceBadge) {
+      els.welcomeDeviceBadge.textContent = `${prof.deviceIcon || DEVICE_INFO.icon} ${prof.deviceLabel || DEVICE_INFO.label}`;
+    }
+    els.welcomeDeviceModal?.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      els.inputWelcomeUserName?.focus();
     });
-    return merged;
   }
 
-  function consolidateAllDeviceEntries(userMap) {
-    const today = getTodayDateString();
-    const prof = state.userProfile;
-
-    // 1. First absorb any higher XP or custom name that belongs to THIS device's label
-    Object.values(userMap || {}).forEach((u) => {
-      if (!u || !u.deviceId || u.deviceId === prof.deviceId) return;
-      if (u.deviceLabel === prof.deviceLabel) {
-        if ((!prof.name || prof.name === DEVICE_INFO.defaultName) && u.name && u.name !== DEVICE_INFO.defaultName) {
-          prof.name = u.name;
-        }
-        if ((u.totalXp || 0) > (prof.totalXp || 0)) {
-          prof.totalXp = u.totalXp;
-        }
-        if (u.dailyDate === today && (u.dailyXp || 0) > (prof.dailyXp || 0)) {
-          prof.dailyXp = u.dailyXp;
-          prof.dailyDate = today;
-        }
-      }
-    });
-
-    // 2. Group ALL entries (including other devices like iPhone/Android/iPad) by canonical device+name key
-    // so multiple browsers or tabs on the same phone/PC never create duplicate rows
-    const allEntries = Object.values(userMap || {}).filter((u) => u && u.deviceId);
-    allEntries.push(buildCurrentDevicePayload());
-
-    const byCanonicalKey = new Map();
-    allEntries.forEach((entry) => {
-      const cleanName = (entry.name || entry.deviceLabel || '').trim();
-      const isDefaultName =
-        !cleanName ||
-        /^(iPhone User|Android User|iPad User|Tablet User|Mac User|Windows User|PC User)$/i.test(cleanName);
-      const groupKey = isDefaultName
-        ? `type::${entry.deviceLabel || 'Device'}`
-        : `device-user::${entry.deviceLabel || 'Device'}::${cleanName.toLowerCase()}`;
-
-      const prev = byCanonicalKey.get(groupKey);
-      if (!prev) {
-        byCanonicalKey.set(groupKey, { ...entry });
-        return;
-      }
-
-      const isCurrentSelf = entry.deviceId === prof.deviceId || prev.deviceId === prof.deviceId;
-      const bestTotalXp = Math.max(prev.totalXp || 0, entry.totalXp || 0);
-      const prevTodayXp = prev.dailyDate === today ? prev.dailyXp || 0 : 0;
-      const entryTodayXp = entry.dailyDate === today ? entry.dailyXp || 0 : 0;
-      const bestDailyXp = Math.max(prevTodayXp, entryTodayXp);
-      const newer = (entry.updatedAt || 0) >= (prev.updatedAt || 0) ? entry : prev;
-
-      byCanonicalKey.set(groupKey, {
-        ...newer,
-        deviceId: isCurrentSelf ? prof.deviceId : newer.deviceId,
-        name: cleanName || prev.name || entry.deviceLabel,
-        totalXp: bestTotalXp,
-        dailyXp: bestDailyXp,
-        dailyDate: bestDailyXp > 0 ? today : newer.dailyDate || today,
-        streak: Math.max(prev.streak || 1, entry.streak || 1),
-        updatedAt: Math.max(prev.updatedAt || 0, entry.updatedAt || 0)
-      });
-    });
-
-    const unifiedMap = {};
-    byCanonicalKey.forEach((val) => {
-      unifiedMap[val.deviceId] = val;
-    });
-    return unifiedMap;
-  }
-
-  async function fetchNtfyRecentUsers() {
-    try {
-      const res = await fetch(`${NTFY_TOPIC_URL}/json?poll=1&since=24h`, {
-        cache: 'no-store'
-      });
-      if (!res.ok) return {};
-      const text = await res.text();
-      const users = {};
-      text
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .forEach((line) => {
-          try {
-            const evt = JSON.parse(line);
-            if (evt && evt.event === 'message' && typeof evt.message === 'string') {
-              const parsed = JSON.parse(evt.message);
-              if (parsed && parsed.deviceId) {
-                const prev = users[parsed.deviceId];
-                if (!prev || (parsed.updatedAt || 0) >= (prev.updatedAt || 0)) {
-                  users[parsed.deviceId] = parsed;
-                }
-              }
-            }
-          } catch (_) {
-            // Skip malformed lines
-          }
-        });
-      return users;
-    } catch (_) {
-      return {};
+  function submitWelcomeDeviceName() {
+    const rawName = (els.inputWelcomeUserName?.value || '').trim();
+    if (!rawName) {
+      showToast('Please enter your name first');
+      els.inputWelcomeUserName?.focus();
+      return;
     }
-  }
-
-  async function publishNtfyUserPayload(payload) {
-    try {
-      const res = await fetch(NTFY_TOPIC_URL, {
-        method: 'POST',
-        headers: {
-          Title: 'HangulStudioScore',
-          'Content-Type': 'text/plain; charset=utf-8'
-        },
-        body: JSON.stringify(payload)
-      });
-      return res.ok;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  async function pushDeviceScoreLive() {
-    const payload = buildCurrentDevicePayload();
-    state.remoteUsers = mergeRemoteUserMaps(state.remoteUsers, { [payload.deviceId]: payload });
-
-    let syncedOk = false;
-
-    // 1. Try JSONBlob shared room document
-    try {
-      const blobUrl = `${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`;
-      let remoteUsers = {};
-      const getRes = await fetch(blobUrl, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
-      });
-
-      if (getRes.ok) {
-        const doc = await getRes.json();
-        remoteUsers = doc && typeof doc.users === 'object' ? doc.users : {};
-      }
-      const combinedUsers = consolidateAllDeviceEntries(
-        mergeRemoteUserMaps(
-          mergeRemoteUserMaps(state.remoteUsers, remoteUsers),
-          { [payload.deviceId]: payload }
-        )
-      );
-      state.remoteUsers = combinedUsers;
-
-      const putRes = await fetch(blobUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify({
-          ...JSONBLOB_SEED_PAYLOAD,
-          updatedAt: Date.now(),
-          users: combinedUsers
-        })
-      });
-
-      if (putRes.ok) {
-        syncedOk = true;
-      }
-    } catch (_) {
-      // Fall back to ntfy live stream
-    }
-
-    // 2. Also broadcast via ntfy.sh CORS-enabled live room for instant cross-device discovery
-    const ntfyOk = await publishNtfyUserPayload(payload);
-    if (ntfyOk) syncedOk = true;
-
-    if (syncedOk) {
-      state.lastLiveSyncAt = new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-      saveState();
-      updateLiveSyncIndicator(`Live synced at ${state.lastLiveSyncAt}`);
-    } else {
-      saveState();
-      updateLiveSyncIndicator('Local device XP saved • Retry Sync Now when online');
-    }
-  }
-
-  async function pullLiveScoresFromCloud(showFeedback = false) {
-    let fetchedAny = false;
-    let combined = { ...(state.remoteUsers || {}) };
-
-    // 1. Pull from JSONBlob shared room
-    try {
-      const res = await fetch(`${JSONBLOB_API_BASE}/${JSONBLOB_SEED_ID}`, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const doc = await res.json();
-        if (doc && doc.users && typeof doc.users === 'object') {
-          combined = mergeRemoteUserMaps(combined, doc.users);
-          fetchedAny = true;
-        }
-      }
-    } catch (_) {
-      // Continue to ntfy fallback
-    }
-
-    // 2. Pull recent 24h updates from ntfy.sh live stream
-    const ntfyUsers = await fetchNtfyRecentUsers();
-    if (Object.keys(ntfyUsers).length > 0) {
-      combined = mergeRemoteUserMaps(combined, ntfyUsers);
-      fetchedAny = true;
-    }
-
-    // Always ensure current device is present and deduplicated globally across all devices
-    const selfPayload = buildCurrentDevicePayload();
-    combined = consolidateAllDeviceEntries(
-      mergeRemoteUserMaps(combined, { [selfPayload.deviceId]: selfPayload })
-    );
-    state.remoteUsers = combined;
+    state.userProfile.name = rawName;
+    state.userProfile.hasCustomName = true;
     saveState();
     renderHeaderRankBadge();
-
-    if (fetchedAny) {
-      state.lastLiveSyncAt = new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-      updateLiveSyncIndicator(`Live synced at ${state.lastLiveSyncAt}`);
-      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-        renderRankingModal();
-      }
-      if (showFeedback) {
-        showToast('Synced live scores across devices');
-      }
-    } else {
-      updateLiveSyncIndicator('Ready • Showing this device & cached scores');
-      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-        renderRankingModal();
-      }
-      if (showFeedback) {
-        showToast('Device score saved locally — ready for other devices');
-      }
-    }
+    els.welcomeDeviceModal?.classList.add('hidden');
+    showToast(`Welcome, ${rawName}!`);
+    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
   }
-
-  function updateLiveSyncIndicator(msg) {
-    if (els.liveSyncStatusText) {
-      els.liveSyncStatusText.textContent = msg;
-    }
-  }
-
   function openRankingModal() {
     ensureDailyResetForUser();
+    state.showAllLeaderboardDevices = false;
     renderRankingModal();
     els.rankingModal?.classList.remove('hidden');
     pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
@@ -905,20 +668,12 @@
       els.inputUserNickname.value = me.name || '';
     }
 
-    const mergedMap = { ...(state.remoteUsers || {}) };
-    mergedMap[me.deviceId] = {
-      deviceId: me.deviceId,
-      deviceType: me.deviceType,
-      deviceIcon: me.deviceIcon || DEVICE_INFO.icon,
-      deviceLabel: me.deviceLabel || DEVICE_INFO.label,
-      name: me.name || DEVICE_INFO.defaultName,
-      dailyXp: me.dailyXp || 0,
     const mergedMap = consolidateAllDeviceEntries({
       ...(state.remoteUsers || {}),
       [me.deviceId]: buildCurrentDevicePayload()
     });
 
-    const boardEntries = Object.values(mergedMap)
+    const allBoardEntries = Object.values(mergedMap)
       .filter((u) => u && u.deviceId)
       .map((u) => {
         const isCurrentToday = u.dailyDate === today;
@@ -930,7 +685,13 @@
       })
       .sort((a, b) => b.effectiveDailyXp - a.effectiveDailyXp || (b.totalXp || 0) - (a.totalXp || 0));
 
-    const myIdx = boardEntries.findIndex((u) => u.isSelf);
+    // Phone shows top 5 devices; PC / Tablet shows top 3 devices (with toggle for all)
+    const defaultLimit = DEVICE_INFO.deviceType === 'phone' ? 5 : 3;
+    const boardEntries = state.showAllLeaderboardDevices
+      ? allBoardEntries
+      : allBoardEntries.slice(0, defaultLimit);
+
+    const myIdx = allBoardEntries.findIndex((u) => u.isSelf);
     const myRankPos = myIdx >= 0 ? `#${myIdx + 1} Today` : '#1 Today';
     const tier = getRankTierForXp(me.totalXp || 0);
     const nextTier = getNextRankTier(me.totalXp || 0);
@@ -955,6 +716,24 @@
     }
 
     const leader = boardEntries[0];
+    if (els.dailyLeaderCrown) {
+      els.dailyLeaderCrown.textContent =
+        leader && leader.effectiveDailyXp > 0
+          ? `👑 Leader: ${leader.name} (${leader.effectiveDailyXp} XP)`
+          : '';
+    }
+
+    if (!els.rankingLeaderboardList) return;
+    els.rankingLeaderboardList.innerHTML = '';
+
+    boardEntries.forEach((entry, idx) => {
+      const entryTier = getRankTierForXp(entry.totalXp || 0);
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+      const row = document.createElement('div');
+      row.className = entry.isSelf
+        ? 'flex items-center justify-between gap-3 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200'
+        : 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80';
+    const leader = allBoardEntries[0];
     if (els.dailyLeaderCrown) {
       els.dailyLeaderCrown.textContent =
         leader && leader.effectiveDailyXp > 0
@@ -997,38 +776,20 @@
       `;
       els.rankingLeaderboardList.appendChild(row);
     });
-  }
 
-  /* ========================================================================
-     State Persistence & Deck Helpers
-     ======================================================================== */
-  function buildInitialDecks() {
-    return [
-      ...DEFAULT_WORD_DECKS.map((d) => ({
-        ...d,
-        category: 'main-words',
-        cards: d.cards.map((c) => ({ ...c }))
-      })),
-      ...DEFAULT_GRAMMAR_DECKS.map((d) => ({
-        ...d,
-        category: 'main-grammar',
-        cards: d.cards.map((c) => ({ ...c }))
-      }))
-    ];
-  }
-
-  function ensureQuizWordsTabExists() {
-    const exists = state.decks.some(
-      (d) => d.id === 'deck-quiz-words' || (d.title || '').trim().toLowerCase() === 'quiz words'
-    );
-    if (!exists) {
-      state.decks.push({
-        id: 'deck-quiz-words',
-        category: 'main-words',
-        emoji: '📝',
-        title: 'Quiz Words',
-        cards: []
+    if (allBoardEntries.length > defaultLimit) {
+      const toggleMoreBtn = document.createElement('button');
+      toggleMoreBtn.type = 'button';
+      toggleMoreBtn.className =
+        'w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer';
+      toggleMoreBtn.textContent = state.showAllLeaderboardDevices
+        ? `Show Top ${defaultLimit} Only`
+        : `Show All ${allBoardEntries.length} Devices`;
+      toggleMoreBtn.addEventListener('click', () => {
+        state.showAllLeaderboardDevices = !state.showAllLeaderboardDevices;
+        renderRankingModal();
       });
+      els.rankingLeaderboardList.appendChild(toggleMoreBtn);
     }
   }
 
@@ -1064,18 +825,23 @@
           state.remoteUsers = parsed.remoteUsers && typeof parsed.remoteUsers === 'object' ? parsed.remoteUsers : {};
 
           if (parsed.userProfile && typeof parsed.userProfile === 'object') {
+            const loadedName = parsed.userProfile.name || DEVICE_INFO.defaultName;
             state.userProfile = {
               ...state.userProfile,
               ...parsed.userProfile,
               deviceId: DEVICE_ID,
               deviceType: DEVICE_INFO.deviceType,
               deviceIcon: DEVICE_INFO.icon,
-              deviceLabel: DEVICE_INFO.label
+              deviceLabel: DEVICE_INFO.label,
+              name: loadedName,
+              hasCustomName: Boolean(parsed.userProfile.hasCustomName) || !isDefaultPlaceholderName(loadedName)
             };
           } else if (parsed.profiles && parsed.profiles.me) {
+            const legacyName = parsed.profiles.me.name || DEVICE_INFO.defaultName;
             state.userProfile = {
               ...state.userProfile,
-              name: parsed.profiles.me.name || DEVICE_INFO.defaultName,
+              name: legacyName,
+              hasCustomName: !isDefaultPlaceholderName(legacyName),
               dailyXp: parsed.profiles.me.dailyXp || 0,
               totalXp: parsed.profiles.me.totalXp || 0,
               streak: parsed.profiles.me.streak || 1,
@@ -2587,183 +2353,19 @@
         return;
       }
       state.userProfile.name = val;
+      state.userProfile.hasCustomName = true;
       saveState();
+      renderHeaderRankBadge();
       renderRankingModal();
       pushDeviceScoreLive();
       showToast(`Saved name "${val}" for this device`);
     });
 
-    els.btnScrollTabsLeft?.addEventListener('click', () => {
-      if (!els.deckTabsBar) return;
-      els.deckTabsBar.scrollBy({ left: -240, behavior: 'smooth' });
-    });
-    els.btnScrollTabsRight?.addEventListener('click', () => {
-      if (!els.deckTabsBar) return;
-      els.deckTabsBar.scrollBy({ left: 240, behavior: 'smooth' });
-    });
-
-    if (els.deckTabsBar) {
-      els.deckTabsBar.addEventListener(
-        'wheel',
-        (e) => {
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-            els.deckTabsBar.scrollLeft += e.deltaY;
-            e.preventDefault();
-          }
-        },
-        { passive: false }
-      );
-
-      let isDraggingTabs = false;
-      let tabDragStartX = 0;
-      let tabDragStartScroll = 0;
-
-      els.deckTabsBar.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        isDraggingTabs = true;
-        tabDragStartX = e.pageX;
-        tabDragStartScroll = els.deckTabsBar.scrollLeft;
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!isDraggingTabs) return;
-        const dx = e.pageX - tabDragStartX;
-        els.deckTabsBar.scrollLeft = tabDragStartScroll - dx;
-      });
-
-      window.addEventListener('mouseup', () => {
-        isDraggingTabs = false;
-      });
-    }
-
-    els.btnAddTopic?.addEventListener('click', () => openTopicModal(null));
-    els.btnRenameDeck?.addEventListener('click', () => openTopicModal(getActiveDeck()));
-    els.btnDeleteDeckHeader?.addEventListener('click', deleteActiveTopic);
-    els.btnDeleteDeck?.addEventListener('click', deleteActiveTopic);
-    els.btnCancelTopicModal?.addEventListener('click', closeTopicModal);
-    els.btnSaveTopicModal?.addEventListener('click', saveTopicModal);
-    els.topicModal?.addEventListener('click', (e) => {
-      if (e.target === els.topicModal) closeTopicModal();
-    });
-
-    els.btnModeStudy?.addEventListener('click', () => setMode('study'));
-    els.btnModeQuiz?.addEventListener('click', () => setMode('quiz'));
-    els.btnModeMatch?.addEventListener('click', () => setMode('match'));
-    els.btnModeTyping?.addEventListener('click', () => setMode('typing'));
-    els.btnModeManage?.addEventListener('click', () => setMode('manage'));
-
-    els.filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.filter = btn.dataset.filter || 'all';
-        rebuildStudyOrder(false);
-        saveState();
-        renderStudyView();
-      });
-    });
-
-    els.btnShuffleCards?.addEventListener('click', () => {
-      rebuildStudyOrder(true);
-      renderStudyView();
-      showToast('Shuffled cards');
-    });
-
-    els.btnToggleDirection?.addEventListener('click', () => {
-      state.direction = state.direction === 'kr-en' ? 'en-kr' : 'kr-en';
-      state.isFlipped = false;
-      saveState();
-      renderStudyView();
-    });
-
-    els.flashcardInner?.addEventListener('click', flipStudyCard);
-
-    if (els.flashcardStage) {
-      let touchStartX = 0;
-      let touchStartY = 0;
-      els.flashcardStage.addEventListener(
-        'touchstart',
-        (e) => {
-          const t = e.touches && e.touches[0];
-          if (!t) return;
-          touchStartX = t.clientX;
-          touchStartY = t.clientY;
-        },
-        { passive: true }
-      );
-      els.flashcardStage.addEventListener(
-        'touchend',
-        (e) => {
-          const t = e.changedTouches && e.changedTouches[0];
-          if (!t) return;
-          const dx = t.clientX - touchStartX;
-          const dy = t.clientY - touchStartY;
-          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0) stepStudyCard(1);
-            else stepStudyCard(-1);
-          }
-        },
-        { passive: true }
-      );
-    }
-
-    els.btnPrevCard?.addEventListener('click', () => stepStudyCard(-1));
-    els.btnNextCard?.addEventListener('click', () => stepStudyCard(1));
-    els.btnToggleMastered?.addEventListener('click', toggleCurrentCardMastered);
-
-    const getCardKorean = () => {
-      const c = getCurrentStudyCard();
-      return c ? c.kr : '';
-    };
-    els.btnSpeakFrontSlow?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      speakKorean(getCardKorean(), 0.45);
-    });
-    els.btnSpeakFrontFast?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      speakKorean(getCardKorean(), 1.0);
-    });
-    els.btnSpeakBackSlow?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      speakKorean(getCardKorean(), 0.45);
-    });
-    els.btnSpeakBackFast?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      speakKorean(getCardKorean(), 1.0);
-    });
-
-    els.selectQuizDirection?.addEventListener('change', (e) => {
-      state.quizDirection = e.target.value || 'kr-en';
-      startDeckQuiz();
-    });
-    els.btnRestartQuiz?.addEventListener('click', startDeckQuiz);
-    els.btnQuizPlayAgain?.addEventListener('click', startDeckQuiz);
-    els.btnQuizNext?.addEventListener('click', () => {
-      state.quizIndex += 1;
-      state.quizAnswered = false;
-      renderQuizView();
-    });
-    els.btnQuizSpeakSlow?.addEventListener('click', () => {
-      const q = state.quizQuestions[state.quizIndex];
-      if (q?.card?.kr) speakKorean(q.card.kr, 0.45);
-    });
-    els.btnQuizSpeakFast?.addEventListener('click', () => {
-      const q = state.quizQuestions[state.quizIndex];
-      if (q?.card?.kr) speakKorean(q.card.kr, 1.0);
-    });
-
-    els.btnRestartMatch?.addEventListener('click', startSpeedMatch);
-    els.btnMatchPlayAgain?.addEventListener('click', startSpeedMatch);
-
-    els.btnRestartTyping?.addEventListener('click', startTypingTest);
-    els.btnTypingPlayAgain?.addEventListener('click', startTypingTest);
-    els.btnTypingSpeakFast?.addEventListener('click', () => {
-      const cur = state.typingQueue[state.typingIndex % Math.max(1, state.typingQueue.length)];
-      if (cur?.kr) speakKorean(cur.kr, 1.0);
-    });
-    els.inputTypingBox?.addEventListener('input', () => handleTypingInput(false));
-    els.inputTypingBox?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
+    els.btnSaveWelcomeUserName?.addEventListener('click', submitWelcomeDeviceName);
+    els.inputWelcomeUserName?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
         e.preventDefault();
-        handleTypingInput(true);
+        submitWelcomeDeviceName();
       }
     });
 
@@ -3307,6 +2909,7 @@
       mountHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, () => handleTypingInput(false));
       mountHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer, null);
       setMode(state.mode || 'study');
+      checkAndPromptNewDeviceName();
       syncFromGitHub();
       pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
     } catch (err) {
