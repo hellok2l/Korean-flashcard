@@ -79,6 +79,7 @@
       selectedKrId: null,
       selectedEnId: null,
       matchedIds: new Set(),
+      started: false,
       startTime: 0,
       timerInterval: null,
       elapsedSeconds: 0,
@@ -1139,6 +1140,7 @@
     m.selectedKrId = null;
     m.selectedEnId = null;
     m.matchedIds = new Set();
+    m.started = false;
     m.elapsedSeconds = 0;
 
     if (!deck) {
@@ -1162,8 +1164,16 @@
     m.pairs = chosen;
     m.krTiles = shuffleArray(chosen.map((c) => ({ id: c.id, text: c.kr })));
     m.enTiles = shuffleArray(chosen.map((c) => ({ id: c.id, text: c.en || c.note })));
-    m.startTime = performance.now();
+    m.startTime = 0;
 
+    renderMatchView();
+  }
+
+  function startMatchTimerIfNeeded() {
+    const m = state.match;
+    if (m.started || m.matchedIds.size >= m.pairs.length) return;
+    m.started = true;
+    m.startTime = performance.now();
     m.timerInterval = setInterval(() => {
       if (state.mode !== 'match' || m.matchedIds.size >= m.pairs.length) {
         stopMatchTimer();
@@ -1174,13 +1184,13 @@
         els.matchTimerBadge.textContent = `⏱️ ${m.elapsedSeconds.toFixed(1)}s`;
       }
     }, 100);
-
-    renderMatchView();
   }
 
   function handleMatchSelection(side, tileId) {
     const m = state.match;
     if (m.matchedIds.has(tileId)) return;
+
+    startMatchTimerIfNeeded();
 
     if (side === 'kr') {
       m.selectedKrId = m.selectedKrId === tileId ? null : tileId;
