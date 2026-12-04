@@ -473,7 +473,8 @@
     direction: 'kr-en',
     activeDeckIdByCategory: {
       'main-words': 'deck-weather',
-      'main-grammar': 'gram-particles'
+      'main-grammar': 'gram-particles',
+      'main-quiz-words': 'quiz-week-1'
     },
     decks: [],
     studyOrder: [],
@@ -535,6 +536,7 @@
       'btn-toggle-main-category',
       'toggle-category-icon',
       'toggle-category-text',
+      'btn-open-quiz-words-page',
       'data-menu-container',
       'btn-data-menu',
       'data-dropdown-panel',
@@ -756,6 +758,9 @@
   function getDecksForCurrentCategory() {
     if (state.mainCategory === 'main-grammar') {
       return state.decks.filter((d) => d.category === 'main-grammar');
+    }
+    if (state.mainCategory === 'main-quiz-words') {
+      return state.decks.filter((d) => d.category === 'main-quiz-words');
     }
     return state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
   }
@@ -1054,7 +1059,11 @@
 
     if (rawData && typeof rawData === 'object') {
       if (rawData.theme === 'dark' || rawData.theme === 'light') state.theme = rawData.theme;
-      if (rawData.mainCategory === 'main-words' || rawData.mainCategory === 'main-grammar') {
+      if (
+        rawData.mainCategory === 'main-words' ||
+        rawData.mainCategory === 'main-grammar' ||
+        rawData.mainCategory === 'main-quiz-words'
+      ) {
         state.mainCategory = rawData.mainCategory;
       }
       if (rawData.mode) state.mode = rawData.mode;
@@ -1168,167 +1177,28 @@
   }
 
   function ensureQuizWordsTabExists() {
-    const exists = state.decks.some((d) => d.id === 'deck-quiz-words');
-    if (!exists) {
+    // Migrate legacy single 'deck-quiz-words' into the dedicated 'main-quiz-words' section
+    const legacyQuizDeck = state.decks.find((d) => d.id === 'deck-quiz-words');
+    if (legacyQuizDeck) {
+      legacyQuizDeck.category = 'main-quiz-words';
+      if (legacyQuizDeck.title === 'Quiz Words') {
+        legacyQuizDeck.title = 'Week 1 (Quiz Words)';
+      }
+    }
+    const hasQuizWordsDeck = state.decks.some((d) => d.category === 'main-quiz-words');
+    if (!hasQuizWordsDeck) {
       state.decks.push({
-        id: 'deck-quiz-words',
-        category: 'main-words',
+        id: 'quiz-week-1',
+        category: 'main-quiz-words',
         emoji: '📝',
-        title: 'Quiz Words',
+        title: 'Week 1',
         cards: []
       });
     }
-  }
-
-  function getStoredBlobId() {
-    try {
-      return localStorage.getItem(SHARED_STORE_STORAGE_KEY) || SHARED_STORE_SEED_ID;
-    } catch (_) {
-      return SHARED_STORE_SEED_ID;
-    }
-  }
-
-  function setStoredBlobId(id) {
-    try {
-      if (id) localStorage.setItem(SHARED_STORE_STORAGE_KEY, id);
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
-  async function ensureSharedBlobId() {
-    const blobId = getStoredBlobId();
-    if (blobId) return blobId;
-    try {
-      const res = await fetch(SHARED_STORE_API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify({ users: state.remoteUsers || {}, updatedAt: Date.now() })
-      });
-      if (res.ok) {
-        const loc = res.headers.get('Location') || '';
-        const match = loc.match(/\/([^/?#]+)$/);
-        const createdId = match ? match[1] : '';
-        if (createdId) {
-          setStoredBlobId(createdId);
-          return createdId;
-        }
-      }
-    } catch (_) {
-      // Fallback to seed ID
-    }
-    return SHARED_STORE_SEED_ID;
-  }
-
-  async function pushDeviceScoreLive() {
-    const payload = buildCurrentDevicePayload();
-    state.remoteUsers[payload.deviceId] = payload;
-    saveState();
-
-    // Broadcast immediately to other open tabs/windows on this device
-    try {
-      if (typeof BroadcastChannel !== 'undefined') {
-        const bc = new BroadcastChannel(LIVE_BROADCAST_CHANNEL);
-        bc.postMessage({ type: 'SCORE_UPDATE', payload });
-        bc.close();
-      }
-    } catch (_) {
-      // Ignore BroadcastChannel errors
-    }
-
-    let syncedAny = false;
-
-    // 1. Publish real-time event via ntfy.sh
-    try {
-      const res = await fetch(NTFY_TOPIC_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'X-Title': `score-${payload.deviceId}`,
-          'X-Cache': 'yes'
-        },
-        body: `SCORE:${JSON.stringify(payload)}`
-      });
-      if (res.ok) syncedAny = true;
-    } catch (_) {
-      // Ignore network errors
-    }
-
-    // 2. Persistent JSON store read-merge-write across devices
-    try {
-      let blobId = await ensureSharedBlobId();
-      let currentRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
-      });
-
-      if (currentRes.status === 404) {
-        try {
-          localStorage.removeItem(SHARED_STORE_STORAGE_KEY);
-        } catch (_) {
-          // Ignore storage error
-        }
-        const createRes = await fetch(SHARED_STORE_API, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({ users: state.remoteUsers, updatedAt: Date.now() })
-        });
-        if (createRes.ok) {
-          const loc = createRes.headers.get('Location') || '';
-          const match = loc.match(/\/([^/?#]+)$/);
-          if (match && match[1]) {
-            blobId = match[1];
-            setStoredBlobId(blobId);
-            currentRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
-              method: 'GET',
-              headers: { Accept: 'application/json' },
-              cache: 'no-store'
-            });
-          }
-        }
-      }
-
-      let mergedUsers = { ...state.remoteUsers };
-      if (currentRes.ok) {
-        const remoteDoc = await currentRes.json();
-        if (remoteDoc && typeof remoteDoc.users === 'object') {
-          mergedUsers = consolidateAllDeviceEntries({
-            ...remoteDoc.users,
-            ...state.remoteUsers,
-            [payload.deviceId]: payload
-          });
-        }
-      }
-
-      const putRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify({ users: mergedUsers, updatedAt: Date.now() })
-      });
-
-      if (putRes.ok) {
-        state.remoteUsers = mergedUsers;
-        saveState();
-        syncedAny = true;
-      }
-    } catch (_) {
-      // Ignore fallback errors
-    }
-
-    if (syncedAny) {
-      state.lastLiveSyncAt = Date.now();
-      if (els.liveSyncStatusText) {
-        els.liveSyncStatusText.textContent = `Live synced • ${Object.keys(state.remoteUsers).length} device(s)`;
+    if (!state.activeDeckIdByCategory['main-quiz-words']) {
+      const firstQuizDeck = state.decks.find((d) => d.category === 'main-quiz-words');
+      if (firstQuizDeck) {
+        state.activeDeckIdByCategory['main-quiz-words'] = firstQuizDeck.id;
       }
     }
   }
@@ -1642,7 +1512,7 @@
     state.mainCategory = category;
     if (category === 'main-grammar' && state.mode === 'grammar-test') {
       // keep grammar-test
-    } else if (category === 'main-words' && state.mode === 'grammar-test') {
+    } else if (category !== 'main-grammar' && state.mode === 'grammar-test') {
       state.mode = 'study';
     } else if (category === 'main-grammar' && state.mode === 'typing') {
       state.mode = 'study';
@@ -1673,9 +1543,17 @@
 
   function renderCategoryHeader() {
     const isGrammar = state.mainCategory === 'main-grammar';
+    const isQuizWords = state.mainCategory === 'main-quiz-words';
+
     if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = isGrammar ? '📚' : '📐';
     if (els.toggleCategoryText) {
       els.toggleCategoryText.textContent = isGrammar ? 'Switch to Words' : 'Switch to Grammar';
+    }
+
+    if (els.btnOpenQuizWordsPage) {
+      els.btnOpenQuizWordsPage.className = isQuizWords
+        ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 active:scale-[0.99] text-white text-xs font-semibold shadow-2xs transition cursor-pointer'
+        : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-purple-800 border border-purple-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
   }
 
@@ -2834,9 +2712,8 @@
       setMainCategory(state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words');
     });
 
-    els.btnDataMenu?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      els.dataDropdownPanel?.classList.toggle('hidden');
+    els.btnOpenQuizWordsPage?.addEventListener('click', () => {
+      setMainCategory(state.mainCategory === 'main-quiz-words' ? 'main-words' : 'main-quiz-words');
     });
     els.btnAllTopicsMenu?.addEventListener('click', (e) => {
       e.stopPropagation();
