@@ -124,13 +124,6 @@
         { id: 'tm-9', kr: '주말', en: 'Weekend', note: 'jumal' },
         { id: 'tm-10', kr: '매일', en: 'Every day', note: 'maeil' }
       ]
-    },
-    {
-      id: 'deck-quiz-words',
-      category: 'main-words',
-      emoji: '📝',
-      title: 'Quiz Words',
-      cards: []
     }
   ];
 
@@ -1177,14 +1170,17 @@
   }
 
   function ensureQuizWordsTabExists() {
-    // Migrate legacy single 'deck-quiz-words' into the dedicated 'main-quiz-words' section
-    const legacyQuizDeck = state.decks.find((d) => d.id === 'deck-quiz-words');
-    if (legacyQuizDeck) {
-      legacyQuizDeck.category = 'main-quiz-words';
-      if (legacyQuizDeck.title === 'Quiz Words') {
-        legacyQuizDeck.title = 'Week 1 (Quiz Words)';
+    // Move any legacy 'deck-quiz-words' or deck titled "Quiz Words" out of normal Words into 'main-quiz-words'
+    state.decks.forEach((d) => {
+      const titleLower = String(d.title || '').trim().toLowerCase();
+      if (d.id === 'deck-quiz-words' || titleLower === 'quiz words' || titleLower === 'quiz word') {
+        d.category = 'main-quiz-words';
+        if (titleLower === 'quiz words' || titleLower === 'quiz word') {
+          d.title = 'Week 1 (Quiz Words)';
+        }
       }
-    }
+    });
+
     const hasQuizWordsDeck = state.decks.some((d) => d.category === 'main-quiz-words');
     if (!hasQuizWordsDeck) {
       state.decks.push({
@@ -1200,6 +1196,62 @@
       if (firstQuizDeck) {
         state.activeDeckIdByCategory['main-quiz-words'] = firstQuizDeck.id;
       }
+    }
+  }
+
+  async function ensureSharedBlobId() {
+    try {
+      const saved = localStorage.getItem(SHARED_STORE_STORAGE_KEY);
+      if (saved) return saved;
+    } catch (_) {
+      // Ignore storage read errors
+    }
+    return SHARED_STORE_SEED_ID;
+  }
+
+  async function pushDeviceScoreLive() {
+    const mePayload = buildCurrentDevicePayload();
+    state.remoteUsers[mePayload.deviceId] = mePayload;
+    state.remoteUsers = consolidateAllDeviceEntries(state.remoteUsers);
+    saveState();
+
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel(LIVE_BROADCAST_CHANNEL);
+        bc.postMessage({ type: 'SCORE_UPDATE', payload: mePayload });
+        bc.close();
+      }
+    } catch (_) {
+      // Ignore BroadcastChannel errors
+    }
+
+    try {
+      await fetch(NTFY_TOPIC_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Cache': 'yes'
+        },
+        body: `SCORE:${JSON.stringify(mePayload)}`
+      });
+    } catch (_) {
+      // Ignore network errors
+    }
+
+    try {
+      const blobId = await ensureSharedBlobId();
+      if (blobId) {
+        await fetch(`${SHARED_STORE_API}/${blobId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({ users: state.remoteUsers, updatedAt: Date.now() })
+        });
+      }
+    } catch (_) {
+      // Ignore fallback errors
     }
   }
 
@@ -1454,22 +1506,33 @@
             (d.cards || []).forEach((c) => {
               if (c.mastered && c.kr) masteredLookup.set(c.kr.trim(), true);
             });
-            if (!incomingIds.has(d.id) && (d.id === 'deck-quiz-words' || (d.cards && d.cards.length > 0))) {
+            if (
+              !incomingIds.has(d.id) &&
+              (d.category === 'main-quiz-words' || d.id === 'deck-quiz-words' || (d.cards && d.cards.length > 0))
+            ) {
               localExtraDecks.push(d);
             }
           });
 
           state.decks = [
-            ...incomingDecks.map((d) => ({
-              ...d,
-              category: d.category || 'main-words',
-              cards: Array.isArray(d.cards)
-                ? d.cards.map((c) => ({
-                    ...c,
-                    mastered: Boolean(c.mastered || masteredLookup.get((c.kr || '').trim()))
-                  }))
-                : []
-            })),
+            ...incomingDecks.map((d) => {
+              const titleLower = String(d.title || '').trim().toLowerCase();
+              const isQuizDeck =
+                d.id === 'deck-quiz-words' ||
+                titleLower === 'quiz words' ||
+                titleLower === 'quiz word' ||
+                d.category === 'main-quiz-words';
+              return {
+                ...d,
+                category: isQuizDeck ? 'main-quiz-words' : d.category || 'main-words',
+                cards: Array.isArray(d.cards)
+                  ? d.cards.map((c) => ({
+                      ...c,
+                      mastered: Boolean(c.mastered || masteredLookup.get((c.kr || '').trim()))
+                    }))
+                  : []
+              };
+            }),
             ...localExtraDecks
           ];
           ensureQuizWordsTabExists();
@@ -2715,6 +2778,12 @@
     els.btnOpenQuizWordsPage?.addEventListener('click', () => {
       setMainCategory(state.mainCategory === 'main-quiz-words' ? 'main-words' : 'main-quiz-words');
     });
+
+    els.btnDataMenu?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      els.dataDropdownPanel?.classList.toggle('hidden');
+    });
+
     els.btnAllTopicsMenu?.addEventListener('click', (e) => {
       e.stopPropagation();
       els.allTopicsDropdown?.classList.toggle('hidden');
