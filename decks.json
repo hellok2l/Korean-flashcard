@@ -3073,6 +3073,153 @@
           "en": "Principal component analysis",
           "note": "juseongbunbunseok",
           "mastered": false
+        },
+        {
+          "id": "card-1796376597586-n4m75",
+          "kr": "확률분포",
+          "en": "Probability distribution",
+          "note": "hwangnyulbunpo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-e2409",
+          "kr": "결정 트리",
+          "en": "Decision tree",
+          "note": "gyeoljeong teuri",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-9yhi4",
+          "kr": "루트 노드",
+          "en": "Root node",
+          "note": "ruteu nodeu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-311jm",
+          "kr": "리프 노드(잎 노드)",
+          "en": "Leaf node",
+          "note": "ripeu nodeu (ip nodeu)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-id978",
+          "kr": "분할",
+          "en": "Split",
+          "note": "bunhal",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-beon0",
+          "kr": "불순도",
+          "en": "Impurity",
+          "note": "bulsundo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-0veqb",
+          "kr": "지니 불순도(슬라이드의 지니 계수)",
+          "en": "Gini impurity",
+          "note": "jini bulsundo (jini gyesu)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-a4uvx",
+          "kr": "가중 지니 불순도",
+          "en": "Weighted Gini impurity",
+          "note": "gajung jini bulsundo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-8415y",
+          "kr": "가지치기",
+          "en": "Pruning",
+          "note": "gajichigi",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-cb2zq",
+          "kr": "부트스트랩 표본추출",
+          "en": "Bootstrap sampling",
+          "note": "Buteuseuteuraep pyobonchuchul",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-o7opv",
+          "kr": "복원 추출",
+          "en": "Sampling with replacement",
+          "note": "bogwon chuchul",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-49sht",
+          "kr": "비복원 추출",
+          "en": "Sampling without replacement",
+          "note": "bibogwon chuchul",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-xu9x9",
+          "kr": "OOB 데이터(해당 표본에 뽑히지 않은 데이터)",
+          "en": "Out-of-bag data",
+          "note": "OOB deiteo",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-sfmr0",
+          "kr": "랜덤 포레스트",
+          "en": "Random Forest",
+          "note": "raendeom poreseuteu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-q2zqo",
+          "kr": "그래디언트 부스팅",
+          "en": "Gradient Boosting",
+          "note": "geuraedieonteu buseuting",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-a07mn",
+          "kr": "결정 경계",
+          "en": "Decision boundary",
+          "note": "gyeoljeong gyeonggye",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-vts1w",
+          "kr": "초평면",
+          "en": "Hyperplane",
+          "note": "chopyeongmyeon",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-928xx",
+          "kr": "마진",
+          "en": "Margin",
+          "note": "majin",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-gkls8",
+          "kr": "서포트 벡터(지지 벡터)",
+          "en": "Support vector",
+          "note": "seopoteu bekteo (jiji bekteo)",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-yd2mh",
+          "kr": "커널 함수",
+          "en": "Kernel function",
+          "note": "keoneol hamsu",
+          "mastered": false
+        },
+        {
+          "id": "card-1796376597587-l9rdv",
+          "kr": "라그랑주 승수",
+          "en": "Lagrange multiplier",
+          "note": "rageurangju seungsu",
+          "mastered": false
         }
       ]
     },
