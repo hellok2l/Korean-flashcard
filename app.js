@@ -1173,10 +1173,19 @@
     // Move any legacy 'deck-quiz-words' or deck titled "Quiz Words" out of normal Words into 'main-quiz-words'
     state.decks.forEach((d) => {
       const titleLower = String(d.title || '').trim().toLowerCase();
-      if (d.id === 'deck-quiz-words' || titleLower === 'quiz words' || titleLower === 'quiz word') {
+      if (
+        d.id === 'deck-quiz-words' ||
+        titleLower === 'quiz words' ||
+        titleLower === 'quiz word' ||
+        titleLower === 'week 1 (quiz words)'
+      ) {
         d.category = 'main-quiz-words';
-        if (titleLower === 'quiz words' || titleLower === 'quiz word') {
-          d.title = 'Week 1 (Quiz Words)';
+        if (
+          titleLower === 'quiz words' ||
+          titleLower === 'quiz word' ||
+          titleLower === 'week 1 (quiz words)'
+        ) {
+          d.title = 'Week 1';
         }
       }
     });
@@ -1611,6 +1620,12 @@
     if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = isGrammar ? '📚' : '📐';
     if (els.toggleCategoryText) {
       els.toggleCategoryText.textContent = isGrammar ? 'Switch to Words' : 'Switch to Grammar';
+    }
+
+    if (els.btnToggleMainCategory) {
+      els.btnToggleMainCategory.className = isQuizWords
+        ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer'
+        : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
 
     if (els.btnOpenQuizWordsPage) {
@@ -2772,11 +2787,17 @@
 
   function bindEvents() {
     els.btnToggleMainCategory?.addEventListener('click', () => {
+      if (state.mainCategory === 'main-quiz-words') {
+        setMainCategory('main-words');
+        return;
+      }
       setMainCategory(state.mainCategory === 'main-words' ? 'main-grammar' : 'main-words');
     });
 
     els.btnOpenQuizWordsPage?.addEventListener('click', () => {
-      setMainCategory(state.mainCategory === 'main-quiz-words' ? 'main-words' : 'main-quiz-words');
+      if (state.mainCategory !== 'main-quiz-words') {
+        setMainCategory('main-quiz-words');
+      }
     });
 
     els.btnDataMenu?.addEventListener('click', (e) => {
