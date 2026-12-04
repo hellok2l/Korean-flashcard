@@ -753,7 +753,7 @@
   function loadState() {
     let loaded = null;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hangul_studio_pro_state_v4');
       if (raw) loaded = JSON.parse(raw);
     } catch (_) {
       loaded = null;
@@ -2396,7 +2396,7 @@
     showToast(`Deleted "${deck.title}"`);
   }
 
-  async function syncFromGitHub() {
+  async function syncFromGitHub(silent = false) {
     if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Syncing GitHub decks...';
     for (const url of GITHUB_RAW_URLS) {
       try {
@@ -2429,28 +2429,36 @@
           });
         });
 
-        // Preserve any local-only Quiz Words weekly decks
-        const localQuizDecks = state.decks.filter((d) => d.category === 'main-quiz-words');
+        // Preserve local Grammar and Quiz Words decks if not present in deck.json
+        const existingExtraDecks = state.decks.filter(
+          (d) => d.category === 'main-grammar' || d.category === 'main-quiz-words'
+        );
         const mergedDecks = [...incomingDecks];
-        localQuizDecks.forEach((lqd) => {
-          if (!mergedDecks.some((md) => md.id === lqd.id || md.title === lqd.title)) {
-            mergedDecks.push(lqd);
+        existingExtraDecks.forEach((extraDeck) => {
+          if (!mergedDecks.some((md) => md.id === extraDeck.id || md.title === extraDeck.title)) {
+            mergedDecks.push(extraDeck);
           }
         });
+
+        // Ensure default grammar decks exist if deck.json only contained word decks
+        if (!mergedDecks.some((d) => d.category === 'main-grammar')) {
+          const defaultGrammar = buildDefaultDecks().filter((d) => d.category === 'main-grammar');
+          mergedDecks.push(...defaultGrammar);
+        }
 
         state.decks = mergedDecks;
         ensureQuizWordsTabExists();
         saveState();
         renderAll();
         if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
-        showToast('Synced topics from GitHub');
+        if (!silent) showToast(`Synced ${mergedDecks.length} topics from GitHub`);
         return;
       } catch (_) {
         // Try next URL
       }
     }
     if (els.syncStatusLabel) els.syncStatusLabel.textContent = 'Local decks ready';
-    showToast('Could not reach GitHub deck.json (using local data)');
+    if (!silent) showToast('Could not reach GitHub deck.json (using local data)');
   }
 
   function exportDecksJson() {
@@ -2543,7 +2551,7 @@
       if (els.allTopicsDropdown) els.allTopicsDropdown.classList.add('hidden');
     });
 
-    if (els.btnSyncGithub) els.btnSyncGithub.addEventListener('click', syncFromGitHub);
+    if (els.btnSyncGithub) els.btnSyncGithub.addEventListener('click', () => syncFromGitHub(false));
     if (els.btnExportJson) els.btnExportJson.addEventListener('click', exportDecksJson);
     if (els.inputImportJson) els.inputImportJson.addEventListener('change', handleImportJsonFile);
 
@@ -2733,6 +2741,7 @@
     loadState();
     bindEventListeners();
     renderAll();
+    syncFromGitHub(true);
     openWelcomeDeviceModalIfNeeded();
     startLiveScoreStream();
     pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
