@@ -15,15 +15,15 @@
   const GITHUB_RAW_URLS = [
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/deck.json',
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json'
-  ];
-  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v3';
+  const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v4';
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
   const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/json?poll=1&since=all`;
   const NTFY_STREAM_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/sse?since=10m`;
   const SHARED_STORE_API = 'https://jsonblob.com/api/jsonBlob';
-  const SHARED_STORE_STORAGE_KEY = 'hangul_studio_shared_blob_id_v3';
-  const SHARED_STORE_SEED_ID = '019a5d7c-8e4b-7f2a-9c1d-3e5f7a9b1c3d';
-  const LIVE_BROADCAST_CHANNEL = 'hangul_studio_live_scores_v1';
+  const SHARED_STORE_STORAGE_KEY = 'hangul_studio_shared_blob_id_v4';
+  const SHARED_STORE_SEED_ID = '019a5d7c-8e4b-7f2a-9c1d-3e5f7a9b1c4e';
+  const DEVICE_REGISTRATION_KEY = 'hangul_studio_registered_device_v4';
+  const LIVE_BROADCAST_CHANNEL = 'hangul_studio_live_scores_v4';
   const DEFAULT_WORD_DECKS = [
     {
       id: 'deck-weather',
@@ -810,12 +810,13 @@
     Object.values(usersMap).forEach((raw) => {
       if (!raw || typeof raw !== 'object') return;
       const devId = String(raw.deviceId || '').trim();
-      if (!devId) return;
+      if (!devId || !raw.registered) return;
 
       const existing = clean[devId];
       if (!existing) {
         clean[devId] = {
           deviceId: devId,
+          registered: true,
           name: String(raw.name || DEVICE_INFO.defaultName).trim() || DEVICE_INFO.defaultName,
           deviceType: raw.deviceType || 'desktop',
           deviceIcon: raw.deviceIcon || '💻',
@@ -843,9 +844,7 @@
       }
     });
 
-    // Enforce 1 Device = 1 User by collapsing duplicate hardware deviceType+deviceLabel entries into the highest-activity entry
-    const byPhysicalDevice = {};
-    // Enforce 1 Device = 1 User strictly by unique deviceId so two different PCs/laptops never overwrite each other
+    // Enforce strict 1 Device = 1 User: deduplicate by unique deviceId AND by same user+deviceType
     const byUniqueDeviceId = {};
     Object.values(clean).forEach((entry) => {
       const idKey = String(entry.deviceId || '').trim();
@@ -867,13 +866,37 @@
       }
     });
 
-    Object.keys(clean).forEach((k) => {
-      delete clean[k];
+    // Also collapse any duplicate browser profiles on the exact same physical device type with the exact same name
+    const byOwnerDeviceKey = {};
+    Object.values(byUniqueDeviceId).forEach((entry) => {
+      const ownerKey = `${String(entry.name || '').trim().toLowerCase()}::${entry.deviceType || 'desktop'}`;
+      const prev = byOwnerDeviceKey[ownerKey];
+      if (!prev) {
+        byOwnerDeviceKey[ownerKey] = entry;
+      } else {
+        const preferMe = entry.deviceId === myId ? entry : prev.deviceId === myId ? prev : null;
+        const keepNew = preferMe
+          ? preferMe === entry
+          : (Number(entry.updatedAt) || 0) >= (Number(prev.updatedAt) || 0);
+        const winner = keepNew ? entry : prev;
+        const loser = keepNew ? prev : entry;
+        winner.totalXp = Math.max(Number(winner.totalXp) || 0, Number(loser.totalXp) || 0);
+        if (winner.dailyDate === loser.dailyDate) {
+          winner.dailyXp = Math.max(Number(winner.dailyXp) || 0, Number(loser.dailyXp) || 0);
+        }
+        winner.streak = Math.max(Number(winner.streak) || 1, Number(loser.streak) || 1);
+        winner.updatedAt = Math.max(Number(winner.updatedAt) || 0, Number(loser.updatedAt) || 0);
+        byOwnerDeviceKey[ownerKey] = winner;
+      }
     });
-    Object.assign(clean, byUniqueDeviceId);
 
-    if (clean[myId]) {
-      const me = clean[myId];
+    const finalMap = {};
+    Object.values(byOwnerDeviceKey).forEach((entry) => {
+      finalMap[entry.deviceId] = entry;
+    });
+
+    if (finalMap[myId]) {
+      const me = finalMap[myId];
       if ((me.totalXp || 0) > (state.userProfile.totalXp || 0)) {
         state.userProfile.totalXp = me.totalXp;
       }
@@ -883,62 +906,76 @@
       }
     }
 
-    return clean;
+    return finalMap;
   }
 
-  function parseScoreFromRawMessage(rawStr) {
-    const s = String(rawStr || '').trim();
-    if (!s) return null;
+  function readSavedDeviceRegistration() {
     try {
-      const parsed = JSON.parse(s);
-      if (parsed && typeof parsed.message === 'string') {
-        return parseScoreFromRawMessage(parsed.message);
-      }
-      if (parsed && parsed.deviceId) {
-        return parsed;
+      const raw = localStorage.getItem(DEVICE_REGISTRATION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.deviceId && parsed.name && parsed.registered) {
+          return parsed;
+        }
       }
     } catch (_) {
-      // Not plain JSON envelope; check SCORE: prefix
+      // Ignore storage errors
     }
-    const idx = s.indexOf('SCORE:');
-    if (idx !== -1) {
-      try {
-        const jsonPart = s.slice(idx + 6).trim();
-        const obj = JSON.parse(jsonPart);
-        if (obj && obj.deviceId) return obj;
-      } catch (_) {
-        return null;
+    try {
+      const match = document.cookie
+        .split(';')
+        .map((c) => c.trim())
+        .find((c) => c.startsWith(`${DEVICE_REGISTRATION_KEY}=`));
+      if (match) {
+        const decoded = JSON.parse(decodeURIComponent(match.split('=').slice(1).join('=')));
+        if (decoded && decoded.deviceId && decoded.name && decoded.registered) {
+          return decoded;
+        }
       }
+    } catch (_) {
+      // Ignore cookie parse errors
     }
     return null;
   }
 
-  function ingestIncomingScoreEntry(userObj) {
-    if (!userObj || !userObj.deviceId) return;
-    const prev = state.remoteUsers[userObj.deviceId];
-    if (!prev || (Number(userObj.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) {
-      state.remoteUsers[userObj.deviceId] = userObj;
-      state.remoteUsers = consolidateAllDeviceEntries(state.remoteUsers);
-      saveState();
-      if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
-        renderRankingModal();
-      }
+  function writeSavedDeviceRegistration(regObj) {
+    if (!regObj || !regObj.deviceId || !regObj.name) return;
+    const payload = {
+      deviceId: regObj.deviceId,
+      name: String(regObj.name).trim(),
+      deviceType: DEVICE_INFO.deviceType,
+      registered: true,
+      registeredAt: regObj.registeredAt || Date.now()
+    };
+    try {
+      localStorage.setItem(DEVICE_REGISTRATION_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // Ignore storage errors
+    }
+    try {
+      const maxAge = 60 * 60 * 24 * 365 * 2;
+      document.cookie = `${DEVICE_REGISTRATION_KEY}=${encodeURIComponent(
+        JSON.stringify(payload)
+      )}; path=/; max-age=${maxAge}; SameSite=Lax`;
+    } catch (_) {
+      // Ignore cookie errors
     }
   }
-
-  function renderHeaderRankBadge() {
+  function buildCurrentDevicePayload() {
     ensureDailyResetForUser();
-    const tier = getRankTierForXp(state.userProfile.totalXp || 0);
-    const xpText = `${state.userProfile.dailyXp || 0} XP`;
-    const nameText = state.userProfile.name || DEVICE_INFO.defaultName;
-
-    if (els.headerRankIcon) els.headerRankIcon.textContent = tier.icon;
-    if (els.headerRankXp) els.headerRankXp.textContent = xpText;
-    if (els.headerUserName) els.headerUserName.textContent = nameText;
-
-    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = tier.icon;
-    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = xpText;
-    if (els.headerUserNameMobile) els.headerUserNameMobile.textContent = nameText;
+    return {
+      deviceId: state.userProfile.deviceId || computeDeterministicDeviceId(),
+      registered: Boolean(state.userProfile.hasCustomName),
+      name: state.userProfile.name || DEVICE_INFO.defaultName,
+      deviceType: DEVICE_INFO.deviceType,
+      deviceIcon: DEVICE_INFO.icon,
+      deviceLabel: DEVICE_INFO.label,
+      totalXp: Number(state.userProfile.totalXp) || 0,
+      dailyXp: Number(state.userProfile.dailyXp) || 0,
+      dailyDate: state.userProfile.dailyDate || getTodayDateString(),
+      streak: Number(state.userProfile.streak) || 1,
+      updatedAt: Date.now()
+    };
   }
 
   function awardStudyXp(points, reason = '') {
@@ -960,10 +997,51 @@
   }
 
   function checkFirstTimeDeviceOnboarding() {
+    const savedReg = readSavedDeviceRegistration();
+    if (savedReg && savedReg.registered && savedReg.name) {
+      state.userProfile.deviceId = savedReg.deviceId;
+      state.userProfile.name = savedReg.name;
+      state.userProfile.hasCustomName = true;
+      saveState();
+      renderHeaderRankBadge();
+      return;
+    }
+
     if (!state.userProfile.hasCustomName && els.welcomeDeviceModal) {
       if (els.welcomeDeviceBadge) {
         els.welcomeDeviceBadge.textContent = `${DEVICE_INFO.icon} ${DEVICE_INFO.label}`;
       }
+      if (els.inputWelcomeUserName) {
+        els.inputWelcomeUserName.value = '';
+      }
+      els.welcomeDeviceModal.classList.remove('hidden');
+      setTimeout(() => els.inputWelcomeUserName?.focus(), 50);
+    }
+  }
+
+  function submitWelcomeDeviceName() {
+    const raw = (els.inputWelcomeUserName?.value || '').trim();
+    if (!raw) {
+      showToast('Please enter your name for this device');
+      els.inputWelcomeUserName?.focus();
+      return;
+    }
+    const devId = state.userProfile.deviceId || computeDeterministicDeviceId();
+    state.userProfile.deviceId = devId;
+    state.userProfile.name = raw;
+    state.userProfile.hasCustomName = true;
+    writeSavedDeviceRegistration({
+      deviceId: devId,
+      name: raw,
+      registered: true,
+      registeredAt: Date.now()
+    });
+    saveState();
+    els.welcomeDeviceModal?.classList.add('hidden');
+    renderHeaderRankBadge();
+    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+    showToast(`Device registered as ${state.userProfile.name}!`);
+  }
       if (els.inputWelcomeUserName) {
         els.inputWelcomeUserName.value = '';
       }
@@ -1101,15 +1179,35 @@
       }
     }
 
+    // Check v4 permanent device registration so each device registers once and remembers on future logins
+    const savedReg = readSavedDeviceRegistration();
+    if (savedReg && savedReg.registered && savedReg.name) {
+      state.userProfile.deviceId = savedReg.deviceId;
+      state.userProfile.name = savedReg.name;
+      state.userProfile.hasCustomName = true;
+    } else {
+      // Reset old un-registered v3 leaderboard entries so every device registers cleanly once
+      state.userProfile.hasCustomName = false;
+      state.userProfile.name = DEVICE_INFO.defaultName;
+      state.remoteUsers = {};
+    }
+
     ensureQuizWordsTabExists();
     ensureDailyResetForUser();
-    const me = buildCurrentDevicePayload();
-    state.remoteUsers[devId] = me;
+    if (state.userProfile.hasCustomName) {
+      const me = buildCurrentDevicePayload();
+      state.remoteUsers[state.userProfile.deviceId] = me;
+    }
     saveState();
   }
 
   function computeDeterministicDeviceId() {
-    const storageKey = 'hangul_studio_stable_device_id_v2';
+    const savedReg = readSavedDeviceRegistration();
+    if (savedReg && savedReg.deviceId) {
+      return savedReg.deviceId;
+    }
+
+    const storageKey = 'hangul_studio_stable_device_id_v4';
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) return saved;
@@ -2853,8 +2951,16 @@
         showToast('Please enter a name');
         return;
       }
+      const devId = state.userProfile.deviceId || computeDeterministicDeviceId();
+      state.userProfile.deviceId = devId;
       state.userProfile.name = name;
       state.userProfile.hasCustomName = true;
+      writeSavedDeviceRegistration({
+        deviceId: devId,
+        name,
+        registered: true,
+        registeredAt: Date.now()
+      });
       saveState();
       renderHeaderRankBadge();
       renderRankingModal();
