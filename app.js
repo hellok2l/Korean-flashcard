@@ -15,6 +15,7 @@
   const GITHUB_RAW_URLS = [
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/deck.json',
     'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json'
+  ];
   const LIVE_LEADERBOARD_ROOM = 'hellok2l-korean-flashcard-live-v4';
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}`;
   const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_LEADERBOARD_ROOM}/json?poll=1&since=all`;
@@ -786,10 +787,25 @@
     }
   }
 
+  function renderHeaderRankBadge() {
+    const tier = getRankTierForXp(state.userProfile.totalXp || 0);
+    const xpText = `${state.userProfile.dailyXp || 0} XP`;
+    const nameText = state.userProfile.name || DEVICE_INFO.defaultName;
+
+    if (els.headerRankIcon) els.headerRankIcon.textContent = tier.icon;
+    if (els.headerRankXp) els.headerRankXp.textContent = xpText;
+    if (els.headerUserName) els.headerUserName.textContent = nameText;
+
+    if (els.headerRankIconMobile) els.headerRankIconMobile.textContent = tier.icon;
+    if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = xpText;
+    if (els.headerUserNameMobile) els.headerUserNameMobile.textContent = nameText;
+  }
+
   function buildCurrentDevicePayload() {
     ensureDailyResetForUser();
     return {
       deviceId: state.userProfile.deviceId || computeDeterministicDeviceId(),
+      registered: Boolean(state.userProfile.hasCustomName),
       name: state.userProfile.name || DEVICE_INFO.defaultName,
       deviceType: DEVICE_INFO.deviceType,
       deviceIcon: DEVICE_INFO.icon,
@@ -961,22 +977,6 @@
       // Ignore cookie errors
     }
   }
-  function buildCurrentDevicePayload() {
-    ensureDailyResetForUser();
-    return {
-      deviceId: state.userProfile.deviceId || computeDeterministicDeviceId(),
-      registered: Boolean(state.userProfile.hasCustomName),
-      name: state.userProfile.name || DEVICE_INFO.defaultName,
-      deviceType: DEVICE_INFO.deviceType,
-      deviceIcon: DEVICE_INFO.icon,
-      deviceLabel: DEVICE_INFO.label,
-      totalXp: Number(state.userProfile.totalXp) || 0,
-      dailyXp: Number(state.userProfile.dailyXp) || 0,
-      dailyDate: state.userProfile.dailyDate || getTodayDateString(),
-      streak: Number(state.userProfile.streak) || 1,
-      updatedAt: Date.now()
-    };
-  }
 
   function awardStudyXp(points, reason = '') {
     const pts = Number(points) || 0;
@@ -1041,24 +1041,6 @@
     renderHeaderRankBadge();
     pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
     showToast(`Device registered as ${state.userProfile.name}!`);
-  }
-      if (els.inputWelcomeUserName) {
-        els.inputWelcomeUserName.value = '';
-      }
-      els.welcomeDeviceModal.classList.remove('hidden');
-      setTimeout(() => els.inputWelcomeUserName?.focus(), 50);
-    }
-  }
-
-  function submitWelcomeDeviceName() {
-    const raw = (els.inputWelcomeUserName?.value || '').trim();
-    state.userProfile.name = raw || DEVICE_INFO.defaultName;
-    state.userProfile.hasCustomName = true;
-    saveState();
-    els.welcomeDeviceModal?.classList.add('hidden');
-    renderHeaderRankBadge();
-    pushDeviceScoreLive();
-    showToast(`Welcome, ${state.userProfile.name}!`);
   }
 
   function saveState() {
@@ -1314,6 +1296,54 @@
       // Ignore storage read errors
     }
     return SHARED_STORE_SEED_ID;
+  }
+
+  function parseScoreFromRawMessage(rawStr) {
+    if (!rawStr) return null;
+    try {
+      let candidate = String(rawStr).trim();
+      const outer = JSON.parse(candidate);
+      if (outer && typeof outer === 'object') {
+        if (outer.deviceId && outer.registered) return outer;
+        if (typeof outer.message === 'string') {
+          candidate = outer.message.trim();
+        }
+      }
+      if (candidate.startsWith('SCORE:')) {
+        candidate = candidate.slice(6).trim();
+      }
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === 'object' && parsed.deviceId && parsed.registered) {
+        return parsed;
+      }
+    } catch (_) {
+      // Ignore malformed lines
+    }
+    return null;
+  }
+
+  function ingestIncomingScoreEntry(userObj) {
+    if (!userObj || !userObj.deviceId || !userObj.registered) return;
+    const prev = state.remoteUsers[userObj.deviceId];
+    state.remoteUsers = consolidateAllDeviceEntries({
+      ...state.remoteUsers,
+      [userObj.deviceId]: prev
+        ? {
+            ...prev,
+            ...userObj,
+            totalXp: Math.max(Number(prev.totalXp) || 0, Number(userObj.totalXp) || 0),
+            dailyXp:
+              prev.dailyDate === userObj.dailyDate
+                ? Math.max(Number(prev.dailyXp) || 0, Number(userObj.dailyXp) || 0)
+                : Number(userObj.dailyXp) || 0,
+            updatedAt: Math.max(Number(prev.updatedAt) || 0, Number(userObj.updatedAt) || 0)
+          }
+        : userObj
+    });
+    saveState();
+    if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+      renderRankingModal();
+    }
   }
 
   async function pushDeviceScoreLive() {
