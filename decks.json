@@ -4453,9 +4453,9 @@
   },
   {
     "id": "deck-quiz-words",
-    "category": "main-words",
-    "emoji": "📝",
-    "title": "Quiz Words",
+    "category": "main-quiz-words",
+    "emoji": "1️⃣",
+    "title": "Week 1",
     "cards": [
       {
         "id": "card-1796277485310-0-i8os",
@@ -5086,6 +5086,224 @@
         "kr": "안도",
         "en": "Relief",
         "note": "ando (noun)",
+        "mastered": false
+      }
+    ]
+  },
+  {
+    "id": "deck-1796348686772",
+    "category": "main-quiz-words",
+    "emoji": "2️⃣",
+    "title": "Week 2",
+    "cards": [
+      {
+        "id": "card-1796348785108-p83i3",
+        "kr": "관계",
+        "en": "Relationship",
+        "note": "gwangye",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-xkw6s",
+        "kr": "신선하다",
+        "en": "To be fresh (base form)",
+        "note": "sinseonhada",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-s2bh4",
+        "kr": "말리다",
+        "en": "To dry (base form)",
+        "note": "mallida",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-9q8jf",
+        "kr": "상하다",
+        "en": "To go bad (base form)",
+        "note": "sanghada",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-vb23g",
+        "kr": "보관하다",
+        "en": "To preserve (base form)",
+        "note": "bogwanhada",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-g6qhw",
+        "kr": "날마다",
+        "en": "Every day",
+        "note": "nalmada",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-mmqqf",
+        "kr": "빈자리",
+        "en": "Vacant seat",
+        "note": "binjari",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-h7pxk",
+        "kr": "서다",
+        "en": "To stand (base form)",
+        "note": "seoda",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-edhpu",
+        "kr": "통장",
+        "en": "Bankbook; bank account",
+        "note": "tongjang",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-dyc4o",
+        "kr": "창구",
+        "en": "Counter",
+        "note": "changgu",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-my120",
+        "kr": "서투르다",
+        "en": "To be bad at (base form)",
+        "note": "seotureuda",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-h9oeu",
+        "kr": "실수",
+        "en": "Mistake",
+        "note": "silsu",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-tjvbh",
+        "kr": "방학",
+        "en": "School vacation",
+        "note": "banghak",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-xfa1b",
+        "kr": "사용 기간",
+        "en": "Period of use",
+        "note": "sayong gigan",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-3hb2r",
+        "kr": "구입",
+        "en": "Purchase",
+        "note": "guip",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-3stxq",
+        "kr": "하숙집",
+        "en": "Boarding house",
+        "note": "hasukjip",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-z5h8h",
+        "kr": "개인",
+        "en": "Private; personal",
+        "note": "gaein",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-6x9p4",
+        "kr": "휴대 전화",
+        "en": "Mobile phone",
+        "note": "hyudae jeonhwa",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-pexf4",
+        "kr": "친절하다",
+        "en": "To be kind (base form)",
+        "note": "chinjeolhada",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-8yvkv",
+        "kr": "노트북",
+        "en": "Laptop",
+        "note": "noteubuk",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-aewtp",
+        "kr": "팔다",
+        "en": "To sell (base form)",
+        "note": "palda",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-f4k2q",
+        "kr": "작년",
+        "en": "Last year",
+        "note": "jangnyeon",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-1mgc8",
+        "kr": "가격",
+        "en": "Price",
+        "note": "gagyeok",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-xr5b7",
+        "kr": "처음",
+        "en": "First; beginning",
+        "note": "cheoeum",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-3nx6r",
+        "kr": "이후",
+        "en": "After; since",
+        "note": "ihu",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-zbfhg",
+        "kr": "식사",
+        "en": "Meal",
+        "note": "siksa",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-9v1fq",
+        "kr": "여름",
+        "en": "Summer",
+        "note": "yeoreum",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-40h1u",
+        "kr": "내년",
+        "en": "Next year",
+        "note": "naenyeon",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-23hfo",
+        "kr": "근처",
+        "en": "Near; vicinity",
+        "note": "geuncheo",
+        "mastered": false
+      },
+      {
+        "id": "card-1796348785108-pa8hq",
+        "kr": "깨끗하다",
+        "en": "To be clean (base form)",
+        "note": "kkaekkeuthada",
         "mastered": false
       }
     ]
