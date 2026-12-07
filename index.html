@@ -716,13 +716,22 @@
       <form id="form-add-card" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm sm:text-base font-bold text-slate-900">Add New Item to This Topic</h3>
-          <button
-            id="btn-toggle-bulk-add"
-            type="button"
-            class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition cursor-pointer"
-          >
-            📋 Paste Full List (Bulk Add)
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-export-word-list"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 border border-emerald-200/80 transition cursor-pointer"
+            >
+              📤 Export Word List
+            </button>
+            <button
+              id="btn-toggle-bulk-add"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition cursor-pointer"
+            >
+              📋 Paste Full List (Bulk Add)
+            </button>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input
