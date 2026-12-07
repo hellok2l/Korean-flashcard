@@ -349,6 +349,7 @@
       'btn-typing-play-again',
       'view-manage',
       'form-add-card',
+      'btn-export-word-list',
       'btn-toggle-bulk-add',
       'input-new-kr',
       'input-new-en',
@@ -2176,6 +2177,44 @@
     showToast(`Added ${added} new item(s)`);
   }
 
+  function handleExportActiveWordList() {
+    const deck = getActiveDeck();
+    if (!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) {
+      showToast('No items in this topic to export');
+      return;
+    }
+
+    const lines = deck.cards.map((c) => {
+      const kr = String(c.kr || '').trim();
+      const en = String(c.en || '').trim();
+      const note = String(c.note || '').trim();
+      return note ? `${kr} - ${en} - ${note}` : `${kr} - ${en}`;
+    });
+    const textContent = lines.join('\n');
+
+    // Copy to clipboard if available
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(textContent).catch(() => {});
+    }
+
+    // Download .txt file for the current topic tab
+    const safeTitle = String(deck.title || 'word-list')
+      .trim()
+      .replace(/[^a-zA-Z0-9가-힣_-]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'word-list';
+    const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${safeTitle}-list.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    showToast(`Exported ${deck.cards.length} items from "${deck.title}" (copied & downloaded)`);
+  }
+
   // =========================================================================
   // 15. VIEW 4: GRAMMAR SENTENCE TEST TAB
   // =========================================================================
@@ -2689,6 +2728,9 @@
 
     // Manage Mode Controls
     if (els.formAddCard) els.formAddCard.addEventListener('submit', handleAddSingleCard);
+    if (els.btnExportWordList) {
+      els.btnExportWordList.addEventListener('click', handleExportActiveWordList);
+    }
     if (els.btnToggleBulkAdd && els.bulkAddPanel) {
       els.btnToggleBulkAdd.addEventListener('click', () => els.bulkAddPanel.classList.toggle('hidden'));
     }
