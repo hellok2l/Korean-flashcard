@@ -1408,7 +1408,6 @@
             : 'en-kr'
           : dirSetting;
 
-      // Distractors come from full deck first so even 1 mastered card gets 4 choices
       const distractorPool = shuffleArray(deck.cards.filter((c) => c.id !== target.id)).slice(0, 3);
       const choices = shuffleArray([target, ...distractorPool]);
 
@@ -1741,6 +1740,11 @@
       }
     }
 
+    const typingKbd = els.typingHangulKeyboard || document.getElementById('typing-hangul-keyboard');
+    if (typingKbd) {
+      typingKbd.classList.remove('hidden');
+    }
+
     if (els.inputTypingBox) {
       els.inputTypingBox.value = '';
       if (els.inputTypingBox._resetHangulComposer) {
@@ -1758,11 +1762,6 @@
           els.inputTypingBox.focus();
         }
       }, 80);
-    }
-
-    const typingKbd = els.typingHangulKeyboard || document.getElementById('typing-hangul-keyboard');
-    if (typingKbd) {
-      typingKbd.classList.remove('hidden');
     }
 
     renderTypingArena();
@@ -2337,7 +2336,7 @@
     return null;
   }
 
-  function insertJamoIntoInput(inputEl, jamo, onUpdate) {
+  function insertJamoIntoInput(inputEl, jamo) {
     if (!inputEl) return;
     const start = inputEl.selectionStart ?? inputEl.value.length;
     const end = inputEl.selectionEnd ?? inputEl.value.length;
@@ -2351,10 +2350,8 @@
       before += jamo;
     } else if (isVowelJamo(jamo)) {
       if (parts.cho && !parts.jung) {
-        // Consonant + Vowel -> syllable
         before = before.slice(0, -1) + composeSyllable(parts.cho, jamo, '');
       } else if (parts.cho && parts.jung && !parts.jong) {
-        // Check compound vowel
         const comb = COMPOUND_VOWELS[parts.jung + jamo];
         if (comb) {
           before = before.slice(0, -1) + composeSyllable(parts.cho, comb, '');
@@ -2362,7 +2359,6 @@
           before += jamo;
         }
       } else if (parts.cho && parts.jung && parts.jong) {
-        // Move final consonant to next syllable's initial consonant
         const split = SPLIT_JONG[parts.jong];
         if (split) {
           before =
@@ -2381,13 +2377,63 @@
         before += jamo;
       }
     } else {
-      // Consonant jamo
       if (parts.cho && parts.jung && !parts.jong && JONG_LIST.includes(jamo)) {
         before = before.slice(0, -1) + composeSyllable(parts.cho, parts.jung, jamo);
       } else if (parts.cho && parts.jung && parts.jong) {
         const combJong = COMPOUND_JONG[parts.jong + jamo];
         if (combJong) {
           before = before.slice(0, -1) + composeSyllable(parts.cho, parts.jung, combJong);
+        } else {
+          before += jamo;
+        }
+      } else {
+        before += jamo;
+      }
+    }
+
+    inputEl.value = before + after;
+    const caret = before.length;
+    inputEl.setSelectionRange(caret, caret);
+    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function backspaceHangulInput(inputEl) {
+    if (!inputEl) return;
+    const start = inputEl.selectionStart ?? inputEl.value.length;
+    const end = inputEl.selectionEnd ?? inputEl.value.length;
+
+    if (start !== end) {
+      inputEl.value = inputEl.value.slice(0, start) + inputEl.value.slice(end);
+      inputEl.setSelectionRange(start, start);
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
+    if (start <= 0) return;
+    let before = inputEl.value.slice(0, start);
+    const after = inputEl.value.slice(start);
+    const lastChar = before.slice(-1);
+    const parts = decomposeHangulChar(lastChar);
+
+    if (parts && parts.cho && parts.jung && parts.jong) {
+      const split = SPLIT_JONG[parts.jong];
+      if (split) {
+        before = before.slice(0, -1) + composeSyllable(parts.cho, parts.jung, split[0]);
+      } else {
+        before = before.slice(0, -1) + composeSyllable(parts.cho, parts.jung, '');
+      }
+    } else if (parts && parts.cho && parts.jung) {
+      before = before.slice(0, -1) + parts.cho;
+    } else {
+      before = before.slice(0, -1);
+    }
+
+    inputEl.value = before + after;
+    const caret = before.length;
+    inputEl.setSelectionRange(caret, caret);
+    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   function attachAutoKoreanIme(inputEl, onEnterSubmit, keyboardContainerEl) {
     if (!inputEl || inputEl._hangulImeAttached) return;
     inputEl._hangulImeAttached = true;
@@ -2566,7 +2612,6 @@
         wrapper.appendChild(rowDiv);
       });
 
-      // Bottom spacebar + Enter row
       const bottomRow = document.createElement('div');
       bottomRow.className = 'flex items-center justify-center gap-1.5 pt-0.5';
 
@@ -2705,7 +2750,6 @@
       }
     });
 
-    // Always ensure current device is present with latest local stats
     if (state.profile.deviceId) {
       byDevice.set(state.profile.deviceId, buildCurrentDevicePayload());
     }
@@ -3225,7 +3269,6 @@
       els.btnToggleMastered.addEventListener('click', toggleCurrentCardMastered);
     }
 
-    // Touch swipe on flashcard stage
     // Keyboard shortcuts in Flashcards mode & auto-focus in Typing mode
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
