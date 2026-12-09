@@ -193,7 +193,8 @@
       index: 0,
       score: 0,
       answered: false,
-      direction: 'kr-en'
+      direction: 'kr-en',
+      filter: 'all'
     },
     match: {
       pairs: [],
@@ -299,6 +300,8 @@
       'btn-next-card',
       'btn-toggle-mastered',
       'view-quiz',
+      'quiz-count-all',
+      'quiz-count-mastered',
       'quiz-progress-badge',
       'quiz-score-badge',
       'select-quiz-direction',
@@ -1657,24 +1660,71 @@
   // =========================================================================
   // 11. VIEW 2: MULTIPLE-CHOICE QUIZ MODE
   // =========================================================================
+  function updateQuizFilterTabsUI(deck) {
+    const allCount = deck && Array.isArray(deck.cards) ? deck.cards.length : 0;
+    const masteredCount =
+      deck && Array.isArray(deck.cards) ? deck.cards.filter((c) => Boolean(c.mastered)).length : 0;
+
+    if (els.quizCountAll) els.quizCountAll.textContent = allCount;
+    if (els.quizCountMastered) els.quizCountMastered.textContent = masteredCount;
+
+    document.querySelectorAll('.quiz-filter-btn').forEach((btn) => {
+      const active = btn.getAttribute('data-quiz-filter') === state.quiz.filter;
+      btn.className = `quiz-filter-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+        active ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+      }`;
+    });
+  }
+
   function startQuizMode() {
     const deck = getActiveDeck();
+    updateQuizFilterTabsUI(deck);
+
     if (!deck || deck.cards.length < 2) {
+      if (els.quizQuestionContainer) els.quizQuestionContainer.classList.remove('hidden');
+      if (els.quizSummaryContainer) els.quizSummaryContainer.classList.add('hidden');
+      if (els.quizProgressBadge) els.quizProgressBadge.textContent = 'Question 0 / 0';
+      if (els.quizScoreBadge) els.quizScoreBadge.textContent = 'Score: 0 / 0';
+      if (els.quizPromptLabel) els.quizPromptLabel.textContent = 'NOT ENOUGH ITEMS';
       if (els.quizQuestionText) els.quizQuestionText.textContent = 'Add at least 2 items to start a quiz.';
+      if (els.quizAudioControls) els.quizAudioControls.classList.add('hidden');
+      if (els.quizFeedbackFooter) els.quizFeedbackFooter.classList.add('hidden');
+      if (els.quizOptionsGrid) els.quizOptionsGrid.innerHTML = '';
+      return;
+    }
+
+    const isMasteredOnly = state.quiz.filter === 'mastered';
+    const sourceCards = isMasteredOnly
+      ? deck.cards.filter((c) => Boolean(c.mastered))
+      : deck.cards;
+
+    if (sourceCards.length === 0) {
+      if (els.quizQuestionContainer) els.quizQuestionContainer.classList.remove('hidden');
+      if (els.quizSummaryContainer) els.quizSummaryContainer.classList.add('hidden');
+      if (els.quizProgressBadge) els.quizProgressBadge.textContent = 'Question 0 / 0';
+      if (els.quizScoreBadge) els.quizScoreBadge.textContent = 'Score: 0 / 0';
+      if (els.quizPromptLabel) els.quizPromptLabel.textContent = 'NO MASTERED CARDS YET';
+      if (els.quizQuestionText) {
+        els.quizQuestionText.textContent = 'Mark cards as Mastered in Flashcards first, or switch to All.';
+      }
+      if (els.quizAudioControls) els.quizAudioControls.classList.add('hidden');
+      if (els.quizFeedbackFooter) els.quizFeedbackFooter.classList.add('hidden');
       if (els.quizOptionsGrid) els.quizOptionsGrid.innerHTML = '';
       return;
     }
 
     const dir = els.selectQuizDirection ? els.selectQuizDirection.value : 'kr-en';
     state.quiz.direction = dir;
-    const pool = [...deck.cards].sort(() => Math.random() - 0.5).slice(0, 10);
+    const pool = [...sourceCards].sort(() => Math.random() - 0.5).slice(0, 10);
 
     state.quiz.questions = pool.map((card) => {
       const qDir = dir === 'mixed' ? (Math.random() < 0.5 ? 'kr-en' : 'en-kr') : dir;
-      const distractors = deck.cards
-        .filter((c) => c.id !== card.id)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
+      // Pick distractors from mastered cards if >= 4 mastered, otherwise fill from the rest of the deck
+      const preferredDistractors = sourceCards.filter((c) => c.id !== card.id).sort(() => Math.random() - 0.5);
+      const fallbackDistractors = deck.cards
+        .filter((c) => c.id !== card.id && !preferredDistractors.some((p) => p.id === c.id))
+        .sort(() => Math.random() - 0.5);
+      const distractors = [...preferredDistractors, ...fallbackDistractors].slice(0, 3);
       const options = [card, ...distractors].sort(() => Math.random() - 0.5);
       return { card, qDir, options };
     });
@@ -2695,6 +2745,12 @@
     if (els.btnToggleMastered) els.btnToggleMastered.addEventListener('click', toggleCurrentCardMastered);
 
     // Quiz Mode Controls
+    document.querySelectorAll('.quiz-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.quiz.filter = btn.getAttribute('data-quiz-filter') || 'all';
+        startQuizMode();
+      });
+    });
     if (els.selectQuizDirection) els.selectQuizDirection.addEventListener('change', startQuizMode);
     if (els.btnRestartQuiz) els.btnRestartQuiz.addEventListener('click', startQuizMode);
     if (els.btnQuizNext) els.btnQuizNext.addEventListener('click', nextQuizQuestion);
