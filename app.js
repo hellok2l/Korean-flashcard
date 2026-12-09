@@ -1746,7 +1746,18 @@
       if (els.inputTypingBox._resetHangulComposer) {
         els.inputTypingBox._resetHangulComposer();
       }
-      setTimeout(() => els.inputTypingBox && els.inputTypingBox.focus(), 50);
+      els.inputTypingBox.focus();
+      requestAnimationFrame(() => {
+        if (els.inputTypingBox) {
+          els.inputTypingBox.focus();
+          els.inputTypingBox.setSelectionRange(0, 0);
+        }
+      });
+      setTimeout(() => {
+        if (els.inputTypingBox && state.mode === 'typing') {
+          els.inputTypingBox.focus();
+        }
+      }, 80);
     }
 
     const typingKbd = els.typingHangulKeyboard || document.getElementById('typing-hangul-keyboard');
@@ -2377,71 +2388,47 @@
         const combJong = COMPOUND_JONG[parts.jong + jamo];
         if (combJong) {
           before = before.slice(0, -1) + composeSyllable(parts.cho, parts.jung, combJong);
-        } else {
-          before += jamo;
-        }
-      } else {
-        before += jamo;
-      }
-    }
-
-    inputEl.value = before + after;
-    const caret = before.length;
-    inputEl.setSelectionRange(caret, caret);
-    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-    if (typeof onUpdate === 'function') onUpdate();
-  }
-
-  function backspaceHangulInput(inputEl) {
-    if (!inputEl) return;
-    const start = inputEl.selectionStart ?? inputEl.value.length;
-    const end = inputEl.selectionEnd ?? inputEl.value.length;
-    if (start !== end) {
-      inputEl.value = inputEl.value.slice(0, start) + inputEl.value.slice(end);
-      inputEl.setSelectionRange(start, start);
-      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-      return;
-    }
-    if (start === 0) return;
-
-    const before = inputEl.value.slice(0, start);
-    const after = inputEl.value.slice(start);
-    const lastChar = before.slice(-1);
-    const parts = decomposeHangulChar(lastChar);
-
-    let replacement = '';
-    if (parts) {
-      if (parts.jong) {
-        const split = SPLIT_JONG[parts.jong];
-        replacement = composeSyllable(parts.cho, parts.jung, split ? split[0] : '');
-      } else if (parts.jung) {
-        replacement = parts.cho;
-      } else {
-        replacement = '';
-      }
-    }
-
-    const nextBefore = before.slice(0, -1) + replacement;
-    inputEl.value = nextBefore + after;
-    inputEl.setSelectionRange(nextBefore.length, nextBefore.length);
-    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  function attachAutoKoreanIme(inputEl, onEnterSubmit) {
+  function attachAutoKoreanIme(inputEl, onEnterSubmit, keyboardContainerEl) {
     if (!inputEl || inputEl._hangulImeAttached) return;
     inputEl._hangulImeAttached = true;
+
+    const flashScreenKey = (keyCode) => {
+      if (!keyboardContainerEl || !keyCode) return;
+      const btn = keyboardContainerEl.querySelector(`[data-kbd-key="${CSS.escape(keyCode)}"]`);
+      if (!btn) return;
+      const activeClass = btn.dataset.kbdPrimary === '1' ? 'kbd-key-active-primary' : 'kbd-key-active';
+      btn.classList.add(activeClass);
+      if (btn._flashTimer) clearTimeout(btn._flashTimer);
+      btn._flashTimer = setTimeout(() => {
+        btn.classList.remove(activeClass);
+      }, 150);
+    };
 
     inputEl.addEventListener('keydown', (e) => {
       if (e.isComposing || e.keyCode === 229) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      if (e.key === 'Enter' && typeof onEnterSubmit === 'function') {
-        e.preventDefault();
-        onEnterSubmit();
+      if (e.key === 'Shift') {
+        flashScreenKey('shift');
+        return;
+      }
+
+      if (e.key === ' ') {
+        flashScreenKey('space');
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        flashScreenKey('enter');
+        if (typeof onEnterSubmit === 'function') {
+          e.preventDefault();
+          onEnterSubmit();
+        }
         return;
       }
 
       if (e.key === 'Backspace') {
+        flashScreenKey('backspace');
         const start = inputEl.selectionStart ?? inputEl.value.length;
         const end = inputEl.selectionEnd ?? inputEl.value.length;
         if (start === end && start > 0) {
@@ -2457,6 +2444,10 @@
 
       if (e.key.length === 1 && Object.prototype.hasOwnProperty.call(QWERTY_TO_JAMO, e.key)) {
         e.preventDefault();
+        if (e.shiftKey) {
+          flashScreenKey('shift');
+        }
+        flashScreenKey(e.key.toLowerCase());
         insertJamoIntoInput(inputEl, QWERTY_TO_JAMO[e.key]);
       }
     });
@@ -2507,6 +2498,14 @@
       wrapper.className =
         'p-2.5 sm:p-3 rounded-2xl bg-slate-100 border border-slate-200 space-y-1.5 select-none';
 
+      const headerBar = document.createElement('div');
+      headerBar.className = 'flex items-center justify-between px-1 pb-0.5 text-[10px] font-bold tracking-wider';
+      headerBar.innerHTML = `
+        <span class="text-indigo-600">KR KOREAN AUTO-IME ACTIVE (TYPE ON PHYSICAL KEYBOARD OR TAP KEYS)</span>
+        <span class="text-slate-400">Dubeolsik (두벌식)</span>
+      `;
+      wrapper.appendChild(headerBar);
+
       ROWS.forEach((row, rIdx) => {
         const rowDiv = document.createElement('div');
         rowDiv.className = 'flex items-center justify-center gap-1 sm:gap-1.5';
@@ -2514,6 +2513,7 @@
         if (rIdx === 2) {
           const shiftBtn = document.createElement('button');
           shiftBtn.type = 'button';
+          shiftBtn.dataset.kbdKey = 'shift';
           shiftBtn.className = shifted
             ? 'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold transition cursor-pointer shrink-0'
             : 'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer shrink-0';
@@ -2530,12 +2530,13 @@
           const char = shifted ? k.s : k.n;
           const btn = document.createElement('button');
           btn.type = 'button';
+          btn.dataset.kbdKey = k.q;
           btn.className =
             'font-kr flex-1 max-w-[44px] h-10 sm:h-11 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 flex flex-col items-center justify-center leading-none transition cursor-pointer shadow-2xs';
-          btn.innerHTML = `<span>${char}</span><span class="text-[9px] font-sans font-medium text-slate-400 mt-0.5">${k.q}</span>`;
+          btn.innerHTML = `<span>${char}</span><span class="text-[9px] font-sans font-medium text-slate-400 mt-0.5">${k.q.toUpperCase()}</span>`;
           btn.addEventListener('click', () => {
             btn.classList.add('kbd-key-active');
-            setTimeout(() => btn.classList.remove('kbd-key-active'), 120);
+            setTimeout(() => btn.classList.remove('kbd-key-active'), 150);
             insertJamoIntoInput(inputEl, char);
             if (shifted) {
               shifted = false;
@@ -2549,10 +2550,13 @@
         if (rIdx === 2) {
           const backBtn = document.createElement('button');
           backBtn.type = 'button';
+          backBtn.dataset.kbdKey = 'backspace';
           backBtn.className =
             'px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200 text-xs font-bold transition cursor-pointer shrink-0';
           backBtn.textContent = '⌫';
           backBtn.addEventListener('click', () => {
+            backBtn.classList.add('kbd-key-active');
+            setTimeout(() => backBtn.classList.remove('kbd-key-active'), 150);
             backspaceHangulInput(inputEl);
             inputEl.focus();
           });
@@ -2568,10 +2572,13 @@
 
       const spaceBtn = document.createElement('button');
       spaceBtn.type = 'button';
+      spaceBtn.dataset.kbdKey = 'space';
       spaceBtn.className =
         'flex-1 max-w-xs h-10 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 transition cursor-pointer';
       spaceBtn.textContent = 'Space (띄어쓰기)';
       spaceBtn.addEventListener('click', () => {
+        spaceBtn.classList.add('kbd-key-active');
+        setTimeout(() => spaceBtn.classList.remove('kbd-key-active'), 150);
         const s = inputEl.selectionStart ?? inputEl.value.length;
         const e = inputEl.selectionEnd ?? inputEl.value.length;
         inputEl.value = inputEl.value.slice(0, s) + ' ' + inputEl.value.slice(e);
@@ -2584,10 +2591,14 @@
       if (typeof onEnterSubmit === 'function') {
         const enterBtn = document.createElement('button');
         enterBtn.type = 'button';
+        enterBtn.dataset.kbdKey = 'enter';
+        enterBtn.dataset.kbdPrimary = '1';
         enterBtn.className =
           'px-4 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer';
         enterBtn.textContent = 'Enter ↵';
         enterBtn.addEventListener('click', () => {
+          enterBtn.classList.add('kbd-key-active-primary');
+          setTimeout(() => enterBtn.classList.remove('kbd-key-active-primary'), 150);
           onEnterSubmit();
         });
         bottomRow.appendChild(enterBtn);
@@ -2606,8 +2617,8 @@
     const typingKbdEl = els.typingHangulKeyboard || document.getElementById('typing-hangul-keyboard');
     const grammarKbdEl = els.grammarHangulKeyboard || document.getElementById('grammar-hangul-keyboard');
 
-    attachAutoKoreanIme(typingInput, null);
-    attachAutoKoreanIme(grammarInput, checkKoreanSentenceAnswer);
+    attachAutoKoreanIme(typingInput, null, typingKbdEl);
+    attachAutoKoreanIme(grammarInput, checkKoreanSentenceAnswer, grammarKbdEl);
     renderVirtualHangulKeyboard(typingKbdEl, typingInput, null);
     renderVirtualHangulKeyboard(grammarKbdEl, grammarInput, checkKoreanSentenceAnswer);
   }
@@ -3215,31 +3226,32 @@
     }
 
     // Touch swipe on flashcard stage
-    if (els.flashcardStage) {
-      let touchStartX = 0;
-      els.flashcardStage.addEventListener(
-        'touchstart',
-        (e) => {
-          touchStartX = e.changedTouches[0].clientX;
-        },
-        { passive: true }
-      );
-      els.flashcardStage.addEventListener(
-        'touchend',
-        (e) => {
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          if (Math.abs(dx) > 45) {
-            stepFlashcard(dx < 0 ? 1 : -1);
-          }
-        },
-        { passive: true }
-      );
-    }
-
-    // Keyboard shortcuts in Flashcards mode
+    // Keyboard shortcuts in Flashcards mode & auto-focus in Typing mode
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (state.mode === 'typing' && els.inputTypingBox && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key.length === 1 && Object.prototype.hasOwnProperty.call(QWERTY_TO_JAMO, e.key)) {
+          e.preventDefault();
+          els.inputTypingBox.focus();
+          if (e.shiftKey) {
+            const shiftBtn = els.typingHangulKeyboard?.querySelector('[data-kbd-key="shift"]');
+            if (shiftBtn) {
+              shiftBtn.classList.add('kbd-key-active');
+              setTimeout(() => shiftBtn.classList.remove('kbd-key-active'), 150);
+            }
+          }
+          const keyBtn = els.typingHangulKeyboard?.querySelector(`[data-kbd-key="${CSS.escape(e.key.toLowerCase())}"]`);
+          if (keyBtn) {
+            keyBtn.classList.add('kbd-key-active');
+            setTimeout(() => keyBtn.classList.remove('kbd-key-active'), 150);
+          }
+          insertJamoIntoInput(els.inputTypingBox, QWERTY_TO_JAMO[e.key]);
+        }
+        return;
+      }
+
       if (state.mode !== 'study') return;
 
       if (e.code === 'Space') {
