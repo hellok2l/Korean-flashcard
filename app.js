@@ -255,6 +255,9 @@
       'header-user-name-mobile',
       'toast-banner',
       'toast-message',
+      'app-loading-overlay',
+      'loading-overlay-title',
+      'loading-overlay-sub',
       'btn-scroll-tabs-left',
       'deck-tabs-bar',
       'btn-scroll-tabs-right',
@@ -453,6 +456,20 @@
     toastTimer = setTimeout(() => {
       els.toastBanner.classList.add('hidden');
     }, 2800);
+  }
+
+  function showLoadingOverlay(title = 'Loading Hangul Studio...', subtitle = 'Syncing your topics & progress') {
+    const overlay = els.appLoadingOverlay || document.getElementById('app-loading-overlay');
+    const titleEl = els.loadingOverlayTitle || document.getElementById('loading-overlay-title');
+    const subEl = els.loadingOverlaySub || document.getElementById('loading-overlay-sub');
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = subtitle;
+    if (overlay) overlay.classList.remove('hidden');
+  }
+
+  function hideLoadingOverlay() {
+    const overlay = els.appLoadingOverlay || document.getElementById('app-loading-overlay');
+    if (overlay) overlay.classList.add('hidden');
   }
 
   function speakKorean(text, rate = 1.0) {
@@ -769,7 +786,12 @@
       state.lastNonQuizCategory = loaded.lastNonQuizCategory || 'main-words';
       state.decks = Array.isArray(loaded.decks) && loaded.decks.length > 0 ? loaded.decks : buildDefaultDecks();
       state.activeDeckId = loaded.activeDeckId || null;
+      state.mode = loaded.mode || 'study';
+      state.filter = loaded.filter || 'all';
       state.direction = loaded.direction === 'en-kr' ? 'en-kr' : 'kr-en';
+      if (loaded.quizFilter === 'mastered' || loaded.quizFilter === 'all') {
+        state.quiz.filter = loaded.quizFilter;
+      }
       if (loaded.userProfile && typeof loaded.userProfile === 'object') {
         state.userProfile = {
           ...state.userProfile,
@@ -816,7 +838,10 @@
         lastNonQuizCategory: state.lastNonQuizCategory,
         decks: state.decks,
         activeDeckId: state.activeDeckId,
+        mode: state.mode,
+        filter: state.filter,
         direction: state.direction,
+        quizFilter: state.quiz.filter,
         userProfile: state.userProfile,
         leaderboardEntries: state.leaderboardEntries,
         matchBestTimes: state.match.bestTimes,
@@ -1484,6 +1509,7 @@
       newMode = 'study';
     }
     state.mode = newMode;
+    saveState();
     renderDeckTabs();
     renderActiveDeckBanner();
     renderModeViews();
@@ -2712,6 +2738,7 @@
         state.filter = btn.getAttribute('data-filter') || 'all';
         state.currentIndex = 0;
         state.isFlipped = false;
+        saveState();
         renderStudyView();
       });
     });
@@ -2753,6 +2780,7 @@
     document.querySelectorAll('.quiz-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.quiz.filter = btn.getAttribute('data-quiz-filter') || 'all';
+        saveState();
         startQuizMode();
       });
     });
@@ -2839,12 +2867,17 @@
   // =========================================================================
   // 18. BOOTSTRAP APPLICATION
   // =========================================================================
-  function init() {
+  async function init() {
     cacheElements();
-    loadState();
-    bindEventListeners();
-    renderAll();
-    syncFromGitHub(true);
+    showLoadingOverlay('Loading Hangul Studio...', 'Restoring your current page & decks');
+    try {
+      loadState();
+      bindEventListeners();
+      renderAll();
+      await syncFromGitHub(true);
+    } finally {
+      hideLoadingOverlay();
+    }
     openWelcomeDeviceModalIfNeeded();
     startLiveScoreStream();
     pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
