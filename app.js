@@ -2030,17 +2030,17 @@
     state.typing.correctCharsTyped = 0;
 
     if (els.typingArenaContainer) els.typingArenaContainer.classList.remove('hidden');
-    if (els.typingSummaryContainer) els.typingSummaryContainer.classList.add('hidden');
-    if (els.typingTimerBadge) els.typingTimerBadge.textContent = '⏱️ 60s';
-    if (els.typingWpmBadge) els.typingWpmBadge.textContent = '⚡ 0 WPM';
-    if (els.typingAccBadge) els.typingAccBadge.textContent = '🎯 100% Acc';
-    if (els.inputTypingBox) {
-      els.inputTypingBox.value = '';
-      els.inputTypingBox.disabled = false;
-    }
+      if (els.inputTypingBox) {
+        els.inputTypingBox.value = '';
+        els.inputTypingBox.disabled = false;
+      }
 
-    renderTypingArena();
-  }
+      if (els.typingHangulKeyboard) {
+        els.typingHangulKeyboard.classList.remove('hidden');
+      }
+
+      renderTypingArena();
+    }
 
   function renderTypingArena() {
     const word = state.typing.currentWord;
@@ -2368,6 +2368,7 @@
     if (els.grammarPatternHint) els.grammarPatternHint.textContent = prompt.hint || '';
     if (els.inputKoreanAnswer) els.inputKoreanAnswer.value = '';
     if (els.grammarFeedbackBox) els.grammarFeedbackBox.classList.add('hidden');
+    if (els.grammarHangulKeyboard) els.grammarHangulKeyboard.classList.remove('hidden');
   }
 
   function checkKoreanSentenceAnswer() {
@@ -2781,6 +2782,11 @@
     if (els.btnRestartTyping) els.btnRestartTyping.addEventListener('click', startTypingMode);
     if (els.btnTypingPlayAgain) els.btnTypingPlayAgain.addEventListener('click', startTypingMode);
     if (els.inputTypingBox) els.inputTypingBox.addEventListener('input', handleTypingInputChange);
+    if (els.btnToggleTypingKbd && els.typingHangulKeyboard) {
+      els.btnToggleTypingKbd.addEventListener('click', () => {
+        els.typingHangulKeyboard.classList.toggle('hidden');
+      });
+    }
     if (els.btnTypingSpeakFast) {
       els.btnTypingSpeakFast.addEventListener('click', () => {
         if (state.typing.currentWord) speakKorean(state.typing.currentWord.kr, 1.0);
@@ -2802,6 +2808,11 @@
     if (els.btnGenerateSentence) els.btnGenerateSentence.addEventListener('click', generateRandomGrammarPrompt);
     if (els.btnNextGrammarPrompt) els.btnNextGrammarPrompt.addEventListener('click', generateRandomGrammarPrompt);
     if (els.btnCheckKoreanAnswer) els.btnCheckKoreanAnswer.addEventListener('click', checkKoreanSentenceAnswer);
+    if (els.btnToggleGrammarKbd && els.grammarHangulKeyboard) {
+      els.btnToggleGrammarKbd.addEventListener('click', () => {
+        els.grammarHangulKeyboard.classList.toggle('hidden');
+      });
+    }
     if (els.btnClearKoreanInput && els.inputKoreanAnswer) {
       els.btnClearKoreanInput.addEventListener('click', () => {
         els.inputKoreanAnswer.value = '';
@@ -2831,6 +2842,378 @@
         stepCard(-1);
       }
     });
+
+    setupKoreanHangulKeyboardAndAutoIme();
+  }
+
+  // =========================================================================
+  // 17.5 KOREAN DUBEOLSIK HANGUL COMPOSER & VIRTUAL KEYBOARD + AUTO-HANGUL
+  // =========================================================================
+  function setupKoreanHangulKeyboardAndAutoIme() {
+    const CHO = [
+      'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ',
+      'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+    const JUNG = [
+      'ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ',
+      'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'
+    ];
+    const JONG = [
+      '', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ',
+      'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ',
+      'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+
+    const COMPLEX_VOWELS = {
+      'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ',
+      'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ',
+      'ㅡㅣ': 'ㅢ'
+    };
+    const SPLIT_VOWELS = {
+      'ㅘ': ['ㅗ', 'ㅏ'], 'ㅙ': ['ㅗ', 'ㅐ'], 'ㅚ': ['ㅗ', 'ㅣ'],
+      'ㅝ': ['ㅜ', 'ㅓ'], 'ㅞ': ['ㅜ', 'ㅔ'], 'ㅟ': ['ㅜ', 'ㅣ'],
+      'ㅢ': ['ㅡ', 'ㅣ']
+    };
+    const COMPLEX_FINALS = {
+      'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ',
+      'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ',
+      'ㅂㅅ': 'ㅄ'
+    };
+    const SPLIT_FINALS = {
+      'ㄳ': ['ㄱ', 'ㅅ'], 'ㄵ': ['ㄴ', 'ㅈ'], 'ㄶ': ['ㄴ', 'ㅎ'],
+      'ㄺ': ['ㄹ', 'ㄱ'], 'ㄻ': ['ㄹ', 'ㅁ'], 'ㄼ': ['ㄹ', 'ㅂ'], 'ㄽ': ['ㄹ', 'ㅅ'],
+      'ㄾ': ['ㄹ', 'ㅌ'], 'ㄿ': ['ㄹ', 'ㅍ'], 'ㅀ': ['ㄹ', 'ㅎ'], 'ㅄ': ['ㅂ', 'ㅅ']
+    };
+
+    const QWERTY_TO_JAMO = {
+      q: 'ㅂ', Q: 'ㅃ', w: 'ㅈ', W: 'ㅉ', e: 'ㄷ', E: 'ㄸ', r: 'ㄱ', R: 'ㄲ', t: 'ㅅ', T: 'ㅆ',
+      y: 'ㅛ', Y: 'ㅛ', u: 'ㅕ', U: 'ㅕ', i: 'ㅑ', I: 'ㅑ', o: 'ㅐ', O: 'ㅒ', p: 'ㅔ', P: 'ㅖ',
+      a: 'ㅁ', A: 'ㅁ', s: 'ㄴ', S: 'ㄴ', d: 'ㅇ', D: 'ㅇ', f: 'ㄹ', F: 'ㄹ', g: 'ㅎ', G: 'ㅎ',
+      h: 'ㅗ', H: 'ㅗ', j: 'ㅓ', J: 'ㅓ', k: 'ㅏ', K: 'ㅏ', l: 'ㅣ', L: 'ㅣ',
+      z: 'ㅋ', Z: 'ㅋ', x: 'ㅌ', X: 'ㅌ', c: 'ㅊ', C: 'ㅊ', v: 'ㅍ', V: 'ㅍ',
+      b: 'ㅠ', B: 'ㅠ', n: 'ㅜ', N: 'ㅜ', m: 'ㅡ', M: 'ㅡ'
+    };
+
+    function composeHangulFromJamoStream(jamos) {
+      let out = '';
+      let cho = -1;
+      let jung = -1;
+      let jong = 0;
+
+      const flush = () => {
+        if (cho >= 0 && jung >= 0) {
+          out += String.fromCharCode(0xac00 + (cho * 21 + jung) * 28 + jong);
+        } else if (cho >= 0) {
+          out += CHO[cho];
+        } else if (jung >= 0) {
+          out += JUNG[jung];
+        }
+        cho = -1;
+        jung = -1;
+        jong = 0;
+      };
+
+      for (let i = 0; i < jamos.length; i++) {
+        const ch = jamos[i];
+        const cIdx = CHO.indexOf(ch);
+        const vIdx = JUNG.indexOf(ch);
+
+        if (cIdx === -1 && vIdx === -1) {
+          flush();
+          out += ch;
+          continue;
+        }
+
+        if (vIdx >= 0) {
+          if (cho >= 0 && jung === -1) {
+            jung = vIdx;
+          } else if (cho >= 0 && jung >= 0 && jong === 0) {
+            const combo = COMPLEX_VOWELS[JUNG[jung] + ch];
+            if (combo) {
+              jung = JUNG.indexOf(combo);
+            } else {
+              flush();
+              jung = vIdx;
+            }
+          } else if (cho >= 0 && jung >= 0 && jong > 0) {
+            const finalChar = JONG[jong];
+            const split = SPLIT_FINALS[finalChar];
+            if (split) {
+              jong = JONG.indexOf(split[0]);
+              flush();
+              cho = CHO.indexOf(split[1]);
+              jung = vIdx;
+            } else {
+              jong = 0;
+              flush();
+              cho = CHO.indexOf(finalChar);
+              jung = vIdx;
+            }
+          } else if (cho === -1 && jung >= 0) {
+            const combo = COMPLEX_VOWELS[JUNG[jung] + ch];
+            if (combo) {
+              jung = JUNG.indexOf(combo);
+            } else {
+              flush();
+              jung = vIdx;
+            }
+          } else {
+            flush();
+            jung = vIdx;
+          }
+        } else {
+          if (cho === -1 && jung === -1) {
+            cho = cIdx;
+          } else if (cho >= 0 && jung === -1) {
+            flush();
+            cho = cIdx;
+          } else if (cho >= 0 && jung >= 0 && jong === 0) {
+            const fIdx = JONG.indexOf(ch);
+            if (fIdx > 0) {
+              jong = fIdx;
+            } else {
+              flush();
+              cho = cIdx;
+            }
+          } else if (cho >= 0 && jung >= 0 && jong > 0) {
+            const comboFinal = COMPLEX_FINALS[JONG[jong] + ch];
+            if (comboFinal) {
+              jong = JONG.indexOf(comboFinal);
+            } else {
+              flush();
+              cho = cIdx;
+            }
+          } else {
+            flush();
+            cho = cIdx;
+          }
+        }
+      }
+      flush();
+      return out;
+    }
+
+    function decomposeTextToJamos(text) {
+      const result = [];
+      for (const ch of String(text || '')) {
+        const code = ch.charCodeAt(0);
+        if (code >= 0xac00 && code <= 0xd7a3) {
+          const offset = code - 0xac00;
+          const cIdx = Math.floor(offset / 588);
+          const vIdx = Math.floor((offset % 588) / 28);
+          const fIdx = offset % 28;
+          result.push(CHO[cIdx]);
+          const vChar = JUNG[vIdx];
+          if (SPLIT_VOWELS[vChar]) result.push(...SPLIT_VOWELS[vChar]);
+          else result.push(vChar);
+          if (fIdx > 0) {
+            const fChar = JONG[fIdx];
+            if (SPLIT_FINALS[fChar]) result.push(...SPLIT_FINALS[fChar]);
+            else result.push(fChar);
+          }
+        } else {
+          result.push(ch);
+        }
+      }
+      return result;
+    }
+
+    function insertHangulChar(inputEl, jamoOrChar) {
+      if (!inputEl || inputEl.disabled) return;
+      const start = inputEl.selectionStart ?? inputEl.value.length;
+      const end = inputEl.selectionEnd ?? inputEl.value.length;
+      const before = inputEl.value.slice(0, start);
+      const after = inputEl.value.slice(end);
+      const stream = decomposeTextToJamos(before);
+      stream.push(jamoOrChar);
+      const composedBefore = composeHangulFromJamoStream(stream);
+      inputEl.value = composedBefore + after;
+      const newPos = composedBefore.length;
+      inputEl.setSelectionRange(newPos, newPos);
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function backspaceHangulChar(inputEl) {
+      if (!inputEl || inputEl.disabled) return;
+      const start = inputEl.selectionStart ?? inputEl.value.length;
+      const end = inputEl.selectionEnd ?? inputEl.value.length;
+      if (start !== end) {
+        inputEl.value = inputEl.value.slice(0, start) + inputEl.value.slice(end);
+        inputEl.setSelectionRange(start, start);
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+      if (start === 0) return;
+      const before = inputEl.value.slice(0, start);
+      const after = inputEl.value.slice(start);
+      const stream = decomposeTextToJamos(before);
+      stream.pop();
+      const composedBefore = composeHangulFromJamoStream(stream);
+      inputEl.value = composedBefore + after;
+      const newPos = composedBefore.length;
+      inputEl.setSelectionRange(newPos, newPos);
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function attachAutoKoreanIme(inputEl, onEnterSubmit) {
+      if (!inputEl) return;
+      inputEl.setAttribute('lang', 'ko');
+      inputEl.style.imeMode = 'active';
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Enter' && typeof onEnterSubmit === 'function') {
+          e.preventDefault();
+          onEnterSubmit();
+          return;
+        }
+        if (e.key === 'Backspace') {
+          const pos = inputEl.selectionStart ?? 0;
+          if (pos > 0 && inputEl.selectionStart === inputEl.selectionEnd) {
+            const prevCode = inputEl.value.charCodeAt(pos - 1);
+            if (prevCode >= 0xac00 && prevCode <= 0xd7a3) {
+              e.preventDefault();
+              backspaceHangulChar(inputEl);
+            }
+          }
+          return;
+        }
+        if (e.key.length === 1 && QWERTY_TO_JAMO[e.key]) {
+          e.preventDefault();
+          insertHangulChar(inputEl, QWERTY_TO_JAMO[e.key]);
+        }
+      });
+    }
+
+    function renderVirtualHangulKeyboard(containerEl, targetInputEl, onEnterAction) {
+      if (!containerEl || !targetInputEl) return;
+      let shifted = false;
+
+      const ROWS = [
+        [
+          { n: 'ㅂ', s: 'ㅃ', q: 'q' }, { n: 'ㅈ', s: 'ㅉ', q: 'w' }, { n: 'ㄷ', s: 'ㄸ', q: 'e' },
+          { n: 'ㄱ', s: 'ㄲ', q: 'r' }, { n: 'ㅅ', s: 'ㅆ', q: 't' }, { n: 'ㅛ', s: 'ㅛ', q: 'y' },
+          { n: 'ㅕ', s: 'ㅕ', q: 'u' }, { n: 'ㅑ', s: 'ㅑ', q: 'i' }, { n: 'ㅐ', s: 'ㅒ', q: 'o' },
+          { n: 'ㅔ', s: 'ㅖ', q: 'p' }
+        ],
+        [
+          { n: 'ㅁ', s: 'ㅁ', q: 'a' }, { n: 'ㄴ', s: 'ㄴ', q: 's' }, { n: 'ㅇ', s: 'ㅇ', q: 'd' },
+          { n: 'ㄹ', s: 'ㄹ', q: 'f' }, { n: 'ㅎ', s: 'ㅎ', q: 'g' }, { n: 'ㅗ', s: 'ㅗ', q: 'h' },
+          { n: 'ㅓ', s: 'ㅓ', q: 'j' }, { n: 'ㅏ', s: 'ㅏ', q: 'k' }, { n: 'ㅣ', s: 'ㅣ', q: 'l' }
+        ],
+        [
+          { n: 'ㅋ', s: 'ㅋ', q: 'z' }, { n: 'ㅌ', s: 'ㅌ', q: 'x' }, { n: 'ㅊ', s: 'ㅊ', q: 'c' },
+          { n: 'ㅍ', s: 'ㅍ', q: 'v' }, { n: 'ㅠ', s: 'ㅠ', q: 'b' }, { n: 'ㅜ', s: 'ㅜ', q: 'n' },
+          { n: 'ㅡ', s: 'ㅡ', q: 'm' }
+        ]
+      ];
+
+      const paint = () => {
+        containerEl.innerHTML = `
+          <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-100 border border-slate-200 select-none space-y-1.5">
+            <div class="flex items-center justify-between px-1 pb-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                🇰🇷 Korean Auto-IME Active (Type on physical keyboard or tap keys)
+              </span>
+              <span class="text-[10px] font-semibold text-slate-400">Dubeolsik (두벌식)</span>
+            </div>
+            ${ROWS.map(
+              (row, rIdx) => `
+              <div class="flex items-center justify-center gap-1 sm:gap-1.5">
+                ${
+                  rIdx === 2
+                    ? `<button type="button" data-kbd-act="shift" class="px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                        shifted
+                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                      }">⇧ 쌍자음</button>`
+                    : ''
+                }
+                ${row
+                  .map((k) => {
+                    const ch = shifted ? k.s : k.n;
+                    return `
+                      <button
+                        type="button"
+                        data-kbd-char="${ch}"
+                        class="font-kr flex-1 max-w-[46px] h-10 sm:h-11 rounded-xl bg-white hover:bg-indigo-50 active:bg-indigo-600 active:text-white border border-slate-200 text-sm sm:text-base font-bold text-slate-900 shadow-2xs transition cursor-pointer flex flex-col items-center justify-center leading-none"
+                      >
+                        <span>${ch}</span>
+                        <span class="text-[9px] font-sans font-semibold text-slate-400 mt-0.5">${k.q.toUpperCase()}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+                ${
+                  rIdx === 2
+                    ? `<button type="button" data-kbd-act="backspace" class="px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">⌫</button>`
+                    : ''
+                }
+              </div>
+            `
+            ).join('')}
+            <div class="flex items-center justify-center gap-1.5 pt-0.5">
+              <button type="button" data-kbd-char=" " class="flex-1 max-w-xs h-9 sm:h-10 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 transition cursor-pointer">
+                Space (띄어쓰기)
+              </button>
+              <button type="button" data-kbd-char="." class="w-11 h-9 sm:h-10 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-sm font-bold text-slate-700 transition cursor-pointer">
+                .
+              </button>
+              <button type="button" data-kbd-char="?" class="w-11 h-9 sm:h-10 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-sm font-bold text-slate-700 transition cursor-pointer">
+                ?
+              </button>
+              ${
+                typeof onEnterAction === 'function'
+                  ? `<button type="button" data-kbd-act="enter" class="px-3.5 h-9 sm:h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">Enter ↵</button>`
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+
+        containerEl.querySelectorAll('[data-kbd-char]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-kbd-char');
+            targetInputEl.focus();
+            insertHangulChar(targetInputEl, ch);
+            if (shifted) {
+              shifted = false;
+              paint();
+            }
+          });
+        });
+
+        const shiftBtn = containerEl.querySelector('[data-kbd-act="shift"]');
+        if (shiftBtn) {
+          shiftBtn.addEventListener('click', () => {
+            shifted = !shifted;
+            paint();
+            targetInputEl.focus();
+          });
+        }
+
+        const bsBtn = containerEl.querySelector('[data-kbd-act="backspace"]');
+        if (bsBtn) {
+          bsBtn.addEventListener('click', () => {
+            targetInputEl.focus();
+            backspaceHangulChar(targetInputEl);
+          });
+        }
+
+        const enterBtn = containerEl.querySelector('[data-kbd-act="enter"]');
+        if (enterBtn && typeof onEnterAction === 'function') {
+          enterBtn.addEventListener('click', () => {
+            onEnterAction();
+          });
+        }
+      };
+
+      paint();
+    }
+
+    attachAutoKoreanIme(els.inputTypingBox, null);
+    attachAutoKoreanIme(els.inputKoreanAnswer, checkKoreanSentenceAnswer);
+    renderVirtualHangulKeyboard(els.typingHangulKeyboard, els.inputTypingBox, null);
+    renderVirtualHangulKeyboard(els.grammarHangulKeyboard, els.inputKoreanAnswer, checkKoreanSentenceAnswer);
   }
 
   // =========================================================================
