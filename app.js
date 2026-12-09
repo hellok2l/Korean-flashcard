@@ -2693,6 +2693,22 @@
   // =========================================================================
   // 19. XP, RANKING & REAL-TIME 1-DEVICE-1-USER LEADERBOARD
   // =========================================================================
+  function getRankTier(totalXp) {
+    const xp = Math.max(0, Number(totalXp) || 0);
+    let currentIndex = 0;
+    for (let i = 0; i < RANK_TIERS.length; i++) {
+      if (xp >= RANK_TIERS[i].minXp) {
+        currentIndex = i;
+      } else {
+        break;
+      }
+    }
+    return {
+      tier: RANK_TIERS[currentIndex],
+      nextTier: RANK_TIERS[currentIndex + 1] || null,
+    };
+  }
+
   function awardXp(amount, reason) {
     const gain = Number(amount) || 0;
     if (gain <= 0) return;
