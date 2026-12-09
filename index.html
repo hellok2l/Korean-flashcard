@@ -159,6 +159,17 @@
     <span id="toast-message"></span>
   </div>
 
+  <!-- App Loading Overlay -->
+  <div id="app-loading-overlay" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-200">
+    <div class="bg-white border border-slate-200 rounded-2xl px-6 py-5 shadow-xl flex items-center gap-3.5 max-w-xs w-full">
+      <div class="w-8 h-8 rounded-full border-3 border-indigo-200 border-t-indigo-600 animate-spin shrink-0"></div>
+      <div class="min-w-0">
+        <p id="loading-overlay-title" class="text-sm font-bold text-slate-900 truncate">Loading Hangul Studio...</p>
+        <p id="loading-overlay-sub" class="text-[11px] text-slate-500 truncate">Syncing your topics &amp; progress</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Workspace -->
   <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-6 space-y-3.5 sm:space-y-5">
     <!-- Responsive Topic Navigation Bar -->
