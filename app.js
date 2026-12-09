@@ -126,7 +126,6 @@
       // Ignore storage read errors
     }
 
-    // Generate a permanent, unique per-device ID so two laptops of the same model never collide
     let randomPart = '';
     try {
       if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -428,7 +427,7 @@
   }
 
   // =========================================================================
-  // 3. UTILITIES: DATE, TOAST, TTS SPEECH, THEME, XP & RANKING
+  // 3. UTILITIES: DATE, TOAST, LOADING OVERLAY, TTS SPEECH, THEME & XP
   // =========================================================================
   function getTodayDateString() {
     const now = new Date();
@@ -896,7 +895,6 @@
     const today = getTodayDateString();
     const byDeviceId = new Map();
 
-    // Always include current device if registered
     if (state.userProfile.isRegistered && state.userProfile.name) {
       const selfEntry = buildCurrentDevicePayload();
       byDeviceId.set(selfEntry.deviceId, selfEntry);
@@ -908,7 +906,6 @@
       const name = String(item.name || '').trim().slice(0, 24);
       if (!devId || !name || name.toLowerCase() === 'user') return;
 
-      // Never overwrite current device's authoritative local state with stale cloud data
       if (devId === CURRENT_DEVICE_ID && state.userProfile.isRegistered) {
         return;
       }
@@ -997,7 +994,6 @@
       }
     }
 
-    // 1. Publish to ntfy.sh with SCORE: prefix and X-Cache: yes so all devices receive it
     try {
       await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
@@ -1011,7 +1007,6 @@
       // Continue to JSONBlob sync
     }
 
-    // 2. Merge into shared JSONBlob store
     try {
       const blobId = getStoredBlobId();
       const getRes = await fetch(`${SHARED_STORE_API}/${blobId}`, {
@@ -1046,7 +1041,6 @@
     let fetchedAny = false;
     const collected = [...state.leaderboardEntries];
 
-    // 1. Poll ntfy.sh cached messages
     try {
       const res = await fetch(NTFY_POLL_URL, { cache: 'no-store' });
       if (res.ok) {
@@ -1068,7 +1062,6 @@
       // Ignore ntfy poll errors
     }
 
-    // 2. Read shared JSONBlob store
     try {
       const blobId = getStoredBlobId();
       const res = await fetch(`${SHARED_STORE_API}/${blobId}`, {
@@ -1301,7 +1294,6 @@
     const isGrammar = state.mainCategory === 'main-grammar';
     const isQuizWords = state.mainCategory === 'main-quiz-words';
 
-    // Update main Words/Grammar toggle button
     if (els.btnToggleMainCategory) {
       if (isQuizWords) {
         els.btnToggleMainCategory.className =
@@ -1326,7 +1318,6 @@
       }
     }
 
-    // Highlight Quiz Words header button when active
     if (els.btnOpenQuizWordsPage) {
       if (isQuizWords) {
         els.btnOpenQuizWordsPage.className =
@@ -1344,7 +1335,6 @@
     }
     state.mainCategory = targetCategory;
 
-    // Reset invalid mode for the target category
     if (targetCategory === 'main-grammar') {
       if (state.mode === 'typing') state.mode = 'study';
     } else if (state.mode === 'grammar-test') {
@@ -1375,7 +1365,6 @@
 
     let html = '';
 
-    // Add Sentence Test pill at the start of Grammar tabs
     if (isGrammar) {
       html += `
         <button
@@ -1415,7 +1404,6 @@
 
     els.deckTabsBar.innerHTML = html;
 
-    // Wire Sentence Test button
     const btnSentence = document.getElementById('btn-open-sentence-test');
     if (btnSentence) {
       btnSentence.addEventListener('click', () => {
@@ -1423,7 +1411,6 @@
       });
     }
 
-    // Wire individual topic buttons
     els.deckTabsBar.querySelectorAll('.deck-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const deckId = btn.getAttribute('data-deck-id');
@@ -1438,7 +1425,6 @@
       });
     });
 
-    // Update All Topics Dropdown
     if (els.allTopicsCountLabel) {
       els.allTopicsCountLabel.textContent = `All (${catDecks.length})`;
     }
@@ -1686,7 +1672,7 @@
   }
 
   // =========================================================================
-  // 11. VIEW 2: MULTIPLE-CHOICE QUIZ MODE
+  // 11. VIEW 2: MULTIPLE-CHOICE QUIZ MODE (ALL & MASTERED SUB-TABS)
   // =========================================================================
   function updateQuizFilterTabsUI(deck) {
     const activeDeck = deck || getActiveDeck();
@@ -1750,7 +1736,6 @@
 
     state.quiz.questions = pool.map((card) => {
       const qDir = dir === 'mixed' ? (Math.random() < 0.5 ? 'kr-en' : 'en-kr') : dir;
-      // Pick distractors from mastered cards if >= 4 mastered, otherwise fill from the rest of the deck
       const preferredDistractors = sourceCards.filter((c) => c.id !== card.id).sort(() => Math.random() - 0.5);
       const fallbackDistractors = deck.cards
         .filter((c) => c.id !== card.id && !preferredDistractors.some((p) => p.id === c.id))
@@ -2136,7 +2121,7 @@
   }
 
   // =========================================================================
-  // 14. VIEW 3: MANAGE CARDS & BULK LIST ADD
+  // 14. VIEW 3: MANAGE CARDS, BULK LIST ADD & EXPORT WORD LIST
   // =========================================================================
   function renderManageView() {
     const deck = getActiveDeck();
@@ -2273,12 +2258,10 @@
     });
     const textContent = lines.join('\n');
 
-    // Copy to clipboard if available
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(textContent).catch(() => {});
     }
 
-    // Download .txt file for the current topic tab
     const safeTitle = String(deck.title || 'word-list')
       .trim()
       .replace(/[^a-zA-Z0-9가-힣_-]+/g, '_')
@@ -2348,7 +2331,6 @@
       }
     }
 
-    // Built-in fallback prompt generator
     const allGrammarCards = grammarDecks.flatMap((d) => d.cards);
     const chosenGrammar =
       allGrammarCards.find((c) => c.id === selectedGrammarId) ||
@@ -2549,7 +2531,6 @@
           });
         });
 
-        // Preserve local Grammar and Quiz Words decks if not present in deck.json
         const existingExtraDecks = state.decks.filter(
           (d) => d.category === 'main-grammar' || d.category === 'main-quiz-words'
         );
@@ -2560,7 +2541,6 @@
           }
         });
 
-        // Ensure default grammar decks exist if deck.json only contained word decks
         if (!mergedDecks.some((d) => d.category === 'main-grammar')) {
           const defaultGrammar = buildDefaultDecks().filter((d) => d.category === 'main-grammar');
           mergedDecks.push(...defaultGrammar);
@@ -2682,7 +2662,6 @@
       });
     }
 
-    // Ranking & Device Registration
     if (els.btnOpenRanking) els.btnOpenRanking.addEventListener('click', openRankingModal);
     if (els.btnOpenRankingMobile) els.btnOpenRankingMobile.addEventListener('click', openRankingModal);
     if (els.btnCloseRankingModal) els.btnCloseRankingModal.addEventListener('click', closeRankingModal);
@@ -2705,7 +2684,6 @@
       });
     }
 
-    // Topic Tabs Scroll Arrows
     if (els.btnScrollTabsLeft && els.deckTabsBar) {
       els.btnScrollTabsLeft.addEventListener('click', () => {
         els.deckTabsBar.scrollBy({ left: -220, behavior: 'smooth' });
@@ -2717,7 +2695,6 @@
       });
     }
 
-    // Topic Modal & Header Actions
     if (els.btnAddTopic) els.btnAddTopic.addEventListener('click', () => openTopicModal('add'));
     if (els.btnRenameDeck) els.btnRenameDeck.addEventListener('click', () => openTopicModal('rename'));
     if (els.btnDeleteDeckHeader) els.btnDeleteDeckHeader.addEventListener('click', deleteActiveDeck);
@@ -2725,14 +2702,12 @@
     if (els.btnCancelTopicModal) els.btnCancelTopicModal.addEventListener('click', closeTopicModal);
     if (els.btnSaveTopicModal) els.btnSaveTopicModal.addEventListener('click', saveTopicModal);
 
-    // Mode Switcher Buttons
     if (els.btnModeStudy) els.btnModeStudy.addEventListener('click', () => setMode('study'));
     if (els.btnModeQuiz) els.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
     if (els.btnModeMatch) els.btnModeMatch.addEventListener('click', () => setMode('match'));
     if (els.btnModeTyping) els.btnModeTyping.addEventListener('click', () => setMode('typing'));
     if (els.btnModeManage) els.btnModeManage.addEventListener('click', () => setMode('manage'));
 
-    // Study Mode Controls
     document.querySelectorAll('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filter = btn.getAttribute('data-filter') || 'all';
@@ -2776,7 +2751,6 @@
     if (els.btnNextCard) els.btnNextCard.addEventListener('click', () => stepCard(1));
     if (els.btnToggleMastered) els.btnToggleMastered.addEventListener('click', toggleCurrentCardMastered);
 
-    // Quiz Mode Controls
     document.querySelectorAll('.quiz-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.quiz.filter = btn.getAttribute('data-quiz-filter') || 'all';
@@ -2801,11 +2775,9 @@
       });
     }
 
-    // Match Mode Controls
     if (els.btnRestartMatch) els.btnRestartMatch.addEventListener('click', startMatchMode);
     if (els.btnMatchPlayAgain) els.btnMatchPlayAgain.addEventListener('click', startMatchMode);
 
-    // Typing Mode Controls
     if (els.btnRestartTyping) els.btnRestartTyping.addEventListener('click', startTypingMode);
     if (els.btnTypingPlayAgain) els.btnTypingPlayAgain.addEventListener('click', startTypingMode);
     if (els.inputTypingBox) els.inputTypingBox.addEventListener('input', handleTypingInputChange);
@@ -2815,7 +2787,6 @@
       });
     }
 
-    // Manage Mode Controls
     if (els.formAddCard) els.formAddCard.addEventListener('submit', handleAddSingleCard);
     if (els.btnExportWordList) {
       els.btnExportWordList.addEventListener('click', handleExportActiveWordList);
@@ -2828,7 +2799,6 @@
     }
     if (els.btnSubmitBulkList) els.btnSubmitBulkList.addEventListener('click', handleBulkAddCards);
 
-    // Grammar Sentence Test Controls
     if (els.btnGenerateSentence) els.btnGenerateSentence.addEventListener('click', generateRandomGrammarPrompt);
     if (els.btnNextGrammarPrompt) els.btnNextGrammarPrompt.addEventListener('click', generateRandomGrammarPrompt);
     if (els.btnCheckKoreanAnswer) els.btnCheckKoreanAnswer.addEventListener('click', checkKoreanSentenceAnswer);
@@ -2849,7 +2819,6 @@
       });
     }
 
-    // Keyboard shortcuts for Flashcards
     document.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
       if (state.mode !== 'study') return;
