@@ -603,6 +603,25 @@
       }
     } catch (_) {}
 
+    // Also scan all legacy keys to preserve the highest earned XP across upgrades
+    let highestLegacyTotalXp = 0;
+    let highestLegacyTodayXp = 0;
+    try {
+      [STORAGE_KEY, ...LEGACY_STORAGE_KEYS].forEach((k) => {
+        const item = localStorage.getItem(k);
+        if (!item) return;
+        const p = JSON.parse(item);
+        if (p && p.profile) {
+          const tXp = Number(p.profile.totalXp) || 0;
+          if (tXp > highestLegacyTotalXp) highestLegacyTotalXp = tXp;
+          if (p.profile.todayDate === today) {
+            const dXp = Number(p.profile.todayXp) || 0;
+            if (dXp > highestLegacyTodayXp) highestLegacyTodayXp = dXp;
+          }
+        }
+      });
+    } catch (_) {}
+
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -659,11 +678,11 @@
         }
 
         if (parsed.profile && typeof parsed.profile === 'object') {
-          state.profile.totalXp = Number(parsed.profile.totalXp) || 0;
+          state.profile.totalXp = Math.max(Number(parsed.profile.totalXp) || 0, highestLegacyTotalXp);
           if (parsed.profile.todayDate === today) {
-            state.profile.todayXp = Number(parsed.profile.todayXp) || 0;
+            state.profile.todayXp = Math.max(Number(parsed.profile.todayXp) || 0, highestLegacyTodayXp);
           } else {
-            state.profile.todayXp = 0;
+            state.profile.todayXp = highestLegacyTodayXp;
           }
           state.profile.streak = Math.max(1, Number(parsed.profile.streak) || 1);
           if (!state.profile.registered && parsed.profile.name) {
@@ -676,6 +695,9 @@
       } catch (err) {
         console.warn('Could not parse saved state:', err);
       }
+    } else {
+      state.profile.totalXp = highestLegacyTotalXp;
+      state.profile.todayXp = highestLegacyTodayXp;
     }
 
     if (!Array.isArray(state.decks) || state.decks.length === 0) {
@@ -2671,29 +2693,29 @@
   // =========================================================================
   // 19. XP, RANKING & REAL-TIME 1-DEVICE-1-USER LEADERBOARD
   // =========================================================================
-  function getRankTier(xp) {
-    let tier = RANK_TIERS[0];
-    for (let i = 0; i < RANK_TIERS.length; i++) {
-      if (xp >= RANK_TIERS[i].minXp) {
-        tier = RANK_TIERS[i];
-      }
-    }
-    const idx = RANK_TIERS.indexOf(tier);
-    const nextTier = RANK_TIERS[idx + 1] || null;
-    return { tier, nextTier };
-  }
-
-  function awardXp(amount) {
+  function awardXp(amount, reason) {
+    const gain = Number(amount) || 0;
+    if (gain <= 0) return;
     const today = getTodayDateString();
     if (state.profile.todayDate !== today) {
       state.profile.todayDate = today;
       state.profile.todayXp = 0;
       state.profile.streak += 1;
     }
-    state.profile.totalXp += amount;
-    state.profile.todayXp += amount;
+    state.profile.totalXp += gain;
+    state.profile.todayXp += gain;
+    state.profile.leaderboard = consolidateAllDeviceEntries([
+      ...state.profile.leaderboard,
+      buildCurrentDevicePayload(),
+    ]);
     saveState();
     renderHeaderRankBadge();
+    if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+      renderRankingModal();
+    }
+    if (reason) {
+      showToast(`+${gain} XP • ${reason}`);
+    }
     pushDeviceScoreLive();
   }
 
