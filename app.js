@@ -1475,6 +1475,8 @@
     if (els.deckTitle) els.deckTitle.textContent = deck.title;
     if (els.deckStats) els.deckStats.textContent = `${total} items • ${mastered} mastered (${pct}%)`;
     if (els.deckProgressBar) els.deckProgressBar.style.width = `${pct}%`;
+    if (els.quizCountAll) els.quizCountAll.textContent = total;
+    if (els.quizCountMastered) els.quizCountMastered.textContent = mastered;
   }
 
   function setMode(newMode) {
@@ -1661,12 +1663,15 @@
   // 11. VIEW 2: MULTIPLE-CHOICE QUIZ MODE
   // =========================================================================
   function updateQuizFilterTabsUI(deck) {
-    const allCount = deck && Array.isArray(deck.cards) ? deck.cards.length : 0;
+    const activeDeck = deck || getActiveDeck();
+    const allCount = activeDeck && Array.isArray(activeDeck.cards) ? activeDeck.cards.length : 0;
     const masteredCount =
-      deck && Array.isArray(deck.cards) ? deck.cards.filter((c) => Boolean(c.mastered)).length : 0;
+      activeDeck && Array.isArray(activeDeck.cards) ? activeDeck.cards.filter((c) => Boolean(c.mastered)).length : 0;
 
-    if (els.quizCountAll) els.quizCountAll.textContent = allCount;
-    if (els.quizCountMastered) els.quizCountMastered.textContent = masteredCount;
+    const elAll = els.quizCountAll || document.getElementById('quiz-count-all');
+    const elMastered = els.quizCountMastered || document.getElementById('quiz-count-mastered');
+    if (elAll) elAll.textContent = allCount;
+    if (elMastered) elMastered.textContent = masteredCount;
 
     document.querySelectorAll('.quiz-filter-btn').forEach((btn) => {
       const active = btn.getAttribute('data-quiz-filter') === state.quiz.filter;
