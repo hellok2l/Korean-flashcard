@@ -1,47 +1,36 @@
 /* ==========================================================================
-HANGUL STUDIO — COMPLETE STYLESHEET (ALL THEMES, 3D FLIP & ANIMATIONS)
+Hangul Studio — Complete Stylesheet
+3D Flip Flashcards, Clean Scrollbars, Multi-Theme & Angkor Sandstone Style
 ========================================================================== */
 
 :root {
---bg-page: #f8fafc;
---bg-surface: #ffffff;
---bg-subtle: #f1f5f9;
---border-subtle: #e2e8f0;
---text-primary: #0f172a;
---text-secondary: #475569;
---text-muted: #94a3b8;
---accent-primary: #4f46e5;
---accent-primary-hover: #4338ca;
---header-bg: rgba(255, 255, 255, 0.88);
+--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+--font-kr: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
-/* Font helpers */
+body {
+font-family: var(--font-sans);
+}
+
 .font-kr {
-font-family: 'Noto Sans KR', 'Inter', system-ui, -apple-system, sans-serif;
+font-family: var(--font-kr);
 }
 
-body.app-bg {
-background-color: var(--bg-page);
-color: var(--text-primary);
-transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-.glass-header {
-background: var(--header-bg);
-backdrop-filter: blur(12px);
--webkit-backdrop-filter: blur(12px);
-}
-
-/* Hide scrollbars cleanly on horizontal tab strips */
-.no-scrollbar::-webkit-scrollbar {
-display: none;
-}
+/* --------------------------------------------------------------------------
+Hide scrollbars on horizontal pill/tab bars while preserving scroll
+-------------------------------------------------------------------------- */
 .no-scrollbar {
 -ms-overflow-style: none;
 scrollbar-width: none;
 }
 
-/* 3D Flashcard Flip Utilities */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+
+/* --------------------------------------------------------------------------
+3D Flashcard Flip Mechanics
+-------------------------------------------------------------------------- */
 .perspective-1000 {
 perspective: 1200px;
 }
@@ -59,183 +48,136 @@ backface-visibility: hidden;
 transform: rotateY(180deg);
 }
 
-/* Virtual Korean Keyboard Active Key Press Highlights */
-.kbd-key-active {
-background-color: #eef2ff !important;
-border-color: #6366f1 !important;
-color: #3730a3 !important;
-transform: translateY(1px) scale(0.96);
-}
-
-.kbd-key-active-primary {
-background-color: #3730a3 !important;
-border-color: #3730a3 !important;
-color: #ffffff !important;
-transform: translateY(1px) scale(0.96);
-}
-
-/* Loading Spinner */
+/* --------------------------------------------------------------------------
+Loading Spinner
+-------------------------------------------------------------------------- */
 .loader {
 width: 34px;
 height: 34px;
-border: 3.5px solid #e2e8f0;
+border-radius: 9999px;
+border: 3px solid #e2e8f0;
 border-top-color: #4f46e5;
-border-radius: 50%;
-animation: spin 0.75s linear infinite;
+animation: hangul-spin 0.8s linear infinite;
 }
 
-@keyframes spin {
+@keyframes hangul-spin {
 to {
 transform: rotate(360deg);
 }
 }
 
-/* ==========================================================================
-DARK THEME (.dark)
-========================================================================== */
-html.dark {
---bg-page: #0b1120;
---bg-surface: #111827;
---bg-subtle: #1e293b;
---border-subtle: #334155;
---text-primary: #f8fafc;
---text-secondary: #cbd5e1;
---text-muted: #64748b;
---accent-primary: #6366f1;
---accent-primary-hover: #4f46e5;
---header-bg: rgba(15, 23, 42, 0.88);
+/* --------------------------------------------------------------------------
+On-screen Korean Keyboard Keypress Feedback
+-------------------------------------------------------------------------- */
+.kbd-key-active {
+background-color: #e0e7ff !important;
+border-color: #4f46e5 !important;
+color: #312e81 !important;
+transform: scale(0.95);
 }
 
+.kbd-key-active-primary {
+background-color: #3730a3 !important;
+border-color: #312e81 !important;
+color: #ffffff !important;
+transform: scale(0.95);
+}
+
+/* --------------------------------------------------------------------------
+Default App Background
+-------------------------------------------------------------------------- */
+body.app-bg {
+background-color: #f8fafc;
+background-image: radial-gradient(circle at 15% 0%, rgba(79, 70, 229, 0.06), transparent 45%),
+radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.05), transparent 45%);
+}
+
+.glass-header {
+background-color: rgba(255, 255, 255, 0.88);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+}
+
+/* --------------------------------------------------------------------------
+Theme: Dark Midnight
+-------------------------------------------------------------------------- */
 html.dark body.app-bg {
-background-color: #0b1120;
-color: #f8fafc;
+background-color: #090d16;
+background-image: radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.14), transparent 45%),
+radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 40%);
+color: #f1f5f9;
 }
 
 html.dark .glass-header {
-background: rgba(15, 23, 42, 0.9);
-border-color: #1e293b !important;
+background-color: rgba(15, 23, 42, 0.88);
+border-color: rgba(51, 65, 85, 0.7);
 }
 
-html.dark .bg-white {
-background-color: #111827 !important;
-color: #f8fafc;
+/* --------------------------------------------------------------------------
+Theme: Seoul Blossom
+-------------------------------------------------------------------------- */
+html.theme-cherry-blossom body.app-bg {
+background-color: #fff5f8;
+background-image: radial-gradient(circle at 15% 5%, rgba(244, 114, 182, 0.14), transparent 45%),
+radial-gradient(circle at 88% 15%, rgba(251, 113, 133, 0.12), transparent 45%);
 }
 
-html.dark .bg-slate-50,
-html.dark .bg-slate-50/70,
-html.dark .bg-slate-50/80 {
-background-color: #1e293b !important;
+html.theme-cherry-blossom .glass-header {
+background-color: rgba(255, 248, 251, 0.9);
+border-color: #fbcfe8;
 }
 
-html.dark .bg-slate-100 {
-background-color: #1e293b !important;
-}
-
-html.dark .hover:bg-slate-50:hover,
-html.dark .hover:bg-slate-100:hover,
-html.dark .hover:bg-slate-200:hover {
-background-color: #273549 !important;
-}
-
-html.dark .border-slate-100,
-html.dark .border-slate-200,
-html.dark .border-slate-200/80 {
-border-color: #334155 !important;
-}
-
-html.dark .text-slate-900 {
-color: #f8fafc !important;
-}
-
-html.dark .text-slate-800,
-html.dark .text-slate-700 {
-color: #e2e8f0 !important;
-}
-
-html.dark .text-slate-600 {
-color: #cbd5e1 !important;
-}
-
-html.dark .text-slate-500,
-html.dark .text-slate-400 {
-color: #94a3b8 !important;
-}
-
-html.dark input,
-html.dark textarea,
-html.dark select {
-background-color: #1e293b !important;
-color: #f8fafc !important;
-border-color: #475569 !important;
-}
-
-/* ==========================================================================
-KHMER ROYAL GOLD THEME (.theme-khmer-royal)
-========================================================================== */
+/* --------------------------------------------------------------------------
+Theme: Khmer Royal Gold
+-------------------------------------------------------------------------- */
 html.theme-khmer-royal body.app-bg {
-background-color: #fbf4e4;
-background-image:
-radial-gradient(circle at 15% 10%, rgba(217, 119, 6, 0.14), transparent 45%),
-radial-gradient(circle at 85% 90%, rgba(180, 83, 9, 0.12), transparent 45%);
-color: #2b1808;
+background-color: #faf3df;
+background-image: radial-gradient(circle at 20% 0%, rgba(217, 119, 6, 0.16), transparent 45%),
+radial-gradient(circle at 85% 15%, rgba(180, 83, 9, 0.12), transparent 45%);
 }
 
 html.theme-khmer-royal .glass-header {
-background: rgba(251, 244, 228, 0.92);
-border-color: #e6cfa0 !important;
-}
-
-html.theme-khmer-royal .bg-white {
-background-color: #fffcf5 !important;
-border-color: #e6cfa0 !important;
-}
-
-html.theme-khmer-royal .bg-slate-100 {
-background-color: #f4e6c8 !important;
+background-color: rgba(253, 247, 230, 0.92);
+border-color: #e6c67a;
 }
 
 html.theme-khmer-royal .flashcard-face {
-border: 2px solid #c5963a !important;
-background: linear-gradient(155deg, #fffdf7 0%, #faefd6 55%, #f2dfb6 100%) !important;
-box-shadow: inset 0 0 0 1px rgba(180, 120, 20, 0.25), 0 8px 24px -10px rgba(120, 72, 10, 0.25) !important;
+border: 2px solid #b45309 !important;
+background: linear-gradient(145deg, #fffdf7 0%, #faecc8 55%, #f3dca2 100%) !important;
+box-shadow: inset 0 0 0 2px rgba(217, 119, 6, 0.25) !important;
 }
 
-/* ==========================================================================
-ANGKOR SANDSTONE TEMPLE THEME (.theme-khmer-angkor)
-========================================================================== */
+/* --------------------------------------------------------------------------
+Theme: Angkor Sandstone (Illustrated Angkor Wat Temple Backdrop)
+-------------------------------------------------------------------------- */
 html.theme-khmer-angkor body.app-bg {
-background-color: #c7b28c;
+background-color: #d7c39d;
 background-image:
-linear-gradient(180deg, rgba(84, 62, 34, 0.22) 0%, rgba(186, 162, 122, 0.45) 50%, rgba(92, 68, 38, 0.28) 100%),
+linear-gradient(180deg, rgba(64, 43, 18, 0.14) 0%, rgba(182, 152, 104, 0.28) 55%, rgba(74, 50, 22, 0.22) 100%),
 repeating-linear-gradient(
 90deg,
-rgba(74, 52, 26, 0.05) 0px,
-rgba(74, 52, 26, 0.05) 2px,
+rgba(92, 65, 32, 0.06) 0px,
+rgba(92, 65, 32, 0.06) 2px,
 transparent 2px,
-transparent 16px
+transparent 28px
 );
-color: #26180a;
+color: #2b1d0e;
 }
 
 html.theme-khmer-angkor .glass-header {
-background: rgba(235, 220, 191, 0.94);
-border-color: #9b7a4c !important;
-}
-
-html.theme-khmer-angkor main > section:not(#view-study) {
-background-color: #efe2c6 !important;
-border-color: #9b7a4c !important;
-box-shadow: inset 0 0 0 1px rgba(108, 78, 39, 0.22) !important;
+background-color: rgba(235, 220, 190, 0.92);
+border-color: #9c7642;
 }
 
 html.theme-khmer-angkor #active-deck-banner,
-html.theme-khmer-angkor #view-manage .bg-white,
-html.theme-khmer-angkor #view-grammar-test .bg-white,
-html.theme-khmer-angkor #view-quiz .bg-white,
-html.theme-khmer-angkor #view-match .bg-white,
-html.theme-khmer-angkor #view-typing .bg-white {
-background-color: #efe2c6 !important;
-border-color: #9b7a4c !important;
+html.theme-khmer-angkor #view-quiz > div,
+html.theme-khmer-angkor #view-match > div,
+html.theme-khmer-angkor #view-typing > div,
+html.theme-khmer-angkor #view-manage > div,
+html.theme-khmer-angkor #view-grammar-test > div {
+background-color: rgba(242, 231, 206, 0.92);
+border-color: #9c7642;
+box-shadow: inset 0 0 0 1px rgba(120, 84, 38, 0.22), 0 4px 14px rgba(56, 37, 14, 0.1);
 }
 
 html.theme-khmer-angkor .flashcard-face {
@@ -251,25 +193,3 @@ box-shadow:
 inset 0 0 0 2px rgba(130, 95, 48, 0.35),
 inset 0 0 24px rgba(66, 45, 20, 0.22) !important;
 }
-
-/* ==========================================================================
-SEOUL CHERRY BLOSSOM THEME (.theme-cherry-blossom)
-========================================================================== */
-html.theme-cherry-blossom body.app-bg {
-background-color: #fdf2f8;
-background-image:
-radial-gradient(circle at 12% 12%, rgba(244, 114, 182, 0.14), transparent 45%),
-radial-gradient(circle at 88% 85%, rgba(251, 207, 232, 0.32), transparent 50%);
-color: #3b0d24;
-}
-
-html.theme-cherry-blossom .glass-header {
-background: rgba(253, 242, 248, 0.9);
-border-color: #fbcfe8 !important;
-}
-
-html.theme-cherry-blossom .flashcard-face {
-border: 1.5px solid #f9a8d4 !important;
-background: linear-gradient(150deg, #ffffff 0%, #fdf2f8 65%, #fce7f3 100%) !important;
-}
-
