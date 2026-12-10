@@ -15,8 +15,8 @@
   const DEVICE_REG_STORAGE_KEY = 'hangul_studio_registered_device_v5';
   const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v5';
   const LIVE_ROOM_POLL_URLS = [
-    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
-    'https://ntfy.sh/hellok2l-korean-flashcard-live-v4/json?poll=1&since=all',
+    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=24h`,
+    'https://ntfy.sh/hellok2l-korean-flashcard-live-v4/json?poll=1&since=24h',
   ];
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
 
@@ -2789,10 +2789,22 @@
     ]);
     saveState();
 
+    // Instant same-browser / cross-tab sync via BroadcastChannel
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel(LIVE_ROOM_ID);
+        bc.postMessage(payload);
+        bc.close();
+      }
+    } catch (_) {}
+
     try {
       await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
+        headers: {
+          'Content-Type': 'text/plain',
+          'Title': 'HangulStudioScore',
+        },
         body: JSON.stringify(payload),
       });
     } catch (_) {}
@@ -2808,7 +2820,13 @@
 
     for (const pollUrl of LIVE_ROOM_POLL_URLS) {
       try {
-        const res = await fetch(`${pollUrl}&t=${Date.now()}`, { cache: 'no-store' });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(`${pollUrl}&_=${Date.now()}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
         if (res.ok) {
           const text = await res.text();
           const lines = text.split(/\r?\n/).filter(Boolean);
@@ -2846,6 +2864,32 @@
   }
 
   function startLiveScoreStream() {
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel(LIVE_ROOM_ID);
+        bc.onmessage = (event) => {
+          if (event && event.data) ingestIncomingScoreEntry(event.data);
+        };
+      }
+    } catch (_) {}
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === PROFILE_STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && Array.isArray(parsed.leaderboard)) {
+            state.profile.leaderboard = consolidateAllDeviceEntries([
+              ...state.profile.leaderboard,
+              ...parsed.leaderboard,
+            ]);
+            if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+              renderRankingModal();
+            }
+          }
+        } catch (_) {}
+      }
+    });
+
     try {
       const ev = new EventSource(`https://ntfy.sh/${LIVE_ROOM_ID}/sse`);
       ev.onmessage = (event) => {
