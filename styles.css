@@ -1,29 +1,53 @@
 /* ==========================================================================
-Base Typography & Custom Scrollbars
+HANGUL STUDIO — COMPLETE STYLESHEET (ALL THEMES, 3D FLIP & ANIMATIONS)
 ========================================================================== */
-.font-kr {
-font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+:root {
+--bg-page: #f8fafc;
+--bg-surface: #ffffff;
+--bg-subtle: #f1f5f9;
+--border-subtle: #e2e8f0;
+--text-primary: #0f172a;
+--text-secondary: #475569;
+--text-muted: #94a3b8;
+--accent-primary: #4f46e5;
+--accent-primary-hover: #4338ca;
+--header-bg: rgba(255, 255, 255, 0.88);
 }
 
+/* Font helpers */
+.font-kr {
+font-family: 'Noto Sans KR', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body.app-bg {
+background-color: var(--bg-page);
+color: var(--text-primary);
+transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.glass-header {
+background: var(--header-bg);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+}
+
+/* Hide scrollbars cleanly on horizontal tab strips */
 .no-scrollbar::-webkit-scrollbar {
 display: none;
 }
-
 .no-scrollbar {
 -ms-overflow-style: none;
 scrollbar-width: none;
 }
 
-/* ==========================================================================
-3D Flashcard Flip Mechanics
-========================================================================== */
+/* 3D Flashcard Flip Utilities */
 .perspective-1000 {
-perspective: 1000px;
+perspective: 1200px;
 }
 
 .preserve-3d {
 transform-style: preserve-3d;
--webkit-transform-style: preserve-3d;
 }
 
 .backface-hidden {
@@ -35,294 +59,186 @@ backface-visibility: hidden;
 transform: rotateY(180deg);
 }
 
-/* ==========================================================================
-Virtual Korean Keyboard Active Key Highlight
-========================================================================== */
+/* Virtual Korean Keyboard Active Key Press Highlights */
 .kbd-key-active {
-background-color: #4f46e5 !important;
-color: #ffffff !important;
-border-color: #4338ca !important;
-transform: scale(0.95);
-}
-
-.kbd-key-active span {
-color: #ffffff !important;
+background-color: #eef2ff !important;
+border-color: #6366f1 !important;
+color: #3730a3 !important;
+transform: translateY(1px) scale(0.96);
 }
 
 .kbd-key-active-primary {
-background-color: #312e81 !important;
+background-color: #3730a3 !important;
+border-color: #3730a3 !important;
 color: #ffffff !important;
-transform: scale(0.95);
+transform: translateY(1px) scale(0.96);
 }
 
-/* ==========================================================================
-Custom Loader Spinner
-========================================================================== */
+/* Loading Spinner */
 .loader {
-width: 44px;
-height: 44px;
-border-radius: 50%;
-border: 4px solid #e2e8f0;
+width: 34px;
+height: 34px;
+border: 3.5px solid #e2e8f0;
 border-top-color: #4f46e5;
-animation: spinLoader 0.8s linear infinite;
+border-radius: 50%;
+animation: spin 0.75s linear infinite;
 }
 
-@keyframes spinLoader {
+@keyframes spin {
 to {
 transform: rotate(360deg);
 }
 }
 
 /* ==========================================================================
-Theme 1: Light Studio (Default)
+DARK THEME (.dark)
 ========================================================================== */
-.app-bg {
-background-color: #f8fafc;
+html.dark {
+--bg-page: #0b1120;
+--bg-surface: #111827;
+--bg-subtle: #1e293b;
+--border-subtle: #334155;
+--text-primary: #f8fafc;
+--text-secondary: #cbd5e1;
+--text-muted: #64748b;
+--accent-primary: #6366f1;
+--accent-primary-hover: #4f46e5;
+--header-bg: rgba(15, 23, 42, 0.88);
 }
 
-.glass-header {
-background-color: rgba(255, 255, 255, 0.9);
-backdrop-filter: blur(12px);
--webkit-backdrop-filter: blur(12px);
-}
-
-/* ==========================================================================
-Theme 2: Dark Midnight (.dark on )
-========================================================================== */
-.dark .app-bg {
+html.dark body.app-bg {
 background-color: #0b1120;
-color: #f1f5f9;
+color: #f8fafc;
 }
 
-.dark .glass-header {
-background-color: rgba(15, 23, 42, 0.92);
+html.dark .glass-header {
+background: rgba(15, 23, 42, 0.9);
 border-color: #1e293b !important;
 }
 
-.dark .bg-white {
+html.dark .bg-white {
 background-color: #111827 !important;
+color: #f8fafc;
 }
 
-.dark .bg-slate-50,
-.dark .bg-slate-50/70,
-.dark .bg-slate-50/80 {
+html.dark .bg-slate-50,
+html.dark .bg-slate-50/70,
+html.dark .bg-slate-50/80 {
 background-color: #1e293b !important;
 }
 
-.dark .bg-slate-100 {
+html.dark .bg-slate-100 {
 background-color: #1e293b !important;
 }
 
-.dark .border-slate-100,
-.dark .border-slate-200,
-.dark .border-slate-200/80,
-.dark .border-slate-300 {
+html.dark .hover:bg-slate-50:hover,
+html.dark .hover:bg-slate-100:hover,
+html.dark .hover:bg-slate-200:hover {
+background-color: #273549 !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200/80 {
 border-color: #334155 !important;
 }
 
-.dark .text-slate-900 {
+html.dark .text-slate-900 {
 color: #f8fafc !important;
 }
 
-.dark .text-slate-800,
-.dark .text-slate-700 {
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
 color: #e2e8f0 !important;
 }
 
-.dark .text-slate-600,
-.dark .text-slate-500,
-.dark .text-slate-400 {
+html.dark .text-slate-600 {
+color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
 color: #94a3b8 !important;
 }
 
-.dark input,
-.dark textarea,
-.dark select {
-background-color: #0f172a !important;
+html.dark input,
+html.dark textarea,
+html.dark select {
+background-color: #1e293b !important;
 color: #f8fafc !important;
-border-color: #334155 !important;
+border-color: #475569 !important;
 }
 
 /* ==========================================================================
-Theme 3: Khmer Royal Gold (.theme-khmer-royal on )
+KHMER ROYAL GOLD THEME (.theme-khmer-royal)
 ========================================================================== */
-.theme-khmer-royal .app-bg {
-background-color: #f6eedb;
+html.theme-khmer-royal body.app-bg {
+background-color: #fbf4e4;
 background-image:
-radial-gradient(rgba(180, 130, 42, 0.14) 1px, transparent 1px),
-radial-gradient(rgba(146, 64, 14, 0.08) 1px, #f6eedb 1px);
-background-size: 28px 28px;
-background-position: 0 0, 14px 14px;
-color: #291d0e;
+radial-gradient(circle at 15% 10%, rgba(217, 119, 6, 0.14), transparent 45%),
+radial-gradient(circle at 85% 90%, rgba(180, 83, 9, 0.12), transparent 45%);
+color: #2b1808;
 }
 
-.theme-khmer-royal .glass-header {
-background-color: rgba(255, 249, 235, 0.94);
-border-bottom: 2px solid #d97706 !important;
+html.theme-khmer-royal .glass-header {
+background: rgba(251, 244, 228, 0.92);
+border-color: #e6cfa0 !important;
 }
 
-.theme-khmer-royal .bg-white {
-background-color: #fffdf7 !important;
+html.theme-khmer-royal .bg-white {
+background-color: #fffcf5 !important;
+border-color: #e6cfa0 !important;
 }
 
-.theme-khmer-royal .bg-slate-50,
-.theme-khmer-royal .bg-slate-50/70,
-.theme-khmer-royal .bg-slate-50/80 {
-background-color: #f5ebd6 !important;
+html.theme-khmer-royal .bg-slate-100 {
+background-color: #f4e6c8 !important;
 }
 
-.theme-khmer-royal .bg-slate-100 {
-background-color: #ecdec0 !important;
-}
-
-.theme-khmer-royal .border-slate-200,
-.theme-khmer-royal .border-slate-200/80,
-.theme-khmer-royal .border-slate-300 {
-border-color: #d6b679 !important;
-}
-
-.theme-khmer-royal .bg-indigo-600 {
-background-color: #b45309 !important;
-border-color: #92400e !important;
-}
-
-.theme-khmer-royal .hover:bg-indigo-700:hover {
-background-color: #92400e !important;
-}
-
-.theme-khmer-royal .bg-indigo-50,
-.theme-khmer-royal .bg-indigo-50/70 {
-background-color: #fef3c7 !important;
-}
-
-.theme-khmer-royal .text-indigo-700,
-.theme-khmer-royal .text-indigo-600 {
-color: #92400e !important;
-}
-
-.theme-khmer-royal .border-indigo-200,
-.theme-khmer-royal .border-indigo-200/80,
-.theme-khmer-royal .border-indigo-300 {
-border-color: #f59e0b !important;
-}
-
-.theme-khmer-royal .bg-slate-900 {
-background-color: #451a03 !important;
+html.theme-khmer-royal .flashcard-face {
+border: 2px solid #c5963a !important;
+background: linear-gradient(155deg, #fffdf7 0%, #faefd6 55%, #f2dfb6 100%) !important;
+box-shadow: inset 0 0 0 1px rgba(180, 120, 20, 0.25), 0 8px 24px -10px rgba(120, 72, 10, 0.25) !important;
 }
 
 /* ==========================================================================
-Theme 4: Angkor Sandstone Illustration (.theme-khmer-angkor on )
-Richly detailed vintage Angkor Wat temple illustration & sandstone panels
+ANGKOR SANDSTONE TEMPLE THEME (.theme-khmer-angkor)
 ========================================================================== */
-.theme-khmer-angkor .app-bg {
-background-color: #a8916e;
+html.theme-khmer-angkor body.app-bg {
+background-color: #c7b28c;
 background-image:
-radial-gradient(circle at 18% 15%, rgba(248, 238, 214, 0.58) 0%, transparent 45%),
-radial-gradient(circle at 82% 24%, rgba(145, 118, 80, 0.48) 0%, transparent 50%),
+linear-gradient(180deg, rgba(84, 62, 34, 0.22) 0%, rgba(186, 162, 122, 0.45) 50%, rgba(92, 68, 38, 0.28) 100%),
 repeating-linear-gradient(
-0deg,
-rgba(66, 46, 22, 0.05) 0px,
-rgba(66, 46, 22, 0.05) 2px,
+90deg,
+rgba(74, 52, 26, 0.05) 0px,
+rgba(74, 52, 26, 0.05) 2px,
 transparent 2px,
-transparent 14px
-),
-linear-gradient(180deg, #cbb692 0%, #a58c66 55%, #866d4a 100%);
-color: #24190c;
+transparent 16px
+);
+color: #26180a;
 }
 
-.theme-khmer-angkor .glass-header {
-background-color: rgba(235, 220, 192, 0.96);
-border-bottom: 2px solid #7d5d32 !important;
-box-shadow: 0 4px 14px rgba(42, 29, 12, 0.18);
+html.theme-khmer-angkor .glass-header {
+background: rgba(235, 220, 191, 0.94);
+border-color: #9b7a4c !important;
 }
 
-.theme-khmer-angkor #active-deck-banner,
-.theme-khmer-angkor #view-quiz > div,
-.theme-khmer-angkor #view-match > div,
-.theme-khmer-angkor #view-typing > div,
-.theme-khmer-angkor #view-manage > div,
-.theme-khmer-angkor #view-grammar-test > div {
-background-color: rgba(235, 219, 190, 0.95) !important;
-border: 2px solid #7d5d32 !important;
-box-shadow:
-0 8px 20px rgba(42, 29, 12, 0.16),
-inset 0 0 0 2px rgba(250, 241, 220, 0.65) !important;
+html.theme-khmer-angkor main > section:not(#view-study) {
+background-color: #efe2c6 !important;
+border-color: #9b7a4c !important;
+box-shadow: inset 0 0 0 1px rgba(108, 78, 39, 0.22) !important;
 }
 
-.theme-khmer-angkor .bg-white {
-background-color: #e8d8b6 !important;
+html.theme-khmer-angkor #active-deck-banner,
+html.theme-khmer-angkor #view-manage .bg-white,
+html.theme-khmer-angkor #view-grammar-test .bg-white,
+html.theme-khmer-angkor #view-quiz .bg-white,
+html.theme-khmer-angkor #view-match .bg-white,
+html.theme-khmer-angkor #view-typing .bg-white {
+background-color: #efe2c6 !important;
+border-color: #9b7a4c !important;
 }
 
-.theme-khmer-angkor .bg-slate-50,
-.theme-khmer-angkor .bg-slate-50/70,
-.theme-khmer-angkor .bg-slate-50/80 {
-background-color: #decfae !important;
-}
-
-.theme-khmer-angkor .bg-slate-100 {
-background-color: #d0be99 !important;
-}
-
-.theme-khmer-angkor .border-slate-100,
-.theme-khmer-angkor .border-slate-200,
-.theme-khmer-angkor .border-slate-200/80,
-.theme-khmer-angkor .border-slate-300 {
-border-color: #7d5d32 !important;
-}
-
-.theme-khmer-angkor .text-slate-900 {
-color: #22170a !important;
-}
-
-.theme-khmer-angkor .text-slate-800,
-.theme-khmer-angkor .text-slate-700 {
-color: #382714 !important;
-}
-
-.theme-khmer-angkor .text-slate-600,
-.theme-khmer-angkor .text-slate-500,
-.theme-khmer-angkor .text-slate-400 {
-color: #594328 !important;
-}
-
-.theme-khmer-angkor .bg-indigo-600 {
-background-color: #745022 !important;
-border-color: #543814 !important;
-color: #fff9eb !important;
-}
-
-.theme-khmer-angkor .hover:bg-indigo-700:hover {
-background-color: #593c18 !important;
-}
-
-.theme-khmer-angkor .bg-indigo-50,
-.theme-khmer-angkor .bg-indigo-50/70 {
-background-color: rgba(135, 98, 48, 0.22) !important;
-}
-
-.theme-khmer-angkor .text-indigo-700,
-.theme-khmer-angkor .text-indigo-600 {
-color: #543814 !important;
-}
-
-.theme-khmer-angkor .border-indigo-200,
-.theme-khmer-angkor .border-indigo-200/80,
-.theme-khmer-angkor .border-indigo-300 {
-border-color: #8f6b3a !important;
-}
-
-.theme-khmer-angkor #flashcard-stage {
-padding: 10px;
-border-radius: 22px;
-background:
-linear-gradient(145deg, #d8c39b 0%, #b49a70 52%, #927850 100%);
-border: 2px solid #725127;
-box-shadow:
-0 14px 28px rgba(34, 22, 8, 0.28),
-inset 0 0 0 2px rgba(250, 240, 218, 0.58);
-}
-
-.theme-khmer-angkor .flashcard-face {
+html.theme-khmer-angkor .flashcard-face {
 border: 2px solid #725127 !important;
 background-color: #e6d7b8 !important;
 background-image:
@@ -336,56 +252,24 @@ inset 0 0 0 2px rgba(130, 95, 48, 0.35),
 inset 0 0 24px rgba(66, 45, 20, 0.22) !important;
 }
 
-.theme-khmer-angkor .flashcard-face #card-front-text,
-.theme-khmer-angkor .flashcard-face #card-back-text {
-color: #1f150a !important;
-text-shadow:
-0 2px 12px rgba(253, 248, 236, 0.96),
-0 0 4px rgba(253, 248, 236, 1);
-}
-
-.theme-khmer-angkor .flashcard-face #card-back-note,
-.theme-khmer-angkor .flashcard-face p {
-color: #382714 !important;
-}
-
-.theme-khmer-angkor input,
-.theme-khmer-angkor textarea,
-.theme-khmer-angkor select {
-background-color: #f4e8cf !important;
-color: #22170a !important;
-border-color: #7d5d32 !important;
-}
-
 /* ==========================================================================
-Theme 5: Seoul Cherry Blossom (.theme-cherry-blossom on )
+SEOUL CHERRY BLOSSOM THEME (.theme-cherry-blossom)
 ========================================================================== */
-.theme-cherry-blossom .app-bg {
-background-color: #fff5f8;
-background-image: radial-gradient(rgba(236, 72, 153, 0.1) 1px, transparent 1px);
-background-size: 24px 24px;
+html.theme-cherry-blossom body.app-bg {
+background-color: #fdf2f8;
+background-image:
+radial-gradient(circle at 12% 12%, rgba(244, 114, 182, 0.14), transparent 45%),
+radial-gradient(circle at 88% 85%, rgba(251, 207, 232, 0.32), transparent 50%);
+color: #3b0d24;
 }
 
-.theme-cherry-blossom .glass-header {
-background-color: rgba(255, 245, 248, 0.92);
-border-bottom: 1px solid #fbcfe8 !important;
+html.theme-cherry-blossom .glass-header {
+background: rgba(253, 242, 248, 0.9);
+border-color: #fbcfe8 !important;
 }
 
-.theme-cherry-blossom .bg-indigo-600 {
-background-color: #db2777 !important;
-border-color: #be185d !important;
+html.theme-cherry-blossom .flashcard-face {
+border: 1.5px solid #f9a8d4 !important;
+background: linear-gradient(150deg, #ffffff 0%, #fdf2f8 65%, #fce7f3 100%) !important;
 }
 
-.theme-cherry-blossom .hover:bg-indigo-700:hover {
-background-color: #be185d !important;
-}
-
-.theme-cherry-blossom .bg-indigo-50,
-.theme-cherry-blossom .bg-indigo-50/70 {
-background-color: #fce7f3 !important;
-}
-
-.theme-cherry-blossom .text-indigo-700,
-.theme-cherry-blossom .text-indigo-600 {
-color: #be185d !important;
-}
