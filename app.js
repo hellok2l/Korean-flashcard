@@ -823,7 +823,16 @@
     });
 
     const mergedMap = new Map();
-    state.decks.forEach((d) => mergedMap.set(d.id, d));
+    const STARTER_FALLBACK_IDS = new Set([
+      'deck-essential-nouns',
+      'deck-essential-particles',
+      'deck-quiz-words-week-1',
+    ]);
+    state.decks.forEach((d) => {
+      if (!STARTER_FALLBACK_IDS.has(d.id)) {
+        mergedMap.set(d.id, d);
+      }
+    });
 
     fetchedData.forEach((rawDeck, dIdx) => {
       const id = rawDeck.id || `gh-deck-${dIdx}`;
