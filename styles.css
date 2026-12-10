@@ -215,24 +215,24 @@ Theme 4: Angkor Sandstone Illustration (.theme-khmer-angkor on )
 Richly detailed vintage Angkor Wat temple illustration & sandstone panels
 ========================================================================== */
 .theme-khmer-angkor .app-bg {
-background-color: #b29d7b;
+background-color: #a8916e;
 background-image:
-radial-gradient(circle at 18% 15%, rgba(247, 237, 214, 0.55) 0%, transparent 45%),
-radial-gradient(circle at 82% 24%, rgba(154, 128, 90, 0.45) 0%, transparent 50%),
+radial-gradient(circle at 18% 15%, rgba(248, 238, 214, 0.58) 0%, transparent 45%),
+radial-gradient(circle at 82% 24%, rgba(145, 118, 80, 0.48) 0%, transparent 50%),
 repeating-linear-gradient(
 0deg,
-rgba(74, 54, 30, 0.045) 0px,
-rgba(74, 54, 30, 0.045) 2px,
+rgba(66, 46, 22, 0.05) 0px,
+rgba(66, 46, 22, 0.05) 2px,
 transparent 2px,
 transparent 14px
 ),
-linear-gradient(180deg, #cbb795 0%, #a8906c 55%, #8c7452 100%);
+linear-gradient(180deg, #cbb692 0%, #a58c66 55%, #866d4a 100%);
 color: #24190c;
 }
 
 .theme-khmer-angkor .glass-header {
-background-color: rgba(235, 220, 192, 0.95);
-border-bottom: 2px solid #856539 !important;
+background-color: rgba(235, 220, 192, 0.96);
+border-bottom: 2px solid #7d5d32 !important;
 box-shadow: 0 4px 14px rgba(42, 29, 12, 0.18);
 }
 
@@ -242,32 +242,32 @@ box-shadow: 0 4px 14px rgba(42, 29, 12, 0.18);
 .theme-khmer-angkor #view-typing > div,
 .theme-khmer-angkor #view-manage > div,
 .theme-khmer-angkor #view-grammar-test > div {
-background-color: rgba(236, 221, 193, 0.94) !important;
-border: 2px solid #87673b !important;
+background-color: rgba(235, 219, 190, 0.95) !important;
+border: 2px solid #7d5d32 !important;
 box-shadow:
 0 8px 20px rgba(42, 29, 12, 0.16),
 inset 0 0 0 2px rgba(250, 241, 220, 0.65) !important;
 }
 
 .theme-khmer-angkor .bg-white {
-background-color: #e9d9b8 !important;
+background-color: #e8d8b6 !important;
 }
 
 .theme-khmer-angkor .bg-slate-50,
 .theme-khmer-angkor .bg-slate-50/70,
 .theme-khmer-angkor .bg-slate-50/80 {
-background-color: #dfd0b0 !important;
+background-color: #decfae !important;
 }
 
 .theme-khmer-angkor .bg-slate-100 {
-background-color: #d2c09c !important;
+background-color: #d0be99 !important;
 }
 
 .theme-khmer-angkor .border-slate-100,
 .theme-khmer-angkor .border-slate-200,
 .theme-khmer-angkor .border-slate-200/80,
 .theme-khmer-angkor .border-slate-300 {
-border-color: #87673b !important;
+border-color: #7d5d32 !important;
 }
 
 .theme-khmer-angkor .text-slate-900 {
@@ -286,13 +286,13 @@ color: #594328 !important;
 }
 
 .theme-khmer-angkor .bg-indigo-600 {
-background-color: #785426 !important;
-border-color: #583c18 !important;
+background-color: #745022 !important;
+border-color: #543814 !important;
 color: #fff9eb !important;
 }
 
 .theme-khmer-angkor .hover:bg-indigo-700:hover {
-background-color: #5d401b !important;
+background-color: #593c18 !important;
 }
 
 .theme-khmer-angkor .bg-indigo-50,
@@ -302,32 +302,32 @@ background-color: rgba(135, 98, 48, 0.22) !important;
 
 .theme-khmer-angkor .text-indigo-700,
 .theme-khmer-angkor .text-indigo-600 {
-color: #583c18 !important;
+color: #543814 !important;
 }
 
 .theme-khmer-angkor .border-indigo-200,
 .theme-khmer-angkor .border-indigo-200/80,
 .theme-khmer-angkor .border-indigo-300 {
-border-color: #967241 !important;
+border-color: #8f6b3a !important;
 }
 
 .theme-khmer-angkor #flashcard-stage {
 padding: 10px;
 border-radius: 22px;
 background:
-linear-gradient(145deg, #d7c39d 0%, #b69d74 52%, #987e57 100%);
-border: 2px solid #78572d;
+linear-gradient(145deg, #d8c39b 0%, #b49a70 52%, #927850 100%);
+border: 2px solid #725127;
 box-shadow:
 0 14px 28px rgba(34, 22, 8, 0.28),
-inset 0 0 0 2px rgba(250, 240, 218, 0.55);
+inset 0 0 0 2px rgba(250, 240, 218, 0.58);
 }
 
 .theme-khmer-angkor .flashcard-face {
-border: 2px solid #78572d !important;
+border: 2px solid #725127 !important;
 background-color: #e6d7b8 !important;
 background-image:
-radial-gradient(ellipse at 50% 45%, rgba(253, 248, 236, 0.84) 0%, rgba(232, 216, 185, 0.52) 52%, rgba(176, 152, 114, 0.72) 100%),
-url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 440'%3E%3Cg fill='%23332413' stroke='%23332413'%3E%3C!-- Sun & Mist Glow --%3E%3Ccircle cx='600' cy='115' r='82' fill='%23fff8e6' fill-opacity='0.45' stroke='none'/%3E%3C!-- Left & Right Palm Groves --%3E%3Cg fill-opacity='0.34' stroke-width='1'%3E%3Cpath d='M130 205 Q134 145 126 95 L134 95 Q140 145 137 205 Z'/%3E%3Cpath d='M131 97 Q98 78 72 94 Q102 88 131 101 Z M131 97 Q164 78 190 94 Q160 88 131 101 Z M131 100 Q104 106 84 126 Q108 112 131 103 Z M131 100 Q158 106 178 126 Q154 112 131 103 Z'/%3E%3Cpath d='M215 205 Q218 160 212 122 L219 122 Q223 160 221 205 Z'/%3E%3Cpath d='M215 124 Q190 110 170 122 Q193 118 215 127 Z M215 124 Q240 110 260 122 Q237 118 215 127 Z'/%3E%3Cpath d='M985 205 Q982 160 988 122 L981 122 Q977 160 979 205 Z'/%3E%3Cpath d='M985 124 Q960 110 940 122 Q963 118 985 127 Z M985 124 Q1010 110 1030 122 Q1007 118 985 127 Z'/%3E%3Cpath d='M1070 205 Q1066 145 1074 95 L1066 95 Q1060 145 1063 205 Z'/%3E%3Cpath d='M1069 97 Q1036 78 1010 94 Q1040 88 1069 101 Z M1069 97 Q1102 78 1128 94 Q1098 88 1069 101 Z M1069 100 Q1042 106 1022 126 Q1046 112 1069 103 Z M1069 100 Q1096 106 1116 126 Q1092 112 1069 103 Z'/%3E%3C/g%3E%3C!-- Central Angkor Wat Lotus Prasat --%3E%3Cg fill-opacity='0.44' stroke-width='1.2'%3E%3Cpath d='M590 36 L600 8 L610 36 L618 72 L626 112 L634 156 L566 156 L574 112 L582 72 Z'/%3E%3Cline x1='574' y1='64' x2='626' y2='64' stroke-opacity='0.45'/%3E%3Cline x1='570' y1='94' x2='630' y2='94' stroke-opacity='0.45'/%3E%3Cline x1='567' y1='124' x2='633' y2='124' stroke-opacity='0.45'/%3E%3C!-- Inner Left & Right Prasats --%3E%3Cpath d='M484 74 L492 48 L500 74 L507 110 L514 166 L464 166 L471 110 Z'/%3E%3Cline x1='471' y1='98' x2='507' y2='98' stroke-opacity='0.4'/%3E%3Cline x1='467' y1='128' x2='511' y2='128' stroke-opacity='0.4'/%3E%3Cpath d='M700 74 L708 48 L716 74 L723 110 L730 166 L680 166 L687 110 Z'/%3E%3Cline x1='687' y1='98' x2='723' y2='98' stroke-opacity='0.4'/%3E%3Cline x1='683' y1='128' x2='727' y2='128' stroke-opacity='0.4'/%3E%3C!-- Outer Corner Prasats --%3E%3Cpath d='M382 104 L389 80 L396 104 L402 136 L408 178 L364 178 L370 136 Z'/%3E%3Cpath d='M804 104 L811 80 L818 104 L824 136 L830 178 L786 178 L792 136 Z'/%3E%3C!-- Stepped Pediment Roofs & Galleries --%3E%3Cpolygon points='540,166 600,126 660,166'/%3E%3Cpolygon points='442,176 492,142 542,176'/%3E%3Cpolygon points='658,176 708,142 758,176'/%3E%3Crect x='245' y='166' width='710' height='22' rx='2' fill-opacity='0.36'/%3E%3Crect x='205' y='188' width='790' height='24' rx='2' fill-opacity='0.30'/%3E%3C!-- Arcade Columns --%3E%3Cg stroke='%23332413' stroke-opacity='0.32' stroke-width='2'%3E%3Cline x1='270' y1='190' x2='270' y2='210'/%3E%3Cline x1='300' y1='190' x2='300' y2='210'/%3E%3Cline x1='330' y1='190' x2='330' y2='210'/%3E%3Cline x1='360' y1='190' x2='360' y2='210'/%3E%3Cline x1='840' y1='190' x2='840' y2='210'/%3E%3Cline x1='870' y1='190' x2='870' y2='210'/%3E%3Cline x1='900' y1='190' x2='900' y2='210'/%3E%3Cline x1='930' y1='190' x2='930' y2='210'/%3E%3C/g%3E%3C/g%3E%3C!-- Moat & Naga Causeway --%3E%3Cg fill-opacity='0.22' stroke-width='1.4'%3E%3Crect x='0' y='246' width='1200' height='194' fill-opacity='0.14' stroke='none'/%3E%3Cpolygon points='525,212 675,212 795,440 405,440' fill-opacity='0.22'/%3E%3Cline x1='525' y1='212' x2='405' y2='440' stroke-opacity='0.45' stroke-width='6'/%3E%3Cline x1='675' y1='212' x2='795' y2='440' stroke-opacity='0.45' stroke-width='6'/%3E%3C!-- Naga Balustrade Heads --%3E%3Cpath d='M382 396 Q364 364 388 348 Q410 360 400 396 Z' fill-opacity='0.42'/%3E%3Cpath d='M800 396 Q790 360 812 348 Q836 364 818 396 Z' fill-opacity='0.42'/%3E%3C!-- Water Ripples --%3E%3Cpath d='M50 282 Q180 272 340 284 L328 294 Q175 284 50 290 Z' fill-opacity='0.22' stroke='none'/%3E%3Cpath d='M860 284 Q1020 272 1150 282 L1150 290 Q1025 284 872 294 Z' fill-opacity='0.22' stroke='none'/%3E%3Cpath d='M35 334 Q170 324 310 338 L298 348 Q165 336 35 344 Z' fill-opacity='0.20' stroke='none'/%3E%3Cpath d='M890 338 Q1030 324 1165 334 L1165 344 Q1035 336 902 348 Z' fill-opacity='0.20' stroke='none'/%3E%3Cpath d='M75 384 Q180 378 275 388 L266 396 Q175 388 75 392 Z' fill-opacity='0.16' stroke='none'/%3E%3Cpath d='M925 388 Q1020 378 1125 384 L1125 392 Q1025 388 934 396 Z' fill-opacity='0.16' stroke='none'/%3E%3C/g%3E%3C/svg%3E") !important;
+radial-gradient(ellipse at 50% 45%, rgba(253, 248, 236, 0.85) 0%, rgba(232, 216, 185, 0.54) 52%, rgba(172, 148, 108, 0.74) 100%),
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 440'%3E%3Cg fill='%23332413' stroke='%23332413'%3E%3Ccircle cx='600' cy='115' r='82' fill='%23fff8e6' fill-opacity='0.46' stroke='none'/%3E%3Cg fill-opacity='0.36' stroke-width='1'%3E%3Cpath d='M130 205 Q134 145 126 95 L134 95 Q140 145 137 205 Z'/%3E%3Cpath d='M131 97 Q98 78 72 94 Q102 88 131 101 Z M131 97 Q164 78 190 94 Q160 88 131 101 Z M131 100 Q104 106 84 126 Q108 112 131 103 Z M131 100 Q158 106 178 126 Q154 112 131 103 Z'/%3E%3Cpath d='M215 205 Q218 160 212 122 L219 122 Q223 160 221 205 Z'/%3E%3Cpath d='M215 124 Q190 110 170 122 Q193 118 215 127 Z M215 124 Q240 110 260 122 Q237 118 215 127 Z'/%3E%3Cpath d='M985 205 Q982 160 988 122 L981 122 Q977 160 979 205 Z'/%3E%3Cpath d='M985 124 Q960 110 940 122 Q963 118 985 127 Z M985 124 Q1010 110 1030 122 Q1007 118 985 127 Z'/%3E%3Cpath d='M1070 205 Q1066 145 1074 95 L1066 95 Q1060 145 1063 205 Z'/%3E%3Cpath d='M1069 97 Q1036 78 1010 94 Q1040 88 1069 101 Z M1069 97 Q1102 78 1128 94 Q1098 88 1069 101 Z M1069 100 Q1042 106 1022 126 Q1046 112 1069 103 Z M1069 100 Q1096 106 1116 126 Q1092 112 1069 103 Z'/%3E%3C/g%3E%3Cg fill-opacity='0.46' stroke-width='1.2'%3E%3Cpath d='M590 36 L600 8 L610 36 L618 72 L626 112 L634 156 L566 156 L574 112 L582 72 Z'/%3E%3Cline x1='574' y1='64' x2='626' y2='64' stroke-opacity='0.45'/%3E%3Cline x1='570' y1='94' x2='630' y2='94' stroke-opacity='0.45'/%3E%3Cline x1='567' y1='124' x2='633' y2='124' stroke-opacity='0.45'/%3E%3Cpath d='M484 74 L492 48 L500 74 L507 110 L514 166 L464 166 L471 110 Z'/%3E%3Cline x1='471' y1='98' x2='507' y2='98' stroke-opacity='0.4'/%3E%3Cline x1='467' y1='128' x2='511' y2='128' stroke-opacity='0.4'/%3E%3Cpath d='M700 74 L708 48 L716 74 L723 110 L730 166 L680 166 L687 110 Z'/%3E%3Cline x1='687' y1='98' x2='723' y2='98' stroke-opacity='0.4'/%3E%3Cline x1='683' y1='128' x2='727' y2='128' stroke-opacity='0.4'/%3E%3Cpath d='M382 104 L389 80 L396 104 L402 136 L408 178 L364 178 L370 136 Z'/%3E%3Cpath d='M804 104 L811 80 L818 104 L824 136 L830 178 L786 178 L792 136 Z'/%3E%3Cpolygon points='540,166 600,126 660,166'/%3E%3Cpolygon points='442,176 492,142 542,176'/%3E%3Cpolygon points='658,176 708,142 758,176'/%3E%3Crect x='245' y='166' width='710' height='22' rx='2' fill-opacity='0.36'/%3E%3Crect x='205' y='188' width='790' height='24' rx='2' fill-opacity='0.30'/%3E%3Cg stroke='%23332413' stroke-opacity='0.32' stroke-width='2'%3E%3Cline x1='270' y1='190' x2='270' y2='210'/%3E%3Cline x1='300' y1='190' x2='300' y2='210'/%3E%3Cline x1='330' y1='190' x2='330' y2='210'/%3E%3Cline x1='360' y1='190' x2='360' y2='210'/%3E%3Cline x1='840' y1='190' x2='840' y2='210'/%3E%3Cline x1='870' y1='190' x2='870' y2='210'/%3E%3Cline x1='900' y1='190' x2='900' y2='210'/%3E%3Cline x1='930' y1='190' x2='930' y2='210'/%3E%3C/g%3E%3C/g%3E%3Cg fill-opacity='0.24' stroke-width='1.4'%3E%3Crect x='0' y='246' width='1200' height='194' fill-opacity='0.14' stroke='none'/%3E%3Cpolygon points='525,212 675,212 795,440 405,440' fill-opacity='0.22'/%3E%3Cline x1='525' y1='212' x2='405' y2='440' stroke-opacity='0.45' stroke-width='6'/%3E%3Cline x1='675' y1='212' x2='795' y2='440' stroke-opacity='0.45' stroke-width='6'/%3E%3Cpath d='M382 396 Q364 364 388 348 Q410 360 400 396 Z' fill-opacity='0.42'/%3E%3Cpath d='M800 396 Q790 360 812 348 Q836 364 818 396 Z' fill-opacity='0.42'/%3E%3Cpath d='M50 282 Q180 272 340 284 L328 294 Q175 284 50 290 Z' fill-opacity='0.22' stroke='none'/%3E%3Cpath d='M860 284 Q1020 272 1150 282 L1150 290 Q1025 284 872 294 Z' fill-opacity='0.22' stroke='none'/%3E%3Cpath d='M35 334 Q170 324 310 338 L298 348 Q165 336 35 344 Z' fill-opacity='0.20' stroke='none'/%3E%3Cpath d='M890 338 Q1030 324 1165 334 L1165 344 Q1035 336 902 348 Z' fill-opacity='0.20' stroke='none'/%3E%3Cpath d='M75 384 Q180 378 275 388 L266 396 Q175 388 75 392 Z' fill-opacity='0.16' stroke='none'/%3E%3Cpath d='M925 388 Q1020 378 1125 384 L1125 392 Q1025 388 934 396 Z' fill-opacity='0.16' stroke='none'/%3E%3C/g%3E%3C/svg%3E") !important;
 background-size: cover, 100% 100% !important;
 background-position: center, center bottom !important;
 background-repeat: no-repeat !important;
@@ -354,7 +354,7 @@ color: #382714 !important;
 .theme-khmer-angkor select {
 background-color: #f4e8cf !important;
 color: #22170a !important;
-border-color: #87673b !important;
+border-color: #7d5d32 !important;
 }
 
 /* ==========================================================================
@@ -389,4 +389,3 @@ background-color: #fce7f3 !important;
 .theme-cherry-blossom .text-indigo-600 {
 color: #be185d !important;
 }
-
