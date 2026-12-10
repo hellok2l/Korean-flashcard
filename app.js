@@ -27,6 +27,8 @@
     'https://raw.githubusercontent.com/hellok2l/Korean-flashcard/main/deck.json',
   ];
   const PROFILE_STORAGE_KEY = 'hangul_studio_profile_v5';
+
+  // =========================================================================
   // 2. RANK TIERS & XP CONSTANTS
   // =========================================================================
   const RANK_TIERS = [
@@ -99,7 +101,7 @@
     mode: 'study', // 'study' | 'quiz' | 'match' | 'typing' | 'manage' | 'grammar-test'
     filter: 'all', // 'all' | 'learning' | 'mastered'
     direction: 'kr-en', // 'kr-en' | 'en-kr'
-    theme: 'light', // 'light' | 'dark'
+    theme: 'light', // 'light' | 'dark' | 'khmer-royal' | 'khmer-angkor' | 'cherry-blossom'
     currentIndex: 0,
     isFlipped: false,
     modalMode: 'create', // 'create' | 'rename'
@@ -347,8 +349,11 @@
       'btn-sync-github',
       'btn-export-json',
       'input-import-json',
+      'theme-menu-container',
       'btn-toggle-theme',
       'theme-toggle-icon',
+      'theme-toggle-label',
+      'theme-dropdown-panel',
       'btn-open-ranking',
       'header-rank-icon',
       'header-rank-xp',
@@ -611,7 +616,6 @@
       }
     } catch (_) {}
 
-    // Also scan standalone profile & all legacy keys to preserve the highest earned XP across upgrades
     let highestLegacyTotalXp = standaloneProfile ? Number(standaloneProfile.totalXp) || 0 : 0;
     let highestLegacyTodayXp =
       standaloneProfile && standaloneProfile.todayDate === today
@@ -672,7 +676,8 @@
         if (parsed.direction === 'kr-en' || parsed.direction === 'en-kr') {
           state.direction = parsed.direction;
         }
-        if (parsed.theme === 'dark' || parsed.theme === 'light') {
+        const VALID_THEMES = ['light', 'dark', 'khmer-royal', 'khmer-angkor', 'cherry-blossom'];
+        if (VALID_THEMES.includes(parsed.theme)) {
           state.theme = parsed.theme;
         }
         if (parsed.quizFilter === 'all' || parsed.quizFilter === 'mastered') {
@@ -775,7 +780,6 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
     } catch (err) {
-      // Free space by removing old v1-v4 keys if quota exceeded, then retry
       try {
         LEGACY_STORAGE_KEYS.forEach((oldKey) => localStorage.removeItem(oldKey));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
@@ -939,12 +943,39 @@
   // =========================================================================
   // 10. THEME, SPEECH SYNTHESIS & NAVIGATION HELPERS
   // =========================================================================
+  const THEME_META = {
+    light: { icon: '☀️', label: 'Light' },
+    dark: { icon: '🌙', label: 'Dark' },
+    'khmer-royal': { icon: '🏛️', label: 'Khmer Gold' },
+    'khmer-angkor': { icon: '🪷', label: 'Angkor' },
+    'cherry-blossom': { icon: '🌸', label: 'Blossom' },
+  };
+
   function applyTheme(theme) {
-    state.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.classList.toggle('dark', state.theme === 'dark');
-    if (els.themeToggleIcon) {
-      els.themeToggleIcon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    const valid = Object.prototype.hasOwnProperty.call(THEME_META, theme) ? theme : 'light';
+    state.theme = valid;
+
+    const root = document.documentElement;
+    root.classList.remove('dark', 'theme-khmer-royal', 'theme-khmer-angkor', 'theme-cherry-blossom');
+    if (valid === 'dark') {
+      root.classList.add('dark');
+    } else if (valid === 'khmer-royal') {
+      root.classList.add('theme-khmer-royal');
+    } else if (valid === 'khmer-angkor') {
+      root.classList.add('theme-khmer-angkor');
+    } else if (valid === 'cherry-blossom') {
+      root.classList.add('theme-cherry-blossom');
     }
+
+    const meta = THEME_META[valid];
+    if (els.themeToggleIcon) els.themeToggleIcon.textContent = meta.icon;
+    if (els.themeToggleLabel) els.themeToggleLabel.textContent = meta.label;
+
+    document.querySelectorAll('.theme-option-btn').forEach((btn) => {
+      const isSelected = btn.dataset.themeChoice === valid;
+      btn.classList.toggle('bg-indigo-50', isSelected);
+      btn.classList.toggle('font-bold', isSelected);
+    });
   }
 
   function speakKorean(text, rate = 0.95) {
@@ -1035,7 +1066,6 @@
     const isGrammar = state.mainCategory === 'main-grammar';
     const isSentenceTestActive = isGrammar && state.mode === 'grammar-test';
 
-    // Sentence Test shortcut pill on the Grammar side
     if (isGrammar) {
       const testBtn = document.createElement('button');
       testBtn.type = 'button';
@@ -2810,7 +2840,6 @@
     ]);
     saveState();
 
-    // Instant same-browser / cross-tab sync via BroadcastChannel
     try {
       if (typeof BroadcastChannel !== 'undefined') {
         const bc = new BroadcastChannel(LIVE_ROOM_ID);
@@ -3155,7 +3184,7 @@
     if (els.btnSyncGithub) {
       els.btnSyncGithub.addEventListener('click', async () => {
         if (els.dataDropdownPanel) els.dataDropdownPanel.classList.add('hidden');
-        showLoadingOverlay('Syncing with GitHub...', 'Fetching latest topics from deck.json');
+        showLoadingOverlay('Syncing with GitHub...', 'Fetching latest topics from decks.json');
         try {
           await syncFromGitHub(false);
         } finally {
@@ -3174,18 +3203,29 @@
     if (els.inputImportJson) {
       els.inputImportJson.addEventListener('change', (e) => {
         if (els.dataDropdownPanel) els.dataDropdownPanel.classList.add('hidden');
-        importAllJson(e.target.files[0]);
+        importAllJson(e.target.files && e.target.files[0]);
         e.target.value = '';
       });
     }
 
-    // Theme toggle
-    if (els.btnToggleTheme) {
-      els.btnToggleTheme.addEventListener('click', () => {
-        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-        saveState();
+    // Theme picker dropdown
+    if (els.btnToggleTheme && els.themeDropdownPanel) {
+      els.btnToggleTheme.addEventListener('click', (e) => {
+        e.stopPropagation();
+        els.themeDropdownPanel.classList.toggle('hidden');
       });
     }
+
+    document.querySelectorAll('.theme-option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.themeChoice || 'light';
+        applyTheme(chosen);
+        saveState();
+        if (els.themeDropdownPanel) els.themeDropdownPanel.classList.add('hidden');
+        const label = THEME_META[chosen] ? THEME_META[chosen].label : chosen;
+        showToast(`Theme switched to ${label}`);
+      });
+    });
 
     // Topic tabs scroll & dropdown
     if (els.btnScrollTabsLeft && els.deckTabsBar) {
@@ -3219,6 +3259,13 @@
         !els.allTopicsMenuContainer.contains(e.target)
       ) {
         els.allTopicsDropdown.classList.add('hidden');
+      }
+      if (
+        els.themeDropdownPanel &&
+        els.themeMenuContainer &&
+        !els.themeMenuContainer.contains(e.target)
+      ) {
+        els.themeDropdownPanel.classList.add('hidden');
       }
     });
 
