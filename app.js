@@ -14,11 +14,11 @@
   const DEVICE_ID_STORAGE_KEY = 'hangul_studio_stable_device_id_v5';
   const DEVICE_REG_STORAGE_KEY = 'hangul_studio_registered_device_v5';
   const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v5';
+  const LIVE_ROOM_POLL_URLS = [
+    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
+    'https://ntfy.sh/hellok2l-korean-flashcard-live-v4/json?poll=1&since=all',
+  ];
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
-  const NTFY_POLL_URL = `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`;
-  const JSONBLOB_API_URL = 'https://jsonblob.com/api/jsonBlob';
-  const SHARED_BLOB_ID_KEY = 'hangul_studio_shared_blob_id_v5';
-  const FIXED_SHARED_BLOB_URL = 'https://jsonblob.com/api/jsonBlob/1348920194857197568';
 
   const GITHUB_RAW_URLS = [
     'https://raw.githubusercontent.com/Lykaing1/hellok2l-korean-flashcard/main/deck.json',
@@ -2822,31 +2822,6 @@
     }
   }
 
-  async function ensureSharedBlobId() {
-    let blobId = '';
-    try {
-      blobId = localStorage.getItem(SHARED_BLOB_ID_KEY) || '';
-    } catch (_) {}
-    if (blobId) return blobId;
-
-    try {
-      const res = await fetch(JSONBLOB_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ entries: [buildCurrentDevicePayload()] }),
-      });
-      if (res.ok) {
-        const loc = res.headers.get('Location') || '';
-        const id = loc.split('/').pop();
-        if (id) {
-          localStorage.setItem(SHARED_BLOB_ID_KEY, id);
-          return id;
-        }
-      }
-    } catch (_) {}
-    return '';
-  }
-
   async function pushDeviceScoreLive() {
     if (!state.profile.name) {
       state.profile.name = 'Lykaing';
@@ -2859,33 +2834,12 @@
     ]);
     saveState();
 
-    // 1. Push to ntfy.sh using text/plain to avoid CORS preflight failures
     try {
       await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify(payload),
       });
-    } catch (_) {}
-
-    // 2. Also merge into shared cloud JSON state so devices always see each other
-    try {
-      const getRes = await fetch(`${FIXED_SHARED_BLOB_URL}?t=${Date.now()}`, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      });
-      if (getRes.ok) {
-        const remote = await getRes.json();
-        const remoteEntries = Array.isArray(remote && remote.entries) ? remote.entries : [];
-        const merged = consolidateAllDeviceEntries([...remoteEntries, ...state.profile.leaderboard, payload]);
-        state.profile.leaderboard = merged;
-        saveState();
-        await fetch(FIXED_SHARED_BLOB_URL, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ entries: merged, updatedAt: Date.now() }),
-        });
-      }
     } catch (_) {}
   }
 
@@ -2897,34 +2851,20 @@
     let syncedAny = false;
     const collected = [];
 
-    // 1. Fetch from shared cloud JSON store
-    try {
-      const blobRes = await fetch(`${FIXED_SHARED_BLOB_URL}?t=${Date.now()}`, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      });
-      if (blobRes.ok) {
-        const blobData = await blobRes.json();
-        if (Array.isArray(blobData && blobData.entries)) {
-          collected.push(...blobData.entries);
+    for (const pollUrl of LIVE_ROOM_POLL_URLS) {
+      try {
+        const res = await fetch(`${pollUrl}&t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const text = await res.text();
+          const lines = text.split(/\r?\n/).filter(Boolean);
+          lines.forEach((line) => {
+            const item = parseScoreFromRawMessage(line);
+            if (item) collected.push(item);
+          });
           syncedAny = true;
         }
-      }
-    } catch (_) {}
-
-    // 2. Also poll ntfy.sh live stream history
-    try {
-      const res = await fetch(`${NTFY_POLL_URL}&t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        const text = await res.text();
-        const lines = text.split(/\r?\n/).filter(Boolean);
-        lines.forEach((line) => {
-          const item = parseScoreFromRawMessage(line);
-          if (item) collected.push(item);
-        });
-        syncedAny = true;
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
     if (collected.length > 0) {
       state.profile.leaderboard = consolidateAllDeviceEntries([
@@ -2940,7 +2880,11 @@
         : 'Local leaderboard active';
     }
     if (showFeedback) {
-      showToast(syncedAny ? 'Leaderboard synced across devices!' : 'Saved locally (check internet for cloud sync)');
+      showToast(
+        syncedAny
+          ? 'Leaderboard synced across devices!'
+          : 'Saved locally (check internet for cloud sync)'
+      );
     }
 
     renderRankingModal();
