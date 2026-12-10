@@ -21,12 +21,12 @@
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
 
   const GITHUB_RAW_URLS = [
-    'https://raw.githubusercontent.com/Lykaing1/hellok2l-korean-flashcard/main/deck.json',
-    'https://raw.githubusercontent.com/Lykaing1/hellok2l-korean-flashcard/main/decks.json',
-    'https://cdn.jsdelivr.net/gh/Lykaing1/hellok2l-korean-flashcard@main/deck.json',
+    './decks.json',
+    './deck.json',
+    'https://raw.githubusercontent.com/hellok2l/Korean-flashcard/main/decks.json',
+    'https://raw.githubusercontent.com/hellok2l/Korean-flashcard/main/deck.json',
   ];
-
-  // =========================================================================
+  const PROFILE_STORAGE_KEY = 'hangul_studio_profile_v5';
   // 2. RANK TIERS & XP CONSTANTS
   // =========================================================================
   const RANK_TIERS = [
@@ -591,6 +591,11 @@
     state.profile.todayDate = today;
     state.profile.lastActiveDate = today;
 
+    let standaloneProfile = null;
+    try {
+      standaloneProfile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || 'null');
+    } catch (_) {}
+
     let raw = null;
     try {
       raw = localStorage.getItem(STORAGE_KEY);
@@ -605,9 +610,12 @@
       }
     } catch (_) {}
 
-    // Also scan all legacy keys to preserve the highest earned XP across upgrades
-    let highestLegacyTotalXp = 0;
-    let highestLegacyTodayXp = 0;
+    // Also scan standalone profile & all legacy keys to preserve the highest earned XP across upgrades
+    let highestLegacyTotalXp = standaloneProfile ? Number(standaloneProfile.totalXp) || 0 : 0;
+    let highestLegacyTodayXp =
+      standaloneProfile && standaloneProfile.todayDate === today
+        ? Number(standaloneProfile.todayXp) || 0
+        : 0;
     try {
       [STORAGE_KEY, ...LEGACY_STORAGE_KEYS].forEach((k) => {
         const item = localStorage.getItem(k);
@@ -679,19 +687,20 @@
           state.typing.bestWpm = parsed.bestWpm;
         }
 
-        if (parsed.profile && typeof parsed.profile === 'object') {
-          state.profile.totalXp = Math.max(Number(parsed.profile.totalXp) || 0, highestLegacyTotalXp);
-          if (parsed.profile.todayDate === today) {
-            state.profile.todayXp = Math.max(Number(parsed.profile.todayXp) || 0, highestLegacyTodayXp);
+        const profSource = standaloneProfile || parsed.profile;
+        if (profSource && typeof profSource === 'object') {
+          state.profile.totalXp = Math.max(Number(profSource.totalXp) || 0, highestLegacyTotalXp);
+          if (profSource.todayDate === today) {
+            state.profile.todayXp = Math.max(Number(profSource.todayXp) || 0, highestLegacyTodayXp);
           } else {
             state.profile.todayXp = highestLegacyTodayXp;
           }
-          state.profile.streak = Math.max(1, Number(parsed.profile.streak) || 1);
-          if (!state.profile.registered && parsed.profile.name) {
-            saveDeviceRegistration(parsed.profile.name);
+          state.profile.streak = Math.max(1, Number(profSource.streak) || 1);
+          if (!state.profile.registered && profSource.name) {
+            saveDeviceRegistration(profSource.name);
           }
-          if (Array.isArray(parsed.profile.leaderboard)) {
-            state.profile.leaderboard = parsed.profile.leaderboard;
+          if (Array.isArray(profSource.leaderboard)) {
+            state.profile.leaderboard = profSource.leaderboard;
           }
         }
       } catch (err) {
@@ -700,6 +709,9 @@
     } else {
       state.profile.totalXp = highestLegacyTotalXp;
       state.profile.todayXp = highestLegacyTodayXp;
+      if (standaloneProfile && Array.isArray(standaloneProfile.leaderboard)) {
+        state.profile.leaderboard = standaloneProfile.leaderboard;
+      }
     }
 
     if (!Array.isArray(state.decks) || state.decks.length === 0) {
@@ -725,339 +737,49 @@
   }
 
   function saveState() {
+    const profilePayload = {
+      deviceId: state.profile.deviceId,
+      deviceType: state.profile.deviceType,
+      deviceLabel: state.profile.deviceLabel,
+      deviceIcon: state.profile.deviceIcon,
+      name: state.profile.name,
+      registered: state.profile.registered,
+      totalXp: state.profile.totalXp,
+      todayDate: state.profile.todayDate,
+      todayXp: state.profile.todayXp,
+      streak: state.profile.streak,
+      lastActiveDate: state.profile.lastActiveDate,
+      leaderboard: (state.profile.leaderboard || []).slice(0, 30),
+    };
+
     try {
-      const serializable = {
-        decks: state.decks,
-        mainCategory: state.mainCategory,
-        activeDeckId: state.activeDeckId,
-        mode: state.mode,
-        filter: state.filter,
-        direction: state.direction,
-        theme: state.theme,
-        quizFilter: state.quiz.filter,
-        quizDirection: state.quiz.direction,
-        bestTimes: state.match.bestTimes,
-        bestWpm: state.typing.bestWpm,
-        profile: {
-          deviceId: state.profile.deviceId,
-          deviceType: state.profile.deviceType,
-          deviceLabel: state.profile.deviceLabel,
-          deviceIcon: state.profile.deviceIcon,
-          name: state.profile.name,
-          registered: state.profile.registered,
-          totalXp: state.profile.totalXp,
-          todayDate: state.profile.todayDate,
-          todayXp: state.profile.todayXp,
-          streak: state.profile.streak,
-          lastActiveDate: state.profile.lastActiveDate,
-          leaderboard: state.profile.leaderboard,
-        },
-      };
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profilePayload));
+    } catch (_) {}
+
+    const serializable = {
+      decks: state.decks,
+      mainCategory: state.mainCategory,
+      activeDeckId: state.activeDeckId,
+      mode: state.mode,
+      filter: state.filter,
+      direction: state.direction,
+      theme: state.theme,
+      quizFilter: state.quiz.filter,
+      quizDirection: state.quiz.direction,
+      bestTimes: state.match.bestTimes,
+      bestWpm: state.typing.bestWpm,
+      profile: profilePayload,
+    };
+
+    try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
     } catch (err) {
-      console.warn('Save state failed:', err);
-    }
-  }
-
-  // =========================================================================
-  // 9. GITHUB SYNC & JSON IMPORT/EXPORT
-  // =========================================================================
-  async function syncFromGitHub(silent) {
-    if (els.syncStatusLabel) {
-      els.syncStatusLabel.textContent = 'Syncing with GitHub deck.json...';
-    }
-
-    let remoteData = null;
-    for (const url of GITHUB_RAW_URLS) {
+      // Free space by removing old v1-v4 keys if quota exceeded, then retry
       try {
-        const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          remoteData = await res.json();
-          break;
-        }
-      } catch (_) {}
-    }
-
-    if (!remoteData) {
-      if (els.syncStatusLabel) {
-        els.syncStatusLabel.textContent = 'Offline / Local storage active';
-      }
-      if (!silent) showToast('Could not reach GitHub deck.json — using local data.');
-      return;
-    }
-
-    const incomingDecks = Array.isArray(remoteData)
-      ? remoteData
-      : Array.isArray(remoteData.decks)
-      ? remoteData.decks
-      : [];
-
-    if (incomingDecks.length === 0) {
-      if (els.syncStatusLabel) {
-        els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
-      }
-      return;
-    }
-
-    // Preserve local mastered status & custom local decks
-    const masteredMap = new Map();
-    state.decks.forEach((d) => {
-      d.cards.forEach((c) => {
-        if (c.mastered) {
-          masteredMap.set(`${d.title}::${c.kr}`, true);
-          masteredMap.set(c.kr, true);
-        }
-      });
-    });
-
-    const normalizedIncoming = incomingDecks.map((d, dIdx) => {
-      const deckObj = normalizeDeckCategory({
-        id: d.id || `gh-deck-${dIdx}`,
-        category: d.category || 'main-words',
-        emoji: d.emoji || '📚',
-        title: d.title || `Topic ${dIdx + 1}`,
-        cards: Array.isArray(d.cards)
-          ? d.cards.map((c, cIdx) => {
-              const krText = String(c.kr || '').trim();
-              const isMastered =
-                Boolean(c.mastered) ||
-                masteredMap.has(`${d.title}::${krText}`) ||
-                masteredMap.has(krText);
-              return {
-                id: c.id || `gh-card-${dIdx}-${cIdx}`,
-                kr: krText,
-                en: String(c.en || '').trim(),
-                note: String(c.note || '').trim(),
-                mastered: isMastered,
-              };
-            })
-          : [],
-      });
-      return deckObj;
-    });
-
-    // Keep any user-created local decks that don't exist in remote JSON
-    const incomingIds = new Set(normalizedIncoming.map((d) => d.id));
-    const incomingTitles = new Set(normalizedIncoming.map((d) => `${d.category}::${d.title.toLowerCase()}`));
-
-    const localOnlyDecks = state.decks.filter(
-      (localDeck) =>
-        !incomingIds.has(localDeck.id) &&
-        !incomingTitles.has(`${localDeck.category}::${localDeck.title.toLowerCase()}`)
-    );
-
-    state.decks = [...normalizedIncoming, ...localOnlyDecks];
-    ensureQuizWordsTabExists();
-
-    const catDecks = getCategoryDecks(state.mainCategory);
-    if (!catDecks.some((d) => d.id === state.activeDeckId) && catDecks.length > 0) {
-      state.activeDeckId = catDecks[0].id;
-    }
-
-    saveState();
-    renderAll();
-
-    if (els.syncStatusLabel) {
-      els.syncStatusLabel.textContent = 'Synced with GitHub deck.json';
-    }
-    if (!silent) {
-      showToast(`Synced ${normalizedIncoming.length} topics from GitHub!`);
-    }
-  }
-
-  function exportAllJson() {
-    const payload = JSON.stringify({ decks: state.decks }, null, 2);
-    const blob = new Blob([payload], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'deck.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('Exported deck.json!');
-  }
-
-  function importAllJson(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        const list = Array.isArray(parsed) ? parsed : parsed.decks;
-        if (!Array.isArray(list) || list.length === 0) {
-          showToast('Invalid JSON format.');
-          return;
-        }
-        state.decks = list.map((d, idx) =>
-          normalizeDeckCategory({
-            id: d.id || `imp-deck-${Date.now()}-${idx}`,
-            category: d.category || 'main-words',
-            emoji: d.emoji || '📚',
-            title: d.title || `Imported Topic ${idx + 1}`,
-            cards: Array.isArray(d.cards) ? d.cards : [],
-          })
-        );
-        ensureQuizWordsTabExists();
-        const catDecks = getCategoryDecks(state.mainCategory);
-        if (catDecks.length > 0) {
-          state.activeDeckId = catDecks[0].id;
-        }
-        saveState();
-        renderAll();
-        showToast(`Imported ${state.decks.length} topics!`);
-      } catch (err) {
-        showToast('Could not parse JSON file.');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  // =========================================================================
-  // 10. THEME & KOREAN SPEECH (TTS)
-  // =========================================================================
-  function applyTheme(theme) {
-    state.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.classList.toggle('dark', state.theme === 'dark');
-    if (els.themeToggleIcon) {
-      els.themeToggleIcon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
-    }
-  }
-
-  function speakKorean(text, rate = 1.0) {
-    if (!text || typeof window.speechSynthesis === 'undefined') return;
-    try {
-      window.speechSynthesis.cancel();
-      const cleaned = String(text)
-        .replace(/\(.*?\)/g, '')
-        .replace(/\//g, ', ')
-        .trim();
-      if (!cleaned) return;
-      const utter = new SpeechSynthesisUtterance(cleaned);
-      utter.lang = 'ko-KR';
-      utter.rate = rate;
-      const voices = window.speechSynthesis.getVoices();
-      const koVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ko'));
-      if (koVoice) utter.voice = koVoice;
-      window.speechSynthesis.speak(utter);
-    } catch (_) {}
-  }
-
-  // =========================================================================
-  // 11. NAVIGATION, CATEGORY SWITCHING & RENDERING
-  // =========================================================================
-  function getCategoryDecks(category) {
-    return state.decks.filter((d) => d.category === category);
-  }
-
-  function getActiveDeck() {
-    const catDecks = getCategoryDecks(state.mainCategory);
-    let deck = catDecks.find((d) => d.id === state.activeDeckId);
-    if (!deck && catDecks.length > 0) {
-      deck = catDecks[0];
-      state.activeDeckId = deck.id;
-    }
-    return deck || null;
-  }
-
-  function getFilteredCards(deck) {
-    if (!deck || !Array.isArray(deck.cards)) return [];
-    if (state.filter === 'mastered') {
-      return deck.cards.filter((c) => c.mastered);
-    }
-    if (state.filter === 'learning') {
-      return deck.cards.filter((c) => !c.mastered);
-    }
-    return deck.cards;
-  }
-
-  function setMainCategory(category) {
-    if (category !== 'main-words' && category !== 'main-grammar' && category !== 'main-quiz-words') {
-      category = 'main-words';
-    }
-    state.mainCategory = category;
-
-    if (category === 'main-grammar') {
-      if (state.mode === 'typing') {
-        state.mode = 'study';
-      }
-      if (state.mode !== 'grammar-test') {
-        const catDecks = getCategoryDecks(category);
-        if (!catDecks.some((d) => d.id === state.activeDeckId) && catDecks.length > 0) {
-          state.activeDeckId = catDecks[0].id;
-        }
-      }
-    } else {
-      if (state.mode === 'grammar-test') {
-        state.mode = 'study';
-      }
-      if (category === 'main-quiz-words') {
-        ensureQuizWordsTabExists();
-      }
-      const catDecks = getCategoryDecks(category);
-      if (!catDecks.some((d) => d.id === state.activeDeckId) && catDecks.length > 0) {
-        state.activeDeckId = catDecks[0].id;
-      }
-    }
-
-    state.currentIndex = 0;
-    state.isFlipped = false;
-    saveState();
-    renderAll();
-  }
-
-  function setMode(mode) {
-    if (state.mainCategory === 'main-grammar' && mode === 'typing') {
-      mode = 'study';
-    }
-    state.mode = mode;
-    saveState();
-    renderDeckTabs();
-    renderModeViews();
-    if (mode === 'quiz') {
-      startQuizMode();
-    } else if (mode === 'match') {
-      startMatchMode();
-    } else if (mode === 'typing') {
-      startTypingMode();
-    } else if (mode === 'manage') {
-      renderManageList();
-    } else if (mode === 'grammar-test') {
-      initGrammarSentenceTestView();
-    } else {
-      renderFlashcard();
-    }
-  }
-
-  function renderHeaderCategoryButtons() {
-    const isGrammar = state.mainCategory === 'main-grammar';
-    const isQuizWords = state.mainCategory === 'main-quiz-words';
-
-    if (els.toggleCategoryIcon) {
-      els.toggleCategoryIcon.textContent = isGrammar ? '📚' : '📐';
-    }
-    if (els.toggleCategoryText) {
-      els.toggleCategoryText.textContent = isGrammar ? 'Switch to Words' : 'Switch to Grammar';
-    }
-
-    if (els.btnToggleMainCategory) {
-      if (isQuizWords) {
-        els.btnToggleMainCategory.className =
-          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
-      } else {
-        els.btnToggleMainCategory.className =
-          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-semibold shadow-2xs transition cursor-pointer';
-      }
-    }
-
-    if (els.btnOpenQuizWordsPage) {
-      if (isQuizWords) {
-        els.btnOpenQuizWordsPage.className =
-          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white border border-purple-600 text-xs font-semibold shadow-2xs transition cursor-pointer';
-      } else {
-        els.btnOpenQuizWordsPage.className =
-          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-purple-800 border border-purple-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+        LEGACY_STORAGE_KEYS.forEach((oldKey) => localStorage.removeItem(oldKey));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+      } catch (retryErr) {
+        console.warn('Save state failed even after cleanup:', retryErr);
       }
     }
   }
