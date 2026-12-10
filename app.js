@@ -784,6 +784,239 @@
     }
   }
 
+  // =========================================================================
+  // 9. GITHUB DEFAULTS SYNC & JSON BACKUP / IMPORT
+  // =========================================================================
+  async function syncFromGitHub(silent) {
+    let fetchedData = null;
+    for (const url of GITHUB_RAW_URLS) {
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && (Array.isArray(json.decks) || Array.isArray(json))) {
+            fetchedData = Array.isArray(json.decks) ? json.decks : json;
+            break;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!fetchedData || fetchedData.length === 0) {
+      if (els.syncStatusLabel) {
+        els.syncStatusLabel.textContent = 'Offline / Local storage active';
+      }
+      if (!silent) {
+        showToast('Could not reach GitHub decks.json — using local saved data.');
+      }
+      return false;
+    }
+
+    const existingCardMastery = new Map();
+    state.decks.forEach((d) => {
+      (d.cards || []).forEach((c) => {
+        if (c.mastered) {
+          existingCardMastery.set(`${d.title}::${c.kr}`, true);
+        }
+      });
+    });
+
+    const mergedMap = new Map();
+    state.decks.forEach((d) => mergedMap.set(d.id, d));
+
+    fetchedData.forEach((rawDeck, dIdx) => {
+      const id = rawDeck.id || `gh-deck-${dIdx}`;
+      const title = rawDeck.title || 'Untitled Topic';
+      const normalized = normalizeDeckCategory({
+        id,
+        category: rawDeck.category || 'main-words',
+        emoji: rawDeck.emoji || '📚',
+        title,
+        cards: Array.isArray(rawDeck.cards)
+          ? rawDeck.cards.map((c, cIdx) => {
+              const kr = String(c.kr || '').trim();
+              const prevMastered =
+                Boolean(c.mastered) || existingCardMastery.has(`${title}::${kr}`);
+              return {
+                id: c.id || `${id}-c-${cIdx}`,
+                kr,
+                en: String(c.en || '').trim(),
+                note: String(c.note || '').trim(),
+                mastered: prevMastered,
+              };
+            })
+          : [],
+      });
+      mergedMap.set(id, normalized);
+    });
+
+    state.decks = Array.from(mergedMap.values());
+    ensureQuizWordsTabExists();
+
+    const catDecks = getCategoryDecks(state.mainCategory);
+    if (!catDecks.some((d) => d.id === state.activeDeckId) && catDecks.length > 0) {
+      state.activeDeckId = catDecks[0].id;
+    }
+
+    saveState();
+    renderAll();
+
+    if (els.syncStatusLabel) {
+      els.syncStatusLabel.textContent = `Synced with GitHub (${state.decks.length} topics)`;
+    }
+    if (!silent) {
+      showToast(`Synced ${state.decks.length} topics from GitHub decks.json!`);
+    }
+    return true;
+  }
+
+  function exportAllJson() {
+    const payload = JSON.stringify({ decks: state.decks }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'decks.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Exported decks.json');
+  }
+
+  function importAllJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(String(ev.target.result || '{}'));
+        const list = Array.isArray(parsed.decks) ? parsed.decks : Array.isArray(parsed) ? parsed : null;
+        if (!list || list.length === 0) {
+          showToast('Invalid JSON file: no topics found.');
+          return;
+        }
+        state.decks = list.map((d, i) =>
+          normalizeDeckCategory({
+            id: d.id || `imp-${Date.now()}-${i}`,
+            category: d.category || 'main-words',
+            emoji: d.emoji || '📚',
+            title: d.title || 'Imported Topic',
+            cards: Array.isArray(d.cards)
+              ? d.cards.map((c, j) => ({
+                  id: c.id || `imp-c-${Date.now()}-${j}`,
+                  kr: String(c.kr || '').trim(),
+                  en: String(c.en || '').trim(),
+                  note: String(c.note || '').trim(),
+                  mastered: Boolean(c.mastered),
+                }))
+              : [],
+          })
+        );
+        ensureQuizWordsTabExists();
+        const catDecks = getCategoryDecks(state.mainCategory);
+        if (catDecks.length > 0) state.activeDeckId = catDecks[0].id;
+        saveState();
+        renderAll();
+        showToast(`Imported ${state.decks.length} topics!`);
+      } catch (_) {
+        showToast('Could not parse JSON file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // =========================================================================
+  // 10. THEME, SPEECH SYNTHESIS & NAVIGATION HELPERS
+  // =========================================================================
+  function applyTheme(theme) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    if (els.themeToggleIcon) {
+      els.themeToggleIcon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+  }
+
+  function speakKorean(text, rate = 0.95) {
+    const clean = String(text || '').trim();
+    if (!clean || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'ko-KR';
+      utter.rate = Math.max(0.4, Math.min(1.3, Number(rate) || 0.95));
+      const voices = window.speechSynthesis.getVoices();
+      const koVoice = voices.find((v) => /ko[-_]?KR/i.test(v.lang));
+      if (koVoice) utter.voice = koVoice;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  function getCategoryDecks(category) {
+    return state.decks.filter((d) => (d.category || 'main-words') === category);
+  }
+
+  function getActiveDeck() {
+    const catDecks = getCategoryDecks(state.mainCategory);
+    return catDecks.find((d) => d.id === state.activeDeckId) || catDecks[0] || state.decks[0] || null;
+  }
+
+  function getFilteredCards(deck) {
+    if (!deck || !Array.isArray(deck.cards)) return [];
+    if (state.filter === 'learning') return deck.cards.filter((c) => !c.mastered);
+    if (state.filter === 'mastered') return deck.cards.filter((c) => c.mastered);
+    return deck.cards;
+  }
+
+  function renderHeaderCategoryButtons() {
+    const isGrammar = state.mainCategory === 'main-grammar';
+    const isQuizWords = state.mainCategory === 'main-quiz-words';
+
+    if (els.toggleCategoryIcon) {
+      els.toggleCategoryIcon.textContent = isGrammar ? '📚' : '📐';
+    }
+    if (els.toggleCategoryText) {
+      els.toggleCategoryText.textContent = isGrammar ? 'Switch to Words' : 'Switch to Grammar';
+    }
+    if (els.btnOpenQuizWordsPage) {
+      els.btnOpenQuizWordsPage.className = isQuizWords
+        ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 text-white border border-purple-600 text-xs font-bold shadow-2xs transition cursor-pointer'
+        : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-purple-800 border border-purple-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+    }
+  }
+
+  function setMainCategory(category) {
+    state.mainCategory = category;
+    if (category === 'main-grammar' && state.mode === 'typing') {
+      state.mode = 'study';
+    }
+    if (category !== 'main-grammar' && state.mode === 'grammar-test') {
+      state.mode = 'study';
+    }
+    const catDecks = getCategoryDecks(category);
+    if (!catDecks.some((d) => d.id === state.activeDeckId) && catDecks.length > 0) {
+      state.activeDeckId = catDecks[0].id;
+    }
+    state.currentIndex = 0;
+    state.isFlipped = false;
+    saveState();
+    renderAll();
+  }
+
+  function setMode(mode) {
+    if (state.mainCategory === 'main-grammar' && mode === 'typing') {
+      mode = 'study';
+    }
+    stopMatchTimer();
+    stopTypingTimer();
+    state.mode = mode;
+    saveState();
+    renderAll();
+  }
+
+  // =========================================================================
+  // 11. NAVIGATION & HEADER RENDERERS
+  // =========================================================================
   function renderDeckTabs() {
     const bar = els.deckTabsBar;
     if (!bar) return;
