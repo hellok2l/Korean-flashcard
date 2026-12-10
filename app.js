@@ -117,6 +117,7 @@
       selectedKrId: null,
       selectedEnId: null,
       matchedIds: new Set(),
+      started: false,
       startTime: 0,
       timerInterval: null,
       elapsedSeconds: 0,
@@ -1539,8 +1540,13 @@
     state.match.selectedKrId = null;
     state.match.selectedEnId = null;
     state.match.matchedIds = new Set();
-    state.match.startTime = performance.now();
+    state.match.started = false;
+    state.match.startTime = 0;
     state.match.elapsedSeconds = 0;
+
+    if (els.matchTimerBadge) {
+      els.matchTimerBadge.textContent = '⏱️ 0.0s';
+    }
 
     if (els.matchBoardContainer) els.matchBoardContainer.classList.remove('hidden');
     if (els.matchSummaryContainer) els.matchSummaryContainer.classList.add('hidden');
@@ -1559,14 +1565,19 @@
       els.matchPairsBadge.textContent = `Matched: 0 / ${pairs.length}`;
     }
 
+    renderMatchBoard();
+  }
+
+  function ensureMatchTimerStarted() {
+    if (state.match.started) return;
+    state.match.started = true;
+    state.match.startTime = performance.now();
     state.match.timerInterval = setInterval(() => {
       state.match.elapsedSeconds = (performance.now() - state.match.startTime) / 1000;
       if (els.matchTimerBadge) {
         els.matchTimerBadge.textContent = `⏱️ ${state.match.elapsedSeconds.toFixed(1)}s`;
       }
     }, 100);
-
-    renderMatchBoard();
   }
 
   function renderMatchBoard() {
@@ -1602,6 +1613,7 @@
 
   function handleMatchSelect(side, id) {
     if (state.match.matchedIds.has(id)) return;
+    ensureMatchTimerStarted();
 
     if (side === 'kr') {
       state.match.selectedKrId = state.match.selectedKrId === id ? null : id;
