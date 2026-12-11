@@ -11,12 +11,12 @@
     'hangul_studio_state_v2',
     'hangul_studio_state_v1',
   ];
-  const DEVICE_ID_STORAGE_KEY = 'hangul_studio_stable_device_id_v5';
-  const DEVICE_REG_STORAGE_KEY = 'hangul_studio_registered_device_v5';
-  const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v5';
+  const DEVICE_ID_STORAGE_KEY = 'hangul_studio_stable_device_id_v6';
+  const DEVICE_REG_STORAGE_KEY = 'hangul_studio_registered_device_v6';
+  const ACCOUNTS_VAULT_KEY = 'hangul_studio_accounts_vault_v1';
+  const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v7';
   const LIVE_ROOM_POLL_URLS = [
-    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=24h`,
-    'https://ntfy.sh/hellok2l-korean-flashcard-live-v4/json?poll=1&since=24h',
+    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
   ];
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
 
@@ -26,7 +26,7 @@
     'https://raw.githubusercontent.com/hellok2l/Korean-flashcard/main/decks.json',
     'https://raw.githubusercontent.com/hellok2l/Korean-flashcard/main/deck.json',
   ];
-  const PROFILE_STORAGE_KEY = 'hangul_studio_profile_v5';
+  const PROFILE_STORAGE_KEY = 'hangul_studio_profile_v6';
 
   // =========================================================================
   // 2. RANK TIERS & XP CONSTANTS
@@ -155,6 +155,8 @@
     },
     profile: {
       deviceId: '',
+      email: '',
+      passwordHash: '',
       deviceType: 'desktop',
       deviceLabel: 'Laptop / PC',
       deviceIcon: '💻',
@@ -167,13 +169,14 @@
       lastActiveDate: '',
       leaderboard: [],
     },
+    authMode: 'login', // 'login' | 'register'
   };
 
   // Cached DOM references
   const els = {};
 
   // =========================================================================
-  // 5. DEVICE DETECTION & PERMANENT UNIQUE DEVICE ID
+  // 5. ACCOUNT AUTHENTICATION (EMAIL + PASSWORD) & CLOUD DATA RESTORE
   // =========================================================================
   function getTodayDateString() {
     const now = new Date();
@@ -181,6 +184,107 @@
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
+  }
+
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  async function hashPassword(email, password) {
+    const raw = `${normalizeEmail(email)}::${String(password || '')}`;
+    if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function readAccountsVault() {
+    try {
+      const data = JSON.parse(localStorage.getItem(ACCOUNTS_VAULT_KEY) || '{}');
+      return data && typeof data === 'object' ? data : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeAccountsVault(vault) {
+    try {
+      localStorage.setItem(ACCOUNTS_VAULT_KEY, JSON.stringify(vault));
+    } catch (_) {}
+  }
+
+  function saveCurrentAccountSnapshotToVault() {
+    const email = normalizeEmail(state.profile.email);
+    if (!email || !state.profile.registered) return;
+    const vault = readAccountsVault();
+    const masteredMap = {};
+    const customDecks = [];
+    state.decks.forEach((d) => {
+      const mIds = (d.cards || []).filter((c) => c.mastered).map((c) => c.id);
+      if (mIds.length > 0) masteredMap[d.id] = mIds;
+      if (String(d.id).startsWith('deck-17')) {
+        customDecks.push(d);
+      }
+    });
+
+    vault[email] = {
+      email,
+      passwordHash: state.profile.passwordHash,
+      name: state.profile.name,
+      totalXp: state.profile.totalXp,
+      todayDate: state.profile.todayDate,
+      todayXp: state.profile.todayXp,
+      streak: state.profile.streak,
+      masteredMap,
+      customDecks,
+      bestTimes: state.match.bestTimes,
+      bestWpm: state.typing.bestWpm,
+      updatedAt: Date.now(),
+    };
+    writeAccountsVault(vault);
+  }
+
+  function applyAccountSnapshot(snap) {
+    if (!snap) return;
+    const today = getTodayDateString();
+    state.profile.email = normalizeEmail(snap.email || state.profile.email);
+    state.profile.deviceId = `acct-${state.profile.email}`;
+    state.profile.passwordHash = snap.passwordHash || state.profile.passwordHash;
+    state.profile.name = String(snap.name || state.profile.name || 'Student').trim().slice(0, 24);
+    state.profile.registered = true;
+    state.profile.totalXp = Math.max(0, Number(snap.totalXp) || 0);
+    state.profile.todayDate = today;
+    state.profile.todayXp = snap.todayDate === today ? Math.max(0, Number(snap.todayXp) || 0) : 0;
+    state.profile.streak = Math.max(1, Number(snap.streak) || 1);
+
+    if (snap.masteredMap && typeof snap.masteredMap === 'object') {
+      state.decks.forEach((d) => {
+        const mSet = new Set(snap.masteredMap[d.id] || []);
+        (d.cards || []).forEach((c) => {
+          c.mastered = mSet.has(c.id);
+        });
+      });
+    }
+    if (Array.isArray(snap.customDecks) && snap.customDecks.length > 0) {
+      const existingIds = new Set(state.decks.map((d) => d.id));
+      snap.customDecks.forEach((cd) => {
+        if (!existingIds.has(cd.id)) state.decks.push(cd);
+      });
+    }
+    if (snap.bestTimes && typeof snap.bestTimes === 'object') {
+      state.match.bestTimes = { ...state.match.bestTimes, ...snap.bestTimes };
+    }
+    if (snap.bestWpm && typeof snap.bestWpm === 'object') {
+      state.typing.bestWpm = { ...state.typing.bestWpm, ...snap.bestWpm };
+    }
   }
 
   function detectDeviceMetadata() {
@@ -215,6 +319,12 @@
     try {
       const expires = new Date(Date.now() + 3650 * 24 * 60 * 60 * 1000).toUTCString();
       document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+    } catch (_) {}
+  }
+
+  function deleteCookie(name) {
+    try {
+      document.cookie = `${encodeURIComponent(name)}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
     } catch (_) {}
   }
 
@@ -267,8 +377,6 @@
 
   function loadDeviceRegistration() {
     const meta = detectDeviceMetadata();
-    const deviceId = getOrCreatePermanentDeviceId();
-    state.profile.deviceId = deviceId;
     state.profile.deviceType = meta.type;
     state.profile.deviceLabel = meta.label;
     state.profile.deviceIcon = meta.icon;
@@ -278,7 +386,7 @@
       reg = JSON.parse(localStorage.getItem(DEVICE_REG_STORAGE_KEY) || 'null');
     } catch (_) {}
 
-    if (!reg || !reg.name) {
+    if (!reg || !reg.email) {
       const cookieVal = readCookie(DEVICE_REG_STORAGE_KEY);
       if (cookieVal) {
         try {
@@ -287,27 +395,94 @@
       }
     }
 
-    if (reg && reg.name && String(reg.name).trim()) {
+    if (reg && reg.email && reg.passwordHash && String(reg.name || '').trim()) {
+      const cleanEmail = normalizeEmail(reg.email);
+      state.profile.email = cleanEmail;
+      state.profile.deviceId = `acct-${cleanEmail}`;
+      state.profile.passwordHash = String(reg.passwordHash);
       state.profile.name = String(reg.name).trim().slice(0, 24);
       state.profile.registered = true;
+    } else {
+      state.profile.email = '';
+      state.profile.deviceId = '';
+      state.profile.passwordHash = '';
+      state.profile.name = '';
+      state.profile.registered = false;
     }
   }
 
-  function saveDeviceRegistration(name) {
-    const clean = String(name || '').trim().slice(0, 24);
-    if (!clean) return;
-    state.profile.name = clean;
+  function saveDeviceRegistration(name, email, passwordHash) {
+    const cleanName = String(name || state.profile.name || '').trim().slice(0, 24);
+    const cleanEmail = normalizeEmail(email || state.profile.email);
+    const cleanHash = String(passwordHash || state.profile.passwordHash || '');
+    if (!cleanName || !cleanEmail || !cleanHash) return;
+
+    state.profile.name = cleanName;
+    state.profile.email = cleanEmail;
+    state.profile.passwordHash = cleanHash;
+    state.profile.deviceId = `acct-${cleanEmail}`;
     state.profile.registered = true;
+
     const payload = JSON.stringify({
       deviceId: state.profile.deviceId,
-      name: clean,
-      deviceType: state.profile.deviceType,
+      email: cleanEmail,
+      passwordHash: cleanHash,
+      name: cleanName,
       updatedAt: Date.now(),
     });
     try {
       localStorage.setItem(DEVICE_REG_STORAGE_KEY, payload);
     } catch (_) {}
     writePersistentCookie(DEVICE_REG_STORAGE_KEY, payload);
+    saveCurrentAccountSnapshotToVault();
+  }
+
+  function logoutCurrentAccount() {
+    saveCurrentAccountSnapshotToVault();
+    try {
+      localStorage.removeItem(DEVICE_REG_STORAGE_KEY);
+    } catch (_) {}
+    deleteCookie(DEVICE_REG_STORAGE_KEY);
+
+    state.profile.email = '';
+    state.profile.deviceId = '';
+    state.profile.passwordHash = '';
+    state.profile.name = '';
+    state.profile.registered = false;
+    state.profile.totalXp = 0;
+    state.profile.todayXp = 0;
+
+    saveState();
+    renderHeaderRankBadge();
+    if (els.rankingModal) els.rankingModal.classList.add('hidden');
+    openWelcomeDeviceModalIfNeeded();
+    showToast('Signed out. Sign in with your email & password anytime.');
+  }
+
+  async function resetCurrentAccountWithPassword(password) {
+    const email = normalizeEmail(state.profile.email);
+    if (!email) return false;
+    const checkHash = await hashPassword(email, password);
+    if (checkHash !== state.profile.passwordHash) {
+      return false;
+    }
+
+    const today = getTodayDateString();
+    state.profile.totalXp = 0;
+    state.profile.todayDate = today;
+    state.profile.todayXp = 0;
+    state.profile.streak = 1;
+    state.profile.leaderboard = consolidateAllDeviceEntries([
+      ...state.profile.leaderboard.filter((e) => e.deviceId !== state.profile.deviceId),
+      buildCurrentDevicePayload(),
+    ]);
+
+    saveCurrentAccountSnapshotToVault();
+    saveState();
+    renderHeaderRankBadge();
+    renderRankingModal();
+    await pushDeviceScoreLive();
+    return true;
   }
 
   // =========================================================================
@@ -538,6 +713,8 @@
       'detected-device-label',
       'live-sync-status-text',
       'btn-force-live-sync',
+      'btn-logout-account',
+      'btn-reset-device-rank',
       'rank-card-badge',
       'rank-card-tier',
       'rank-card-xp-label',
@@ -551,8 +728,20 @@
       'ranking-leaderboard-list',
       'welcome-device-modal',
       'welcome-device-badge',
+      'btn-auth-tab-login',
+      'btn-auth-tab-register',
+      'auth-modal-subtitle',
+      'auth-name-field-wrap',
       'input-welcome-user-name',
+      'input-auth-email',
+      'input-auth-password',
+      'auth-error-msg',
       'btn-save-welcome-user-name',
+      'confirm-reset-modal',
+      'input-reset-confirm-password',
+      'reset-confirm-error',
+      'btn-cancel-reset-modal',
+      'btn-confirm-reset-submit',
     ];
 
     ids.forEach((id) => {
@@ -645,27 +834,6 @@
       }
     } catch (_) {}
 
-    let highestLegacyTotalXp = standaloneProfile ? Number(standaloneProfile.totalXp) || 0 : 0;
-    let highestLegacyTodayXp =
-      standaloneProfile && standaloneProfile.todayDate === today
-        ? Number(standaloneProfile.todayXp) || 0
-        : 0;
-    try {
-      [STORAGE_KEY, ...LEGACY_STORAGE_KEYS].forEach((k) => {
-        const item = localStorage.getItem(k);
-        if (!item) return;
-        const p = JSON.parse(item);
-        if (p && p.profile) {
-          const tXp = Number(p.profile.totalXp) || 0;
-          if (tXp > highestLegacyTotalXp) highestLegacyTotalXp = tXp;
-          if (p.profile.todayDate === today) {
-            const dXp = Number(p.profile.todayXp) || 0;
-            if (dXp > highestLegacyTodayXp) highestLegacyTodayXp = dXp;
-          }
-        }
-      });
-    } catch (_) {}
-
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -722,29 +890,26 @@
           state.typing.bestWpm = parsed.bestWpm;
         }
 
-        const profSource = standaloneProfile || parsed.profile;
-        if (profSource && typeof profSource === 'object') {
-          state.profile.totalXp = Math.max(Number(profSource.totalXp) || 0, highestLegacyTotalXp);
-          if (profSource.todayDate === today) {
-            state.profile.todayXp = Math.max(Number(profSource.todayXp) || 0, highestLegacyTodayXp);
-          } else {
-            state.profile.todayXp = highestLegacyTodayXp;
+        if (standaloneProfile && typeof standaloneProfile === 'object') {
+          state.profile.totalXp = Number(standaloneProfile.totalXp) || 0;
+          state.profile.todayXp =
+            standaloneProfile.todayDate === today ? Number(standaloneProfile.todayXp) || 0 : 0;
+          state.profile.streak = Math.max(1, Number(standaloneProfile.streak) || 1);
+          if (!state.profile.registered && standaloneProfile.name) {
+            saveDeviceRegistration(standaloneProfile.name);
           }
-          state.profile.streak = Math.max(1, Number(profSource.streak) || 1);
-          if (!state.profile.registered && profSource.name) {
-            saveDeviceRegistration(profSource.name);
-          }
-          if (Array.isArray(profSource.leaderboard)) {
-            state.profile.leaderboard = profSource.leaderboard;
+          if (Array.isArray(standaloneProfile.leaderboard)) {
+            state.profile.leaderboard = standaloneProfile.leaderboard;
           }
         }
       } catch (err) {
         console.warn('Could not parse saved state:', err);
       }
-    } else {
-      state.profile.totalXp = highestLegacyTotalXp;
-      state.profile.todayXp = highestLegacyTodayXp;
-      if (standaloneProfile && Array.isArray(standaloneProfile.leaderboard)) {
+    } else if (standaloneProfile) {
+      state.profile.totalXp = Number(standaloneProfile.totalXp) || 0;
+      state.profile.todayXp =
+        standaloneProfile.todayDate === today ? Number(standaloneProfile.todayXp) || 0 : 0;
+      if (Array.isArray(standaloneProfile.leaderboard)) {
         state.profile.leaderboard = standaloneProfile.leaderboard;
       }
     }
@@ -774,6 +939,8 @@
   function saveState() {
     const profilePayload = {
       deviceId: state.profile.deviceId,
+      email: state.profile.email,
+      passwordHash: state.profile.passwordHash,
       deviceType: state.profile.deviceType,
       deviceLabel: state.profile.deviceLabel,
       deviceIcon: state.profile.deviceIcon,
@@ -790,9 +957,7 @@
     try {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profilePayload));
     } catch (_) {}
-
-    const serializable = {
-      decks: state.decks,
+    saveCurrentAccountSnapshotToVault();
       mainCategory: state.mainCategory,
       activeDeckId: state.activeDeckId,
       mode: state.mode,
@@ -3066,8 +3231,16 @@
   }
 
   function buildCurrentDevicePayload() {
+    const masteredMap = {};
+    state.decks.forEach((d) => {
+      const mIds = (d.cards || []).filter((c) => c.mastered).map((c) => c.id);
+      if (mIds.length > 0) masteredMap[d.id] = mIds;
+    });
+
     return {
       deviceId: state.profile.deviceId,
+      email: state.profile.email,
+      passwordHash: state.profile.passwordHash,
       name: state.profile.name || 'Student',
       deviceType: state.profile.deviceType,
       deviceLabel: state.profile.deviceLabel,
@@ -3076,6 +3249,7 @@
       todayXp: state.profile.todayXp,
       totalXp: state.profile.totalXp,
       streak: state.profile.streak,
+      masteredMap,
       updatedAt: Date.now(),
     };
   }
@@ -3088,14 +3262,17 @@
       if (!entry || !entry.deviceId) return;
       const normalized = {
         deviceId: String(entry.deviceId),
+        email: entry.email ? normalizeEmail(entry.email) : '',
+        passwordHash: entry.passwordHash || '',
         name: String(entry.name || 'Student').trim().slice(0, 24),
         deviceType: entry.deviceType || 'desktop',
-        deviceLabel: entry.deviceLabel || 'Laptop / PC',
-        deviceIcon: entry.deviceIcon || '💻',
+        deviceLabel: entry.deviceLabel || 'Account',
+        deviceIcon: entry.deviceIcon || '👤',
         todayDate: entry.todayDate || today,
         todayXp: entry.todayDate === today ? Number(entry.todayXp) || 0 : 0,
         totalXp: Number(entry.totalXp) || 0,
         streak: Math.max(1, Number(entry.streak) || 1),
+        masteredMap: entry.masteredMap || null,
         updatedAt: Number(entry.updatedAt) || 0,
       };
 
@@ -3105,7 +3282,7 @@
       }
     });
 
-    if (state.profile.deviceId) {
+    if (state.profile.deviceId && state.profile.registered && state.profile.name) {
       byDevice.set(state.profile.deviceId, buildCurrentDevicePayload());
     }
 
@@ -3118,11 +3295,12 @@
   function parseScoreFromRawMessage(rawLine) {
     try {
       const outer = typeof rawLine === 'string' ? JSON.parse(rawLine) : rawLine;
-      const bodyStr = outer && outer.message ? outer.message : rawLine;
-      const data = typeof bodyStr === 'string' ? JSON.parse(bodyStr) : bodyStr;
-      if (data && data.deviceId && data.name) {
-        return data;
-      }
+    if (els.detectedDeviceIcon) els.detectedDeviceIcon.textContent = '🔐';
+    if (els.detectedDeviceLabel) {
+      els.detectedDeviceLabel.textContent = state.profile.email
+        ? `Account: ${state.profile.email}`
+        : 'Signed in Account';
+    }
     } catch (_) {}
     return null;
   }
@@ -3138,9 +3316,8 @@
   }
 
   async function pushDeviceScoreLive() {
-    if (!state.profile.name) {
-      state.profile.name = 'Lykaing';
-      state.profile.registered = true;
+    if (!state.profile.registered || !state.profile.name) {
+      return;
     }
     const payload = buildCurrentDevicePayload();
     state.profile.leaderboard = consolidateAllDeviceEntries([
@@ -3293,8 +3470,9 @@
       els.inputUserNickname.value = state.profile.name || '';
     }
 
-    if (els.dailyLeaderCrown && sorted.length > 0) {
-      els.dailyLeaderCrown.textContent = `👑 Leader: ${sorted[0].name} (${sorted[0].todayXp} XP)`;
+    if (els.dailyLeaderCrown) {
+      els.dailyLeaderCrown.textContent =
+        sorted.length > 0 ? `👑 Leader: ${sorted[0].name} (${sorted[0].todayXp} XP)` : '';
     }
 
     const listEl = els.rankingLeaderboardList;
@@ -3318,14 +3496,156 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(entry.name)}</span>
-              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
-                ${escapeHtml(entry.deviceIcon)} ${escapeHtml(entry.deviceLabel)}
-              </span>
               ${
                 isMe
-                  ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">THIS DEVICE</span>'
+                  ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">YOU</span>'
                   : ''
               }
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">${entryTier.title} • All-time ${entry.totalXp} XP • 🔥 ${entry.streak}d</p>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <p class="text-xs sm:text-sm font-extrabold text-indigo-700">${entry.todayXp} XP</p>
+          <p class="text-[10px] font-bold text-slate-400">TODAY</p>
+        </div>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function setAuthModalMode(mode) {
+    state.authMode = mode === 'register' ? 'register' : 'login';
+    const isReg = state.authMode === 'register';
+
+    if (els.btnAuthTabLogin) {
+      els.btnAuthTabLogin.className = !isReg
+        ? 'py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer'
+        : 'py-1.5 rounded-lg text-slate-600 text-xs font-bold transition cursor-pointer';
+    }
+    if (els.btnAuthTabRegister) {
+      els.btnAuthTabRegister.className = isReg
+        ? 'py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer'
+        : 'py-1.5 rounded-lg text-slate-600 text-xs font-bold transition cursor-pointer';
+    }
+    if (els.authNameFieldWrap) {
+      els.authNameFieldWrap.classList.toggle('hidden', !isReg);
+    }
+    if (els.authModalSubtitle) {
+      els.authModalSubtitle.textContent = isReg
+        ? 'Create an account with your email & password so your XP, rank, and cards stay saved across any device.'
+        : 'Sign in with your email & password to restore your saved XP, rank, and study progress.';
+    }
+    if (els.btnSaveWelcomeUserName) {
+      els.btnSaveWelcomeUserName.textContent = isReg
+        ? 'Create Account & Start →'
+        : 'Sign In & Sync Data →';
+    }
+    if (els.authErrorMsg) {
+      els.authErrorMsg.classList.add('hidden');
+    }
+  }
+
+  function openWelcomeDeviceModalIfNeeded() {
+    if (state.profile.registered && state.profile.email && state.profile.passwordHash) return;
+    setAuthModalMode('login');
+    if (els.inputWelcomeUserName) els.inputWelcomeUserName.value = '';
+    if (els.inputAuthEmail) els.inputAuthEmail.value = '';
+    if (els.inputAuthPassword) els.inputAuthPassword.value = '';
+    if (els.welcomeDeviceModal) {
+      els.welcomeDeviceModal.classList.remove('hidden');
+      setTimeout(() => els.inputAuthEmail && els.inputAuthEmail.focus(), 60);
+    }
+  }
+
+  async function submitWelcomeDeviceName() {
+    const showAuthErr = (msg) => {
+      if (els.authErrorMsg) {
+        els.authErrorMsg.textContent = msg;
+        els.authErrorMsg.classList.remove('hidden');
+      } else {
+        showToast(msg);
+      }
+    };
+
+    const email = normalizeEmail(els.inputAuthEmail ? els.inputAuthEmail.value : '');
+    const password = els.inputAuthPassword ? els.inputAuthPassword.value : '';
+    const displayName = els.inputWelcomeUserName ? els.inputWelcomeUserName.value.trim() : '';
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showAuthErr('Please enter a valid email address.');
+      return;
+    }
+    if (!password || password.length < 4) {
+      showAuthErr('Password must be at least 4 characters.');
+      return;
+    }
+
+    const pwHash = await hashPassword(email, password);
+    const vault = readAccountsVault();
+
+    if (state.authMode === 'register') {
+      if (!displayName) {
+        showAuthErr('Please enter your display name.');
+        return;
+      }
+      if (vault[email]) {
+        showAuthErr('An account with this email already exists on this browser. Switch to Sign In.');
+        return;
+      }
+
+      // Check cloud leaderboard for existing account with same email before creating
+      await pullLiveScoresFromCloud(false);
+      const cloudExisting = state.profile.leaderboard.find((e) => e.deviceId === `acct-${email}`);
+      if (cloudExisting && cloudExisting.passwordHash && cloudExisting.passwordHash !== pwHash) {
+        showAuthErr('This email is already registered. Switch to Sign In and enter its password.');
+        return;
+      }
+
+      saveDeviceRegistration(displayName, email, pwHash);
+      if (cloudExisting) {
+        applyAccountSnapshot(cloudExisting);
+      }
+      saveState();
+      renderAll();
+      if (els.welcomeDeviceModal) els.welcomeDeviceModal.classList.add('hidden');
+      await pushDeviceScoreLive();
+      showToast(`Account created! Welcome, ${state.profile.name}!`);
+      return;
+    }
+
+    // SIGN IN FLOW: verify against local vault or cloud synced account
+    let matchedAccount = vault[email] || null;
+    if (!matchedAccount) {
+      await pullLiveScoresFromCloud(false);
+      const cloudEntry = state.profile.leaderboard.find((e) => e.deviceId === `acct-${email}`);
+      if (cloudEntry) {
+        matchedAccount = cloudEntry;
+      }
+    }
+
+    if (!matchedAccount) {
+      showAuthErr('No account found for this email yet. Click "Create Account" above to register.');
+      return;
+    }
+
+    if (matchedAccount.passwordHash && matchedAccount.passwordHash !== pwHash) {
+      showAuthErr('Incorrect password for this email.');
+      return;
+    }
+
+    applyAccountSnapshot({
+      ...matchedAccount,
+      email,
+      passwordHash: pwHash,
+    });
+    saveDeviceRegistration(state.profile.name, email, pwHash);
+    saveState();
+    renderAll();
+    if (els.welcomeDeviceModal) els.welcomeDeviceModal.classList.add('hidden');
+    await pushDeviceScoreLive();
+    showToast(`Welcome back, ${state.profile.name}! Progress restored.`);
+  }
             </div>
             <p class="text-[11px] text-slate-500 mt-0.5">${entryTier.title} • All-time ${entry.totalXp} XP • 🔥 ${entry.streak}d</p>
           </div>
@@ -3343,6 +3663,9 @@
     if (state.profile.registered && state.profile.name) return;
     if (els.welcomeDeviceBadge) {
       els.welcomeDeviceBadge.textContent = `${state.profile.deviceIcon} ${state.profile.deviceLabel}`;
+    }
+    if (els.inputWelcomeUserName) {
+      els.inputWelcomeUserName.value = '';
     }
     if (els.welcomeDeviceModal) {
       els.welcomeDeviceModal.classList.remove('hidden');
@@ -3899,6 +4222,39 @@
         pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(true));
       });
     }
+    if (els.btnLogoutAccount) {
+      els.btnLogoutAccount.addEventListener('click', logoutCurrentAccount);
+    }
+    if (els.btnResetDeviceRank) {
+      els.btnResetDeviceRank.addEventListener('click', () => {
+        if (els.inputResetConfirmPassword) els.inputResetConfirmPassword.value = '';
+        if (els.resetConfirmError) els.resetConfirmError.classList.add('hidden');
+        if (els.confirmResetModal) {
+          els.confirmResetModal.classList.remove('hidden');
+          setTimeout(() => els.inputResetConfirmPassword && els.inputResetConfirmPassword.focus(), 50);
+        }
+      });
+    }
+    if (els.btnCancelResetModal) {
+      els.btnCancelResetModal.addEventListener('click', () => {
+        if (els.confirmResetModal) els.confirmResetModal.classList.add('hidden');
+      });
+    }
+    if (els.btnConfirmResetSubmit) {
+      els.btnConfirmResetSubmit.addEventListener('click', async () => {
+        const pw = els.inputResetConfirmPassword ? els.inputResetConfirmPassword.value : '';
+        const ok = await resetCurrentAccountWithPassword(pw);
+        if (!ok) {
+          if (els.resetConfirmError) {
+            els.resetConfirmError.textContent = 'Incorrect password. Reset cancelled.';
+            els.resetConfirmError.classList.remove('hidden');
+          }
+          return;
+        }
+        if (els.confirmResetModal) els.confirmResetModal.classList.add('hidden');
+        showToast('Your account XP has been reset to 0.');
+      });
+    }
     if (els.btnSaveNickname) {
       els.btnSaveNickname.addEventListener('click', () => {
         const val = els.inputUserNickname ? els.inputUserNickname.value.trim() : '';
@@ -3906,17 +4262,31 @@
           showToast('Enter a valid name.');
           return;
         }
-        saveDeviceRegistration(val);
+        saveDeviceRegistration(val, state.profile.email, state.profile.passwordHash);
         saveState();
         renderHeaderRankBadge();
         renderRankingModal();
         pushDeviceScoreLive();
-        showToast(`Saved device name: ${val}`);
+        showToast(`Saved account name: ${val}`);
       });
     }
 
+    if (els.btnAuthTabLogin) {
+      els.btnAuthTabLogin.addEventListener('click', () => setAuthModalMode('login'));
+    }
+    if (els.btnAuthTabRegister) {
+      els.btnAuthTabRegister.addEventListener('click', () => setAuthModalMode('register'));
+    }
     if (els.btnSaveWelcomeUserName) {
       els.btnSaveWelcomeUserName.addEventListener('click', submitWelcomeDeviceName);
+    }
+    if (els.inputAuthPassword) {
+      els.inputAuthPassword.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitWelcomeDeviceName();
+        }
+      });
     }
     if (els.inputWelcomeUserName) {
       els.inputWelcomeUserName.addEventListener('keydown', (e) => {
