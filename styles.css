@@ -230,9 +230,9 @@ border-color: #d6a449 !important;
 THEME 4: Angkor Sandstone (ប្រាសាទអង្គរវត្ត — Detailed Illustrated Temple)
 -------------------------------------------------------------------------- */
 html.theme-khmer-angkor body.app-bg {
-background-color: #6b5d47;
+background-color: #5c4e38;
 background-image:
-linear-gradient(180deg, rgba(62, 50, 34, 0.72) 0%, rgba(46, 37, 25, 0.82) 100%),
+linear-gradient(180deg, rgba(48, 39, 26, 0.74) 0%, rgba(36, 28, 18, 0.84) 100%),
 url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1280px-Ankor_Wat_temple.jpg");
 background-size: cover;
 background-position: center top;
@@ -241,44 +241,46 @@ color: #24190c;
 position: relative;
 }
 
-/* Real Carved Apsara Stone Relief Columns on Left & Right Edges (Desktop) */
+/* Carved Angkor Stone Relief Columns on Left & Right Edges (Desktop) */
 @media (min-width: 1180px) {
 html.theme-khmer-angkor body.app-bg::before,
 html.theme-khmer-angkor body.app-bg::after {
 content: '';
 position: fixed;
-top: 58px;
+top: 56px;
 bottom: 0;
-width: 120px;
+width: 118px;
 pointer-events: none;
 z-index: 10;
-background-color: #78674c;
+background-color: #6b5a40;
 background-image:
-linear-gradient(90deg, rgba(28, 21, 12, 0.65) 0%, rgba(186, 160, 114, 0.18) 25%, rgba(186, 160, 114, 0.18) 75%, rgba(28, 21, 12, 0.75) 100%),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Apsaras_at_Angkor_Wat.jpg/640px-Apsaras_at_Angkor_Wat.jpg");
-background-size: cover;
+linear-gradient(90deg, rgba(24, 18, 10, 0.72) 0%, rgba(212, 182, 124, 0.16) 28%, rgba(212, 182, 124, 0.16) 72%, rgba(24, 18, 10, 0.78) 100%),
+repeating-linear-gradient(180deg, rgba(255, 236, 194, 0.08) 0px, rgba(255, 236, 194, 0.08) 2px, transparent 2px, transparent 48px),
+url("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Angkor_Wat_bas-relief.jpg/640px-Angkor_Wat_bas-relief.jpg"),
+url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/640px-Ankor_Wat_temple.jpg");
+background-size: auto, auto, cover, cover;
 background-position: center;
-filter: sepia(0.55) contrast(1.08) brightness(0.88);
-border-top: 2px solid #b5924c;
-box-shadow: 0 0 28px rgba(18, 13, 6, 0.65);
+filter: sepia(0.62) contrast(1.12) brightness(0.84);
+border-top: 2px solid #c29b4b;
+box-shadow: 0 0 28px rgba(16, 11, 5, 0.7);
 }
 
 html.theme-khmer-angkor body.app-bg::before {
 left: 0;
-border-right: 3px solid #9e7b3c;
+border-right: 3px solid #a68038;
 }
 
 html.theme-khmer-angkor body.app-bg::after {
 right: 0;
-border-left: 3px solid #9e7b3c;
+border-left: 3px solid #a68038;
 transform: scaleX(-1);
 }
 }
 
 html.theme-khmer-angkor .glass-header {
-background: linear-gradient(180deg, rgba(214, 196, 162, 0.94) 0%, rgba(186, 164, 125, 0.94) 100%);
+background: linear-gradient(180deg, rgba(218, 200, 166, 0.95) 0%, rgba(188, 166, 126, 0.95) 100%);
 border-bottom: 2px solid #6e552d;
-box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.55), 0 4px 16px rgba(24, 17, 8, 0.4);
+box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.6), 0 4px 16px rgba(24, 17, 8, 0.42);
 backdrop-filter: blur(12px);
 }
 
@@ -287,17 +289,19 @@ position: relative;
 z-index: 20;
 }
 
+/* Weathered Sandstone Topic Banner with Angkor Relief Texture */
 html.theme-khmer-angkor #active-deck-banner {
 position: relative;
 background-color: #cbb996 !important;
 background-image:
-linear-gradient(180deg, rgba(226, 211, 180, 0.88) 0%, rgba(196, 174, 134, 0.9) 100%),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Apsaras_at_Angkor_Wat.jpg/800px-Apsaras_at_Angkor_Wat.jpg") !important;
+linear-gradient(180deg, rgba(228, 214, 184, 0.84) 0%, rgba(196, 175, 136, 0.88) 100%),
+url("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Angkor_Wat_bas-relief.jpg/1024px-Angkor_Wat_bas-relief.jpg"),
+url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1024px-Ankor_Wat_temple.jpg") !important;
 background-size: cover !important;
 background-position: center !important;
 border: 2px solid #755b30 !important;
 box-shadow:
-inset 0 0 0 2px rgba(245, 233, 206, 0.55),
+inset 0 0 0 2px rgba(245, 233, 206, 0.6),
 inset 0 0 22px rgba(64, 48, 24, 0.25),
 0 8px 22px rgba(24, 16, 7, 0.35) !important;
 }
@@ -309,41 +313,46 @@ html.theme-khmer-angkor #view-manage > div,
 html.theme-khmer-angkor #view-grammar-test > div {
 background-color: #d6c5a3 !important;
 background-image:
-linear-gradient(180deg, rgba(232, 219, 191, 0.94) 0%, rgba(206, 186, 148, 0.94) 100%),
+linear-gradient(180deg, rgba(235, 223, 196, 0.88) 0%, rgba(208, 188, 150, 0.9) 100%),
 url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1024px-Ankor_Wat_temple.jpg") !important;
 background-size: cover !important;
 background-position: center !important;
 border: 2px solid #785d32 !important;
 box-shadow:
 inset 0 0 0 2px rgba(247, 237, 212, 0.55),
-0 8px 20px rgba(34, 24, 12, 0.3) !important;
+0 8px 20px rgba(34, 24, 12, 0.32) !important;
 }
 
-/* Vintage Sepia Angkor Wat Temple & Reflecting Moat on Flashcard Faces */
+/* Clear Antique Sepia Angkor Wat Temple Vista Inside Flashcard Faces */
 html.theme-khmer-angkor .flashcard-face {
 background-color: #e6d7b8 !important;
 background-image:
-radial-gradient(ellipse 46% 48% at 50% 53%, rgba(251, 244, 228, 0.9) 0%, rgba(245, 234, 210, 0.72) 48%, rgba(214, 193, 152, 0.34) 82%, rgba(145, 118, 74, 0.45) 100%),
-linear-gradient(180deg, rgba(237, 224, 196, 0.42) 0%, rgba(218, 197, 156, 0.35) 100%),
+radial-gradient(ellipse 38% 42% at 50% 52%, rgba(252, 246, 232, 0.84) 0%, rgba(246, 236, 214, 0.56) 46%, rgba(224, 204, 166, 0.22) 78%, rgba(112, 86, 46, 0.42) 100%),
+linear-gradient(180deg, rgba(242, 229, 200, 0.34) 0%, rgba(214, 191, 148, 0.28) 100%),
 url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1280px-Ankor_Wat_temple.jpg") !important;
 background-size: cover !important;
-background-position: center 48% !important;
+background-position: center 46% !important;
 border: 2.5px solid #8a682e !important;
 box-shadow:
 inset 0 0 0 4px #efe2c6,
 inset 0 0 0 7px #b0893e,
-inset 0 0 32px rgba(68, 49, 20, 0.34),
-0 12px 30px rgba(24, 16, 7, 0.42) !important;
+inset 0 0 34px rgba(58, 40, 14, 0.38),
+0 12px 30px rgba(24, 16, 7, 0.45) !important;
+}
+
+html.theme-khmer-angkor #card-front-text,
+html.theme-khmer-angkor #card-back-text {
+text-shadow: 0 1px 10px rgba(255, 249, 235, 0.95), 0 0 2px rgba(255, 249, 235, 0.9);
 }
 
 /* Engraved Gold-Beveled Buttons & Pills in Angkor Sandstone Theme */
 html.theme-khmer-angkor .bg-white {
-background: linear-gradient(180deg, rgba(241, 230, 206, 0.94) 0%, rgba(221, 204, 170, 0.94) 100%) !important;
+background: linear-gradient(180deg, rgba(241, 230, 206, 0.93) 0%, rgba(221, 204, 170, 0.93) 100%) !important;
 }
 
 html.theme-khmer-angkor .bg-slate-50,
 html.theme-khmer-angkor .bg-slate-100 {
-background: linear-gradient(180deg, rgba(226, 211, 180, 0.9) 0%, rgba(206, 187, 150, 0.9) 100%) !important;
+background: linear-gradient(180deg, rgba(226, 211, 180, 0.88) 0%, rgba(206, 187, 150, 0.88) 100%) !important;
 }
 
 html.theme-khmer-angkor .border-slate-200,
@@ -392,6 +401,7 @@ html.theme-khmer-angkor .border-indigo-300,
 html.theme-khmer-angkor .border-indigo-400 {
 border-color: #9e7939 !important;
 }
+
 /* --------------------------------------------------------------------------
 THEME 5: Seoul Cherry Blossom (벚꽃)
 -------------------------------------------------------------------------- */
