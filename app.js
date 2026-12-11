@@ -1628,7 +1628,7 @@
       btn.type = 'button';
       btn.dataset.id = item.id;
       btn.className =
-        'font-kr w-full p-3.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 transition cursor-pointer text-center';
+        'font-kr w-full min-h-[56px] px-4 py-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 transition cursor-pointer flex items-center justify-center text-center leading-snug';
       btn.textContent = item.kr;
       btn.addEventListener('click', () => handleMatchSelect('kr', item.id));
       els.matchColKr.appendChild(btn);
@@ -1639,7 +1639,7 @@
       btn.type = 'button';
       btn.dataset.id = item.id;
       btn.className =
-        'w-full p-3.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer text-center';
+        'w-full min-h-[56px] px-4 py-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer flex items-center justify-center text-center leading-snug';
       btn.textContent = item.en;
       btn.addEventListener('click', () => handleMatchSelect('en', item.id));
       els.matchColEn.appendChild(btn);
@@ -1707,13 +1707,13 @@
         if (state.match.matchedIds.has(id)) {
           btn.disabled = true;
           btn.className =
-            'font-kr w-full p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-sm sm:text-base font-bold text-emerald-700 opacity-60 text-center';
+            'font-kr w-full min-h-[56px] px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-sm sm:text-base font-bold text-emerald-700 opacity-60 flex items-center justify-center text-center leading-snug';
         } else if (state.match.selectedKrId === id) {
           btn.className =
-            'font-kr w-full p-3.5 rounded-xl bg-indigo-600 border border-indigo-600 text-sm sm:text-base font-bold text-white shadow-2xs text-center cursor-pointer';
+            'font-kr w-full min-h-[56px] px-4 py-3 rounded-xl bg-indigo-600 border border-indigo-600 text-sm sm:text-base font-bold text-white shadow-2xs flex items-center justify-center text-center leading-snug cursor-pointer';
         } else {
           btn.className =
-            'font-kr w-full p-3.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 transition cursor-pointer text-center';
+            'font-kr w-full min-h-[56px] px-4 py-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 transition cursor-pointer flex items-center justify-center text-center leading-snug';
         }
       });
     }
@@ -1724,13 +1724,13 @@
         if (state.match.matchedIds.has(id)) {
           btn.disabled = true;
           btn.className =
-            'w-full p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs sm:text-sm font-semibold text-emerald-700 opacity-60 text-center';
+            'w-full min-h-[56px] px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs sm:text-sm font-semibold text-emerald-700 opacity-60 flex items-center justify-center text-center leading-snug';
         } else if (state.match.selectedEnId === id) {
           btn.className =
-            'w-full p-3.5 rounded-xl bg-indigo-600 border border-indigo-600 text-xs sm:text-sm font-semibold text-white shadow-2xs text-center cursor-pointer';
+            'w-full min-h-[56px] px-4 py-3 rounded-xl bg-indigo-600 border border-indigo-600 text-xs sm:text-sm font-semibold text-white shadow-2xs flex items-center justify-center text-center leading-snug cursor-pointer';
         } else {
           btn.className =
-            'w-full p-3.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer text-center';
+            'w-full min-h-[56px] px-4 py-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer flex items-center justify-center text-center leading-snug';
         }
       });
     }
