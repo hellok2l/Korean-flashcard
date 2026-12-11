@@ -2060,11 +2060,19 @@
       }
 
       const wrap = document.createElement('div');
-      wrap.className = 'space-y-1.5 select-none';
+      wrap.className = 'space-y-1.5 select-none max-w-2xl mx-auto';
 
       rows.forEach((row) => {
         const rDiv = document.createElement('div');
-        rDiv.className = 'flex flex-wrap items-center justify-center gap-1 sm:gap-1.5';
+        rDiv.className =
+          hm.lang === 'en'
+            ? 'grid grid-cols-10 gap-1 sm:gap-1.5'
+            : 'grid grid-cols-10 sm:grid-cols-11 gap-1 sm:gap-1.5';
+
+        if (hm.lang === 'en' && row.length < 10) {
+          rDiv.className = 'flex items-center justify-center gap-1 sm:gap-1.5';
+        }
+
         row.forEach((key) => {
           const isGuessed = hm.guessed.has(key);
           const isHit =
@@ -2075,15 +2083,20 @@
           btn.disabled = isGuessed || hm.over;
           btn.textContent = key;
 
+          const baseSize =
+            hm.lang === 'en' && row.length < 10
+              ? 'w-8 sm:w-10 h-10 sm:h-11'
+              : 'w-full h-10 sm:h-11';
+
           if (isGuessed && isHit) {
             btn.className =
-              'font-kr w-8 h-10 sm:w-10 sm:h-11 rounded-xl bg-emerald-600 text-white border border-emerald-600 text-xs sm:text-sm font-bold opacity-90';
+              `font-kr ${baseSize} rounded-lg sm:rounded-xl bg-emerald-600 text-white border border-emerald-600 text-xs sm:text-sm font-bold opacity-90 touch-manipulation`;
           } else if (isGuessed && !isHit) {
             btn.className =
-              'font-kr w-8 h-10 sm:w-10 sm:h-11 rounded-xl bg-rose-100 text-rose-400 border border-rose-200 text-xs sm:text-sm font-bold opacity-55 line-through';
+              `font-kr ${baseSize} rounded-lg sm:rounded-xl bg-rose-100 text-rose-400 border border-rose-200 text-xs sm:text-sm font-bold opacity-55 line-through touch-manipulation`;
           } else {
             btn.className =
-              'font-kr w-8 h-10 sm:w-10 sm:h-11 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs transition cursor-pointer';
+              `font-kr ${baseSize} rounded-lg sm:rounded-xl bg-white hover:bg-indigo-50 active:scale-95 border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs transition cursor-pointer touch-manipulation`;
           }
 
           btn.addEventListener('click', () => handleHangmanGuess(key));
