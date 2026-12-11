@@ -1,5 +1,7 @@
 /* ==========================================================================
-HANGUL STUDIO — COMPLETE STYLESHEET (5 THEMES + 3D FLIP + SCROLLBARS)
+HANGUL STUDIO — COMPLETE MULTI-THEME STYLESHEET
+Themes: Light Studio, Dark Midnight, Khmer Royal Gold,
+Angkor Sandstone, Seoul Blossom
 ========================================================================== */
 
 :root {
@@ -9,25 +11,27 @@ HANGUL STUDIO — COMPLETE STYLESHEET (5 THEMES + 3D FLIP + SCROLLBARS)
 
 body {
 font-family: var(--font-sans);
-overflow-x: hidden;
-transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .font-kr {
 font-family: var(--font-kr);
 }
 
+.app-bg {
+background-color: #f8fafc;
+}
+
 /* ==========================================================================
 
-3D FLASHCARD FLIP UTILITIES
+3D FLASHCARD FLIP & SCROLLBAR UTILITIES
 ========================================================================== */
 .perspective-1000 {
-perspective: 1200px;
+perspective: 1000px;
 }
 
 .preserve-3d {
 transform-style: preserve-3d;
--webkit-transform-style: preserve-3d;
+transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .backface-hidden {
@@ -39,18 +43,16 @@ backface-visibility: hidden;
 transform: rotateY(180deg);
 }
 
-/* ==========================================================================
-2. CLEAN SCROLLBARS & POPUP MODAL SCROLLBAR HIDING
-========================================================================== */
-.no-scrollbar::-webkit-scrollbar {
-display: none;
-}
-
 .no-scrollbar {
 -ms-overflow-style: none;
 scrollbar-width: none;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+
+/* Hide visible scrollbar tracks on modals and dropdowns while preserving scroll */
 #ranking-modal > div,
 #all-topics-dropdown {
 -ms-overflow-style: none;
@@ -60,30 +62,18 @@ scrollbar-width: none;
 #ranking-modal > div::-webkit-scrollbar,
 #all-topics-dropdown::-webkit-scrollbar {
 display: none;
+width: 0;
+height: 0;
 }
 
-/* ==========================================================================
-3. KEYBOARD KEY-PRESS ACTIVE FLASH & LOADER ANIMATION
-========================================================================== */
-.kbd-key-active {
-background-color: #e0e7ff !important;
-border-color: #6366f1 !important;
-color: #312e81 !important;
-transform: translateY(1px) scale(0.97);
-}
-
-.kbd-key-active-primary {
-background-color: #3730a3 !important;
-transform: translateY(1px) scale(0.97);
-}
-
+/* Spinner Loader */
 .loader {
-width: 40px;
-height: 40px;
-border-radius: 9999px;
-border: 3.5px solid #e2e8f0;
+width: 34px;
+height: 34px;
+border: 3px solid #e2e8f0;
 border-top-color: #4f46e5;
-animation: spinLoader 0.8s linear infinite;
+border-radius: 50%;
+animation: spinLoader 0.75s linear infinite;
 }
 
 @keyframes spinLoader {
@@ -92,53 +82,56 @@ transform: rotate(360deg);
 }
 }
 
-/* ==========================================================================
-4. THEME 1: LIGHT STUDIO (DEFAULT)
-========================================================================== */
-body.app-bg {
-background-color: #f8fafc;
+/* Virtual Keyboard Key Press Highlight */
+.kbd-key-active {
+background-color: #e0e7ff !important;
+border-color: #6366f1 !important;
+color: #312e81 !important;
+transform: scale(0.95);
 }
 
-.glass-header {
-background-color: rgba(255, 255, 255, 0.88);
-backdrop-filter: blur(12px);
+.kbd-key-active-primary {
+background-color: #3730a3 !important;
+transform: scale(0.96);
 }
 
 /* ==========================================================================
-5. THEME 2: DARK MIDNIGHT
+2. DARK MIDNIGHT THEME (html.dark)
 ========================================================================== */
 html.dark body.app-bg {
-background-color: #090d16;
+background-color: #0b1120;
 color: #f1f5f9;
 }
 
-html.dark .glass-header {
-background-color: rgba(15, 23, 42, 0.88);
-border-color: rgba(51, 65, 85, 0.8);
+html.dark header {
+background-color: rgba(15, 23, 42, 0.92) !important;
+border-color: #1e293b !important;
 }
 
-html.dark .bg-white {
+html.dark #active-deck-banner,
+html.dark .flashcard-face,
+html.dark #view-quiz > div,
+html.dark #view-match > div,
+html.dark #view-typing > div,
+html.dark #view-hangman > div,
+html.dark #view-manage > div,
+html.dark #view-grammar-test > div,
+html.dark #manage-cards-list > div,
+html.dark #empty-study-state,
+html.dark #topic-modal > div,
+html.dark #ranking-modal > div,
+html.dark #welcome-device-modal > div,
+html.dark #data-dropdown-panel,
+html.dark #theme-dropdown-panel,
+html.dark #all-topics-dropdown {
 background-color: #111827 !important;
-}
-
-html.dark .bg-slate-50,
-html.dark .bg-slate-50/70 {
-background-color: #1e293b !important;
-}
-
-html.dark .bg-slate-100 {
-background-color: #1e293b !important;
-}
-
-html.dark .border-slate-200,
-html.dark .border-slate-200/80,
-html.dark .border-slate-100 {
-border-color: #334155 !important;
+border-color: #1f2937 !important;
+color: #f8fafc !important;
 }
 
 html.dark .text-slate-900,
 html.dark .text-slate-800 {
-color: #f8fafc !important;
+color: #f1f5f9 !important;
 }
 
 html.dark .text-slate-700,
@@ -151,313 +144,242 @@ html.dark .text-slate-400 {
 color: #94a3b8 !important;
 }
 
-html.dark .hover:bg-slate-50:hover,
-html.dark .hover:bg-slate-100:hover,
-html.dark .hover:bg-slate-200:hover {
-background-color: #273549 !important;
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+background-color: #1e293b !important;
 }
 
-html.dark .bg-indigo-50,
-html.dark .bg-indigo-50/70 {
-background-color: rgba(79, 70, 229, 0.2) !important;
+html.dark .bg-white {
+background-color: #1e293b !important;
 }
 
-html.dark .text-indigo-700,
-html.dark .text-indigo-600 {
-color: #a5b4fc !important;
+html.dark .border-slate-200,
+html.dark .border-slate-200/80,
+html.dark .border-slate-100 {
+border-color: #334155 !important;
 }
 
-html.dark .border-indigo-200,
-html.dark .border-indigo-300 {
-border-color: rgba(99, 102, 241, 0.45) !important;
+html.dark input,
+html.dark textarea,
+html.dark select {
+background-color: #0f172a !important;
+border-color: #334155 !important;
+color: #f8fafc !important;
+}
+
+html.dark .kbd-key-active {
+background-color: #312e81 !important;
+border-color: #818cf8 !important;
+color: #ffffff !important;
 }
 
 /* ==========================================================================
-6. THEME 3: KHMER ROYAL GOLD (អង្គរមាស)
+3. KHMER ROYAL GOLD THEME (html.theme-khmer-royal)
 ========================================================================== */
 html.theme-khmer-royal body.app-bg {
-background-color: #fbf5e6;
+background-color: #fbf6e9;
 background-image:
-radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.14), transparent 45%),
-radial-gradient(circle at 80% 100%, rgba(217, 119, 6, 0.12), transparent 50%),
-repeating-linear-gradient(45deg, rgba(217, 119, 6, 0.03) 0px, rgba(217, 119, 6, 0.03) 2px, transparent 2px, transparent 14px);
-color: #3b230a;
+radial-gradient(circle at 20px 20px, rgba(217, 119, 6, 0.08) 2px, transparent 2.5px),
+radial-gradient(circle at 60px 60px, rgba(180, 83, 9, 0.07) 2px, transparent 2.5px);
+background-size: 80px 80px;
+color: #291d0e;
 }
 
-html.theme-khmer-royal .glass-header {
-background: linear-gradient(180deg, rgba(255, 250, 238, 0.94) 0%, rgba(252, 241, 214, 0.94) 100%);
-border-bottom: 2px solid #d97706;
-backdrop-filter: blur(12px);
+html.theme-khmer-royal header {
+background-color: rgba(254, 249, 235, 0.95) !important;
+border-bottom: 2px solid #d97706 !important;
+}
+
+html.theme-khmer-royal #active-deck-banner,
+html.theme-khmer-royal #view-quiz > div,
+html.theme-khmer-royal #view-match > div,
+html.theme-khmer-royal #view-typing > div,
+html.theme-khmer-royal #view-hangman > div,
+html.theme-khmer-royal #view-manage > div,
+html.theme-khmer-royal #view-grammar-test > div,
+html.theme-khmer-royal #manage-cards-list > div {
+background-color: #fffdf7 !important;
+border: 1.5px solid #e6b85c !important;
+box-shadow: 0 4px 14px rgba(180, 83, 9, 0.08) !important;
 }
 
 html.theme-khmer-royal .flashcard-face {
-background: radial-gradient(circle at 50% 45%, #fffdf7 0%, #faecc8 100%) !important;
+background:
+linear-gradient(180deg, rgba(255, 252, 240, 0.88) 0%, rgba(253, 243, 215, 0.92) 100%),
+url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1280px-Ankor_Wat_temple.jpg") center/cover no-repeat !important;
 border: 2px solid #d97706 !important;
 box-shadow:
-inset 0 0 0 3px #fef3c7,
-inset 0 0 0 5px #f59e0b,
-0 10px 26px rgba(146, 64, 14, 0.14) !important;
-}
-
-html.theme-khmer-royal .bg-white {
-background-color: #fffcf3 !important;
-}
-
-html.theme-khmer-royal .bg-slate-50,
-html.theme-khmer-royal .bg-slate-100 {
-background-color: #f7ebd0 !important;
-}
-
-html.theme-khmer-royal .border-slate-200,
-html.theme-khmer-royal .border-slate-200/80,
-html.theme-khmer-royal .border-slate-100 {
-border-color: #e6c687 !important;
+inset 0 0 0 4px rgba(251, 191, 36, 0.25),
+0 10px 25px rgba(146, 64, 14, 0.14) !important;
 }
 
 html.theme-khmer-royal .bg-indigo-600 {
-background: linear-gradient(180deg, #d97706 0%, #b45309 100%) !important;
-border-color: #92400e !important;
+background-color: #b45309 !important;
 }
 
 html.theme-khmer-royal .hover:bg-indigo-700:hover {
-background: linear-gradient(180deg, #b45309 0%, #92400e 100%) !important;
+background-color: #92400e !important;
 }
 
-html.theme-khmer-royal .text-indigo-600,
-html.theme-khmer-royal .text-indigo-700 {
-color: #b45309 !important;
-}
-
-html.theme-khmer-royal .bg-indigo-50,
-html.theme-khmer-royal .bg-indigo-50/70 {
-background-color: #fef3c7 !important;
+html.theme-khmer-royal #deck-progress-bar {
+background: linear-gradient(90deg, #d97706, #f59e0b) !important;
 }
 
 /* ==========================================================================
-7. THEME 4: ANGKOR SANDSTONE (ប្រាសាទអង្គរវត្ត — Full Temple & Stone Relief)
+4. ANGKOR SANDSTONE THEME (html.theme-khmer-angkor)
+Weathered sandstone slabs, carved Khmer bas-relief side pillars,
+gold double-rimmed borders & Angkor Wat temple reflection card stage
 ========================================================================== */
 html.theme-khmer-angkor body.app-bg {
-background-color: #524532;
+background-color: #5a4d3b;
 background-image:
-linear-gradient(180deg, rgba(44, 35, 23, 0.72) 0%, rgba(34, 26, 16, 0.84) 100%),
+linear-gradient(180deg, rgba(64, 53, 39, 0.72) 0%, rgba(78, 65, 48, 0.78) 100%),
 url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1280px-Ankor_Wat_temple.jpg");
 background-size: cover;
 background-position: center top;
 background-attachment: fixed;
-color: #24190c;
-position: relative;
+color: #261c11;
 }
 
-@media (min-width: 1180px) {
+/* Carved Apsara Bas-Relief Left & Right Side Columns on Desktop */
+@media (min-width: 1200px) {
 html.theme-khmer-angkor body.app-bg::before,
 html.theme-khmer-angkor body.app-bg::after {
-content: '';
+content: "";
 position: fixed;
 top: 56px;
 bottom: 0;
-width: 118px;
-pointer-events: none;
+width: 96px;
 z-index: 10;
-background-color: #6b5a40;
+pointer-events: none;
 background-image:
-linear-gradient(90deg, rgba(24, 18, 10, 0.72) 0%, rgba(212, 182, 124, 0.16) 28%, rgba(212, 182, 124, 0.16) 72%, rgba(24, 18, 10, 0.78) 100%),
-repeating-linear-gradient(180deg, rgba(255, 236, 194, 0.08) 0px, rgba(255, 236, 194, 0.08) 2px, transparent 2px, transparent 48px),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Angkor_Wat_bas-relief.jpg/640px-Angkor_Wat_bas-relief.jpg"),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/640px-Ankor_Wat_temple.jpg");
-background-size: auto, auto, cover, cover;
+linear-gradient(180deg, rgba(66, 54, 38, 0.35), rgba(45, 36, 24, 0.55)),
+url("https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Apsara_at_Angkor_Wat.jpg/480px-Apsara_at_Angkor_Wat.jpg");
+background-size: cover;
 background-position: center;
-filter: sepia(0.62) contrast(1.12) brightness(0.84);
-border-top: 2px solid #c29b4b;
-box-shadow: 0 0 28px rgba(16, 11, 5, 0.7);
+border-left: 2px solid #b5924c;
+border-right: 2px solid #b5924c;
+box-shadow: inset 0 0 18px rgba(24, 18, 11, 0.65);
+filter: sepia(0.45) contrast(1.06);
 }
 
 html.theme-khmer-angkor body.app-bg::before {
 left: 0;
-border-right: 3px solid #a68038;
 }
 
 html.theme-khmer-angkor body.app-bg::after {
 right: 0;
-border-left: 3px solid #a68038;
 transform: scaleX(-1);
 }
 }
 
-html.theme-khmer-angkor .glass-header {
-background: linear-gradient(180deg, rgba(218, 200, 166, 0.95) 0%, rgba(188, 166, 126, 0.95) 100%);
-border-bottom: 2px solid #6e552d;
-box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.6), 0 4px 16px rgba(24, 17, 8, 0.42);
-backdrop-filter: blur(12px);
+html.theme-khmer-angkor header {
+background: linear-gradient(180deg, #dfd2b5 0%, #cbb994 100%) !important;
+border-bottom: 2px solid #9c7a3c !important;
+box-shadow: 0 2px 10px rgba(28, 20, 10, 0.28) !important;
 }
 
-html.theme-khmer-angkor main {
-position: relative;
-z-index: 20;
-}
-
-html.theme-khmer-angkor #active-deck-banner {
-position: relative;
-background-color: #cbb996 !important;
-background-image:
-linear-gradient(180deg, rgba(228, 214, 184, 0.84) 0%, rgba(196, 175, 136, 0.88) 100%),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Angkor_Wat_bas-relief.jpg/1024px-Angkor_Wat_bas-relief.jpg"),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1024px-Ankor_Wat_temple.jpg") !important;
-background-size: cover !important;
-background-position: center !important;
-border: 2px solid #755b30 !important;
-box-shadow:
-inset 0 0 0 2px rgba(245, 233, 206, 0.6),
-inset 0 0 22px rgba(64, 48, 24, 0.25),
-0 8px 22px rgba(24, 16, 7, 0.35) !important;
-}
-
+html.theme-khmer-angkor #active-deck-banner,
 html.theme-khmer-angkor #view-quiz > div,
 html.theme-khmer-angkor #view-match > div,
 html.theme-khmer-angkor #view-typing > div,
+html.theme-khmer-angkor #view-hangman > div,
 html.theme-khmer-angkor #view-manage > div,
-html.theme-khmer-angkor #view-grammar-test > div {
-background-color: #d6c5a3 !important;
-background-image:
-linear-gradient(180deg, rgba(235, 223, 196, 0.88) 0%, rgba(208, 188, 150, 0.9) 100%),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1024px-Ankor_Wat_temple.jpg") !important;
-background-size: cover !important;
-background-position: center !important;
-border: 2px solid #785d32 !important;
+html.theme-khmer-angkor #view-grammar-test > div,
+html.theme-khmer-angkor #manage-cards-list > div,
+html.theme-khmer-angkor #empty-study-state {
+background:
+linear-gradient(180deg, rgba(235, 223, 198, 0.94) 0%, rgba(217, 201, 169, 0.95) 100%) !important;
+border: 2px solid #9c7a3c !important;
 box-shadow:
-inset 0 0 0 2px rgba(247, 237, 212, 0.55),
-0 8px 20px rgba(34, 24, 12, 0.32) !important;
+inset 0 0 0 3px rgba(255, 248, 231, 0.42),
+0 6px 20px rgba(28, 20, 10, 0.25) !important;
 }
 
+/* Angkor Wat Temple Vista Inside the Flashcard Face */
 html.theme-khmer-angkor .flashcard-face {
-background-color: #e6d7b8 !important;
-background-image:
-radial-gradient(ellipse 38% 42% at 50% 52%, rgba(252, 246, 232, 0.82) 0%, rgba(246, 236, 214, 0.52) 46%, rgba(224, 204, 166, 0.2) 78%, rgba(112, 86, 46, 0.42) 100%),
-linear-gradient(180deg, rgba(242, 229, 200, 0.32) 0%, rgba(214, 191, 148, 0.26) 100%),
-url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1280px-Ankor_Wat_temple.jpg") !important;
-background-size: cover !important;
-background-position: center 46% !important;
-border: 2.5px solid #8a682e !important;
+background:
+radial-gradient(ellipse at center, rgba(248, 239, 218, 0.86) 0%, rgba(239, 226, 198, 0.56) 58%, rgba(214, 194, 154, 0.42) 100%),
+url("https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/1280px-Ankor_Wat_temple.jpg") center 58%/cover no-repeat !important;
+border: 2.5px solid #9c7a3c !important;
 box-shadow:
-inset 0 0 0 4px #efe2c6,
-inset 0 0 0 7px #b0893e,
-inset 0 0 34px rgba(58, 40, 14, 0.38),
-0 12px 30px rgba(24, 16, 7, 0.45) !important;
+inset 0 0 0 4px rgba(212, 175, 55, 0.35),
+inset 0 0 28px rgba(72, 54, 28, 0.28),
+0 12px 28px rgba(24, 17, 9, 0.35) !important;
+filter: sepia(0.22);
 }
 
 html.theme-khmer-angkor #card-front-text,
 html.theme-khmer-angkor #card-back-text {
-text-shadow: 0 1px 10px rgba(255, 249, 235, 0.95), 0 0 2px rgba(255, 249, 235, 0.9);
+color: #1c1309 !important;
+text-shadow: 0 1px 10px rgba(255, 250, 238, 0.95), 0 0 2px rgba(255, 250, 238, 0.9);
 }
 
 html.theme-khmer-angkor .bg-white {
-background: linear-gradient(180deg, rgba(241, 230, 206, 0.93) 0%, rgba(221, 204, 170, 0.93) 100%) !important;
+background-color: #efe4cc !important;
 }
 
 html.theme-khmer-angkor .bg-slate-50,
-html.theme-khmer-angkor .bg-slate-100 {
-background: linear-gradient(180deg, rgba(226, 211, 180, 0.88) 0%, rgba(206, 187, 150, 0.88) 100%) !important;
+html.theme-khmer-angkor .bg-slate-100,
+html.theme-khmer-angkor .bg-slate-200/70 {
+background-color: #dfd0b2 !important;
 }
 
 html.theme-khmer-angkor .border-slate-200,
-html.theme-khmer-angkor .border-slate-200/80,
-html.theme-khmer-angkor .border-slate-100 {
-border-color: #8c6d36 !important;
-}
-
-html.theme-khmer-angkor .text-slate-900,
-html.theme-khmer-angkor .text-slate-800 {
-color: #1c1308 !important;
-}
-
-html.theme-khmer-angkor .text-slate-700,
-html.theme-khmer-angkor .text-slate-600 {
-color: #362713 !important;
-}
-
-html.theme-khmer-angkor .text-slate-500,
-html.theme-khmer-angkor .text-slate-400 {
-color: #4f3a1e !important;
+html.theme-khmer-angkor .border-slate-200/80 {
+border-color: #a8894c !important;
 }
 
 html.theme-khmer-angkor .bg-indigo-600 {
-background: linear-gradient(180deg, #8c662b 0%, #614419 100%) !important;
-border: 1px solid #d4af61 !important;
-color: #fff8e7 !important;
+background-color: #7c5828 !important;
 }
 
 html.theme-khmer-angkor .hover:bg-indigo-700:hover {
-background: linear-gradient(180deg, #755320 0%, #4d3512 100%) !important;
+background-color: #63441d !important;
 }
 
-html.theme-khmer-angkor .text-indigo-600,
-html.theme-khmer-angkor .text-indigo-700 {
-color: #4f3612 !important;
-}
-
-html.theme-khmer-angkor .bg-indigo-50,
-html.theme-khmer-angkor .bg-indigo-50/70 {
-background: linear-gradient(180deg, #e8d8b5 0%, #d4be92 100%) !important;
-}
-
-html.theme-khmer-angkor .border-indigo-200,
-html.theme-khmer-angkor .border-indigo-300,
-html.theme-khmer-angkor .border-indigo-400 {
-border-color: #9e7939 !important;
+html.theme-khmer-angkor #deck-progress-bar {
+background: linear-gradient(90deg, #8a6229, #c49746) !important;
 }
 
 /* ==========================================================================
-8. THEME 5: SEOUL CHERRY BLOSSOM (벚꽃)
+5. SEOUL CHERRY BLOSSOM THEME (html.theme-cherry-blossom)
 ========================================================================== */
 html.theme-cherry-blossom body.app-bg {
 background-color: #fff5f8;
 background-image:
-radial-gradient(circle at 15% 10%, rgba(244, 114, 182, 0.14), transparent 45%),
-radial-gradient(circle at 85% 90%, rgba(236, 72, 153, 0.12), transparent 50%);
-color: #4c1d3d;
+radial-gradient(circle at 18px 18px, rgba(244, 114, 182, 0.12) 2px, transparent 2.5px),
+radial-gradient(circle at 54px 54px, rgba(236, 72, 153, 0.08) 2px, transparent 2.5px);
+background-size: 72px 72px;
 }
 
-html.theme-cherry-blossom .glass-header {
-background-color: rgba(255, 245, 249, 0.9);
-border-bottom: 1.5px solid #fbcfe8;
-backdrop-filter: blur(12px);
+html.theme-cherry-blossom header {
+background-color: rgba(255, 245, 248, 0.95) !important;
+border-bottom: 1.5px solid #f9a8d4 !important;
 }
 
-html.theme-cherry-blossom .flashcard-face {
-background: radial-gradient(circle at 50% 45%, #ffffff 0%, #ffe4ef 100%) !important;
-border: 2px solid #f472b6 !important;
-box-shadow: 0 10px 26px rgba(219, 39, 119, 0.12) !important;
-}
-
-html.theme-cherry-blossom .bg-white {
-background-color: #fffafc !important;
-}
-
-html.theme-cherry-blossom .bg-slate-50,
-html.theme-cherry-blossom .bg-slate-100 {
-background-color: #fce7f3 !important;
-}
-
-html.theme-cherry-blossom .border-slate-200,
-html.theme-cherry-blossom .border-slate-200/80,
-html.theme-cherry-blossom .border-slate-100 {
-border-color: #f9a8d4 !important;
+html.theme-cherry-blossom #active-deck-banner,
+html.theme-cherry-blossom .flashcard-face,
+html.theme-cherry-blossom #view-quiz > div,
+html.theme-cherry-blossom #view-match > div,
+html.theme-cherry-blossom #view-typing > div,
+html.theme-cherry-blossom #view-hangman > div,
+html.theme-cherry-blossom #view-manage > div,
+html.theme-cherry-blossom #view-grammar-test > div,
+html.theme-cherry-blossom #manage-cards-list > div {
+background-color: #ffffff !important;
+border-color: #fbcfe8 !important;
+box-shadow: 0 4px 16px rgba(219, 39, 119, 0.06) !important;
 }
 
 html.theme-cherry-blossom .bg-indigo-600 {
-background: linear-gradient(180deg, #ec4899 0%, #db2777 100%) !important;
-border-color: #be185d !important;
+background-color: #db2777 !important;
 }
 
 html.theme-cherry-blossom .hover:bg-indigo-700:hover {
-background: linear-gradient(180deg, #db2777 0%, #be185d 100%) !important;
+background-color: #be185d !important;
 }
 
-html.theme-cherry-blossom .text-indigo-600,
-html.theme-cherry-blossom .text-indigo-700 {
-color: #be185d !important;
-}
-
-html.theme-cherry-blossom .bg-indigo-50,
-html.theme-cherry-blossom .bg-indigo-50/70 {
-background-color: #fce7f3 !important;
+html.theme-cherry-blossom #deck-progress-bar {
+background: linear-gradient(90deg, #ec4899, #f472b6) !important;
 }
