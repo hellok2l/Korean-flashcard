@@ -3,8 +3,8 @@
     {
       "id": "weather-default",
       "category": "main-words",
-      "title": "Weather (날씨)",
       "emoji": "🌤️",
+      "title": "Weather (날씨)",
       "cards": [
         {
           "id": "w-1",
@@ -151,8 +151,8 @@
     {
       "id": "deck-1796024399261",
       "category": "main-words",
-      "title": "Taste",
       "emoji": "😜",
+      "title": "Taste",
       "cards": [
         {
           "id": "card-1796024399261-hv68v",
@@ -306,8 +306,8 @@
     {
       "id": "deck-1796099346777",
       "category": "main-words",
-      "title": "Color",
       "emoji": "❤️",
+      "title": "Color",
       "cards": [
         {
           "id": "card-1796099346777-4dqzk",
@@ -510,8 +510,8 @@
     {
       "id": "deck-1796099489563",
       "category": "main-words",
-      "title": "Time",
       "emoji": "⌚",
+      "title": "Time",
       "cards": [
         {
           "id": "card-1796099489563-00q8v",
@@ -805,8 +805,8 @@
     {
       "id": "deck-1796099589405",
       "category": "main-words",
-      "title": "Adverbs of Frequency",
       "emoji": "🌞",
+      "title": "Adverbs of Frequency",
       "cards": [
         {
           "id": "card-1796099589405-2z4jq",
@@ -995,8 +995,8 @@
     {
       "id": "deck-1796099695391",
       "category": "main-words",
-      "title": "Adjective",
       "emoji": "😒",
+      "title": "Adjective",
       "cards": [
         {
           "id": "card-1796099695391-jms2r",
@@ -1514,8 +1514,8 @@
     {
       "id": "deck-1796099804638",
       "category": "main-words",
-      "title": "Place",
       "emoji": "📍",
+      "title": "Place",
       "cards": [
         {
           "id": "card-1796099804638-wem0x",
@@ -2033,8 +2033,8 @@
     {
       "id": "grammar-essential-particles",
       "category": "main-grammar",
-      "title": "Essential Particles",
       "emoji": "📐",
+      "title": "Essential Particles",
       "cards": [
         {
           "id": "card-1796194065864-0-ren",
@@ -2195,8 +2195,8 @@
     {
       "id": "grammar-tenses",
       "category": "main-grammar",
-      "title": "Tenses",
       "emoji": "⏳",
+      "title": "Tenses",
       "cards": [
         {
           "id": "card-1796194088550-0-4w1",
@@ -2287,8 +2287,8 @@
     {
       "id": "deck-1796142313363",
       "category": "main-words",
-      "title": "Methematic",
       "emoji": "➗",
+      "title": "Methematic",
       "cards": [
         {
           "id": "card-1796142405163-0-6o1",
@@ -3226,8 +3226,8 @@
     {
       "id": "deck-1796191113985",
       "category": "main-words",
-      "title": "Verbs",
       "emoji": "🙂‍↕",
+      "title": "Verbs",
       "cards": [
         {
           "id": "card-1796191138628-0-50k",
@@ -3444,8 +3444,8 @@
     {
       "id": "deck-1796191211793",
       "category": "main-words",
-      "title": "Food",
       "emoji": "😋",
+      "title": "Food",
       "cards": [
         {
           "id": "card-1796191220941-0-nmy",
@@ -3662,8 +3662,8 @@
     {
       "id": "deck-1796191266519",
       "category": "main-words",
-      "title": "Number",
       "emoji": "🔢",
+      "title": "Number",
       "cards": [
         {
           "id": "card-1796191269821-0-ktr",
@@ -3845,8 +3845,8 @@
     {
       "id": "deck-1796191318205",
       "category": "main-words",
-      "title": "Body",
       "emoji": "💪",
+      "title": "Body",
       "cards": [
         {
           "id": "card-1796191320319-0-m0p",
@@ -4028,8 +4028,8 @@
     {
       "id": "deck-1796191368928",
       "category": "main-words",
-      "title": "Prepositions",
       "emoji": "🫢",
+      "title": "Prepositions",
       "cards": [
         {
           "id": "card-1796191380014-0-pgh",
@@ -4127,8 +4127,8 @@
     {
       "id": "deck-1796194183579",
       "category": "main-grammar",
-      "title": "Grammar Patterns(1A-1B)",
       "emoji": "🥹",
+      "title": "Grammar Patterns(1A-1B)",
       "cards": [
         {
           "id": "card-1796194230153-0-mbu",
@@ -4317,8 +4317,8 @@
     {
       "id": "deck-1796194274637",
       "category": "main-grammar",
-      "title": "Intermediate Grammar",
       "emoji": "🥹🥹",
+      "title": "Intermediate Grammar",
       "cards": [
         {
           "id": "card-1796194283358-0-jsu",
@@ -4514,8 +4514,8 @@
     {
       "id": "deck-1796194324897",
       "category": "main-grammar",
-      "title": "Upper-Intermediate",
       "emoji": "🥹😒",
+      "title": "Upper-Intermediate",
       "cards": [
         {
           "id": "card-1796194332904-0-40r",
@@ -4704,8 +4704,8 @@
     {
       "id": "deck-1796194363561",
       "category": "main-grammar",
-      "title": "Advanced Grammar",
       "emoji": "😒🥹",
+      "title": "Advanced Grammar",
       "cards": [
         {
           "id": "card-1796194373510-0-gqr",
@@ -4852,8 +4852,8 @@
     {
       "id": "deck-1796194432043",
       "category": "main-grammar",
-      "title": "Mastery / Literary & Academic Grammar",
       "emoji": "🤣",
+      "title": "Mastery / Literary & Academic Grammar",
       "cards": [
         {
           "id": "card-1796194438883-0-04e",
@@ -5000,8 +5000,8 @@
     {
       "id": "deck-1796194479287",
       "category": "main-grammar",
-      "title": "Classical, Legal, & Idiomatic Rhetoric Grammar",
       "emoji": "😂😂",
+      "title": "Classical, Legal, & Idiomatic Rhetoric Grammar",
       "cards": [
         {
           "id": "card-1796194485134-0-f7c",
@@ -6005,8 +6005,8 @@
     {
       "id": "deck-grammar-tenses",
       "category": "main-grammar",
-      "title": "Tenses & Endings",
       "emoji": "⏳",
+      "title": "Tenses & Endings",
       "cards": [
         {
           "id": "gt-1",
@@ -6027,6 +6027,196 @@
           "kr": "-(으)ㄹ 거예요",
           "en": "Future tense (will / going to)",
           "note": "내일 친구를 만날 거예요. (I will meet a friend tomorrow.)",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1796958282733",
+      "category": "main-words",
+      "emoji": "🍌",
+      "title": "Fruits",
+      "cards": [
+        {
+          "id": "bulk-1796958597491-0",
+          "kr": "사과",
+          "en": "Apple",
+          "note": "sagwa",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-2",
+          "kr": "바나나",
+          "en": "Banana",
+          "note": "banana",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-4",
+          "kr": "포도",
+          "en": "Grape",
+          "note": "podo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-6",
+          "kr": "딸기",
+          "en": "Strawberry",
+          "note": "ttalgi",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-8",
+          "kr": "오렌지",
+          "en": "Orange",
+          "note": "orenji",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-10",
+          "kr": "수박",
+          "en": "Watermelon",
+          "note": "subak",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-12",
+          "kr": "복숭아",
+          "en": "Peach",
+          "note": "boksunga",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-14",
+          "kr": "배",
+          "en": "Pear",
+          "note": "bae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-16",
+          "kr": "체리",
+          "en": "Cherry",
+          "note": "cheri",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-18",
+          "kr": "레몬",
+          "en": "Lemon",
+          "note": "remon",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-20",
+          "kr": "파인애플",
+          "en": "Pineapple",
+          "note": "painaepeul",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-22",
+          "kr": "망고",
+          "en": "Mango",
+          "note": "manggo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-24",
+          "kr": "키위",
+          "en": "Kiwi",
+          "note": "kiwi",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-26",
+          "kr": "블루베리",
+          "en": "Blueberry",
+          "note": "beulluberi",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-28",
+          "kr": "자몽",
+          "en": "Grapefruit",
+          "note": "jamong",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-30",
+          "kr": "감",
+          "en": "Persimmon",
+          "note": "gam",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-32",
+          "kr": "귤",
+          "en": "Tangerine / Mandarin",
+          "note": "gyul",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-34",
+          "kr": "멜론",
+          "en": "Melon",
+          "note": "mellon",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-36",
+          "kr": "석류",
+          "en": "Pomegranate",
+          "note": "seongnyu",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-38",
+          "kr": "자두",
+          "en": "Plum",
+          "note": "jadu",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-40",
+          "kr": "살구",
+          "en": "Apricot",
+          "note": "salgu",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-42",
+          "kr": "참외",
+          "en": "Korean melon",
+          "note": "chamoe",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-44",
+          "kr": "무화과",
+          "en": "Fig",
+          "note": "muhwagwa",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-46",
+          "kr": "라임",
+          "en": "Lime",
+          "note": "raim",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-48",
+          "kr": "코코넛",
+          "en": "Coconut",
+          "note": "kokoneot",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1796958597491-50",
+          "kr": "아보카도",
+          "en": "Avocado",
+          "note": "abokado",
           "mastered": false
         }
       ]
