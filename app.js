@@ -958,6 +958,9 @@
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profilePayload));
     } catch (_) {}
     saveCurrentAccountSnapshotToVault();
+
+    const serializable = {
+      decks: state.decks,
       mainCategory: state.mainCategory,
       activeDeckId: state.activeDeckId,
       mode: state.mode,
@@ -3295,12 +3298,11 @@
   function parseScoreFromRawMessage(rawLine) {
     try {
       const outer = typeof rawLine === 'string' ? JSON.parse(rawLine) : rawLine;
-    if (els.detectedDeviceIcon) els.detectedDeviceIcon.textContent = '🔐';
-    if (els.detectedDeviceLabel) {
-      els.detectedDeviceLabel.textContent = state.profile.email
-        ? `Account: ${state.profile.email}`
-        : 'Signed in Account';
-    }
+      const bodyStr = outer && typeof outer.message === 'string' ? outer.message : rawLine;
+      const parsed = typeof bodyStr === 'string' ? JSON.parse(bodyStr) : bodyStr;
+      if (parsed && parsed.deviceId && parsed.name) {
+        return parsed;
+      }
     } catch (_) {}
     return null;
   }
@@ -3443,9 +3445,11 @@
     const myIndex = sorted.findIndex((e) => e.deviceId === state.profile.deviceId);
     const myRank = myIndex >= 0 ? myIndex + 1 : 1;
 
-    if (els.detectedDeviceIcon) els.detectedDeviceIcon.textContent = state.profile.deviceIcon;
+    if (els.detectedDeviceIcon) els.detectedDeviceIcon.textContent = '🔐';
     if (els.detectedDeviceLabel) {
-      els.detectedDeviceLabel.textContent = `Detected Device: ${state.profile.deviceLabel}`;
+      els.detectedDeviceLabel.textContent = state.profile.email
+        ? `Account: ${state.profile.email}`
+        : 'Signed in Account';
     }
 
     if (els.rankCardBadge) els.rankCardBadge.textContent = tier.icon;
@@ -3645,46 +3649,6 @@
     if (els.welcomeDeviceModal) els.welcomeDeviceModal.classList.add('hidden');
     await pushDeviceScoreLive();
     showToast(`Welcome back, ${state.profile.name}! Progress restored.`);
-  }
-            </div>
-            <p class="text-[11px] text-slate-500 mt-0.5">${entryTier.title} • All-time ${entry.totalXp} XP • 🔥 ${entry.streak}d</p>
-          </div>
-        </div>
-        <div class="text-right shrink-0">
-          <p class="text-xs sm:text-sm font-extrabold text-indigo-700">${entry.todayXp} XP</p>
-          <p class="text-[10px] font-bold text-slate-400">TODAY</p>
-        </div>
-      `;
-      listEl.appendChild(row);
-    });
-  }
-
-  function openWelcomeDeviceModalIfNeeded() {
-    if (state.profile.registered && state.profile.name) return;
-    if (els.welcomeDeviceBadge) {
-      els.welcomeDeviceBadge.textContent = `${state.profile.deviceIcon} ${state.profile.deviceLabel}`;
-    }
-    if (els.inputWelcomeUserName) {
-      els.inputWelcomeUserName.value = '';
-    }
-    if (els.welcomeDeviceModal) {
-      els.welcomeDeviceModal.classList.remove('hidden');
-      setTimeout(() => els.inputWelcomeUserName && els.inputWelcomeUserName.focus(), 60);
-    }
-  }
-
-  function submitWelcomeDeviceName() {
-    const val = els.inputWelcomeUserName ? els.inputWelcomeUserName.value.trim() : '';
-    if (!val) {
-      showToast('Please enter your name first.');
-      return;
-    }
-    saveDeviceRegistration(val);
-    saveState();
-    renderHeaderRankBadge();
-    if (els.welcomeDeviceModal) els.welcomeDeviceModal.classList.add('hidden');
-    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
-    showToast(`Welcome, ${val}! Device registered.`);
   }
 
   // =========================================================================
