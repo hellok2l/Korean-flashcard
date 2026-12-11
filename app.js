@@ -920,7 +920,7 @@
 
     ensureQuizWordsTabExists();
 
-    if (state.mainCategory === 'main-grammar' && state.mode === 'typing') {
+    if (state.mainCategory === 'main-grammar' && (state.mode === 'typing' || state.mode === 'hangman')) {
       state.mode = 'study';
     }
     if (state.mainCategory !== 'main-grammar' && state.mode === 'grammar-test') {
@@ -1230,7 +1230,7 @@
 
   function setMainCategory(category) {
     state.mainCategory = category;
-    if (category === 'main-grammar' && state.mode === 'typing') {
+    if (category === 'main-grammar' && (state.mode === 'typing' || state.mode === 'hangman')) {
       state.mode = 'study';
     }
     if (category !== 'main-grammar' && state.mode === 'grammar-test') {
@@ -1247,7 +1247,7 @@
   }
 
   function setMode(mode) {
-    if (state.mainCategory === 'main-grammar' && mode === 'typing') {
+    if (state.mainCategory === 'main-grammar' && (mode === 'typing' || mode === 'hangman')) {
       mode = 'study';
     }
     stopMatchTimer();
@@ -1385,7 +1385,7 @@
 
   function renderModeViews() {
     const isGrammarCategory = state.mainCategory === 'main-grammar';
-    if (isGrammarCategory && state.mode === 'typing') {
+    if (isGrammarCategory && (state.mode === 'typing' || state.mode === 'hangman')) {
       state.mode = 'study';
     }
 
@@ -1395,20 +1395,26 @@
       typingBtn.style.display = isGrammarCategory ? 'none' : '';
     }
 
+    const hangmanBtn = els.btnModeHangman || document.getElementById('btn-mode-hangman');
+    if (hangmanBtn) {
+      hangmanBtn.classList.toggle('hidden', isGrammarCategory);
+      hangmanBtn.style.display = isGrammarCategory ? 'none' : '';
+    }
+
     const modeButtons = [
       { el: els.btnModeStudy, mode: 'study' },
       { el: els.btnModeQuiz, mode: 'quiz' },
       { el: els.btnModeMatch, mode: 'match' },
       { el: typingBtn, mode: 'typing' },
-      { el: els.btnModeHangman, mode: 'hangman' },
+      { el: hangmanBtn, mode: 'hangman' },
       { el: els.btnModeManage, mode: 'manage' },
     ];
 
     modeButtons.forEach(({ el, mode }) => {
       if (!el) return;
-      const isHiddenTyping = mode === 'typing' && isGrammarCategory;
-      const isActive = state.mode === mode && !isHiddenTyping;
-      el.className = `${isHiddenTyping ? 'hidden ' : ''}shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-center ${
+      const isHiddenInGrammar = (mode === 'typing' || mode === 'hangman') && isGrammarCategory;
+      const isActive = state.mode === mode && !isHiddenInGrammar;
+      el.className = `${isHiddenInGrammar ? 'hidden ' : ''}shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-center ${
         isActive
           ? 'bg-white text-slate-900 shadow-2xs'
           : 'text-slate-600 hover:text-slate-900'
@@ -1423,7 +1429,9 @@
     if (els.viewTyping) {
       els.viewTyping.classList.toggle('hidden', state.mode !== 'typing' || isGrammarCategory);
     }
-    if (els.viewHangman) els.viewHangman.classList.toggle('hidden', state.mode !== 'hangman');
+    if (els.viewHangman) {
+      els.viewHangman.classList.toggle('hidden', state.mode !== 'hangman' || isGrammarCategory);
+    }
     if (els.viewManage) els.viewManage.classList.toggle('hidden', state.mode !== 'manage');
     if (els.viewGrammarTest) els.viewGrammarTest.classList.toggle('hidden', !isGrammarTest);
   }
