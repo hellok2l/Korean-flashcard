@@ -44,6 +44,7 @@
     QUIZ_CORRECT: 10,
     MATCH_CLEAR: 25,
     TYPING_WORD: 5,
+    HANGMAN_WIN: 20,
     SENTENCE_PASS: 20,
   };
 
@@ -98,7 +99,7 @@
     decks: [],
     mainCategory: 'main-words', // 'main-words' | 'main-grammar' | 'main-quiz-words'
     activeDeckId: '',
-    mode: 'study', // 'study' | 'quiz' | 'match' | 'typing' | 'manage' | 'grammar-test'
+    mode: 'study', // 'study' | 'quiz' | 'match' | 'typing' | 'hangman' | 'manage' | 'grammar-test'
     filter: 'all', // 'all' | 'learning' | 'mastered'
     direction: 'kr-en', // 'kr-en' | 'en-kr'
     theme: 'light', // 'light' | 'dark' | 'khmer-royal' | 'khmer-angkor' | 'cherry-blossom'
@@ -135,6 +136,17 @@
       correctChars: 0,
       totalKeystrokes: 0,
       bestWpm: {},
+    },
+    hangman: {
+      card: null,
+      lang: 'kr', // 'kr' | 'en'
+      targetText: '',
+      guessed: new Set(),
+      wrongCount: 0,
+      maxWrong: 6,
+      streak: 0,
+      over: false,
+      hintUsed: false,
     },
     grammarTest: {
       currentPrompt: null,
@@ -381,6 +393,7 @@
       'btn-mode-quiz',
       'btn-mode-match',
       'btn-mode-typing',
+      'btn-mode-hangman',
       'btn-mode-manage',
       'deck-progress-bar',
       'view-study',
@@ -458,6 +471,22 @@
       'typing-result-acc',
       'typing-result-record-msg',
       'btn-typing-play-again',
+      'view-hangman',
+      'hangman-lives-badge',
+      'hangman-streak-badge',
+      'select-hangman-lang',
+      'btn-hangman-hint',
+      'btn-restart-hangman',
+      'hangman-clue-label',
+      'hangman-clue-text',
+      'btn-hangman-speak',
+      'hangman-note-hint',
+      'hangman-word-slots',
+      'hangman-result-banner',
+      'hangman-result-title',
+      'hangman-result-sub',
+      'btn-hangman-next-word',
+      'hangman-keyboard',
       'view-manage',
       'form-add-card',
       'btn-export-word-list',
@@ -667,7 +696,7 @@
         if (parsed.activeDeckId) {
           state.activeDeckId = parsed.activeDeckId;
         }
-        if (['study', 'quiz', 'match', 'typing', 'manage', 'grammar-test'].includes(parsed.mode)) {
+        if (['study', 'quiz', 'match', 'typing', 'hangman', 'manage', 'grammar-test'].includes(parsed.mode)) {
           state.mode = parsed.mode;
         }
         if (['all', 'learning', 'mastered'].includes(parsed.filter)) {
@@ -1203,6 +1232,7 @@
       { el: els.btnModeQuiz, mode: 'quiz' },
       { el: els.btnModeMatch, mode: 'match' },
       { el: typingBtn, mode: 'typing' },
+      { el: els.btnModeHangman, mode: 'hangman' },
       { el: els.btnModeManage, mode: 'manage' },
     ];
 
@@ -1225,6 +1255,7 @@
     if (els.viewTyping) {
       els.viewTyping.classList.toggle('hidden', state.mode !== 'typing' || isGrammarCategory);
     }
+    if (els.viewHangman) els.viewHangman.classList.toggle('hidden', state.mode !== 'hangman');
     if (els.viewManage) els.viewManage.classList.toggle('hidden', state.mode !== 'manage');
     if (els.viewGrammarTest) els.viewGrammarTest.classList.toggle('hidden', !isGrammarTest);
   }
@@ -1242,6 +1273,8 @@
       startMatchMode();
     } else if (state.mode === 'typing') {
       startTypingMode();
+    } else if (state.mode === 'hangman') {
+      startHangmanMode();
     } else if (state.mode === 'manage') {
       renderManageList();
     } else if (state.mode === 'grammar-test') {
@@ -1901,6 +1934,264 @@
     if (els.typingResultWords) els.typingResultWords.textContent = String(state.typing.wordsCompleted);
     if (els.typingResultAcc) els.typingResultAcc.textContent = '100%';
     if (els.typingResultRecordMsg) els.typingResultRecordMsg.textContent = recordMsg;
+  }
+
+  // =========================================================================
+  // 15.5. VIEW 2.85: HANGMAN GAME MODE (KOREAN JAMO & ENGLISH)
+  // =========================================================================
+  const HANGMAN_KR_KEYS = [
+    ['ㅂ', 'ㅈ', 'ㄷ', 'ㄱ', 'ㅅ', 'ㅛ', 'ㅕ', 'ㅑ', 'ㅐ', 'ㅔ'],
+    ['ㅃ', 'ㅉ', 'ㄸ', 'ㄲ', 'ㅆ', 'ㅒ', 'ㅖ', 'ㅘ', 'ㅝ', 'ㅢ'],
+    ['ㅁ', 'ㄴ', 'ㅇ', 'ㄹ', 'ㅎ', 'ㅗ', 'ㅓ', 'ㅏ', 'ㅣ'],
+    ['ㅋ', 'ㅌ', 'ㅊ', 'ㅍ', 'ㅠ', 'ㅜ', 'ㅡ', 'ㅚ', 'ㅟ', 'ㅙ', 'ㅞ'],
+  ];
+
+  const HANGMAN_EN_KEYS = [
+    ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+    ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+  ];
+
+  function getSyllableJamoSet(ch) {
+    const parts = decomposeHangulChar(ch);
+    if (!parts) return new Set([ch]);
+    const set = new Set();
+    if (parts.cho) set.add(parts.cho);
+    if (parts.jung) set.add(parts.jung);
+    if (parts.jong) {
+      const split = SPLIT_JONG[parts.jong];
+      if (split) {
+        set.add(split[0]);
+        set.add(split[1]);
+      } else {
+        set.add(parts.jong);
+      }
+    }
+    return set;
+  }
+
+  function isHangmanCharRevealed(ch, lang, guessedSet) {
+    if (lang === 'en') {
+      if (!/[A-Z]/i.test(ch)) return true;
+      return guessedSet.has(ch.toUpperCase());
+    }
+    if (!/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch)) return true;
+    const needed = getSyllableJamoSet(ch);
+    for (const j of needed) {
+      if (!guessedSet.has(j)) return false;
+    }
+    return true;
+  }
+
+  function startHangmanMode() {
+    const deck = getActiveDeck();
+    const pool = deck && deck.cards.length > 0 ? deck.cards : DEFAULT_DECKS[0].cards;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+
+    const lang = els.selectHangmanLang ? els.selectHangmanLang.value : state.hangman.lang;
+    state.hangman.lang = lang;
+    state.hangman.card = picked;
+    state.hangman.targetText = lang === 'en' ? String(picked.en || '').trim() : String(picked.kr || '').trim();
+    state.hangman.guessed = new Set();
+    state.hangman.wrongCount = 0;
+    state.hangman.over = false;
+    state.hangman.hintUsed = false;
+
+    if (els.hangmanResultBanner) els.hangmanResultBanner.classList.add('hidden');
+    if (els.hangmanNoteHint) els.hangmanNoteHint.classList.add('hidden');
+
+    renderHangmanState();
+  }
+
+  function renderHangmanState() {
+    const hm = state.hangman;
+    if (!hm.card) return;
+
+    const livesLeft = Math.max(0, hm.maxWrong - hm.wrongCount);
+    if (els.hangmanLivesBadge) {
+      els.hangmanLivesBadge.textContent = `❤️ ${livesLeft} ${livesLeft === 1 ? 'Life' : 'Lives'} Left`;
+    }
+    if (els.hangmanStreakBadge) {
+      els.hangmanStreakBadge.textContent = `🔥 Streak: ${hm.streak}`;
+    }
+
+    for (let i = 1; i <= 6; i++) {
+      const partEl = document.getElementById(`hm-part-${i}`);
+      if (partEl) {
+        partEl.classList.toggle('hidden', i > hm.wrongCount);
+      }
+    }
+
+    if (els.hangmanClueLabel) {
+      els.hangmanClueLabel.textContent = hm.lang === 'en' ? 'KOREAN WORD CLUE' : 'ENGLISH MEANING CLUE';
+    }
+    if (els.hangmanClueText) {
+      els.hangmanClueText.textContent = hm.lang === 'en' ? hm.card.kr : hm.card.en;
+    }
+
+    if (els.hangmanWordSlots) {
+      els.hangmanWordSlots.innerHTML = '';
+      const chars = Array.from(hm.targetText);
+      chars.forEach((ch) => {
+        if (ch === ' ') {
+          const spacer = document.createElement('span');
+          spacer.className = 'w-4 sm:w-6';
+          els.hangmanWordSlots.appendChild(spacer);
+          return;
+        }
+        const revealed = hm.over || isHangmanCharRevealed(ch, hm.lang, hm.guessed);
+        const slot = document.createElement('span');
+        slot.className =
+          'font-kr w-10 h-12 sm:w-12 sm:h-14 rounded-xl bg-slate-50 border-b-4 border-indigo-400 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-slate-900 shadow-2xs';
+        slot.textContent = revealed ? ch : '';
+        els.hangmanWordSlots.appendChild(slot);
+      });
+    }
+
+    if (els.hangmanKeyboard) {
+      els.hangmanKeyboard.innerHTML = '';
+      const rows = hm.lang === 'en' ? HANGMAN_EN_KEYS : HANGMAN_KR_KEYS;
+      const targetUpper = hm.targetText.toUpperCase();
+      const targetJamos = new Set();
+      if (hm.lang === 'kr') {
+        Array.from(hm.targetText).forEach((ch) => {
+          getSyllableJamoSet(ch).forEach((j) => targetJamos.add(j));
+        });
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'space-y-1.5 select-none';
+
+      rows.forEach((row) => {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'flex flex-wrap items-center justify-center gap-1 sm:gap-1.5';
+        row.forEach((key) => {
+          const isGuessed = hm.guessed.has(key);
+          const isHit =
+            hm.lang === 'en' ? targetUpper.includes(key) : targetJamos.has(key);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isGuessed || hm.over;
+          btn.textContent = key;
+
+          if (isGuessed && isHit) {
+            btn.className =
+              'font-kr w-8 h-10 sm:w-10 sm:h-11 rounded-xl bg-emerald-600 text-white border border-emerald-600 text-xs sm:text-sm font-bold opacity-90';
+          } else if (isGuessed && !isHit) {
+            btn.className =
+              'font-kr w-8 h-10 sm:w-10 sm:h-11 rounded-xl bg-rose-100 text-rose-400 border border-rose-200 text-xs sm:text-sm font-bold opacity-55 line-through';
+          } else {
+            btn.className =
+              'font-kr w-8 h-10 sm:w-10 sm:h-11 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs transition cursor-pointer';
+          }
+
+          btn.addEventListener('click', () => handleHangmanGuess(key));
+          rDiv.appendChild(btn);
+        });
+        wrap.appendChild(rDiv);
+      });
+
+      els.hangmanKeyboard.appendChild(wrap);
+    }
+  }
+
+  function handleHangmanGuess(rawKey) {
+    const hm = state.hangman;
+    if (!hm.card || hm.over) return;
+    const key = hm.lang === 'en' ? String(rawKey).toUpperCase() : String(rawKey);
+    if (hm.guessed.has(key)) return;
+
+    hm.guessed.add(key);
+
+    let isMatch = false;
+    if (hm.lang === 'en') {
+      isMatch = hm.targetText.toUpperCase().includes(key);
+    } else {
+      for (const ch of Array.from(hm.targetText)) {
+        if (getSyllableJamoSet(ch).has(key)) {
+          isMatch = true;
+          break;
+        }
+      }
+    }
+
+    if (!isMatch) {
+      hm.wrongCount += 1;
+    }
+
+    const allSolved = Array.from(hm.targetText).every((ch) =>
+      isHangmanCharRevealed(ch, hm.lang, hm.guessed)
+    );
+
+    if (allSolved) {
+      hm.over = true;
+      hm.streak += 1;
+      speakKorean(hm.card.kr, 0.95);
+      awardXp(XP_REWARDS.HANGMAN_WIN, `Hangman solved: "${hm.card.kr}"`);
+
+      if (els.hangmanResultBanner && els.hangmanResultTitle && els.hangmanResultSub) {
+        els.hangmanResultBanner.classList.remove('hidden');
+        els.hangmanResultBanner.className =
+          'w-full max-w-md p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-center space-y-2';
+        els.hangmanResultTitle.textContent = '🎉 You Saved the Hangman!';
+        els.hangmanResultTitle.className = 'text-sm sm:text-base font-extrabold text-emerald-800';
+        els.hangmanResultSub.textContent = `${hm.card.kr} — ${hm.card.en}`;
+        els.hangmanResultSub.className = 'font-kr text-xs font-semibold text-emerald-700';
+      }
+    } else if (hm.wrongCount >= hm.maxWrong) {
+      hm.over = true;
+      hm.streak = 0;
+      speakKorean(hm.card.kr, 0.95);
+
+      if (els.hangmanResultBanner && els.hangmanResultTitle && els.hangmanResultSub) {
+        els.hangmanResultBanner.classList.remove('hidden');
+        els.hangmanResultBanner.className =
+          'w-full max-w-md p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-center space-y-2';
+        els.hangmanResultTitle.textContent = '💀 Out of Lives!';
+        els.hangmanResultTitle.className = 'text-sm sm:text-base font-extrabold text-rose-800';
+        els.hangmanResultSub.textContent = `Answer: ${hm.card.kr} — ${hm.card.en}`;
+        els.hangmanResultSub.className = 'font-kr text-xs font-semibold text-rose-700';
+      }
+    }
+
+    renderHangmanState();
+  }
+
+  function useHangmanHint() {
+    const hm = state.hangman;
+    if (!hm.card || hm.over) return;
+
+    const unrevealedKeys = [];
+    if (hm.lang === 'en') {
+      for (const ch of Array.from(hm.targetText.toUpperCase())) {
+        if (/[A-Z]/.test(ch) && !hm.guessed.has(ch)) {
+          unrevealedKeys.push(ch);
+        }
+      }
+    } else {
+      for (const ch of Array.from(hm.targetText)) {
+        for (const j of getSyllableJamoSet(ch)) {
+          if (/[ㄱ-ㅎㅏ-ㅣ]/.test(j) && !hm.guessed.has(j)) {
+            unrevealedKeys.push(j);
+          }
+        }
+      }
+    }
+
+    if (unrevealedKeys.length === 0) return;
+    if (hm.wrongCount + 1 >= hm.maxWrong) {
+      showToast('Not enough lives left for a hint!');
+      return;
+    }
+
+    hm.wrongCount += 1;
+    if (hm.card.note && els.hangmanNoteHint) {
+      els.hangmanNoteHint.textContent = `Hint: ${hm.card.note}`;
+      els.hangmanNoteHint.classList.remove('hidden');
+    }
+    const randomReveal = unrevealedKeys[Math.floor(Math.random() * unrevealedKeys.length)];
+    handleHangmanGuess(randomReveal);
   }
 
   // =========================================================================
@@ -3157,7 +3448,6 @@
   }
 
   function bindEventListeners() {
-    // Main category switching
     if (els.btnToggleMainCategory) {
       els.btnToggleMainCategory.addEventListener('click', () => {
         if (state.mainCategory === 'main-quiz-words') {
@@ -3178,7 +3468,6 @@
       });
     }
 
-    // Data menu dropdown
     if (els.btnDataMenu && els.dataDropdownPanel) {
       els.btnDataMenu.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3213,7 +3502,6 @@
       });
     }
 
-    // Theme picker dropdown
     if (els.btnToggleTheme && els.themeDropdownPanel) {
       els.btnToggleTheme.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3232,7 +3520,6 @@
       });
     });
 
-    // Topic tabs scroll & dropdown
     if (els.btnScrollTabsLeft && els.deckTabsBar) {
       els.btnScrollTabsLeft.addEventListener('click', () => {
         els.deckTabsBar.scrollBy({ left: -240, behavior: 'smooth' });
@@ -3274,7 +3561,6 @@
       }
     });
 
-    // Topic modal & delete
     if (els.btnAddTopic) els.btnAddTopic.addEventListener('click', () => openTopicModal('create'));
     if (els.btnRenameDeck) els.btnRenameDeck.addEventListener('click', () => openTopicModal('rename'));
     if (els.btnCancelTopicModal) {
@@ -3286,14 +3572,13 @@
     if (els.btnDeleteDeck) els.btnDeleteDeck.addEventListener('click', deleteActiveTopic);
     if (els.btnDeleteDeckHeader) els.btnDeleteDeckHeader.addEventListener('click', deleteActiveTopic);
 
-    // Mode buttons
     if (els.btnModeStudy) els.btnModeStudy.addEventListener('click', () => setMode('study'));
     if (els.btnModeQuiz) els.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
     if (els.btnModeMatch) els.btnModeMatch.addEventListener('click', () => setMode('match'));
     if (els.btnModeTyping) els.btnModeTyping.addEventListener('click', () => setMode('typing'));
+    if (els.btnModeHangman) els.btnModeHangman.addEventListener('click', () => setMode('hangman'));
     if (els.btnModeManage) els.btnModeManage.addEventListener('click', () => setMode('manage'));
 
-    // Flashcard controls
     document.querySelectorAll('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filter = btn.dataset.filter || 'all';
@@ -3373,7 +3658,6 @@
       els.btnToggleMastered.addEventListener('click', toggleCurrentCardMastered);
     }
 
-    // Keyboard shortcuts in Flashcards mode & auto-focus in Typing mode
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -3399,6 +3683,24 @@
         return;
       }
 
+      if (state.mode === 'hangman' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (state.hangman.over && e.key === 'Enter') {
+          e.preventDefault();
+          startHangmanMode();
+          return;
+        }
+        if (e.key.length === 1) {
+          if (state.hangman.lang === 'kr' && Object.prototype.hasOwnProperty.call(QWERTY_TO_JAMO, e.key)) {
+            e.preventDefault();
+            handleHangmanGuess(QWERTY_TO_JAMO[e.key]);
+          } else if (state.hangman.lang === 'en' && /[a-z]/i.test(e.key)) {
+            e.preventDefault();
+            handleHangmanGuess(e.key.toUpperCase());
+          }
+        }
+        return;
+      }
+
       if (state.mode !== 'study') return;
 
       if (e.code === 'Space') {
@@ -3411,7 +3713,6 @@
       }
     });
 
-    // Quiz sub-tabs & controls
     document.querySelectorAll('.quiz-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.quiz.filter = btn.dataset.quizFilter === 'mastered' ? 'mastered' : 'all';
@@ -3449,11 +3750,9 @@
       });
     }
 
-    // Match controls
     if (els.btnRestartMatch) els.btnRestartMatch.addEventListener('click', startMatchMode);
     if (els.btnMatchPlayAgain) els.btnMatchPlayAgain.addEventListener('click', startMatchMode);
 
-    // Typing controls & Korean keyboard toggle
     if (els.btnRestartTyping) els.btnRestartTyping.addEventListener('click', startTypingMode);
     if (els.btnTypingPlayAgain) els.btnTypingPlayAgain.addEventListener('click', startTypingMode);
     if (els.inputTypingBox) {
@@ -3472,7 +3771,21 @@
       });
     }
 
-    // Manage controls
+    if (els.btnRestartHangman) els.btnRestartHangman.addEventListener('click', startHangmanMode);
+    if (els.btnHangmanNextWord) els.btnHangmanNextWord.addEventListener('click', startHangmanMode);
+    if (els.btnHangmanHint) els.btnHangmanHint.addEventListener('click', useHangmanHint);
+    if (els.selectHangmanLang) {
+      els.selectHangmanLang.addEventListener('change', () => {
+        state.hangman.lang = els.selectHangmanLang.value;
+        startHangmanMode();
+      });
+    }
+    if (els.btnHangmanSpeak) {
+      els.btnHangmanSpeak.addEventListener('click', () => {
+        if (state.hangman.card) speakKorean(state.hangman.card.kr, 0.9);
+      });
+    }
+
     if (els.formAddCard) {
       els.formAddCard.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -3519,7 +3832,6 @@
       els.btnSubmitBulkList.addEventListener('click', handleBulkPasteSubmit);
     }
 
-    // Grammar Sentence Test controls
     if (els.btnGenerateSentence) {
       els.btnGenerateSentence.addEventListener('click', generateGrammarSentencePrompt);
     }
@@ -3556,7 +3868,6 @@
       });
     }
 
-    // Leaderboard & Registration modals
     const openLeaderboard = () => {
       if (els.rankingModal) els.rankingModal.classList.remove('hidden');
       renderRankingModal();
@@ -3603,7 +3914,6 @@
       });
     }
 
-    // Setup Dubeolsik Korean Keyboard & Auto-Korean IME
     setupKoreanHangulKeyboardAndAutoIme();
   }
 
