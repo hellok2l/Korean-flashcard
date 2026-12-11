@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
 </head>
 <body class="app-bg min-h-screen text-slate-900 font-sans antialiased">
   <!-- ===================================================================== -->
@@ -1338,23 +1338,33 @@
       <!-- Device Identification Banner -->
       <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span id="detected-device-icon" class="text-xl shrink-0">💻</span>
+          <span id="detected-device-icon" class="text-xl shrink-0">👤</span>
           <div class="min-w-0">
             <p id="detected-device-label" class="text-xs font-extrabold text-slate-900 truncate">
-              Detected Device: Laptop / PC
+              Signed in Account
             </p>
             <p id="live-sync-status-text" class="text-[11px] text-indigo-700 font-medium truncate">
-              Live connected • 1 Device = 1 User
+              Cloud account sync active
             </p>
           </div>
         </div>
-        <button
-          id="btn-force-live-sync"
-          type="button"
-          class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
-        >
-          🔄 Sync Now
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btn-force-live-sync"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+          >
+            🔄 Sync
+          </button>
+          <button
+            id="btn-logout-account"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer"
+            title="Log out to switch account"
+          >
+            🚪 Log Out
+          </button>
+        </div>
       </div>
 
       <!-- Current User Rank Card -->
@@ -1393,7 +1403,7 @@
       <!-- Update Device Nickname -->
       <div class="space-y-1.5">
         <label for="input-user-nickname" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Your Name on This Device
+          Display Name (Account)
         </label>
         <div class="flex items-center gap-2">
           <input
@@ -1413,6 +1423,20 @@
         </div>
       </div>
 
+      <!-- Protected Reset My Progress (Requires Password Confirmation) -->
+      <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500">
+          Need to reset your own XP &amp; progress? Password confirmation required.
+        </p>
+        <button
+          id="btn-reset-device-rank"
+          type="button"
+          class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer"
+        >
+          🔒 Reset My XP
+        </button>
+      </div>
+
       <!-- Daily Leaderboard List -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
@@ -1429,41 +1453,137 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: FIRST-TIME DEVICE REGISTRATION                               -->
   <!-- ===================================================================== -->
+  <!-- MODAL 3: EMAIL & PASSWORD SIGN IN / REGISTER                          -->
+  <!-- ===================================================================== -->
   <div
     id="welcome-device-modal"
     class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
   >
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">Welcome to Hangul Studio</h3>
+        <h3 class="text-base font-extrabold text-slate-900">Hangul Studio Account</h3>
         <span
           id="welcome-device-badge"
           class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200"
         >
-          💻 Laptop / PC
+          🔐 Sync &amp; Save
         </span>
       </div>
-      <p class="text-xs text-slate-600">
-        Enter your name once to register this device on the live study leaderboard (1 device = 1 user).
+
+      <!-- Sign In / Create Account Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
+        <button
+          id="btn-auth-tab-login"
+          type="button"
+          class="py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer"
+        >
+          Sign In
+        </button>
+        <button
+          id="btn-auth-tab-register"
+          type="button"
+          class="py-1.5 rounded-lg text-slate-600 text-xs font-bold transition cursor-pointer"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <p id="auth-modal-subtitle" class="text-xs text-slate-600">
+        Sign in with your email and password so your XP, rank, and mastered cards are never lost across devices.
       </p>
-      <input
-        id="input-welcome-user-name"
-        type="text"
-        maxlength="24"
-        placeholder="Your name (e.g. Lykaing)"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
-      />
+
+      <div class="space-y-2.5">
+        <div id="auth-name-field-wrap" class="hidden">
+          <label for="input-welcome-user-name" class="block text-[11px] font-bold text-slate-600 mb-1">
+            Display Name
+          </label>
+          <input
+            id="input-welcome-user-name"
+            type="text"
+            maxlength="24"
+            placeholder="Your name (e.g. Lykaing)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="input-auth-email" class="block text-[11px] font-bold text-slate-600 mb-1">
+            Email Address
+          </label>
+          <input
+            id="input-auth-email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="input-auth-password" class="block text-[11px] font-bold text-slate-600 mb-1">
+            Password
+          </label>
+          <input
+            id="input-auth-password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="At least 4 characters"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-600"></p>
+
       <button
         id="btn-save-welcome-user-name"
         type="button"
         class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-2xs cursor-pointer"
       >
-        Start Studying →
+        Sign In &amp; Sync Data →
       </button>
     </div>
   </div>
 
-  <script src="korean-grammar.js?v=35"></script>
-  <script src="app.js?v=35"></script>
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: PASSWORD CONFIRMATION FOR RESET                              -->
+  <!-- ===================================================================== -->
+  <div
+    id="confirm-reset-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-extrabold text-slate-900">🔒 Confirm Account XP Reset</h3>
+      <p class="text-xs text-slate-600">
+        Enter your account password to reset your XP and daily score to 0. Your email and display name will stay linked.
+      </p>
+      <input
+        id="input-reset-confirm-password"
+        type="password"
+        placeholder="Enter your password"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none"
+      />
+      <p id="reset-confirm-error" class="hidden text-xs font-bold text-rose-600"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button
+          id="btn-cancel-reset-modal"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn-confirm-reset-submit"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white cursor-pointer"
+        >
+          Reset My XP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="korean-grammar.js?v=37"></script>
+  <script src="app.js?v=37"></script>
 </body>
 </html>
