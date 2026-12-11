@@ -20,6 +20,13 @@
   ];
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
 
+  function getAccountCloudTopic(email) {
+    const clean = normalizeEmail(email);
+    if (!clean) return '';
+    const safeSlug = clean.replace(/[^a-z0-9]/g, '_');
+    return `hellok2l-hangul-acct-${safeSlug}-v1`;
+  }
+
   const GITHUB_RAW_URLS = [
     './decks.json',
     './deck.json',
@@ -168,6 +175,7 @@
       streak: 1,
       lastActiveDate: '',
       leaderboard: [],
+      lastSyncUpdatedAt: 0,
     },
     authMode: 'login', // 'login' | 'register'
   };
@@ -255,21 +263,48 @@
   function applyAccountSnapshot(snap) {
     if (!snap) return;
     const today = getTodayDateString();
+    const incomingUpdatedAt = Number(snap.updatedAt) || 0;
+    const isSameAccount =
+      state.profile.email &&
+      normalizeEmail(snap.email || state.profile.email) === normalizeEmail(state.profile.email);
+
     state.profile.email = normalizeEmail(snap.email || state.profile.email);
     state.profile.deviceId = `acct-${state.profile.email}`;
     state.profile.passwordHash = snap.passwordHash || state.profile.passwordHash;
     state.profile.name = String(snap.name || state.profile.name || 'Student').trim().slice(0, 24);
     state.profile.registered = true;
-    state.profile.totalXp = Math.max(0, Number(snap.totalXp) || 0);
+
+    const incomingTotalXp = Math.max(0, Number(snap.totalXp) || 0);
+    const incomingTodayXp = snap.todayDate === today ? Math.max(0, Number(snap.todayXp) || 0) : 0;
+    const incomingStreak = Math.max(1, Number(snap.streak) || 1);
+
+    if (isSameAccount && state.profile.todayDate === today) {
+      // Take the highest XP earned across devices unless an explicit newer reset occurred
+      if (snap.isReset && incomingUpdatedAt > (state.profile.lastSyncUpdatedAt || 0)) {
+        state.profile.totalXp = 0;
+        state.profile.todayXp = 0;
+        state.profile.streak = 1;
+      } else {
+        state.profile.totalXp = Math.max(state.profile.totalXp || 0, incomingTotalXp);
+        state.profile.todayXp = Math.max(state.profile.todayXp || 0, incomingTodayXp);
+        state.profile.streak = Math.max(state.profile.streak || 1, incomingStreak);
+      }
+    } else {
+      state.profile.totalXp = incomingTotalXp;
+      state.profile.todayXp = incomingTodayXp;
+      state.profile.streak = incomingStreak;
+    }
+
     state.profile.todayDate = today;
-    state.profile.todayXp = snap.todayDate === today ? Math.max(0, Number(snap.todayXp) || 0) : 0;
-    state.profile.streak = Math.max(1, Number(snap.streak) || 1);
+    state.profile.lastSyncUpdatedAt = Math.max(state.profile.lastSyncUpdatedAt || 0, incomingUpdatedAt);
 
     if (snap.masteredMap && typeof snap.masteredMap === 'object') {
       state.decks.forEach((d) => {
         const mSet = new Set(snap.masteredMap[d.id] || []);
         (d.cards || []).forEach((c) => {
-          c.mastered = mSet.has(c.id);
+          if (mSet.has(c.id)) {
+            c.mastered = true;
+          }
         });
       });
     }
@@ -472,16 +507,18 @@
     state.profile.todayDate = today;
     state.profile.todayXp = 0;
     state.profile.streak = 1;
+    state.profile.lastSyncUpdatedAt = Date.now();
+    const resetPayload = { ...buildCurrentDevicePayload(), isReset: true };
     state.profile.leaderboard = consolidateAllDeviceEntries([
       ...state.profile.leaderboard.filter((e) => e.deviceId !== state.profile.deviceId),
-      buildCurrentDevicePayload(),
+      resetPayload,
     ]);
 
     saveCurrentAccountSnapshotToVault();
     saveState();
     renderHeaderRankBadge();
     renderRankingModal();
-    await pushDeviceScoreLive();
+    await pushDeviceScoreLive(resetPayload);
     return true;
   }
 
@@ -3213,6 +3250,7 @@
     }
     state.profile.totalXp += gain;
     state.profile.todayXp += gain;
+    state.profile.lastSyncUpdatedAt = Date.now();
     state.profile.leaderboard = consolidateAllDeviceEntries([
       ...state.profile.leaderboard,
       buildCurrentDevicePayload(),
@@ -3261,7 +3299,7 @@
       totalXp: state.profile.totalXp,
       streak: state.profile.streak,
       masteredMap,
-      updatedAt: Date.now(),
+      updatedAt: state.profile.lastSyncUpdatedAt || Date.now(),
     };
   }
 
@@ -3269,7 +3307,13 @@
     const today = getTodayDateString();
     const byDevice = new Map();
 
-    entries.forEach((entry) => {
+    // Include local state first if signed in, so it competes fairly by timestamp/XP
+    const allEntries = [...entries];
+    if (state.profile.deviceId && state.profile.registered && state.profile.name) {
+      allEntries.push(buildCurrentDevicePayload());
+    }
+
+    allEntries.forEach((entry) => {
       if (!entry || !entry.deviceId) return;
       const normalized = {
         deviceId: String(entry.deviceId),
@@ -3284,17 +3328,64 @@
         totalXp: Number(entry.totalXp) || 0,
         streak: Math.max(1, Number(entry.streak) || 1),
         masteredMap: entry.masteredMap || null,
+        isReset: Boolean(entry.isReset),
         updatedAt: Number(entry.updatedAt) || 0,
       };
 
       const existing = byDevice.get(normalized.deviceId);
-      if (!existing || normalized.updatedAt >= existing.updatedAt) {
+      if (!existing) {
         byDevice.set(normalized.deviceId, normalized);
+      } else if (normalized.isReset && normalized.updatedAt > existing.updatedAt) {
+        byDevice.set(normalized.deviceId, normalized);
+      } else if (existing.isReset && existing.updatedAt > normalized.updatedAt) {
+        // Keep the newer reset
+      } else {
+        // Merge the highest points & latest metadata across computer and iPhone
+        const newer = normalized.updatedAt >= existing.updatedAt ? normalized : existing;
+        const mergedMastered = { ...(existing.masteredMap || {}) };
+        if (normalized.masteredMap) {
+          Object.keys(normalized.masteredMap).forEach((deckId) => {
+            const combined = new Set([
+              ...(mergedMastered[deckId] || []),
+              ...(normalized.masteredMap[deckId] || []),
+            ]);
+            mergedMastered[deckId] = Array.from(combined);
+          });
+        }
+        byDevice.set(normalized.deviceId, {
+          ...newer,
+          totalXp: Math.max(existing.totalXp, normalized.totalXp),
+          todayXp:
+            newer.todayDate === today
+              ? Math.max(
+                  existing.todayDate === today ? existing.todayXp : 0,
+                  normalized.todayDate === today ? normalized.todayXp : 0
+                )
+              : 0,
+          streak: Math.max(existing.streak, normalized.streak),
+          masteredMap: mergedMastered,
+          isReset: false,
+          updatedAt: Math.max(existing.updatedAt, normalized.updatedAt),
+        });
       }
     });
 
-    if (state.profile.deviceId && state.profile.registered && state.profile.name) {
-      byDevice.set(state.profile.deviceId, buildCurrentDevicePayload());
+    // If our own account received newer/higher points from another device (e.g. Computer -> iPhone), sync our local state immediately!
+    if (state.profile.deviceId && state.profile.registered) {
+      const syncedMe = byDevice.get(state.profile.deviceId);
+      if (syncedMe) {
+        const gainedMoreXp =
+          syncedMe.totalXp > state.profile.totalXp ||
+          (syncedMe.todayDate === today && syncedMe.todayXp > state.profile.todayXp);
+        const appliedNewReset =
+          syncedMe.isReset && syncedMe.updatedAt > (state.profile.lastSyncUpdatedAt || 0);
+
+        if (gainedMoreXp || appliedNewReset) {
+          applyAccountSnapshot(syncedMe);
+          renderHeaderRankBadge();
+          renderActiveDeckBanner();
+        }
+      }
     }
 
     return Array.from(byDevice.values()).sort((a, b) => {
@@ -3317,19 +3408,23 @@
 
   function ingestIncomingScoreEntry(entry) {
     if (!entry || !entry.deviceId) return;
+    const prevXp = state.profile.totalXp;
     const merged = consolidateAllDeviceEntries([...state.profile.leaderboard, entry]);
     state.profile.leaderboard = merged;
     saveState();
+    if (entry.deviceId === state.profile.deviceId && state.profile.totalXp > prevXp) {
+      showToast(`Synced +${state.profile.totalXp - prevXp} XP from your other device!`);
+    }
     if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
       renderRankingModal();
     }
   }
 
-  async function pushDeviceScoreLive() {
+  async function pushDeviceScoreLive(customPayload) {
     if (!state.profile.registered || !state.profile.name) {
       return;
     }
-    const payload = buildCurrentDevicePayload();
+    const payload = customPayload || buildCurrentDevicePayload();
     state.profile.leaderboard = consolidateAllDeviceEntries([
       ...state.profile.leaderboard,
       payload,
@@ -3354,6 +3449,139 @@
         body: JSON.stringify(payload),
       });
     } catch (_) {}
+
+    const acctTopic = getAccountCloudTopic(state.profile.email);
+    if (acctTopic) {
+      try {
+        await fetch(`https://ntfy.sh/${acctTopic}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain',
+            'Title': 'HangulStudioAccountSync',
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch (_) {}
+    }
+  }
+
+  async function pullLiveScoresFromCloud(showFeedback) {
+    if (els.liveSyncStatusText) {
+      els.liveSyncStatusText.textContent = 'Syncing live leaderboard...';
+    }
+
+    let syncedAny = false;
+    const collected = [];
+    const urlsToPoll = [...LIVE_ROOM_POLL_URLS];
+    const acctTopic = getAccountCloudTopic(state.profile.email);
+    if (acctTopic) {
+      urlsToPoll.unshift(`https://ntfy.sh/${acctTopic}/json?poll=1&since=all`);
+    }
+
+    for (const pollUrl of urlsToPoll) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(`${pollUrl}&_=${Date.now()}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const text = await res.text();
+          const lines = text.split(/\r?\n/).filter(Boolean);
+          lines.forEach((line) => {
+            const item = parseScoreFromRawMessage(line);
+            if (item) collected.push(item);
+          });
+          syncedAny = true;
+        }
+      } catch (_) {}
+    }
+
+    if (collected.length > 0) {
+      state.profile.leaderboard = consolidateAllDeviceEntries([
+        ...state.profile.leaderboard,
+        ...collected,
+      ]);
+      saveState();
+    }
+
+    renderHeaderRankBadge();
+    renderActiveDeckBanner();
+
+    if (els.liveSyncStatusText) {
+      els.liveSyncStatusText.textContent = syncedAny
+        ? 'Live connected • Account & Leaderboard synced'
+        : 'Local leaderboard active';
+    }
+    if (showFeedback) {
+      showToast(
+        syncedAny
+          ? `Synced! Current score: ${state.profile.todayXp} XP`
+          : 'Saved locally (check internet for cloud sync)'
+      );
+    }
+
+    renderRankingModal();
+  }
+
+  let accountEventSource = null;
+
+  function subscribeAccountLiveStream() {
+    if (accountEventSource) {
+      try {
+        accountEventSource.close();
+      } catch (_) {}
+      accountEventSource = null;
+    }
+    const acctTopic = getAccountCloudTopic(state.profile.email);
+    if (!acctTopic) return;
+    try {
+      accountEventSource = new EventSource(`https://ntfy.sh/${acctTopic}/sse`);
+      accountEventSource.onmessage = (event) => {
+        const entry = parseScoreFromRawMessage(event.data);
+        if (entry) ingestIncomingScoreEntry(entry);
+      };
+    } catch (_) {}
+  }
+
+  function startLiveScoreStream() {
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel(LIVE_ROOM_ID);
+        bc.onmessage = (event) => {
+          if (event && event.data) ingestIncomingScoreEntry(event.data);
+        };
+      }
+    } catch (_) {}
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === PROFILE_STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && Array.isArray(parsed.leaderboard)) {
+            state.profile.leaderboard = consolidateAllDeviceEntries([
+              ...state.profile.leaderboard,
+              ...parsed.leaderboard,
+            ]);
+            if (els.rankingModal && !els.rankingModal.classList.contains('hidden')) {
+              renderRankingModal();
+            }
+          }
+        } catch (_) {}
+      }
+    });
+
+    try {
+      const ev = new EventSource(`https://ntfy.sh/${LIVE_ROOM_ID}/sse`);
+      ev.onmessage = (event) => {
+        const entry = parseScoreFromRawMessage(event.data);
+        if (entry) ingestIncomingScoreEntry(entry);
+      };
+    } catch (_) {}
+
+    subscribeAccountLiveStream();
   }
 
   async function pullLiveScoresFromCloud(showFeedback) {
@@ -3654,9 +3882,11 @@
     saveDeviceRegistration(state.profile.name, email, pwHash);
     saveState();
     renderAll();
+    subscribeAccountLiveStream();
     if (els.welcomeDeviceModal) els.welcomeDeviceModal.classList.add('hidden');
+    await pullLiveScoresFromCloud(false);
     await pushDeviceScoreLive();
-    showToast(`Welcome back, ${state.profile.name}! Progress restored.`);
+    showToast(`Welcome back, ${state.profile.name}! (${state.profile.todayXp} XP)`);
   }
 
   // =========================================================================
@@ -4288,10 +4518,18 @@
     }
     openWelcomeDeviceModalIfNeeded();
     startLiveScoreStream();
-    pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
+    // Pull cloud account points FIRST so iPhone/Computer never overwrites newer points with 0 XP
+    pullLiveScoresFromCloud(false).then(() => {
+      pushDeviceScoreLive();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        pullLiveScoresFromCloud(false);
+      }
+    });
     setInterval(() => {
       pullLiveScoresFromCloud(false);
-    }, 15000);
+    }, 10000);
   }
 
   if (document.readyState === 'loading') {
