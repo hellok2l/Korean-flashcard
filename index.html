@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=39" />
 </head>
 <body class="app-bg min-h-screen text-slate-900 font-sans antialiased">
   <!-- ===================================================================== -->
@@ -115,7 +115,7 @@
           </div>
         </div>
 
-        <!-- Theme Selector Dropdown (Light, Dark, Khmer Royal Gold, Angkor Sandstone, Seoul Blossom) -->
+        <!-- Theme Selector Dropdown -->
         <div id="theme-menu-container" class="relative">
           <button
             id="btn-toggle-theme"
@@ -218,7 +218,13 @@
   <!-- MAIN WORKSPACE                                                        -->
   <!-- ===================================================================== -->
   <main class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
-    <!-- Topic Tabs Carousel Bar -->
+    <!-- Main Category Group Tabs (Words Mode: Daily Life, Grammar & Actions, Food, Numbers & Math) -->
+    <div
+      id="word-main-groups-bar"
+      class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
+    ></div>
+
+    <!-- Sub-Topic Tabs Carousel Bar -->
     <div class="flex items-center gap-1.5 pb-2 border-b border-slate-200/80">
       <button
         id="btn-scroll-tabs-left"
@@ -250,7 +256,7 @@
           type="button"
           class="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer"
         >
-          <span id="all-topics-count-label">All (0)</span>
+          <span id="all-topics-count-label">Sub-tabs (0)</span>
           <span class="text-[10px] opacity-60">▾</span>
         </button>
         <div
@@ -1289,6 +1295,20 @@
           class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:border-indigo-500 focus:outline-none"
         />
       </div>
+      <div id="topic-group-select-wrap">
+        <label for="select-topic-word-group" class="block text-[11px] font-bold text-slate-500 mb-1">
+          Main Tab Category
+        </label>
+        <select
+          id="select-topic-word-group"
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+        >
+          <option value="daily-life">🏠 Daily Life &amp; Places</option>
+          <option value="grammar-actions">📖 Core Grammar &amp; Actions</option>
+          <option value="food-flavors">🍎 Food &amp; Flavors</option>
+          <option value="numbers-math">🔢 Numbers &amp; Math</option>
+        </select>
+      </div>
       <div class="flex items-center justify-end gap-2">
         <button
           id="btn-cancel-topic-modal"
@@ -1451,8 +1471,6 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: FIRST-TIME DEVICE REGISTRATION                               -->
-  <!-- ===================================================================== -->
   <!-- MODAL 3: EMAIL & PASSWORD SIGN IN / REGISTER                          -->
   <!-- ===================================================================== -->
   <div
@@ -1583,7 +1601,7 @@
     </div>
   </div>
 
-  <script src="korean-grammar.js?v=37"></script>
-  <script src="app.js?v=37"></script>
+  <script src="korean-grammar.js?v=39"></script>
+  <script src="app.js?v=39"></script>
 </body>
 </html>
