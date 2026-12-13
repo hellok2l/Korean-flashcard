@@ -145,6 +145,76 @@
           "en": "It is cloudy / overcast",
           "note": "Dictionary form: 흐리다 — opposite of 맑아요 (heuryeoyo)",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-0",
+          "kr": "구름",
+          "en": "Cloud",
+          "note": "gureum",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-2",
+          "kr": "안개",
+          "en": "Fog",
+          "note": "angae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-4",
+          "kr": "천둥",
+          "en": "Thunder",
+          "note": "cheondung",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-6",
+          "kr": "번개",
+          "en": "Lightning",
+          "note": "beongae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-8",
+          "kr": "태풍",
+          "en": "Typhoon",
+          "note": "taepung",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-10",
+          "kr": "습하다",
+          "en": "To be humid",
+          "note": "seupada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-12",
+          "kr": "건조하다",
+          "en": "To be dry",
+          "note": "geonjohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-14",
+          "kr": "미세먼지",
+          "en": "Fine dust / air pollution",
+          "note": "misemeonji",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-16",
+          "kr": "우산",
+          "en": "Umbrella",
+          "note": "usan",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155771246-18",
+          "kr": "일기예보",
+          "en": "Weather forecast",
+          "note": "ilgiyebo",
+          "mastered": false
         }
       ]
     },
@@ -798,6 +868,118 @@
           "kr": "곧",
           "en": "Soon",
           "note": "got",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-0",
+          "kr": "월요일",
+          "en": "Monday",
+          "note": "woryoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-2",
+          "kr": "화요일",
+          "en": "Tuesday",
+          "note": "hwayoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-4",
+          "kr": "수요일",
+          "en": "Wednesday",
+          "note": "suyoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-6",
+          "kr": "목요일",
+          "en": "Thursday",
+          "note": "mogyoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-8",
+          "kr": "금요일",
+          "en": "Friday",
+          "note": "geumyoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-10",
+          "kr": "토요일",
+          "en": "Saturday",
+          "note": "toyoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-12",
+          "kr": "일요일",
+          "en": "Sunday",
+          "note": "iryoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-14",
+          "kr": "요일",
+          "en": "Day of the week",
+          "note": "yoil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-16",
+          "kr": "년",
+          "en": "Year",
+          "note": "nyeon",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-18",
+          "kr": "월",
+          "en": "Month (calendar)",
+          "note": "wol",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-20",
+          "kr": "일",
+          "en": "Day (calendar)",
+          "note": "il",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-22",
+          "kr": "초",
+          "en": "Second",
+          "note": "cho",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-24",
+          "kr": "일찍",
+          "en": "Early (adverb)",
+          "note": "iljjik",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-26",
+          "kr": "늦게",
+          "en": "Late (adverb)",
+          "note": "neutge",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-28",
+          "kr": "벌써",
+          "en": "Already",
+          "note": "beolsseo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155717871-30",
+          "kr": "아직",
+          "en": "Still / Not yet",
+          "note": "ajik",
           "mastered": false
         }
       ]
@@ -1536,6 +1718,97 @@
           "en": "Tasteless",
           "note": "maseopda",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-0",
+          "kr": "무료다",
+          "en": "To be free (no cost)",
+          "note": "muryoda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-2",
+          "kr": "부족하다",
+          "en": "To be insufficient / lacking",
+          "note": "bujokhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-4",
+          "kr": "충분하다",
+          "en": "To be enough / sufficient",
+          "note": "chungbunhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-6",
+          "kr": "똑같다",
+          "en": "To be identical / exact same",
+          "note": "ttokgatda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-8",
+          "kr": "비슷하다",
+          "en": "To be similar",
+          "note": "biseuthada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-10",
+          "kr": "편리하다",
+          "en": "To be convenient",
+          "note": "pyeollihada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-12",
+          "kr": "지저분하다",
+          "en": "To be messy / untidy",
+          "note": "jijeobunhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-14",
+          "kr": "뜨겁다",
+          "en": "To be hot (to the touch / food)",
+          "note": "tteugeopda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-16",
+          "kr": "차갑다",
+          "en": "To be cold (to the touch / drink)",
+          "note": "chagapda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-18",
+          "kr": "부드럽다",
+          "en": "To be soft / tender",
+          "note": "budeureopda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-20",
+          "kr": "딱딱하다",
+          "en": "To be hard / stiff",
+          "note": "ttakttakhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-22",
+          "kr": "날씬하다",
+          "en": "To be slim",
+          "note": "nalssinhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155700862-24",
+          "kr": "뚱뚱하다",
+          "en": "To be chubby / overweight",
+          "note": "ttungttunghada",
+          "mastered": false
         }
       ]
     },
@@ -2054,6 +2327,76 @@
           "kr": "숲",
           "en": "Forest",
           "note": "sup",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-0",
+          "kr": "학생식당",
+          "en": "Student cafeteria",
+          "note": "haksaengsikdang",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-2",
+          "kr": "연구실",
+          "en": "Research lab / Professor's office",
+          "note": "yeongusil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-4",
+          "kr": "강의실",
+          "en": "Lecture hall / Classroom",
+          "note": "ganguisil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-6",
+          "kr": "휴게실",
+          "en": "Lounge / Break room",
+          "note": "hyugesil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-8",
+          "kr": "매점",
+          "en": "Campus snack shop / Kiosk",
+          "note": "maejeom",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-10",
+          "kr": "보건소",
+          "en": "Public health center",
+          "note": "bogeonso",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-12",
+          "kr": "출입국관리사무소",
+          "en": "Immigration office",
+          "note": "churipgukgwallisamuso",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-14",
+          "kr": "대사관",
+          "en": "Embassy",
+          "note": "daesagwan",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-16",
+          "kr": "문구점",
+          "en": "Stationery store",
+          "note": "mungujeom",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155734390-18",
+          "kr": "부동산",
+          "en": "Real estate agency",
+          "note": "budongsan",
           "mastered": false
         }
       ]
@@ -3248,6 +3591,111 @@
           "en": "Lagrange multiplier",
           "note": "rageurangju seungsu",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-0",
+          "kr": "신경망",
+          "en": "Neural network",
+          "note": "singyeongmang",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-2",
+          "kr": "딥러닝",
+          "en": "Deep learning",
+          "note": "dimneoning",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-4",
+          "kr": "강화학습",
+          "en": "Reinforcement learning",
+          "note": "ganghwahakseup",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-6",
+          "kr": "매개변수 / 파라미터",
+          "en": "Parameter",
+          "note": "maegaebyeonsu / paramiteo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-8",
+          "kr": "하이퍼파라미터",
+          "en": "Hyperparameter",
+          "note": "haipeoparamiteo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-10",
+          "kr": "수렴",
+          "en": "Convergence",
+          "note": "suryeom",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-12",
+          "kr": "발산",
+          "en": "Divergence",
+          "note": "balsan",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-14",
+          "kr": "최적화",
+          "en": "Optimization",
+          "note": "choejeokhwa",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-16",
+          "kr": "목적함수",
+          "en": "Objective function",
+          "note": "mokjeokhamsu",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-18",
+          "kr": "제약조건",
+          "en": "Constraint",
+          "note": "jeyakjogeon",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-20",
+          "kr": "표준오차",
+          "en": "Standard error",
+          "note": "pyojunocha",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-22",
+          "kr": "가설검정",
+          "en": "Hypothesis testing",
+          "note": "gaseolgeomjeong",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-24",
+          "kr": "유의수준",
+          "en": "Significance level",
+          "note": "yuisujun",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-26",
+          "kr": "귀무가설",
+          "en": "Null hypothesis",
+          "note": "gwimugaseol",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155791238-28",
+          "kr": "대립가설",
+          "en": "Alternative hypothesis",
+          "note": "daeripgaseol",
+          "mastered": false
         }
       ]
     },
@@ -4152,6 +4600,139 @@
           "en": "To be chosen",
           "note": "seontaekdoeda",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-0",
+          "kr": "알다",
+          "en": "To know",
+          "note": "alda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-2",
+          "kr": "모르다",
+          "en": "To not know",
+          "note": "moreuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-4",
+          "kr": "있다",
+          "en": "To exist / To have",
+          "note": "itda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-6",
+          "kr": "없다",
+          "en": "To not exist / To not have",
+          "note": "eopda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-8",
+          "kr": "이사하다",
+          "en": "To move (house)",
+          "note": "isahada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-10",
+          "kr": "들어가다",
+          "en": "To enter / To go in",
+          "note": "deureogada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-12",
+          "kr": "들어오다",
+          "en": "To come in",
+          "note": "deureooda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-14",
+          "kr": "나가다",
+          "en": "To go out",
+          "note": "nagada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-16",
+          "kr": "나오다",
+          "en": "To come out",
+          "note": "naoda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-18",
+          "kr": "타다",
+          "en": "To ride / To get on",
+          "note": "tada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-20",
+          "kr": "내리다",
+          "en": "To get off (transit)",
+          "note": "naerida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-22",
+          "kr": "갈아타다",
+          "en": "To transfer (bus/subway)",
+          "note": "garatada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-24",
+          "kr": "전화하다",
+          "en": "To make a phone call",
+          "note": "jeonhwahada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-26",
+          "kr": "문자하다",
+          "en": "To text / message",
+          "note": "munjahada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-28",
+          "kr": "찍다",
+          "en": "To take (a photo)",
+          "note": "jjikda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-30",
+          "kr": "웃다",
+          "en": "To laugh / To smile",
+          "note": "utda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-32",
+          "kr": "울다",
+          "en": "To cry",
+          "note": "ulda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-34",
+          "kr": "건너다",
+          "en": "To cross (a street)",
+          "note": "geonneoda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155683400-36",
+          "kr": "닦다",
+          "en": "To wipe / To brush (teeth)",
+          "note": "dakda",
+          "mastered": false
         }
       ]
     },
@@ -4553,6 +5134,83 @@
           "en": "Korean Won (currency)",
           "note": "won",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-0",
+          "kr": "영 / 공",
+          "en": "Zero",
+          "note": "yeong / gong",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-2",
+          "kr": "억",
+          "en": "Hundred million",
+          "note": "eok",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-4",
+          "kr": "반",
+          "en": "Half",
+          "note": "ban",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-6",
+          "kr": "첫째",
+          "en": "First",
+          "note": "cheotjjae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-8",
+          "kr": "둘째",
+          "en": "Second",
+          "note": "duljjae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-10",
+          "kr": "셋째",
+          "en": "Third",
+          "note": "setjjae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-12",
+          "kr": "대",
+          "en": "Counter for vehicles / electronics / machines",
+          "note": "dae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-14",
+          "kr": "벌",
+          "en": "Counter for clothes / outfits",
+          "note": "beol",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-16",
+          "kr": "켤레",
+          "en": "Counter for pairs of shoes / socks",
+          "note": "kyeolle",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-18",
+          "kr": "송이",
+          "en": "Counter for flowers / bunches of grapes",
+          "note": "songi",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155758454-20",
+          "kr": "조각",
+          "en": "Counter for slices / pieces",
+          "note": "jogak",
+          "mastered": false
         }
       ]
     },
@@ -4735,6 +5393,97 @@
           "kr": "처방전",
           "en": "Prescription",
           "note": "cheobangjeon",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-0",
+          "kr": "이 / 치아",
+          "en": "Tooth / Teeth",
+          "note": "i / chia",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-2",
+          "kr": "혀",
+          "en": "Tongue",
+          "note": "hyeo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-4",
+          "kr": "목구멍",
+          "en": "Throat (inside)",
+          "note": "mokgumeong",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-6",
+          "kr": "가슴",
+          "en": "Chest",
+          "note": "gaseum",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-8",
+          "kr": "등",
+          "en": "Back (upper)",
+          "note": "deung",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-10",
+          "kr": "발목",
+          "en": "Ankle",
+          "note": "balmok",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-12",
+          "kr": "손목",
+          "en": "Wrist",
+          "note": "sonmok",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-14",
+          "kr": "피부",
+          "en": "Skin",
+          "note": "pibu",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-16",
+          "kr": "피",
+          "en": "Blood",
+          "note": "pi",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-18",
+          "kr": "뼈",
+          "en": "Bone",
+          "note": "ppyeo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-20",
+          "kr": "근육",
+          "en": "Muscle",
+          "note": "geunyuk",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-22",
+          "kr": "다치다",
+          "en": "To get injured / hurt",
+          "note": "dachida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155747606-24",
+          "kr": "낫다",
+          "en": "To recover / get better",
+          "note": "natda",
           "mastered": false
         }
       ]
