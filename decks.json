@@ -1508,6 +1508,34 @@
           "en": "Ordinary / Average",
           "note": "pyeongbeomhada",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797155097709-12",
+          "kr": "덥다",
+          "en": "Hot",
+          "note": "deopda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155097709-14",
+          "kr": "춥다",
+          "en": "Cold",
+          "note": "chupda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155097709-24",
+          "kr": "맛있다",
+          "en": "Delicious",
+          "note": "masitda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155097709-26",
+          "kr": "맛없다",
+          "en": "Tasteless",
+          "note": "maseopda",
+          "mastered": false
         }
       ]
     },
@@ -3234,35 +3262,35 @@
           "kr": "가다",
           "en": "To go",
           "note": "gada",
-          "mastered": false
+          "mastered": true
         },
         {
           "id": "card-1796191138628-1-5d1",
           "kr": "오다",
           "en": "To come",
           "note": "oda",
-          "mastered": false
+          "mastered": true
         },
         {
           "id": "card-1796191138628-2-iy2",
           "kr": "먹다",
           "en": "To eat",
           "note": "meokda",
-          "mastered": false
+          "mastered": true
         },
         {
           "id": "card-1796191138628-3-f60",
           "kr": "마시다",
           "en": "To drink",
           "note": "masida",
-          "mastered": false
+          "mastered": true
         },
         {
           "id": "card-1796191138628-4-6hh",
           "kr": "보다",
           "en": "To see / watch",
           "note": "boda",
-          "mastered": false
+          "mastered": true
         },
         {
           "id": "card-1796191138628-5-9lr",
@@ -3437,6 +3465,692 @@
           "kr": "닫다",
           "en": "To close",
           "note": "datda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-18",
+          "kr": "뛰다",
+          "en": "To run",
+          "note": "ttwida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-34",
+          "kr": "만들다",
+          "en": "To make",
+          "note": "mandeulda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-46",
+          "kr": "팔다",
+          "en": "To sell",
+          "note": "palda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-50",
+          "kr": "시작하다",
+          "en": "To start",
+          "note": "sijakhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-52",
+          "kr": "끝내다",
+          "en": "To finish",
+          "note": "kkeunnaeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-62",
+          "kr": "춤추다",
+          "en": "To dance",
+          "note": "chumchuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-64",
+          "kr": "노래하다",
+          "en": "To sing",
+          "note": "noraehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-68",
+          "kr": "쉬다",
+          "en": "To rest",
+          "note": "swida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-70",
+          "kr": "씻다",
+          "en": "To wash",
+          "note": "ssitda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-72",
+          "kr": "입다",
+          "en": "To wear",
+          "note": "ipda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-74",
+          "kr": "벗다",
+          "en": "To take off",
+          "note": "beotda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-76",
+          "kr": "묻다",
+          "en": "To ask",
+          "note": "mutda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-78",
+          "kr": "대답하다",
+          "en": "To answer",
+          "note": "daedaphada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-80",
+          "kr": "놀다",
+          "en": "To play",
+          "note": "nolda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-82",
+          "kr": "졸다",
+          "en": "To doze",
+          "note": "jolda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-84",
+          "kr": "깨어나다",
+          "en": "To wake up",
+          "note": "kkaeeonada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-86",
+          "kr": "태우다",
+          "en": "To give a ride / To burn",
+          "note": "taeuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-88",
+          "kr": "나누다",
+          "en": "To share",
+          "note": "nanuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-90",
+          "kr": "포함하다",
+          "en": "To include",
+          "note": "pohamhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-92",
+          "kr": "제외하다",
+          "en": "To exclude",
+          "note": "jeoehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-94",
+          "kr": "유지하다",
+          "en": "To maintain",
+          "note": "yujihada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-96",
+          "kr": "남기다",
+          "en": "To leave behind",
+          "note": "namgida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-98",
+          "kr": "사라지다",
+          "en": "To disappear",
+          "note": "sarajida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-100",
+          "kr": "나타나다",
+          "en": "To appear",
+          "note": "natanada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-102",
+          "kr": "졸업하다",
+          "en": "To graduate",
+          "note": "joreophada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-104",
+          "kr": "입학하다",
+          "en": "To enter school",
+          "note": "ipakhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-106",
+          "kr": "표현하다",
+          "en": "To express",
+          "note": "pyohyeonhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-108",
+          "kr": "겪다",
+          "en": "To experience",
+          "note": "gyeokda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-110",
+          "kr": "지키다",
+          "en": "To protect / To keep",
+          "note": "jikida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-112",
+          "kr": "버티다",
+          "en": "To endure",
+          "note": "beotida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-114",
+          "kr": "노력하다",
+          "en": "To try",
+          "note": "noryeokhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-116",
+          "kr": "경험하다",
+          "en": "To experience",
+          "note": "gyeongheomhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-118",
+          "kr": "실패하다",
+          "en": "To fail",
+          "note": "silpaehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-120",
+          "kr": "성공하다",
+          "en": "To succeed",
+          "note": "seonggonghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-122",
+          "kr": "지각하다",
+          "en": "To be late",
+          "note": "jigakhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-124",
+          "kr": "출석하다",
+          "en": "To attend",
+          "note": "chulseokhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-126",
+          "kr": "세우다",
+          "en": "To stop / To set up",
+          "note": "seuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-128",
+          "kr": "그리다",
+          "en": "To draw",
+          "note": "geurida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-130",
+          "kr": "구경하다",
+          "en": "To look around",
+          "note": "gugyeonghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-132",
+          "kr": "이용하다",
+          "en": "To use",
+          "note": "iyonghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-134",
+          "kr": "비교하다",
+          "en": "To compare",
+          "note": "bigyohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-136",
+          "kr": "방문하다",
+          "en": "To visit",
+          "note": "bangmunhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-138",
+          "kr": "전하다",
+          "en": "To tell / To deliver",
+          "note": "jeonhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-140",
+          "kr": "멈추다",
+          "en": "To stop",
+          "note": "meomchuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-142",
+          "kr": "보내다",
+          "en": "To send",
+          "note": "bonaeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-144",
+          "kr": "올라가다",
+          "en": "To go up",
+          "note": "ollagada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-146",
+          "kr": "내려가다",
+          "en": "To go down",
+          "note": "naeryeogada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-148",
+          "kr": "태어나다",
+          "en": "To be born",
+          "note": "taeeonada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-150",
+          "kr": "잇다",
+          "en": "To connect",
+          "note": "itda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-152",
+          "kr": "바꾸다",
+          "en": "To change",
+          "note": "bakkuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-154",
+          "kr": "고치다",
+          "en": "To fix",
+          "note": "gochida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-156",
+          "kr": "초대하다",
+          "en": "To invite",
+          "note": "chodaehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-158",
+          "kr": "도망가다",
+          "en": "To run away",
+          "note": "domanggada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-160",
+          "kr": "씹다",
+          "en": "To chew",
+          "note": "ssipda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-162",
+          "kr": "버리다",
+          "en": "To throw away",
+          "note": "beorida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-164",
+          "kr": "환영하다",
+          "en": "To welcome",
+          "note": "hwanyeonghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-166",
+          "kr": "약속하다",
+          "en": "To promise",
+          "note": "yaksokhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-168",
+          "kr": "꿈꾸다",
+          "en": "To dream",
+          "note": "kkumkkuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-170",
+          "kr": "대화하다",
+          "en": "To converse",
+          "note": "daehwahada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-172",
+          "kr": "선택하다",
+          "en": "To select / To choose",
+          "note": "seontaekhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-174",
+          "kr": "반복하다",
+          "en": "To repeat",
+          "note": "banbokhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-176",
+          "kr": "출발하다",
+          "en": "To depart",
+          "note": "chulbalhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-178",
+          "kr": "도착하다",
+          "en": "To arrive",
+          "note": "dochakhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-180",
+          "kr": "잃어버리다",
+          "en": "To lose (completely)",
+          "note": "ireobeorida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-182",
+          "kr": "떨어뜨리다",
+          "en": "To drop",
+          "note": "tteoreotteurida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-184",
+          "kr": "도와주다",
+          "en": "To help",
+          "note": "dowajuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-186",
+          "kr": "켜다",
+          "en": "To turn on",
+          "note": "kyeoda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-188",
+          "kr": "끄다",
+          "en": "To turn off",
+          "note": "kkeuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-190",
+          "kr": "빌리다",
+          "en": "To borrow",
+          "note": "billida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-192",
+          "kr": "빌려주다",
+          "en": "To lend",
+          "note": "billyeojuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-194",
+          "kr": "샤워하다",
+          "en": "To shower",
+          "note": "syawohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-196",
+          "kr": "설명하다",
+          "en": "To explain",
+          "note": "seolmyeonghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-198",
+          "kr": "소개하다",
+          "en": "To introduce",
+          "note": "sogaehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-200",
+          "kr": "사용하다",
+          "en": "To use",
+          "note": "sayonghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-202",
+          "kr": "준비하다",
+          "en": "To prepare",
+          "note": "junbihada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-204",
+          "kr": "기도하다",
+          "en": "To pray",
+          "note": "gidohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-206",
+          "kr": "축하하다",
+          "en": "To congratulate",
+          "note": "chukhahada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-208",
+          "kr": "결정하다",
+          "en": "To decide",
+          "note": "gyeoljeonghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-210",
+          "kr": "주문하다",
+          "en": "To order",
+          "note": "jumunhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-212",
+          "kr": "고르다",
+          "en": "To select / To pick",
+          "note": "goreuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-214",
+          "kr": "부르다",
+          "en": "To call",
+          "note": "bureuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-216",
+          "kr": "찾다",
+          "en": "To find",
+          "note": "chatda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-218",
+          "kr": "잃다",
+          "en": "To lose",
+          "note": "ilta",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-220",
+          "kr": "잡다",
+          "en": "To catch",
+          "note": "japda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-222",
+          "kr": "놓다",
+          "en": "To put",
+          "note": "nota",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-224",
+          "kr": "끊다",
+          "en": "To cut",
+          "note": "kkeunta",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-226",
+          "kr": "살다",
+          "en": "To live",
+          "note": "salda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-228",
+          "kr": "죽다",
+          "en": "To die",
+          "note": "jukda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-230",
+          "kr": "열심하다",
+          "en": "To try hard",
+          "note": "yeolsimhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-234",
+          "kr": "여행하다",
+          "en": "To travel",
+          "note": "yeohaenghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-236",
+          "kr": "시작되다",
+          "en": "To begin",
+          "note": "sijakdoeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-238",
+          "kr": "준비되다",
+          "en": "To be ready",
+          "note": "junbidoeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-240",
+          "kr": "방문되다",
+          "en": "To be visited",
+          "note": "bangmundoeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-242",
+          "kr": "사용되다",
+          "en": "To be used",
+          "note": "sayongdoeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-244",
+          "kr": "표현되다",
+          "en": "To be expressed",
+          "note": "pyohyeondoeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-246",
+          "kr": "설명되다",
+          "en": "To be explained",
+          "note": "seolmyeongdoeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-248",
+          "kr": "초대되다",
+          "en": "To be invited",
+          "note": "chodaedoeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155209261-250",
+          "kr": "선택되다",
+          "en": "To be chosen",
+          "note": "seontaekdoeda",
           "mastered": false
         }
       ]
@@ -5780,6 +6494,83 @@
           "kr": "안도",
           "en": "Relief",
           "note": "ando (noun)",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-0",
+          "kr": "아프다",
+          "en": "Sick",
+          "note": "apeuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-6",
+          "kr": "느끼다",
+          "en": "To feel",
+          "note": "neukkida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-8",
+          "kr": "원하다",
+          "en": "To want",
+          "note": "wonhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-10",
+          "kr": "필요하다",
+          "en": "To need",
+          "note": "piryohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-14",
+          "kr": "좋아하다",
+          "en": "To like",
+          "note": "joahada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-16",
+          "kr": "싫어하다",
+          "en": "To dislike",
+          "note": "sireohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-18",
+          "kr": "믿다",
+          "en": "To believe",
+          "note": "mitda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-20",
+          "kr": "기억하다",
+          "en": "To remember",
+          "note": "gieokhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-22",
+          "kr": "잊다",
+          "en": "To forget",
+          "note": "itda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-24",
+          "kr": "잊어버리다",
+          "en": "To forget (completely)",
+          "note": "ijeobeorida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797155171518-26",
+          "kr": "환자되다",
+          "en": "To become sick",
+          "note": "hwanjadoeda",
           "mastered": false
         }
       ]
