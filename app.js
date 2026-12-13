@@ -36,6 +36,35 @@
   const PROFILE_STORAGE_KEY = 'hangul_studio_profile_v6';
 
   // =========================================================================
+  // 1.5. MAIN WORD GROUP DEFINITIONS (ORGANIZES SUB-TABS CLEANLY)
+  // =========================================================================
+  const WORD_MAIN_GROUPS = [
+    { id: 'all', icon: '🌟', label: 'All Words' },
+    { id: 'daily-life', icon: '🏠', label: 'Daily Life & Places' },
+    { id: 'grammar-actions', icon: '📖', label: 'Core Grammar & Actions' },
+    { id: 'food-flavors', icon: '🍎', label: 'Food & Flavors' },
+    { id: 'numbers-math', icon: '🔢', label: 'Numbers & Math' },
+  ];
+
+  function detectWordGroup(deck) {
+    if (!deck) return 'daily-life';
+    if (deck.wordGroup && WORD_MAIN_GROUPS.some((g) => g.id === deck.wordGroup && g.id !== 'all')) {
+      return deck.wordGroup;
+    }
+    const t = String(deck.title || '').toLowerCase();
+    if (/(verb|adjective|adverb|preposition|conjunction|pronoun|noun)/i.test(t)) {
+      return 'grammar-actions';
+    }
+    if (/(food|fruit|taste|drink|beverage|meal|cook|kitchen|vegetable)/i.test(t)) {
+      return 'food-flavors';
+    }
+    if (/(math|number|color|colour|count|shape|measure|calc)/i.test(t)) {
+      return 'numbers-math';
+    }
+    return 'daily-life';
+  }
+
+  // =========================================================================
   // 2. RANK TIERS & XP CONSTANTS
   // =========================================================================
   const RANK_TIERS = [
@@ -62,6 +91,7 @@
     {
       id: 'deck-essential-nouns',
       category: 'main-words',
+      wordGroup: 'daily-life',
       emoji: '📚',
       title: 'Daily Essentials',
       cards: [
@@ -105,6 +135,7 @@
   const state = {
     decks: [],
     mainCategory: 'main-words', // 'main-words' | 'main-grammar' | 'main-quiz-words'
+    activeWordGroup: 'daily-life', // 'all' | 'daily-life' | 'grammar-actions' | 'food-flavors' | 'numbers-math'
     activeDeckId: '',
     mode: 'study', // 'study' | 'quiz' | 'match' | 'typing' | 'hangman' | 'manage' | 'grammar-test'
     filter: 'all', // 'all' | 'learning' | 'mastered'
@@ -279,7 +310,6 @@
     const incomingStreak = Math.max(1, Number(snap.streak) || 1);
 
     if (isSameAccount && state.profile.todayDate === today) {
-      // Take the highest XP earned across devices unless an explicit newer reset occurred
       if (snap.isReset && incomingUpdatedAt > (state.profile.lastSyncUpdatedAt || 0)) {
         state.profile.totalXp = 0;
         state.profile.todayXp = 0;
@@ -311,7 +341,7 @@
     if (Array.isArray(snap.customDecks) && snap.customDecks.length > 0) {
       const existingIds = new Set(state.decks.map((d) => d.id));
       snap.customDecks.forEach((cd) => {
-        if (!existingIds.has(cd.id)) state.decks.push(cd);
+        if (!existingIds.has(cd.id)) state.decks.push(normalizeDeckCategory(cd));
       });
     }
     if (snap.bestTimes && typeof snap.bestTimes === 'object') {
@@ -361,53 +391,6 @@
     try {
       document.cookie = `${encodeURIComponent(name)}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
     } catch (_) {}
-  }
-
-  function getOrCreatePermanentDeviceId() {
-    const meta = detectDeviceMetadata();
-    let existingId = '';
-
-    try {
-      existingId = localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '';
-    } catch (_) {}
-
-    if (!existingId) {
-      existingId = readCookie(DEVICE_ID_STORAGE_KEY);
-    }
-
-    if (!existingId) {
-      try {
-        const savedReg = JSON.parse(localStorage.getItem(DEVICE_REG_STORAGE_KEY) || 'null');
-        if (savedReg && savedReg.deviceId) {
-          existingId = String(savedReg.deviceId);
-        }
-      } catch (_) {}
-    }
-
-    if (existingId && /^dev-(desktop|mobile|tablet)-[a-z0-9-]+$/i.test(existingId)) {
-      try {
-        localStorage.setItem(DEVICE_ID_STORAGE_KEY, existingId);
-      } catch (_) {}
-      writePersistentCookie(DEVICE_ID_STORAGE_KEY, existingId);
-      return existingId;
-    }
-
-    let randomPart = '';
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      randomPart = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-    } else {
-      randomPart =
-        Math.random().toString(36).slice(2, 10) +
-        Date.now().toString(36) +
-        Math.random().toString(36).slice(2, 8);
-    }
-
-    const freshId = `dev-${meta.type}-${randomPart}`;
-    try {
-      localStorage.setItem(DEVICE_ID_STORAGE_KEY, freshId);
-    } catch (_) {}
-    writePersistentCookie(DEVICE_ID_STORAGE_KEY, freshId);
-    return freshId;
   }
 
   function loadDeviceRegistration() {
@@ -587,6 +570,7 @@
       'app-loading-overlay',
       'loading-overlay-title',
       'loading-overlay-sub',
+      'word-main-groups-bar',
       'btn-scroll-tabs-left',
       'deck-tabs-bar',
       'btn-scroll-tabs-right',
@@ -741,6 +725,8 @@
       'topic-modal-title',
       'input-topic-emoji',
       'input-topic-name',
+      'topic-group-select-wrap',
+      'select-topic-word-group',
       'btn-cancel-topic-modal',
       'btn-save-topic-modal',
       'ranking-modal',
@@ -825,6 +811,7 @@
       deck.category = 'main-grammar';
     } else {
       deck.category = 'main-words';
+      deck.wordGroup = detectWordGroup(deck);
     }
     return deck;
   }
@@ -879,6 +866,7 @@
             const deckCopy = {
               id: d.id || `deck-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
               category: d.category || 'main-words',
+              wordGroup: d.wordGroup || '',
               emoji: d.emoji || '📚',
               title: d.title || 'Untitled Topic',
               cards: Array.isArray(d.cards)
@@ -897,6 +885,9 @@
 
         if (parsed.mainCategory === 'main-words' || parsed.mainCategory === 'main-grammar' || parsed.mainCategory === 'main-quiz-words') {
           state.mainCategory = parsed.mainCategory;
+        }
+        if (parsed.activeWordGroup && WORD_MAIN_GROUPS.some((g) => g.id === parsed.activeWordGroup)) {
+          state.activeWordGroup = parsed.activeWordGroup;
         }
         if (parsed.activeDeckId) {
           state.activeDeckId = parsed.activeDeckId;
@@ -932,9 +923,6 @@
           state.profile.todayXp =
             standaloneProfile.todayDate === today ? Number(standaloneProfile.todayXp) || 0 : 0;
           state.profile.streak = Math.max(1, Number(standaloneProfile.streak) || 1);
-          if (!state.profile.registered && standaloneProfile.name) {
-            saveDeviceRegistration(standaloneProfile.name);
-          }
           if (Array.isArray(standaloneProfile.leaderboard)) {
             state.profile.leaderboard = standaloneProfile.leaderboard;
           }
@@ -999,6 +987,7 @@
     const serializable = {
       decks: state.decks,
       mainCategory: state.mainCategory,
+      activeWordGroup: state.activeWordGroup,
       activeDeckId: state.activeDeckId,
       mode: state.mode,
       filter: state.filter,
@@ -1053,7 +1042,9 @@
     }
 
     const existingCardMastery = new Map();
+    const existingGroupOverrides = new Map();
     state.decks.forEach((d) => {
+      if (d.wordGroup) existingGroupOverrides.set(d.id, d.wordGroup);
       (d.cards || []).forEach((c) => {
         if (c.mastered) {
           existingCardMastery.set(`${d.title}::${c.kr}`, true);
@@ -1079,6 +1070,7 @@
       const normalized = normalizeDeckCategory({
         id,
         category: rawDeck.category || 'main-words',
+        wordGroup: existingGroupOverrides.get(id) || rawDeck.wordGroup || '',
         emoji: rawDeck.emoji || '📚',
         title,
         cards: Array.isArray(rawDeck.cards)
@@ -1148,6 +1140,7 @@
           normalizeDeckCategory({
             id: d.id || `imp-${Date.now()}-${i}`,
             category: d.category || 'main-words',
+            wordGroup: d.wordGroup || '',
             emoji: d.emoji || '📚',
             title: d.title || 'Imported Topic',
             cards: Array.isArray(d.cards)
@@ -1228,7 +1221,12 @@
   }
 
   function getCategoryDecks(category) {
-    return state.decks.filter((d) => (d.category || 'main-words') === category);
+    const list = state.decks.filter((d) => (d.category || 'main-words') === category);
+    if (category === 'main-words' && state.activeWordGroup && state.activeWordGroup !== 'all') {
+      const grouped = list.filter((d) => detectWordGroup(d) === state.activeWordGroup);
+      return grouped.length > 0 ? grouped : list;
+    }
+    return list;
   }
 
   function getActiveDeck() {
@@ -1295,9 +1293,60 @@
   }
 
   // =========================================================================
-  // 11. NAVIGATION & HEADER RENDERERS
+  // 11. NAVIGATION & HEADER RENDERERS (MAIN TABS + SUB TABS)
   // =========================================================================
+  function renderWordMainGroupsBar() {
+    const bar = els.wordMainGroupsBar;
+    if (!bar) return;
+
+    if (state.mainCategory !== 'main-words') {
+      bar.classList.add('hidden');
+      return;
+    }
+
+    bar.classList.remove('hidden');
+    bar.innerHTML = '';
+
+    const allWordDecks = state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
+    const activeDeck = allWordDecks.find((d) => d.id === state.activeDeckId);
+    if (activeDeck && state.activeWordGroup !== 'all') {
+      state.activeWordGroup = detectWordGroup(activeDeck);
+    }
+
+    WORD_MAIN_GROUPS.forEach((grp) => {
+      const count =
+        grp.id === 'all'
+          ? allWordDecks.length
+          : allWordDecks.filter((d) => detectWordGroup(d) === grp.id).length;
+
+      if (grp.id !== 'all' && count === 0) return;
+
+      const isActive = state.activeWordGroup === grp.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = isActive
+        ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer'
+        : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer';
+      btn.innerHTML = `<span>${grp.icon}</span><span>${grp.label}</span><span class="opacity-70 text-[11px]">(${count})</span>`;
+
+      btn.addEventListener('click', () => {
+        state.activeWordGroup = grp.id;
+        const groupDecks = getCategoryDecks('main-words');
+        if (!groupDecks.some((d) => d.id === state.activeDeckId) && groupDecks.length > 0) {
+          state.activeDeckId = groupDecks[0].id;
+        }
+        state.currentIndex = 0;
+        state.isFlipped = false;
+        saveState();
+        renderAll();
+      });
+
+      bar.appendChild(btn);
+    });
+  }
+
   function renderDeckTabs() {
+    renderWordMainGroupsBar();
     const bar = els.deckTabsBar;
     if (!bar) return;
     bar.innerHTML = '';
@@ -1320,7 +1369,7 @@
 
     const catDecks = getCategoryDecks(state.mainCategory);
     if (els.allTopicsCountLabel) {
-      els.allTopicsCountLabel.textContent = `All (${catDecks.length})`;
+      els.allTopicsCountLabel.textContent = `Sub-tabs (${catDecks.length})`;
     }
 
     catDecks.forEach((deck) => {
@@ -1347,15 +1396,16 @@
       bar.appendChild(btn);
     });
 
-    renderAllTopicsDropdown(catDecks);
+    const allInMainCategory = state.decks.filter((d) => (d.category || 'main-words') === state.mainCategory);
+    renderAllTopicsDropdown(allInMainCategory);
   }
 
-  function renderAllTopicsDropdown(catDecks) {
+  function renderAllTopicsDropdown(allDecksList) {
     const dd = els.allTopicsDropdown;
     if (!dd) return;
     dd.innerHTML = '';
 
-    catDecks.forEach((deck) => {
+    allDecksList.forEach((deck) => {
       const isSelected = deck.id === state.activeDeckId && state.mode !== 'grammar-test';
       const item = document.createElement('button');
       item.type = 'button';
@@ -1370,6 +1420,9 @@
       `;
       item.addEventListener('click', () => {
         state.activeDeckId = deck.id;
+        if (state.mainCategory === 'main-words' && state.activeWordGroup !== 'all') {
+          state.activeWordGroup = detectWordGroup(deck);
+        }
         state.currentIndex = 0;
         state.isFlipped = false;
         if (state.mode === 'grammar-test') state.mode = 'study';
@@ -1615,7 +1668,7 @@
   }
 
   // =========================================================================
-  // 13. VIEW 2: MULTIPLE-CHOICE QUIZ MODE (WITH ALL / MASTERED SUB-TABS)
+  // 13. VIEW 2: MULTIPLE-CHOICE QUIZ MODE
   // =========================================================================
   function updateQuizFilterTabsUI(deck) {
     const total = deck ? deck.cards.length : 0;
@@ -2593,7 +2646,7 @@
     });
     if (prevGrammarVal) els.selectGrammarPractice.value = prevGrammarVal;
 
-    const wordDecks = getCategoryDecks('main-words');
+    const wordDecks = state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
     const prevWordVal = els.selectWordSourceDeck.value;
     els.selectWordSourceDeck.innerHTML = '<option value="all">All Word Topics (Mixed)</option>';
     wordDecks.forEach((d) => {
@@ -2607,7 +2660,7 @@
 
   function generateGrammarSentencePrompt() {
     const grammarDecks = getCategoryDecks('main-grammar');
-    const wordDecks = getCategoryDecks('main-words');
+    const wordDecks = state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
 
     const selectedGrammarId = els.selectGrammarPractice ? els.selectGrammarPractice.value : 'all';
     const selectedWordId = els.selectWordSourceDeck ? els.selectWordSourceDeck.value : 'all';
@@ -3307,7 +3360,6 @@
     const today = getTodayDateString();
     const byDevice = new Map();
 
-    // Include local state first if signed in, so it competes fairly by timestamp/XP
     const allEntries = [...entries];
     if (state.profile.deviceId && state.profile.registered && state.profile.name) {
       allEntries.push(buildCurrentDevicePayload());
@@ -3338,9 +3390,8 @@
       } else if (normalized.isReset && normalized.updatedAt > existing.updatedAt) {
         byDevice.set(normalized.deviceId, normalized);
       } else if (existing.isReset && existing.updatedAt > normalized.updatedAt) {
-        // Keep the newer reset
+        // Keep newer reset
       } else {
-        // Merge the highest points & latest metadata across computer and iPhone
         const newer = normalized.updatedAt >= existing.updatedAt ? normalized : existing;
         const mergedMastered = { ...(existing.masteredMap || {}) };
         if (normalized.masteredMap) {
@@ -3370,7 +3421,6 @@
       }
     });
 
-    // If our own account received newer/higher points from another device (e.g. Computer -> iPhone), sync our local state immediately!
     if (state.profile.deviceId && state.profile.registered) {
       const syncedMe = byDevice.get(state.profile.deviceId);
       if (syncedMe) {
@@ -3745,7 +3795,6 @@
         return;
       }
 
-      // Check cloud leaderboard for existing account with same email before creating
       await pullLiveScoresFromCloud(false);
       const cloudExisting = state.profile.leaderboard.find((e) => e.deviceId === `acct-${email}`);
       if (cloudExisting && cloudExisting.passwordHash && cloudExisting.passwordHash !== pwHash) {
@@ -3759,13 +3808,13 @@
       }
       saveState();
       renderAll();
+      subscribeAccountLiveStream();
       if (els.welcomeDeviceModal) els.welcomeDeviceModal.classList.add('hidden');
       await pushDeviceScoreLive();
       showToast(`Account created! Welcome, ${state.profile.name}!`);
       return;
     }
 
-    // SIGN IN FLOW: verify against local vault or cloud synced account
     let matchedAccount = vault[email] || null;
     if (!matchedAccount) {
       await pullLiveScoresFromCloud(false);
@@ -3839,6 +3888,18 @@
     if (els.inputTopicName) {
       els.inputTopicName.value = mode === 'rename' && deck ? deck.title : '';
     }
+    if (els.topicGroupSelectWrap) {
+      els.topicGroupSelectWrap.classList.toggle('hidden', state.mainCategory !== 'main-words');
+    }
+    if (els.selectTopicWordGroup) {
+      if (mode === 'rename' && deck) {
+        els.selectTopicWordGroup.value = detectWordGroup(deck);
+      } else if (state.activeWordGroup && state.activeWordGroup !== 'all') {
+        els.selectTopicWordGroup.value = state.activeWordGroup;
+      } else {
+        els.selectTopicWordGroup.value = 'daily-life';
+      }
+    }
     if (els.topicModal) {
       els.topicModal.classList.remove('hidden');
       setTimeout(() => els.inputTopicName && els.inputTopicName.focus(), 50);
@@ -3848,6 +3909,7 @@
   function saveTopicModal() {
     const title = els.inputTopicName ? els.inputTopicName.value.trim() : '';
     const emoji = (els.inputTopicEmoji ? els.inputTopicEmoji.value.trim() : '') || '📚';
+    const chosenGroup = els.selectTopicWordGroup ? els.selectTopicWordGroup.value : 'daily-life';
     if (!title) {
       showToast('Enter a topic name.');
       return;
@@ -3858,17 +3920,27 @@
       if (deck) {
         deck.title = title;
         deck.emoji = emoji;
+        if (state.mainCategory === 'main-words') {
+          deck.wordGroup = chosenGroup;
+          if (state.activeWordGroup !== 'all') {
+            state.activeWordGroup = chosenGroup;
+          }
+        }
         showToast(`Renamed topic to "${title}"`);
       }
     } else {
       const newDeck = {
         id: `deck-${Date.now()}`,
         category: state.mainCategory,
+        wordGroup: state.mainCategory === 'main-words' ? chosenGroup : '',
         emoji,
         title,
         cards: [],
       };
       state.decks.push(newDeck);
+      if (state.mainCategory === 'main-words' && state.activeWordGroup !== 'all') {
+        state.activeWordGroup = chosenGroup;
+      }
       state.activeDeckId = newDeck.id;
       if (state.mode === 'grammar-test') state.mode = 'study';
       showToast(`Created topic "${title}"`);
@@ -3882,8 +3954,8 @@
   function deleteActiveTopic() {
     const deck = getActiveDeck();
     if (!deck) return;
-    const catDecks = getCategoryDecks(state.mainCategory);
-    if (catDecks.length <= 1) {
+    const allInMain = state.decks.filter((d) => (d.category || 'main-words') === state.mainCategory);
+    if (allInMain.length <= 1) {
       showToast('Keep at least one topic in this section.');
       return;
     }
@@ -4429,7 +4501,6 @@
     }
     openWelcomeDeviceModalIfNeeded();
     startLiveScoreStream();
-    // Pull cloud account points FIRST so iPhone/Computer never overwrites newer points with 0 XP
     pullLiveScoresFromCloud(false).then(() => {
       pushDeviceScoreLive();
     });
