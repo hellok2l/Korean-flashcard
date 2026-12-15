@@ -65,6 +65,63 @@
   }
 
   // =========================================================================
+  // 1.6. AUTOMATIC WORD-TO-ILLUSTRATION ENGINE (TWEMOJI HD SVG + CUSTOM URL)
+  // =========================================================================
+  const WORD_ICON_RULES = [
+    { re: /\b(busy|rush|hurry|work|office|deadline)\b/i, code: '1f4bc' },
+    { re: /\b(free|relax|rest|hammock|peace|calm|leisure)\b/i, code: '1f334' },
+    { re: /\b(tired|sleep|sleepy|exhausted|nap|bed|fatigue)\b/i, code: '1f634' },
+    { re: /\b(hungry|starving|appetite|stomach)\b/i, code: '1f35c' },
+    { re: /\b(full|stuffed|satisfied|ate)\b/i, code: '1f60b' },
+    { re: /\b(thirsty|water|drink|beverage|juice|tea|coffee|milk)\b/i, code: '1f964' },
+    { re: /\b(refresh|fresh|happy|joy|glad|smile|good|great|cheerful|excited)\b/i, code: '1f604' },
+    { re: /\b(sad|cry|unhappy|depressed|lonely|gloomy)\b/i, code: '1f622' },
+    { re: /\b(angry|mad|annoyed|upset|furious)\b/i, code: '1f620' },
+    { re: /\b(scared|afraid|fear|nervous|anxious|worried)\b/i, code: '1f630' },
+    { re: /\b(sick|ill|pain|hurt|fever|headache|cold|hospital|doctor|medicine)\b/i, code: '1f912' },
+    { re: /\b(late|time|clock|hour|minute|second|early|morning|night|today|tomorrow|yesterday|schedule|calendar|regular)\b/i, code: '23f0' },
+    { re: /\b(weather|sunny|sun|hot|warm|summer|spring)\b/i, code: '2600' },
+    { re: /\b(rain|rainy|umbrella|storm|cloud|cloudy|wind|windy|snow|winter|cold|cool|autumn|fall)\b/i, code: '1f326' },
+    { re: /\b(apple|fruit|banana|grape|strawberry|orange|peach|melon|watermelon|pear|lemon)\b/i, code: '1f34e' },
+    { re: /\b(food|eat|meal|rice|bread|meat|noodle|soup|kimchi|cook|restaurant|breakfast|lunch|dinner)\b/i, code: '1f371' },
+    { re: /\b(sweet|sugar|candy|cake|dessert|chocolate|ice cream)\b/i, code: '1f370' },
+    { re: /\b(spicy|hot pepper|chili|salty|sour|bitter|taste|delicious|yummy)\b/i, code: '1f336' },
+    { re: /\b(red|blue|green|yellow|black|white|pink|purple|orange|brown|gray|grey|color|colour)\b/i, code: '1f3a8' },
+    { re: /\b(math|number|count|add|plus|minus|subtract|multiply|divide|equal|percent|fraction|angle|circle|triangle|square|calculate)\b/i, code: '1f9ee' },
+    { re: /\b(library|book|read|study|learn|school|student|teacher|class|write|pen|pencil|exam|test)\b/i, code: '1f4da' },
+    { re: /\b(subway|train|bus|car|taxi|airplane|airport|station|travel|trip|walk|run|go|come)\b/i, code: '1f687' },
+    { re: /\b(house|home|room|place|park|store|shop|market|bank|post office|city|street)\b/i, code: '1f3e0' },
+    { re: /\b(body|head|eye|ear|nose|mouth|hand|arm|leg|foot|heart|face|hair)\b/i, code: '1f4aa' },
+    { re: /\b(love|like|heart|friend|family|mother|father|person|people)\b/i, code: '2764' },
+    { re: /\b(speak|talk|say|listen|hear|music|song|sing)\b/i, code: '1f5e3' },
+    { re: /\b(buy|sell|money|price|cheap|expensive|pay)\b/i, code: '1f4b0' },
+    { re: /\b(always|often|sometimes|usually|never|seldom|rarely|frequency)\b/i, code: '1f504' },
+    { re: /\b(above|below|under|over|inside|outside|front|behind|beside|next to|between|left|right)\b/i, code: '1f9ed' },
+  ];
+
+  const GROUP_FALLBACK_CODES = {
+    'daily-life': '1f3e1',
+    'grammar-actions': '1f4d6',
+    'food-flavors': '1f372',
+    'numbers-math': '1f522',
+  };
+
+  function getWordIllustrationUrl(card, deck) {
+    if (card && card.img && /^https?:\/\//i.test(card.img.trim())) {
+      return card.img.trim();
+    }
+    const text = `${(card && card.en) || ''} ${(card && card.note) || ''}`;
+    for (const rule of WORD_ICON_RULES) {
+      if (rule.re.test(text)) {
+        return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${rule.code}.svg`;
+      }
+    }
+    const grp = deck ? detectWordGroup(deck) : 'daily-life';
+    const fallbackCode = GROUP_FALLBACK_CODES[grp] || '1f4dd';
+    return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${fallbackCode}.svg`;
+  }
+
+  // =========================================================================
   // 2. RANK TIERS & XP CONSTANTS
   // =========================================================================
   const RANK_TIERS = [
@@ -137,7 +194,8 @@
     mainCategory: 'main-words', // 'main-words' | 'main-grammar' | 'main-quiz-words'
     activeWordGroup: 'daily-life', // 'all' | 'daily-life' | 'grammar-actions' | 'food-flavors' | 'numbers-math'
     activeDeckId: '',
-    mode: 'study', // 'study' | 'quiz' | 'match' | 'typing' | 'hangman' | 'manage' | 'grammar-test'
+    mode: 'study', // 'study' | 'sheet' | 'quiz' | 'match' | 'typing' | 'hangman' | 'manage' | 'grammar-test'
+    sheetPage: 0,
     filter: 'all', // 'all' | 'learning' | 'mastered'
     direction: 'kr-en', // 'kr-en' | 'en-kr'
     theme: 'light', // 'light' | 'dark' | 'khmer-royal' | 'khmer-angkor' | 'cherry-blossom'
@@ -586,6 +644,7 @@
       'btn-delete-deck-header',
       'deck-stats',
       'btn-mode-study',
+      'btn-mode-sheet',
       'btn-mode-quiz',
       'btn-mode-match',
       'btn-mode-typing',
@@ -604,11 +663,15 @@
       'card-mastered-badge',
       'btn-speak-front-slow',
       'btn-speak-front-fast',
+      'card-front-img-wrap',
+      'card-front-img',
       'card-front-text',
       'card-front-sub',
       'card-back-lang',
       'btn-speak-back-slow',
       'btn-speak-back-fast',
+      'card-back-img-wrap',
+      'card-back-img',
       'card-back-text',
       'card-back-note',
       'empty-study-state',
@@ -616,6 +679,14 @@
       'card-counter',
       'btn-next-card',
       'btn-toggle-mastered',
+      'view-sheet',
+      'sheet-poster-kicker',
+      'sheet-poster-title',
+      'sheet-poster-emoji',
+      'sheet-cards-grid',
+      'btn-sheet-prev-page',
+      'sheet-page-indicator',
+      'btn-sheet-next-page',
       'view-quiz',
       'quiz-count-all',
       'quiz-count-mastered',
@@ -690,6 +761,7 @@
       'input-new-kr',
       'input-new-en',
       'input-new-note',
+      'input-new-img',
       'btn-delete-deck',
       'bulk-add-panel',
       'btn-close-bulk-add',
@@ -875,6 +947,7 @@
                     kr: String(c.kr || '').trim(),
                     en: String(c.en || '').trim(),
                     note: String(c.note || '').trim(),
+                    img: String(c.img || '').trim(),
                     mastered: Boolean(c.mastered),
                   }))
                 : [],
@@ -892,7 +965,7 @@
         if (parsed.activeDeckId) {
           state.activeDeckId = parsed.activeDeckId;
         }
-        if (['study', 'quiz', 'match', 'typing', 'hangman', 'manage', 'grammar-test'].includes(parsed.mode)) {
+        if (['study', 'sheet', 'quiz', 'match', 'typing', 'hangman', 'manage', 'grammar-test'].includes(parsed.mode)) {
           state.mode = parsed.mode;
         }
         if (['all', 'learning', 'mastered'].includes(parsed.filter)) {
@@ -1386,6 +1459,7 @@
       btn.addEventListener('click', () => {
         state.activeDeckId = deck.id;
         state.currentIndex = 0;
+        state.sheetPage = 0;
         state.isFlipped = false;
         if (state.mode === 'grammar-test') {
           state.mode = 'study';
@@ -1493,6 +1567,7 @@
 
     const modeButtons = [
       { el: els.btnModeStudy, mode: 'study' },
+      { el: els.btnModeSheet, mode: 'sheet' },
       { el: els.btnModeQuiz, mode: 'quiz' },
       { el: els.btnModeMatch, mode: 'match' },
       { el: typingBtn, mode: 'typing' },
@@ -1514,6 +1589,7 @@
     const isGrammarTest = state.mode === 'grammar-test';
     if (els.activeDeckBanner) els.activeDeckBanner.classList.toggle('hidden', isGrammarTest);
     if (els.viewStudy) els.viewStudy.classList.toggle('hidden', state.mode !== 'study');
+    if (els.viewSheet) els.viewSheet.classList.toggle('hidden', state.mode !== 'sheet');
     if (els.viewQuiz) els.viewQuiz.classList.toggle('hidden', state.mode !== 'quiz');
     if (els.viewMatch) els.viewMatch.classList.toggle('hidden', state.mode !== 'match');
     if (els.viewTyping) {
@@ -1531,9 +1607,9 @@
     renderDeckTabs();
     renderActiveDeckBanner();
     renderModeViews();
-    renderHeaderRankBadge();
-
-    if (state.mode === 'quiz') {
+    if (state.mode === 'sheet') {
+      renderVisualSheetView();
+    } else if (state.mode === 'quiz') {
       startQuizMode();
     } else if (state.mode === 'match') {
       startMatchMode();
@@ -1597,6 +1673,16 @@
     }
     if (els.cardFrontSub) {
       els.cardFrontSub.textContent = '';
+    }
+
+    const illusUrl = getWordIllustrationUrl(card, deck);
+    if (els.cardFrontImg) {
+      els.cardFrontImg.src = illusUrl;
+      els.cardFrontImg.alt = card.en || card.kr;
+    }
+    if (els.cardBackImg) {
+      els.cardBackImg.src = illusUrl;
+      els.cardBackImg.alt = card.en || card.kr;
     }
 
     if (els.cardBackText) {
@@ -1665,6 +1751,87 @@
     saveState();
     renderActiveDeckBanner();
     renderFlashcard();
+  }
+
+  // =========================================================================
+  // 12.5. VIEW 1.5: VISUAL POSTER SHEET (2-COLUMN ILLUSTRATED CARDS)
+  // =========================================================================
+  const SHEET_ACCENT_COLORS = [
+    'bg-emerald-400',
+    'bg-rose-400',
+    'bg-sky-400',
+    'bg-amber-400',
+    'bg-purple-400',
+  ];
+
+  function renderVisualSheetView() {
+    const deck = getActiveDeck();
+    if (!deck || !els.sheetCardsGrid) return;
+
+    const grpObj = WORD_MAIN_GROUPS.find((g) => g.id === detectWordGroup(deck));
+    if (els.sheetPosterKicker) {
+      els.sheetPosterKicker.textContent = `${grpObj ? grpObj.label.toUpperCase() : 'HANGUL STUDIO'} • VISUAL VOCABULARY`;
+    }
+    if (els.sheetPosterTitle) {
+      els.sheetPosterTitle.textContent = deck.title;
+    }
+    if (els.sheetPosterEmoji) {
+      els.sheetPosterEmoji.textContent = deck.emoji || '📚';
+    }
+
+    const pageSize = 10;
+    const totalPages = Math.max(1, Math.ceil(deck.cards.length / pageSize));
+    if (state.sheetPage >= totalPages) state.sheetPage = totalPages - 1;
+    if (state.sheetPage < 0) state.sheetPage = 0;
+
+    if (els.sheetPageIndicator) {
+      els.sheetPageIndicator.textContent = `${state.sheetPage + 1} / ${totalPages}`;
+    }
+
+    const start = state.sheetPage * pageSize;
+    const slice = deck.cards.slice(start, start + pageSize);
+    els.sheetCardsGrid.innerHTML = '';
+
+    if (slice.length === 0) {
+      els.sheetCardsGrid.innerHTML =
+        '<p class="col-span-2 text-center py-8 text-xs text-slate-500">No words in this topic yet.</p>';
+      return;
+    }
+
+    slice.forEach((card, idx) => {
+      const accent = SHEET_ACCENT_COLORS[idx % SHEET_ACCENT_COLORS.length];
+      const imgUrl = getWordIllustrationUrl(card, deck);
+
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className =
+        'group relative overflow-hidden rounded-2xl bg-white hover:bg-amber-50/40 border border-slate-200/90 shadow-2xs p-3 sm:p-3.5 pl-4 sm:pl-5 flex items-center gap-3.5 text-left transition cursor-pointer';
+
+      item.innerHTML = `
+        <span class="absolute left-0 top-0 bottom-0 w-1.5 ${accent}"></span>
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#f7f3ea] border border-slate-200/70 flex items-center justify-center p-2 shrink-0 group-hover:scale-105 transition-transform">
+          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(card.en)}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" />
+        </div>
+        <div class="min-w-0 flex-1 space-y-0.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-kr text-lg sm:text-xl font-extrabold text-slate-900 truncate">${escapeHtml(card.kr)}</p>
+            <span class="text-xs opacity-60 group-hover:opacity-100">🔊</span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-700 leading-snug">${escapeHtml(card.en)}</p>
+          ${
+            card.note
+              ? `<p class="font-kr text-[11px] sm:text-xs font-semibold text-rose-500 truncate">${escapeHtml(card.note)}</p>`
+              : ''
+          }
+        </div>
+      `;
+
+      item.addEventListener('click', () => {
+        speakKorean(card.kr, 0.95);
+      });
+
+      els.sheetCardsGrid.appendChild(item);
+    });
   }
 
   // =========================================================================
@@ -2492,25 +2659,29 @@
     }
 
     deck.cards.forEach((card) => {
+      const imgUrl = getWordIllustrationUrl(card, deck);
       const row = document.createElement('div');
       row.className =
         'bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex items-center justify-between gap-3';
       row.innerHTML = `
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
-            <span class="font-kr text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(card.kr)}</span>
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <img src="${escapeHtml(imgUrl)}" alt="" class="w-10 h-10 rounded-xl bg-slate-50 p-1.5 border border-slate-200/80 object-contain shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="font-kr text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(card.kr)}</span>
+              ${
+                card.mastered
+                  ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Mastered</span>'
+                  : ''
+              }
+            </div>
+            <p class="text-xs font-medium text-slate-600 truncate mt-0.5">${escapeHtml(card.en)}</p>
             ${
-              card.mastered
-                ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Mastered</span>'
+              card.note
+                ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(card.note)}</p>`
                 : ''
             }
           </div>
-          <p class="text-xs font-medium text-slate-600 truncate mt-0.5">${escapeHtml(card.en)}</p>
-          ${
-            card.note
-              ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(card.note)}</p>`
-              : ''
-          }
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button
@@ -4094,33 +4265,23 @@
     if (els.btnDeleteDeckHeader) els.btnDeleteDeckHeader.addEventListener('click', deleteActiveTopic);
 
     if (els.btnModeStudy) els.btnModeStudy.addEventListener('click', () => setMode('study'));
+    if (els.btnModeSheet) els.btnModeSheet.addEventListener('click', () => setMode('sheet'));
     if (els.btnModeQuiz) els.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
     if (els.btnModeMatch) els.btnModeMatch.addEventListener('click', () => setMode('match'));
     if (els.btnModeTyping) els.btnModeTyping.addEventListener('click', () => setMode('typing'));
     if (els.btnModeHangman) els.btnModeHangman.addEventListener('click', () => setMode('hangman'));
     if (els.btnModeManage) els.btnModeManage.addEventListener('click', () => setMode('manage'));
 
-    document.querySelectorAll('.filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.filter = btn.dataset.filter || 'all';
-        state.currentIndex = 0;
-        state.isFlipped = false;
-        saveState();
-        renderActiveDeckBanner();
-        renderFlashcard();
+    if (els.btnSheetPrevPage) {
+      els.btnSheetPrevPage.addEventListener('click', () => {
+        state.sheetPage = Math.max(0, state.sheetPage - 1);
+        renderVisualSheetView();
       });
-    });
-
-    if (els.btnShuffleCards) {
-      els.btnShuffleCards.addEventListener('click', () => {
-        const deck = getActiveDeck();
-        if (!deck || deck.cards.length < 2) return;
-        deck.cards = shuffleArray([...deck.cards]);
-        state.currentIndex = 0;
-        state.isFlipped = false;
-        saveState();
-        renderFlashcard();
-        showToast('Cards shuffled!');
+    }
+    if (els.btnSheetNextPage) {
+      els.btnSheetNextPage.addEventListener('click', () => {
+        state.sheetPage += 1;
+        renderVisualSheetView();
       });
     }
 
@@ -4315,6 +4476,7 @@
         const kr = els.inputNewKr ? els.inputNewKr.value.trim() : '';
         const en = els.inputNewEn ? els.inputNewEn.value.trim() : '';
         const note = els.inputNewNote ? els.inputNewNote.value.trim() : '';
+        const img = els.inputNewImg ? els.inputNewImg.value.trim() : '';
         if (!kr || !en) return;
 
         deck.cards.unshift({
@@ -4322,11 +4484,13 @@
           kr,
           en,
           note,
+          img,
           mastered: false,
         });
         if (els.inputNewKr) els.inputNewKr.value = '';
         if (els.inputNewEn) els.inputNewEn.value = '';
         if (els.inputNewNote) els.inputNewNote.value = '';
+        if (els.inputNewImg) els.inputNewImg.value = '';
         saveState();
         renderDeckTabs();
         renderActiveDeckBanner();
