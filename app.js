@@ -2,6 +2,66 @@
   'use strict';
 
   // =========================================================================
+  // 1. STORAGE KEYS, GITHUB SYNC URLS & LIVE ROOM CONSTANTS
+  // =========================================================================
+  const STORAGE_KEY = 'korean_flashcards_pro_state_v1';
+  const PROFILE_STORAGE_KEY = 'korean_flashcards_pro_profile_v1';
+  const DEVICE_REG_STORAGE_KEY = 'hangul_studio_device_reg_v6';
+  const ACCOUNTS_VAULT_KEY = 'hangul_studio_accounts_vault_v1';
+  const LEGACY_STORAGE_KEYS = [
+    'korean_flashcards_state_v1',
+    'korean_flashcards_v1',
+    'hangul_studio_state',
+  ];
+
+  const GITHUB_RAW_URLS = [
+    './decks.json',
+    'https://raw.githubusercontent.com/hellok2l/Korean-Flashcard/main/decks.json',
+  ];
+
+  const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v6';
+  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
+  const LIVE_ROOM_POLL_URLS = [
+    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
+  ];
+
+  function getAccountCloudTopic(email) {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean) return '';
+    const slug = clean.replace(/[^a-z0-9]/g, '_').slice(0, 48);
+    return `hellok2l-hangul-acct-${slug}`;
+  }
+
+  // =========================================================================
+  // 1.5. WORD GROUP HELPERS (FOR VISUAL SHEET & TOPIC METADATA)
+  // =========================================================================
+  const WORD_MAIN_GROUPS = [
+    { id: 'all', icon: '🌟', label: 'All Words' },
+    { id: 'daily-life', icon: '🏠', label: 'Daily Life & Places' },
+    { id: 'grammar-actions', icon: '📖', label: 'Core Grammar & Actions' },
+    { id: 'food-flavors', icon: '🍎', label: 'Food & Flavors' },
+    { id: 'numbers-math', icon: '🔢', label: 'Numbers & Math' },
+  ];
+
+  function detectWordGroup(deck) {
+    if (!deck) return 'daily-life';
+    if (deck.wordGroup && WORD_MAIN_GROUPS.some((g) => g.id === deck.wordGroup && g.id !== 'all')) {
+      return deck.wordGroup;
+    }
+    const t = String(deck.title || '').toLowerCase();
+    if (/\b(verb|adjective|adverb|preposition|pronoun|conjunction)\b/.test(t)) {
+      return 'grammar-actions';
+    }
+    if (/\b(food|fruit|taste|drink|beverage|meal|kitchen)\b/.test(t)) {
+      return 'food-flavors';
+    }
+    if (/\b(number|math|mathematics|color|colour|shape|count)\b/.test(t)) {
+      return 'numbers-math';
+    }
+    return 'daily-life';
+  }
+
+  // =========================================================================
   // 1.6. KAWAII MALE CHARACTER SVG ILLUSTRATION ENGINE (ALWAYS LOADS & CRISP)
   // =========================================================================
   function svgToDataUrl(svgString) {
