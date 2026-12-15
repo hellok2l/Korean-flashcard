@@ -326,6 +326,13 @@
             Flashcards
           </button>
           <button
+            id="btn-mode-sheet"
+            type="button"
+            class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center"
+          >
+            Visual Sheet
+          </button>
+          <button
             id="btn-mode-quiz"
             type="button"
             class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center"
@@ -467,6 +474,14 @@
             </div>
 
             <div class="text-center px-2 space-y-2 my-auto">
+              <div id="card-front-img-wrap" class="flex justify-center">
+                <img
+                  id="card-front-img"
+                  src=""
+                  alt=""
+                  class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-2xl bg-slate-50/90 p-2 border border-slate-200/70 shadow-2xs"
+                />
+              </div>
               <p
                 id="card-front-text"
                 class="font-kr text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight break-words"
@@ -515,6 +530,14 @@
             </div>
 
             <div class="text-center px-2 space-y-2.5 my-auto">
+              <div id="card-back-img-wrap" class="flex justify-center">
+                <img
+                  id="card-back-img"
+                  src=""
+                  alt=""
+                  class="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-2xl bg-slate-50/90 p-1.5 border border-slate-200/70 shadow-2xs"
+                />
+              </div>
               <p
                 id="card-back-text"
                 class="font-kr text-2xl sm:text-4xl font-extrabold text-slate-900 break-words"
@@ -575,6 +598,53 @@
         >
           ✓ Mark Mastered
         </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1.5: VISUAL POSTER SHEET MODE (2-COLUMN ILLUSTRATED CARDS)     -->
+    <!-- =================================================================== -->
+    <section id="view-sheet" class="hidden space-y-4">
+      <div class="rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm bg-[#faf6ee]">
+        <!-- Navy Illustrated Poster Banner -->
+        <div class="bg-[#23354d] text-white px-5 sm:px-7 py-4 sm:py-5 flex items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <p id="sheet-poster-kicker" class="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-amber-300">
+              HANGUL STUDIO • VISUAL VOCABULARY
+            </p>
+            <h3 id="sheet-poster-title" class="font-kr text-xl sm:text-2xl font-extrabold tracking-tight truncate">
+              Topic Title
+            </h3>
+          </div>
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-xs">
+            <span id="sheet-poster-emoji">📚</span>
+          </div>
+        </div>
+
+        <!-- 2-Column Illustrated Word Cards Grid -->
+        <div id="sheet-cards-grid" class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+
+        <!-- Bottom Poster Footer & Pagination -->
+        <div class="px-5 sm:px-7 py-3 bg-[#f3ece0] border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+          <span>Tap any card to hear Korean pronunciation 🔊</span>
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-sheet-prev-page"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 cursor-pointer"
+            >
+              ← Prev
+            </button>
+            <span id="sheet-page-indicator" class="font-extrabold text-slate-800">1 / 1</span>
+            <button
+              id="btn-sheet-next-page"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 cursor-pointer"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1034,20 +1104,26 @@
             type="text"
             placeholder="Korean (e.g. 봄)"
             required
-            class="font-kr sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold focus:bg-white focus:border-indigo-500 focus:outline-none"
+            class="font-kr sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold focus:bg-white focus:border-indigo-500 focus:outline-none"
           />
           <input
             id="input-new-en"
             type="text"
             placeholder="English meaning (e.g. Spring)"
             required
-            class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium focus:bg-white focus:border-indigo-500 focus:outline-none"
+            class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium focus:bg-white focus:border-indigo-500 focus:outline-none"
           />
           <input
             id="input-new-note"
             type="text"
-            placeholder="Note / Example (optional)"
+            placeholder="Romanization / Note"
             class="font-kr sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-indigo-500 focus:outline-none"
+          />
+          <input
+            id="input-new-img"
+            type="url"
+            placeholder="Custom image URL (optional)"
+            class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-indigo-500 focus:outline-none"
           />
           <button
             type="submit"
