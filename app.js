@@ -2,123 +2,202 @@
   'use strict';
 
   // =========================================================================
-  // 1. CONSTANTS, STORAGE KEYS & GITHUB SYNC ENDPOINTS
+  // 1.6. KAWAII MALE CHARACTER SVG ILLUSTRATION ENGINE (ALWAYS LOADS & CRISP)
   // =========================================================================
-  const STORAGE_KEY = 'hangul_studio_state_v5';
-  const LEGACY_STORAGE_KEYS = [
-    'hangul_studio_state_v4',
-    'hangul_studio_state_v3',
-    'hangul_studio_state_v2',
-    'hangul_studio_state_v1',
-  ];
-  const DEVICE_ID_STORAGE_KEY = 'hangul_studio_stable_device_id_v6';
-  const DEVICE_REG_STORAGE_KEY = 'hangul_studio_registered_device_v6';
-  const ACCOUNTS_VAULT_KEY = 'hangul_studio_accounts_vault_v1';
-  const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v7';
-  const LIVE_ROOM_POLL_URLS = [
-    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
-  ];
-  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
-
-  function getAccountCloudTopic(email) {
-    const clean = normalizeEmail(email);
-    if (!clean) return '';
-    const safeSlug = clean.replace(/[^a-z0-9]/g, '_');
-    return `hellok2l-hangul-acct-${safeSlug}-v1`;
+  function svgToDataUrl(svgString) {
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svgString.trim())}`;
   }
 
-  const GITHUB_RAW_URLS = [
-    './decks.json',
-    './deck.json',
-    'https://raw.githubusercontent.com/hellok2l/Korean-flashcard/main/decks.json',
-    'https://raw.githubusercontent.com/hellok2l/Korean-flashcard/main/deck.json',
-  ];
-  const PROFILE_STORAGE_KEY = 'hangul_studio_profile_v6';
+  function buildMaleCharacterSvg(sceneType) {
+    // Base boy character in warm soft editorial storybook style (matching reference aesthetic)
+    const bgMap = {
+      busy: '#fde68a',
+      free: '#bbf7d0',
+      tired: '#dbeafe',
+      hungry: '#fed7aa',
+      full: '#fbcfe8',
+      thirsty: '#bae6fd',
+      happy: '#fef08a',
+      sad: '#e0e7ff',
+      angry: '#fecaca',
+      late: '#fde68a',
+      hurry: '#fed7aa',
+      regular: '#e0f2fe',
+      weather_sun: '#fef08a',
+      weather_rain: '#dbeafe',
+      food: '#ffedd5',
+      fruit: '#fee2e2',
+      math: '#ede9fe',
+      time: '#e0f2fe',
+      place: '#dcfce7',
+      study: '#e0e7ff',
+      default: '#f3e8ff',
+    };
+    const bg = bgMap[sceneType] || bgMap.default;
 
-  // =========================================================================
-  // 1.5. MAIN WORD GROUP DEFINITIONS (ORGANIZES SUB-TABS CLEANLY)
-  // =========================================================================
-  const WORD_MAIN_GROUPS = [
-    { id: 'all', icon: '🌟', label: 'All Words' },
-    { id: 'daily-life', icon: '🏠', label: 'Daily Life & Places' },
-    { id: 'grammar-actions', icon: '📖', label: 'Core Grammar & Actions' },
-    { id: 'food-flavors', icon: '🍎', label: 'Food & Flavors' },
-    { id: 'numbers-math', icon: '🔢', label: 'Numbers & Math' },
-  ];
+    let extraProps = '';
+    let mouth = '<path d="M54 67 Q60 72 66 67" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    let eyes = '<circle cx="52" cy="56" r="2.8" fill="#1e293b"/><circle cx="68" cy="56" r="2.8" fill="#1e293b"/>';
+    let brows = '<path d="M48 50 Q52 48 56 50" stroke="#334155" stroke-width="2" fill="none"/><path d="M64 50 Q68 48 72 50" stroke="#334155" stroke-width="2" fill="none"/>';
 
-  function detectWordGroup(deck) {
-    if (!deck) return 'daily-life';
-    if (deck.wordGroup && WORD_MAIN_GROUPS.some((g) => g.id === deck.wordGroup && g.id !== 'all')) {
-      return deck.wordGroup;
+    if (sceneType === 'busy' || sceneType === 'hurry') {
+      eyes = '<circle cx="52" cy="56" r="3.2" fill="#1e293b"/><circle cx="68" cy="56" r="3.2" fill="#1e293b"/>';
+      mouth = '<ellipse cx="60" cy="68" rx="4" ry="3.2" fill="#f87171" stroke="#334155" stroke-width="1.8"/>';
+      extraProps = `
+        <path d="M24 34 L30 40 M22 44 L29 46" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="82" y="24" width="22" height="26" rx="3" fill="#ffffff" stroke="#475569" stroke-width="2" transform="rotate(12 82 24)"/>
+        <line x1="86" y1="31" x2="98" y2="33" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="85" y1="37" x2="97" y2="39" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="18" y="68" width="26" height="18" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+      `;
+    } else if (sceneType === 'tired') {
+      eyes = '<path d="M48 57 Q52 60 56 57" stroke="#334155" stroke-width="2.5" fill="none"/><path d="M64 57 Q68 60 72 57" stroke="#334155" stroke-width="2.5" fill="none"/>';
+      mouth = '<ellipse cx="60" cy="68" rx="3" ry="2.5" fill="#fda4af"/>';
+      extraProps = `
+        <text x="82" y="34" font-family="sans-serif" font-weight="bold" font-size="14" fill="#3b82f6">Z</text>
+        <text x="93" y="24" font-family="sans-serif" font-weight="bold" font-size="11" fill="#60a5fa">z</text>
+        <rect x="16" y="88" width="88" height="18" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+      `;
+    } else if (sceneType === 'hungry') {
+      mouth = '<path d="M55 69 Q60 64 65 69" stroke="#334155" stroke-width="2.3" fill="none"/>';
+      extraProps = `
+        <circle cx="92" cy="30" r="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <path d="M84 31 Q92 38 100 31 Z" fill="#f97316"/>
+        <path d="M22 76 Q26 72 22 68 M96 76 Q100 72 96 68" stroke="#ef4444" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (sceneType === 'full') {
+      eyes = '<path d="M48 56 Q52 51 56 56" stroke="#334155" stroke-width="2.5" fill="none"/><path d="M64 56 Q68 51 72 56" stroke="#334155" stroke-width="2.5" fill="none"/>';
+      mouth = '<path d="M53 66 Q60 74 67 66 Z" fill="#fb7185" stroke="#334155" stroke-width="1.8"/>';
+      extraProps = `
+        <ellipse cx="60" cy="96" rx="22" ry="11" fill="#60a5fa" stroke="#334155" stroke-width="2"/>
+        <path d="M86 68 L96 64 M88 75 L98 75" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+      `;
+    } else if (sceneType === 'thirsty') {
+      eyes = '<path d="M48 56 Q52 59 56 56" stroke="#334155" stroke-width="2.4" fill="none"/><path d="M64 56 Q68 59 72 56" stroke="#334155" stroke-width="2.4" fill="none"/>';
+      extraProps = `
+        <polygon points="66,68 78,68 76,88 68,88" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/>
+        <path d="M25 30 L32 35 M23 40 L31 41" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+      `;
+    } else if (sceneType === 'happy' || sceneType === 'free') {
+      eyes = '<path d="M48 56 Q52 50 56 56" stroke="#334155" stroke-width="2.6" fill="none"/><path d="M64 56 Q68 50 72 56" stroke="#334155" stroke-width="2.6" fill="none"/>';
+      mouth = '<path d="M52 65 Q60 75 68 65 Z" fill="#f43f5e" stroke="#334155" stroke-width="1.8"/>';
+      extraProps = `
+        <path d="M22 28 L25 22 L28 28 L34 31 L28 34 L25 40 L22 34 L16 31 Z" fill="#facc15"/>
+        <path d="M92 24 L94 19 L96 24 L101 26 L96 28 L94 33 L92 28 L87 26 Z" fill="#facc15"/>
+      `;
+    } else if (sceneType === 'sad') {
+      brows = '<path d="M47 52 L55 49" stroke="#334155" stroke-width="2.2"/><path d="M73 52 L65 49" stroke="#334155" stroke-width="2.2"/>';
+      mouth = '<path d="M54 70 Q60 64 66 70" stroke="#334155" stroke-width="2.4" fill="none"/>';
+      extraProps = `<path d="M49 61 Q47 68 49 71 Q51 68 49 61 Z" fill="#38bdf8"/>`;
+    } else if (sceneType === 'angry') {
+      brows = '<path d="M47 48 L56 53" stroke="#334155" stroke-width="2.6"/><path d="M73 48 L64 53" stroke="#334155" stroke-width="2.6"/>';
+      mouth = '<path d="M53 70 Q60 64 67 70" stroke="#334155" stroke-width="2.5" fill="none"/>';
+      extraProps = `<path d="M84 26 L90 32 M90 26 L84 32" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>`;
+    } else if (sceneType === 'late' || sceneType === 'time' || sceneType === 'regular') {
+      extraProps = `
+        <circle cx="90" cy="30" r="14" fill="#ffffff" stroke="#334155" stroke-width="2.4"/>
+        <polyline points="90,22 90,30 96,33" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>
+      `;
+    } else if (sceneType === 'weather_sun') {
+      extraProps = `
+        <circle cx="92" cy="28" r="11" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+        <path d="M92 12 V15 M92 41 V44 M76 28 H79 M105 28 H108" stroke="#eab308" stroke-width="2.4" stroke-linecap="round"/>
+      `;
+    } else if (sceneType === 'weather_rain') {
+      extraProps = `
+        <path d="M78 30 Q84 20 93 24 Q102 20 106 30 Z" fill="#93c5fd" stroke="#3b82f6" stroke-width="2"/>
+        <line x1="84" y1="35" x2="82" y2="42" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+        <line x1="94" y1="35" x2="92" y2="42" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+      `;
+    } else if (sceneType === 'food' || sceneType === 'fruit') {
+      extraProps = `
+        <circle cx="90" cy="78" r="13" fill="#fb923c" stroke="#334155" stroke-width="2"/>
+        <path d="M90 65 Q93 59 98 61" stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (sceneType === 'math') {
+      extraProps = `
+        <rect x="78" y="20" width="26" height="24" rx="5" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="83" y="37" font-family="sans-serif" font-weight="bold" font-size="13" fill="#4f46e5">+ −</text>
+      `;
+    } else if (sceneType === 'study') {
+      extraProps = `
+        <rect x="34" y="82" width="52" height="22" rx="4" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+        <line x1="60" y1="82" x2="60" y2="104" stroke="#334155" stroke-width="2"/>
+      `;
     }
-    const t = String(deck.title || '').toLowerCase();
-    if (/(verb|adjective|adverb|preposition|conjunction|pronoun|noun)/i.test(t)) {
-      return 'grammar-actions';
-    }
-    if (/(food|fruit|taste|drink|beverage|meal|cook|kitchen|vegetable)/i.test(t)) {
-      return 'food-flavors';
-    }
-    if (/(math|number|color|colour|count|shape|measure|calc)/i.test(t)) {
-      return 'numbers-math';
-    }
-    return 'daily-life';
+
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+        <rect x="4" y="4" width="112" height="112" rx="22" fill="${bg}"/>
+        <!-- Shirt / Shoulders -->
+        <path d="M32 108 C32 86 44 79 60 79 C76 79 88 86 88 108 Z" fill="#60a5fa" stroke="#334155" stroke-width="2.5"/>
+        <path d="M52 79 L60 88 L68 79" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+        <!-- Neck -->
+        <rect x="54" y="71" width="12" height="11" rx="4" fill="#fed7aa" stroke="#334155" stroke-width="2"/>
+        <!-- Ears -->
+        <circle cx="38" cy="57" r="5" fill="#fed7aa" stroke="#334155" stroke-width="2"/>
+        <circle cx="82" cy="57" r="5" fill="#fed7aa" stroke="#334155" stroke-width="2"/>
+        <!-- Face -->
+        <rect x="40" y="34" width="40" height="40" rx="18" fill="#ffedd5" stroke="#334155" stroke-width="2.5"/>
+        <!-- Short Male Hair -->
+        <path d="M38 50 C37 30 48 23 61 23 C74 23 83 31 82 50 C79 41 74 37 68 38 C64 42 58 42 53 38 C46 37 41 42 38 50 Z" fill="#334155" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Cheeks -->
+        <ellipse cx="47" cy="63" rx="3.8" ry="2.2" fill="#fda4af" opacity="0.75"/>
+        <ellipse cx="73" cy="63" rx="3.8" ry="2.2" fill="#fda4af" opacity="0.75"/>
+        ${brows}
+        ${eyes}
+        ${mouth}
+        ${extraProps}
+      </svg>
+    `;
+    return svgToDataUrl(svg);
   }
 
-  // =========================================================================
-  // 1.6. AUTOMATIC WORD-TO-ILLUSTRATION ENGINE (TWEMOJI HD SVG + CUSTOM URL)
-  // =========================================================================
-  const WORD_ICON_RULES = [
-    { re: /\b(busy|rush|hurry|work|office|deadline)\b/i, code: '1f4bc' },
-    { re: /\b(free|relax|rest|hammock|peace|calm|leisure)\b/i, code: '1f334' },
-    { re: /\b(tired|sleep|sleepy|exhausted|nap|bed|fatigue)\b/i, code: '1f634' },
-    { re: /\b(hungry|starving|appetite|stomach)\b/i, code: '1f35c' },
-    { re: /\b(full|stuffed|satisfied|ate)\b/i, code: '1f60b' },
-    { re: /\b(thirsty|water|drink|beverage|juice|tea|coffee|milk)\b/i, code: '1f964' },
-    { re: /\b(refresh|fresh|happy|joy|glad|smile|good|great|cheerful|excited)\b/i, code: '1f604' },
-    { re: /\b(sad|cry|unhappy|depressed|lonely|gloomy)\b/i, code: '1f622' },
-    { re: /\b(angry|mad|annoyed|upset|furious)\b/i, code: '1f620' },
-    { re: /\b(scared|afraid|fear|nervous|anxious|worried)\b/i, code: '1f630' },
-    { re: /\b(sick|ill|pain|hurt|fever|headache|cold|hospital|doctor|medicine)\b/i, code: '1f912' },
-    { re: /\b(late|time|clock|hour|minute|second|early|morning|night|today|tomorrow|yesterday|schedule|calendar|regular)\b/i, code: '23f0' },
-    { re: /\b(weather|sunny|sun|hot|warm|summer|spring)\b/i, code: '2600' },
-    { re: /\b(rain|rainy|umbrella|storm|cloud|cloudy|wind|windy|snow|winter|cold|cool|autumn|fall)\b/i, code: '1f326' },
-    { re: /\b(apple|fruit|banana|grape|strawberry|orange|peach|melon|watermelon|pear|lemon)\b/i, code: '1f34e' },
-    { re: /\b(food|eat|meal|rice|bread|meat|noodle|soup|kimchi|cook|restaurant|breakfast|lunch|dinner)\b/i, code: '1f371' },
-    { re: /\b(sweet|sugar|candy|cake|dessert|chocolate|ice cream)\b/i, code: '1f370' },
-    { re: /\b(spicy|hot pepper|chili|salty|sour|bitter|taste|delicious|yummy)\b/i, code: '1f336' },
-    { re: /\b(red|blue|green|yellow|black|white|pink|purple|orange|brown|gray|grey|color|colour)\b/i, code: '1f3a8' },
-    { re: /\b(math|number|count|add|plus|minus|subtract|multiply|divide|equal|percent|fraction|angle|circle|triangle|square|calculate)\b/i, code: '1f9ee' },
-    { re: /\b(library|book|read|study|learn|school|student|teacher|class|write|pen|pencil|exam|test)\b/i, code: '1f4da' },
-    { re: /\b(subway|train|bus|car|taxi|airplane|airport|station|travel|trip|walk|run|go|come)\b/i, code: '1f687' },
-    { re: /\b(house|home|room|place|park|store|shop|market|bank|post office|city|street)\b/i, code: '1f3e0' },
-    { re: /\b(body|head|eye|ear|nose|mouth|hand|arm|leg|foot|heart|face|hair)\b/i, code: '1f4aa' },
-    { re: /\b(love|like|heart|friend|family|mother|father|person|people)\b/i, code: '2764' },
-    { re: /\b(speak|talk|say|listen|hear|music|song|sing)\b/i, code: '1f5e3' },
-    { re: /\b(buy|sell|money|price|cheap|expensive|pay)\b/i, code: '1f4b0' },
-    { re: /\b(always|often|sometimes|usually|never|seldom|rarely|frequency)\b/i, code: '1f504' },
-    { re: /\b(above|below|under|over|inside|outside|front|behind|beside|next to|between|left|right)\b/i, code: '1f9ed' },
+  const MALE_SCENE_RULES = [
+    { re: /\b(busy|work|office|deadline|overtime)\b/i, scene: 'busy' },
+    { re: /\b(hurry|rush|quick|fast)\b/i, scene: 'hurry' },
+    { re: /\b(free|relax|rest|hammock|peace|calm|leisure)\b/i, scene: 'free' },
+    { re: /\b(tired|sleep|sleepy|exhausted|nap|bed|fatigue)\b/i, scene: 'tired' },
+    { re: /\b(hungry|starving|appetite|stomach)\b/i, scene: 'hungry' },
+    { re: /\b(full|stuffed|satisfied)\b/i, scene: 'full' },
+    { re: /\b(thirsty|water|drink|beverage|juice|tea|coffee|milk)\b/i, scene: 'thirsty' },
+    { re: /\b(refresh|fresh|happy|joy|glad|smile|good|great|cheerful|excited|always|usually|often)\b/i, scene: 'happy' },
+    { re: /\b(sad|cry|unhappy|depressed|lonely|gloomy|seldom|rarely|never)\b/i, scene: 'sad' },
+    { re: /\b(angry|mad|annoyed|upset|furious)\b/i, scene: 'angry' },
+    { re: /\b(late|early|time|clock|hour|minute|second|morning|night|today|tomorrow|yesterday)\b/i, scene: 'late' },
+    { re: /\b(regular|habit|calendar|schedule|week|month|year)\b/i, scene: 'regular' },
+    { re: /\b(weather|sunny|sun|hot|warm|summer|spring)\b/i, scene: 'weather_sun' },
+    { re: /\b(rain|rainy|umbrella|storm|cloud|cloudy|wind|windy|snow|winter|cold|cool|autumn|fall)\b/i, scene: 'weather_rain' },
+    { re: /\b(apple|fruit|banana|grape|strawberry|orange|peach|melon|watermelon|pear|lemon)\b/i, scene: 'fruit' },
+    { re: /\b(food|eat|meal|rice|bread|meat|noodle|soup|kimchi|cook|restaurant|breakfast|lunch|dinner|sweet|spicy|salty|sour|bitter|taste)\b/i, scene: 'food' },
+    { re: /\b(math|number|count|add|plus|minus|subtract|multiply|divide|equal|percent|fraction|angle|circle|triangle|square|calculate)\b/i, scene: 'math' },
+    { re: /\b(library|book|read|study|learn|school|student|teacher|class|write|pen|pencil|exam|test)\b/i, scene: 'study' },
   ];
 
-  const GROUP_FALLBACK_CODES = {
-    'daily-life': '1f3e1',
-    'grammar-actions': '1f4d6',
-    'food-flavors': '1f372',
-    'numbers-math': '1f522',
-  };
+  const MALE_ILLUSTRATION_CACHE = new Map();
 
   function getWordIllustrationUrl(card, deck) {
     if (card && card.img && /^https?:\/\//i.test(card.img.trim())) {
       return card.img.trim();
     }
     const text = `${(card && card.en) || ''} ${(card && card.note) || ''}`;
-    for (const rule of WORD_ICON_RULES) {
+    let matchedScene = 'default';
+    for (const rule of MALE_SCENE_RULES) {
       if (rule.re.test(text)) {
-        return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${rule.code}.svg`;
+        matchedScene = rule.scene;
+        break;
       }
     }
-    const grp = deck ? detectWordGroup(deck) : 'daily-life';
-    const fallbackCode = GROUP_FALLBACK_CODES[grp] || '1f4dd';
-    return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${fallbackCode}.svg`;
+    if (matchedScene === 'default' && deck) {
+      const grp = detectWordGroup(deck);
+      if (grp === 'food-flavors') matchedScene = 'food';
+      else if (grp === 'numbers-math') matchedScene = 'math';
+      else if (grp === 'grammar-actions') matchedScene = 'study';
+    }
+    if (!MALE_ILLUSTRATION_CACHE.has(matchedScene)) {
+      MALE_ILLUSTRATION_CACHE.set(matchedScene, buildMaleCharacterSvg(matchedScene));
+    }
+    return MALE_ILLUSTRATION_CACHE.get(matchedScene);
   }
 
   // =========================================================================
@@ -1294,12 +1373,7 @@
   }
 
   function getCategoryDecks(category) {
-    const list = state.decks.filter((d) => (d.category || 'main-words') === category);
-    if (category === 'main-words' && state.activeWordGroup && state.activeWordGroup !== 'all') {
-      const grouped = list.filter((d) => detectWordGroup(d) === state.activeWordGroup);
-      return grouped.length > 0 ? grouped : list;
-    }
-    return list;
+    return state.decks.filter((d) => (d.category || 'main-words') === category);
   }
 
   function getActiveDeck() {
@@ -1370,52 +1444,10 @@
   // =========================================================================
   function renderWordMainGroupsBar() {
     const bar = els.wordMainGroupsBar;
-    if (!bar) return;
-
-    if (state.mainCategory !== 'main-words') {
+    if (bar) {
       bar.classList.add('hidden');
-      return;
+      bar.innerHTML = '';
     }
-
-    bar.classList.remove('hidden');
-    bar.innerHTML = '';
-
-    const allWordDecks = state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
-    const activeDeck = allWordDecks.find((d) => d.id === state.activeDeckId);
-    if (activeDeck && state.activeWordGroup !== 'all') {
-      state.activeWordGroup = detectWordGroup(activeDeck);
-    }
-
-    WORD_MAIN_GROUPS.forEach((grp) => {
-      const count =
-        grp.id === 'all'
-          ? allWordDecks.length
-          : allWordDecks.filter((d) => detectWordGroup(d) === grp.id).length;
-
-      if (grp.id !== 'all' && count === 0) return;
-
-      const isActive = state.activeWordGroup === grp.id;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = isActive
-        ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer'
-        : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer';
-      btn.innerHTML = `<span>${grp.icon}</span><span>${grp.label}</span><span class="opacity-70 text-[11px]">(${count})</span>`;
-
-      btn.addEventListener('click', () => {
-        state.activeWordGroup = grp.id;
-        const groupDecks = getCategoryDecks('main-words');
-        if (!groupDecks.some((d) => d.id === state.activeDeckId) && groupDecks.length > 0) {
-          state.activeDeckId = groupDecks[0].id;
-        }
-        state.currentIndex = 0;
-        state.isFlipped = false;
-        saveState();
-        renderAll();
-      });
-
-      bar.appendChild(btn);
-    });
   }
 
   function renderDeckTabs() {
@@ -1442,7 +1474,7 @@
 
     const catDecks = getCategoryDecks(state.mainCategory);
     if (els.allTopicsCountLabel) {
-      els.allTopicsCountLabel.textContent = `Sub-tabs (${catDecks.length})`;
+      els.allTopicsCountLabel.textContent = `All Topics (${catDecks.length})`;
     }
 
     catDecks.forEach((deck) => {
