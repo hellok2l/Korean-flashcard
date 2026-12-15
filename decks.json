@@ -3,6 +3,7 @@
     {
       "id": "weather-default",
       "category": "main-words",
+      "wordGroup": "daily-life",
       "emoji": "🌤️",
       "title": "Weather (날씨)",
       "cards": [
@@ -221,6 +222,7 @@
     {
       "id": "deck-1796024399261",
       "category": "main-words",
+      "wordGroup": "food-flavors",
       "emoji": "😜",
       "title": "Taste",
       "cards": [
@@ -376,6 +378,7 @@
     {
       "id": "deck-1796099346777",
       "category": "main-words",
+      "wordGroup": "numbers-math",
       "emoji": "❤️",
       "title": "Color",
       "cards": [
@@ -580,6 +583,7 @@
     {
       "id": "deck-1796099489563",
       "category": "main-words",
+      "wordGroup": "daily-life",
       "emoji": "⌚",
       "title": "Time",
       "cards": [
@@ -987,6 +991,7 @@
     {
       "id": "deck-1796099589405",
       "category": "main-words",
+      "wordGroup": "grammar-actions",
       "emoji": "🌞",
       "title": "Adverbs of Frequency",
       "cards": [
@@ -1177,6 +1182,7 @@
     {
       "id": "deck-1796099695391",
       "category": "main-words",
+      "wordGroup": "grammar-actions",
       "emoji": "😒",
       "title": "Adjective",
       "cards": [
@@ -1815,6 +1821,7 @@
     {
       "id": "deck-1796099804638",
       "category": "main-words",
+      "wordGroup": "daily-life",
       "emoji": "📍",
       "title": "Place",
       "cards": [
@@ -2398,12 +2405,76 @@
           "en": "Real estate agency",
           "note": "budongsan",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-0",
+          "kr": "급식실",
+          "en": "School cafeteria",
+          "note": "geupsiksil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-2",
+          "kr": "보건실",
+          "en": "Nurse's office",
+          "note": "bogeonsil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-4",
+          "kr": "교무실",
+          "en": "Teachers' office",
+          "note": "gyomusil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-6",
+          "kr": "복도",
+          "en": "Hallway",
+          "note": "bokdo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-8",
+          "kr": "강당",
+          "en": "Auditorium",
+          "note": "gangdang",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-12",
+          "kr": "유치원",
+          "en": "Kindergarten",
+          "note": "yuchiwon",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-14",
+          "kr": "초등학교",
+          "en": "Elementary school",
+          "note": "chodeunghakgyo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-16",
+          "kr": "중학교",
+          "en": "Middle school",
+          "note": "junghakgyo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338454889-18",
+          "kr": "고등학교",
+          "en": "High school",
+          "note": "godeunghakgyo",
+          "mastered": false
         }
       ]
     },
     {
       "id": "grammar-essential-particles",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "📐",
       "title": "Essential Particles",
       "cards": [
@@ -2566,6 +2637,7 @@
     {
       "id": "grammar-tenses",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "⏳",
       "title": "Tenses",
       "cards": [
@@ -2658,6 +2730,7 @@
     {
       "id": "deck-1796142313363",
       "category": "main-words",
+      "wordGroup": "numbers-math",
       "emoji": "➗",
       "title": "Mathematics",
       "cards": [
@@ -3702,6 +3775,7 @@
     {
       "id": "deck-1796191113985",
       "category": "main-words",
+      "wordGroup": "grammar-actions",
       "emoji": "🙂‍↕",
       "title": "Verbs",
       "cards": [
@@ -4733,12 +4807,111 @@
           "en": "To wipe / To brush (teeth)",
           "note": "dakda",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-0",
+          "kr": "질문하다",
+          "en": "To ask a question",
+          "note": "jilmunhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-2",
+          "kr": "손을 들다",
+          "en": "To raise one's hand",
+          "note": "soneul deulda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-4",
+          "kr": "발표하다",
+          "en": "To give a presentation",
+          "note": "balpyohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-6",
+          "kr": "필기하다",
+          "en": "To take notes",
+          "note": "pilgihada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-8",
+          "kr": "떠들다",
+          "en": "To chatter / To be noisy",
+          "note": "tteodeulda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-10",
+          "kr": "조용히 하다",
+          "en": "To be quiet",
+          "note": "joyonghi hada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-12",
+          "kr": "시험을 보다",
+          "en": "To take an exam",
+          "note": "siheomeul boda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-14",
+          "kr": "합격하다",
+          "en": "To pass (an exam)",
+          "note": "hapgyeokada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-16",
+          "kr": "떨어지다",
+          "en": "To fail (an exam)",
+          "note": "tteoreojida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-18",
+          "kr": "복습하다",
+          "en": "To review (a lesson)",
+          "note": "bokseupada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-20",
+          "kr": "예습하다",
+          "en": "To prepare for a lesson",
+          "note": "yeseupada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-22",
+          "kr": "외우다",
+          "en": "To memorize",
+          "note": "oeuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-24",
+          "kr": "이해하다",
+          "en": "To understand",
+          "note": "ihaehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338475848-26",
+          "kr": "연습하다",
+          "en": "To practice",
+          "note": "yeonseupada",
+          "mastered": false
         }
       ]
     },
     {
       "id": "deck-1796191211793",
       "category": "main-words",
+      "wordGroup": "food-flavors",
       "emoji": "😋",
       "title": "Food",
       "cards": [
@@ -4957,6 +5130,7 @@
     {
       "id": "deck-1796191266519",
       "category": "main-words",
+      "wordGroup": "numbers-math",
       "emoji": "🔢",
       "title": "Number",
       "cards": [
@@ -5217,6 +5391,7 @@
     {
       "id": "deck-1796191318205",
       "category": "main-words",
+      "wordGroup": "daily-life",
       "emoji": "💪",
       "title": "Body",
       "cards": [
@@ -5491,6 +5666,7 @@
     {
       "id": "deck-1796191368928",
       "category": "main-words",
+      "wordGroup": "grammar-actions",
       "emoji": "🫢",
       "title": "Prepositions",
       "cards": [
@@ -5590,6 +5766,7 @@
     {
       "id": "deck-1796194183579",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "🥹",
       "title": "Grammar Patterns(1A-1B)",
       "cards": [
@@ -5780,6 +5957,7 @@
     {
       "id": "deck-1796194274637",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "🥹🥹",
       "title": "Intermediate Grammar",
       "cards": [
@@ -5977,6 +6155,7 @@
     {
       "id": "deck-1796194324897",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "🥹😒",
       "title": "Upper-Intermediate",
       "cards": [
@@ -6167,6 +6346,7 @@
     {
       "id": "deck-1796194363561",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "😒🥹",
       "title": "Advanced Grammar",
       "cards": [
@@ -6315,6 +6495,7 @@
     {
       "id": "deck-1796194432043",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "🤣",
       "title": "Mastery / Literary & Academic Grammar",
       "cards": [
@@ -6463,6 +6644,7 @@
     {
       "id": "deck-1796194479287",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "😂😂",
       "title": "Classical, Legal, & Idiomatic Rhetoric Grammar",
       "cards": [
@@ -6611,6 +6793,7 @@
     {
       "id": "deck-quiz-words",
       "category": "main-quiz-words",
+      "wordGroup": "",
       "emoji": "1️⃣",
       "title": "Week 1",
       "cards": [
@@ -6829,6 +7012,7 @@
     {
       "id": "deck-1796310249256",
       "category": "main-words",
+      "wordGroup": "daily-life",
       "emoji": "😁",
       "title": "Feeling",
       "cards": [
@@ -7327,6 +7511,7 @@
     {
       "id": "deck-1796348686772",
       "category": "main-quiz-words",
+      "wordGroup": "",
       "emoji": "2️⃣",
       "title": "Week 2",
       "cards": [
@@ -7545,6 +7730,7 @@
     {
       "id": "deck-grammar-tenses",
       "category": "main-grammar",
+      "wordGroup": "",
       "emoji": "⏳",
       "title": "Tenses & Endings",
       "cards": [
@@ -7574,6 +7760,7 @@
     {
       "id": "deck-1796958282733",
       "category": "main-words",
+      "wordGroup": "food-flavors",
       "emoji": "🍌",
       "title": "Fruits",
       "cards": [
@@ -7757,6 +7944,437 @@
           "kr": "아보카도",
           "en": "Avocado",
           "note": "abokado",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1797338508992",
+      "category": "main-words",
+      "wordGroup": "daily-life",
+      "emoji": "📚",
+      "title": "School & Classroom",
+      "cards": [
+        {
+          "id": "bulk-1797338522863-0",
+          "kr": "선생님",
+          "en": "Teacher",
+          "note": "seonsaengnim",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-2",
+          "kr": "학생",
+          "en": "Student",
+          "note": "haksaeng",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-4",
+          "kr": "반",
+          "en": "Class (group of students)",
+          "note": "ban",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-6",
+          "kr": "짝",
+          "en": "Desk partner",
+          "note": "jjak",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-8",
+          "kr": "칠판",
+          "en": "Blackboard",
+          "note": "chilpan",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-10",
+          "kr": "책상",
+          "en": "Desk",
+          "note": "chaeksang",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-12",
+          "kr": "의자",
+          "en": "Chair",
+          "note": "uija",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-14",
+          "kr": "사물함",
+          "en": "Locker",
+          "note": "samulham",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-16",
+          "kr": "연필",
+          "en": "Pencil",
+          "note": "yeonpil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-18",
+          "kr": "볼펜",
+          "en": "Ballpoint pen",
+          "note": "bolpen",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-20",
+          "kr": "지우개",
+          "en": "Eraser",
+          "note": "jiugae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-22",
+          "kr": "공책",
+          "en": "Notebook",
+          "note": "gongchaek",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-24",
+          "kr": "교과서",
+          "en": "Textbook",
+          "note": "gyogwaseo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-26",
+          "kr": "필통",
+          "en": "Pencil case",
+          "note": "piltong",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-28",
+          "kr": "자",
+          "en": "Ruler",
+          "note": "ja",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-30",
+          "kr": "가위",
+          "en": "Scissors",
+          "note": "gawi",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-32",
+          "kr": "풀",
+          "en": "Glue",
+          "note": "pul",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-34",
+          "kr": "색연필",
+          "en": "Colored pencil",
+          "note": "saengnyeonpil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-36",
+          "kr": "과목",
+          "en": "School subject",
+          "note": "gwamok",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-38",
+          "kr": "국어",
+          "en": "Korean (school subject)",
+          "note": "gugeo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-40",
+          "kr": "영어",
+          "en": "English",
+          "note": "yeongeo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-42",
+          "kr": "사회",
+          "en": "Social studies",
+          "note": "sahoe",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-44",
+          "kr": "음악",
+          "en": "Music",
+          "note": "eumak",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-46",
+          "kr": "미술",
+          "en": "Art",
+          "note": "misul",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-48",
+          "kr": "체육",
+          "en": "P.E.",
+          "note": "cheyuk",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-50",
+          "kr": "컴퓨터",
+          "en": "Computer",
+          "note": "keompyuteo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-52",
+          "kr": "수학",
+          "en": "Math",
+          "note": "suhak",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-54",
+          "kr": "과학",
+          "en": "Science",
+          "note": "gwahak",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-56",
+          "kr": "역사",
+          "en": "History",
+          "note": "yeoksa",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-58",
+          "kr": "수업",
+          "en": "Class / Lesson",
+          "note": "sueop",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-60",
+          "kr": "출석",
+          "en": "Attendance",
+          "note": "chulseok",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-62",
+          "kr": "숙제",
+          "en": "Homework",
+          "note": "sukje",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-64",
+          "kr": "시험",
+          "en": "Exam / Test",
+          "note": "siheom",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-66",
+          "kr": "점수",
+          "en": "Score",
+          "note": "jeomsu",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-68",
+          "kr": "성적",
+          "en": "Grades",
+          "note": "seongjeok",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-70",
+          "kr": "교장 선생님",
+          "en": "Principal",
+          "note": "gyojang seonsaengnim",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-72",
+          "kr": "담임 선생님",
+          "en": "Homeroom teacher",
+          "note": "damim seonsaengnim",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-74",
+          "kr": "반 친구",
+          "en": "Classmate",
+          "note": "ban chingu",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-76",
+          "kr": "선배",
+          "en": "Senior (older student)",
+          "note": "seonbae",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-78",
+          "kr": "신입생",
+          "en": "New student / Freshman",
+          "note": "sinipsaeng",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-80",
+          "kr": "반장",
+          "en": "Class president",
+          "note": "banjang",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-82",
+          "kr": "초등학생",
+          "en": "Elementary school student",
+          "note": "chodeunghaksaeng",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-84",
+          "kr": "중학생",
+          "en": "Middle school student",
+          "note": "junghaksaeng",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-86",
+          "kr": "고등학생",
+          "en": "High school student",
+          "note": "godeunghaksaeng",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-88",
+          "kr": "대학생",
+          "en": "College student",
+          "note": "daehaksaeng",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-90",
+          "kr": "입학",
+          "en": "Starting school / Admission",
+          "note": "iphak",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-92",
+          "kr": "졸업",
+          "en": "Graduation",
+          "note": "joreop",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-94",
+          "kr": "개학",
+          "en": "Start of the school term",
+          "note": "gaehak",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338522863-96",
+          "kr": "열심히",
+          "en": "Hard / Diligently",
+          "note": "yeolsimhi",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1797338537360",
+      "category": "main-words",
+      "wordGroup": "daily-life",
+      "emoji": "📚",
+      "title": "Classroom Expressions",
+      "cards": [
+        {
+          "id": "bulk-1797338551296-0",
+          "kr": "질문 있어요.",
+          "en": "I have a question.",
+          "note": "jilmun isseoyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-2",
+          "kr": "다시 한번 말해 주세요.",
+          "en": "Please say that again.",
+          "note": "dasi hanbeon malhae juseyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-4",
+          "kr": "천천히 말해 주세요.",
+          "en": "Please speak slowly.",
+          "note": "cheoncheonhi malhae juseyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-6",
+          "kr": "잘 모르겠어요.",
+          "en": "I'm not sure.",
+          "note": "jal moreugesseoyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-8",
+          "kr": "알겠어요.",
+          "en": "Got it. / I understand.",
+          "note": "algesseoyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-10",
+          "kr": "이거 한국어로 뭐예요?",
+          "en": "What is this in Korean?",
+          "note": "igeo hangugeoro mwoyeyo?",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-12",
+          "kr": "몇 쪽이에요?",
+          "en": "What page is it?",
+          "note": "myeot jjogieyo?",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-14",
+          "kr": "숙제가 있어요?",
+          "en": "Is there homework?",
+          "note": "sukjega isseoyo?",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-16",
+          "kr": "늦어서 죄송합니다.",
+          "en": "Sorry I'm late.",
+          "note": "neujeoseo joesonghamnida.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338551296-18",
+          "kr": "화장실에 가도 돼요?",
+          "en": "May I go to the restroom?",
+          "note": "hwajangsire gado dwaeyo?",
           "mastered": false
         }
       ]
