@@ -985,6 +985,48 @@
           "en": "Still / Not yet",
           "note": "ajik",
           "mastered": false
+        },
+        {
+          "id": "bulk-1797338829144-0",
+          "kr": "알람",
+          "en": "Alarm",
+          "note": "allam",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338829144-2",
+          "kr": "잠옷",
+          "en": "Pajamas",
+          "note": "jamot",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338829144-4",
+          "kr": "평일",
+          "en": "Weekday",
+          "note": "pyeongil",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338829144-12",
+          "kr": "먼저",
+          "en": "First",
+          "note": "meonjeo",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338829144-14",
+          "kr": "그다음에",
+          "en": "After that / Then",
+          "note": "geudaeume",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338829144-16",
+          "kr": "마지막으로",
+          "en": "Finally / Lastly",
+          "note": "majimageuro",
+          "mastered": false
         }
       ]
     },
@@ -1814,6 +1856,20 @@
           "kr": "뚱뚱하다",
           "en": "To be chubby / overweight",
           "note": "ttungttunghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338812024-4",
+          "kr": "상쾌하다",
+          "en": "To feel refreshed",
+          "note": "sangkwaehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338812024-6",
+          "kr": "규칙적이다",
+          "en": "To be regular (habits)",
+          "note": "gyuchikjeogida",
           "mastered": false
         }
       ]
@@ -8375,6 +8431,451 @@
           "kr": "화장실에 가도 돼요?",
           "en": "May I go to the restroom?",
           "note": "hwajangsire gado dwaeyo?",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1797338773928",
+      "category": "main-words",
+      "wordGroup": "grammar-actions",
+      "emoji": "💪",
+      "title": "Daily Actions & Habits",
+      "cards": [
+        {
+          "id": "bulk-1797338788576-0",
+          "kr": "잠에서 깨다",
+          "en": "To wake up",
+          "note": "jameseo kkaeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-2",
+          "kr": "세수하다",
+          "en": "To wash one's face",
+          "note": "sesuhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-4",
+          "kr": "이를 닦다",
+          "en": "To brush one's teeth",
+          "note": "ireul dakda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-6",
+          "kr": "샤워하다",
+          "en": "To take a shower",
+          "note": "syawohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-8",
+          "kr": "머리를 빗다",
+          "en": "To comb one's hair",
+          "note": "meorireul bitda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-10",
+          "kr": "화장하다",
+          "en": "To put on makeup",
+          "note": "hwajanghada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-12",
+          "kr": "옷을 입다",
+          "en": "To get dressed",
+          "note": "oseul ipda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-14",
+          "kr": "아침을 먹다",
+          "en": "To eat breakfast",
+          "note": "achimeul meokda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-16",
+          "kr": "면도하다",
+          "en": "To shave",
+          "note": "myeondohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-18",
+          "kr": "로션을 바르다",
+          "en": "To put on lotion",
+          "note": "rosyeoneul bareuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-20",
+          "kr": "신발을 신다",
+          "en": "To put on shoes",
+          "note": "sinbareul sinda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-22",
+          "kr": "가방을 챙기다",
+          "en": "To pack one's bag",
+          "note": "gabangeul chaenggida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-24",
+          "kr": "집을 나서다",
+          "en": "To leave home",
+          "note": "jibeul naseoda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-26",
+          "kr": "문을 잠그다",
+          "en": "To lock the door",
+          "note": "muneul jamgeuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-28",
+          "kr": "출근하다",
+          "en": "To go to work",
+          "note": "chulgeunhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-30",
+          "kr": "등교하다",
+          "en": "To go to school",
+          "note": "deunggyohada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-32",
+          "kr": "버스를 타다",
+          "en": "To take the bus",
+          "note": "beoseureul tada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-34",
+          "kr": "지각하다",
+          "en": "To be late (for work, school)",
+          "note": "jigakada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-36",
+          "kr": "수업을 듣다",
+          "en": "To take a class",
+          "note": "sueobeul deutda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-38",
+          "kr": "회의하다",
+          "en": "To have a meeting",
+          "note": "hoeuihada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-40",
+          "kr": "점심을 먹다",
+          "en": "To eat lunch",
+          "note": "jeomsimeul meokda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-42",
+          "kr": "커피를 마시다",
+          "en": "To drink coffee",
+          "note": "keopireul masida",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-44",
+          "kr": "낮잠을 자다",
+          "en": "To take a nap",
+          "note": "natjameul jada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-46",
+          "kr": "이메일을 보내다",
+          "en": "To send an email",
+          "note": "imeireul bonaeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-48",
+          "kr": "퇴근하다",
+          "en": "To leave work",
+          "note": "toegeunhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-50",
+          "kr": "집에 오다",
+          "en": "To come home",
+          "note": "jibe oda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-52",
+          "kr": "장을 보다",
+          "en": "To go grocery shopping",
+          "note": "jangeul boda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-54",
+          "kr": "요리하다",
+          "en": "To cook",
+          "note": "yorihada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-56",
+          "kr": "저녁을 먹다",
+          "en": "To eat dinner",
+          "note": "jeonyeogeul meokda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-58",
+          "kr": "설거지하다",
+          "en": "To wash the dishes",
+          "note": "seolgeojihada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-60",
+          "kr": "산책하다",
+          "en": "To take a walk",
+          "note": "sanchaekada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-62",
+          "kr": "텔레비전을 보다",
+          "en": "To watch TV",
+          "note": "tellebijeoneul boda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-64",
+          "kr": "숙제하다",
+          "en": "To do homework",
+          "note": "sukjehada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-66",
+          "kr": "목욕하다",
+          "en": "To take a bath",
+          "note": "mogyokada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-68",
+          "kr": "불을 끄다",
+          "en": "To turn off the light",
+          "note": "bureul kkeuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-70",
+          "kr": "잠이 들다",
+          "en": "To fall asleep",
+          "note": "jami deulda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-72",
+          "kr": "꿈을 꾸다",
+          "en": "To dream",
+          "note": "kkumeul kkuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-74",
+          "kr": "늦잠을 자다",
+          "en": "To oversleep / To sleep in",
+          "note": "neutjameul jada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-76",
+          "kr": "밤을 새우다",
+          "en": "To stay up all night",
+          "note": "bameul saeuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-78",
+          "kr": "하품하다",
+          "en": "To yawn",
+          "note": "hapumhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-80",
+          "kr": "일기를 쓰다",
+          "en": "To keep a diary",
+          "note": "ilgireul sseuda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-82",
+          "kr": "휴대폰을 보다",
+          "en": "To look at one's phone",
+          "note": "hyudaeponeul boda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-84",
+          "kr": "충전하다",
+          "en": "To charge (a phone)",
+          "note": "chungjeonhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-86",
+          "kr": "문자를 보내다",
+          "en": "To send a text",
+          "note": "munjareul bonaeda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-88",
+          "kr": "음악을 듣다",
+          "en": "To listen to music",
+          "note": "eumageul deutda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-90",
+          "kr": "책을 읽다",
+          "en": "To read a book",
+          "note": "chaegeul ikda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-92",
+          "kr": "게임하다",
+          "en": "To play games",
+          "note": "geimhada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-94",
+          "kr": "유튜브를 보다",
+          "en": "To watch YouTube",
+          "note": "yutyubeureul boda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-96",
+          "kr": "친구를 만나다",
+          "en": "To meet a friend",
+          "note": "chingureul mannada",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-98",
+          "kr": "사진을 찍다",
+          "en": "To take a photo",
+          "note": "sajineul jjikda",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338788576-100",
+          "kr": "서두르다",
+          "en": "To hurry",
+          "note": "seodureuda",
+          "mastered": false
+        }
+      ]
+    },
+    {
+      "id": "deck-1797338863856",
+      "category": "main-words",
+      "wordGroup": "daily-life",
+      "emoji": "📚",
+      "title": "Daily Routine Expressions",
+      "cards": [
+        {
+          "id": "bulk-1797338875360-0",
+          "kr": "몇 시에 일어나요?",
+          "en": "What time do you get up?",
+          "note": "myeot sie ireonayo?",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875360-2",
+          "kr": "일곱 시에 일어나요.",
+          "en": "I get up at seven.",
+          "note": "ilgop sie ireonayo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875360-4",
+          "kr": "보통 아침을 안 먹어요.",
+          "en": "I usually skip breakfast.",
+          "note": "botong achimeul an meogeoyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875361-6",
+          "kr": "출근 시간이 길어요.",
+          "en": "My commute is long.",
+          "note": "chulgeun sigani gireoyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875361-8",
+          "kr": "여섯 시까지 일해요.",
+          "en": "I work until six.",
+          "note": "yeoseot sikkaji ilhaeyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875361-10",
+          "kr": "퇴근 후에 운동해요.",
+          "en": "I work out after work.",
+          "note": "toegeun hue undonghaeyo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875361-12",
+          "kr": "주말에는 늦잠을 자요.",
+          "en": "I sleep in on weekends.",
+          "note": "jumareneun neutjameul jayo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875361-14",
+          "kr": "열한 시쯤 자요.",
+          "en": "I go to bed around eleven.",
+          "note": "yeolhan sijjeum jayo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875361-16",
+          "kr": "오늘 너무 바빠요.",
+          "en": "I'm so busy today.",
+          "note": "oneul neomu bappayo.",
+          "mastered": false
+        },
+        {
+          "id": "bulk-1797338875361-18",
+          "kr": "벌써 피곤해요.",
+          "en": "I'm already tired.",
+          "note": "beolsseo pigonhaeyo.",
           "mastered": false
         }
       ]
