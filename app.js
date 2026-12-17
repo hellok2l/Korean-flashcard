@@ -648,6 +648,28 @@
     if (els.deckTitle) els.deckTitle.textContent = getLocalizedDeckTitle(deck.title);
     if (els.deckStats) {
       els.deckStats.textContent =
+        state.uiLang === 'ko'
+          ? `${total}개 • ${masteredCount}개 암기 완료 (${pct}%)`
+          : `${total} items • ${masteredCount} mastered (${pct}%)`;
+    }
+    if (els.deckProgressBar) {
+      els.deckProgressBar.style.width = `${pct}%`;
+    }
+
+    const viewMap = {
+      study: els.viewStudy,
+      sheet: els.viewSheet,
+      quiz: els.viewQuiz,
+      match: els.viewMatch,
+      typing: els.viewTyping,
+      hangman: els.viewHangman,
+      manage: els.viewManage,
+      'grammar-test': els.viewGrammarTest,
+    };
+    Object.entries(viewMap).forEach(([key, el]) => {
+      if (el) el.classList.toggle('hidden', state.mode !== key);
+    });
+
     if (state.mode === 'study') {
       const filtered = getFilteredCards(deck);
       const stage = document.getElementById('flashcard-stage');
