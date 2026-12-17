@@ -1433,7 +1433,12 @@
   }
 
   function getCategoryDecks(category) {
-    return state.decks.filter((d) => (d.category || 'main-words') === category);
+    const list = state.decks.filter((d) => (d.category || 'main-words') === category);
+    if (category === 'main-words' && state.activeWordGroup && state.activeWordGroup !== 'all') {
+      const grouped = list.filter((d) => detectWordGroup(d) === state.activeWordGroup);
+      return grouped.length > 0 ? grouped : list;
+    }
+    return list;
   }
 
   function getActiveDeck() {
@@ -1504,10 +1509,45 @@
   // =========================================================================
   function renderWordMainGroupsBar() {
     const bar = els.wordMainGroupsBar;
-    if (bar) {
+    if (!bar) return;
+
+    if (state.mainCategory !== 'main-words') {
       bar.classList.add('hidden');
       bar.innerHTML = '';
+      return;
     }
+
+    const allWordDecks = state.decks.filter((d) => (d.category || 'main-words') === 'main-words');
+    bar.classList.remove('hidden');
+    bar.innerHTML = '';
+
+    WORD_MAIN_GROUPS.forEach((grp) => {
+      const count =
+        grp.id === 'all'
+          ? allWordDecks.length
+          : allWordDecks.filter((d) => detectWordGroup(d) === grp.id).length;
+      const isSelected = state.activeWordGroup === grp.id;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = isSelected
+        ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold shadow-2xs transition cursor-pointer'
+        : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer';
+      btn.innerHTML = `<span>${grp.icon}</span><span>${escapeHtml(grp.label)}</span><span class="opacity-70">(${count})</span>`;
+      btn.addEventListener('click', () => {
+        state.activeWordGroup = grp.id;
+        const filtered = getCategoryDecks('main-words');
+        if (filtered.length > 0 && !filtered.some((d) => d.id === state.activeDeckId)) {
+          state.activeDeckId = filtered[0].id;
+        }
+        state.currentIndex = 0;
+        state.sheetPage = 0;
+        state.isFlipped = false;
+        saveState();
+        renderAll();
+      });
+      bar.appendChild(btn);
+    });
   }
 
   function renderDeckTabs() {
