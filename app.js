@@ -23,6 +23,7 @@
   const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
   const LIVE_ROOM_POLL_URLS = [
     `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
+    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=12h`,
   ];
 
   function getAccountCloudTopic(email) {
@@ -4738,7 +4739,7 @@
     const openLeaderboard = () => {
       if (els.rankingModal) els.rankingModal.classList.remove('hidden');
       renderRankingModal();
-      pullLiveScoresFromCloud(false);
+      pushDeviceScoreLive().then(() => pullLiveScoresFromCloud(false));
     };
 
     if (els.btnOpenRanking) els.btnOpenRanking.addEventListener('click', openLeaderboard);
