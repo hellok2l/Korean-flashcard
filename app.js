@@ -416,7 +416,12 @@
 
   function getCategoryDecks(category) {
     const isGrammar = category === 'grammar';
-    let list = state.decks.filter((d) => (isGrammar ? d.category === 'grammar' : d.category !== 'grammar'));
+    let list = state.decks.filter((d) => {
+      const isGrammarDeck =
+        d.category === 'grammar' ||
+        detectWordGroup(d) === 'grammar-actions';
+      return isGrammar ? isGrammarDeck : !isGrammarDeck;
+    });
     if (!isGrammar && state.activeWordGroup !== 'all') {
       list = list.filter((d) => detectWordGroup(d) === state.activeWordGroup);
     }
@@ -1246,7 +1251,10 @@
 
   function startQuiz() {
     const deck = getActiveDeck();
-    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    let cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    if (cards.length === 0) {
+      cards = state.decks.flatMap((d) => (Array.isArray(d.cards) ? d.cards : []));
+    }
     const masteredCount = cards.filter((c) => state.masteredMap[c.id || c.kr]).length;
     const countAll = document.getElementById('quiz-count-all');
     const countMast = document.getElementById('quiz-count-mastered');
