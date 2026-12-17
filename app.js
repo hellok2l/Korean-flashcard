@@ -578,6 +578,27 @@
     if (els.btnModeTyping) els.btnModeTyping.classList.toggle('hidden', isGrammar);
     if (els.btnModeHangman) els.btnModeHangman.classList.toggle('hidden', isGrammar);
 
+    // Highlight active mode button
+    const modeButtons = {
+      study: els.btnModeStudy,
+      sheet: els.btnModeSheet,
+      quiz: els.btnModeQuiz,
+      match: els.btnModeMatch,
+      typing: els.btnModeTyping,
+      hangman: els.btnModeHangman,
+      manage: els.btnModeManage,
+    };
+    Object.entries(modeButtons).forEach(([k, btn]) => {
+      if (!btn) return;
+      const active = state.mode === k;
+      btn.className = active
+        ? 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
+        : 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
+      if (isGrammar && (k === 'typing' || k === 'hangman')) {
+        btn.classList.add('hidden');
+      }
+    });
+
     if (els.headerRankXp) els.headerRankXp.textContent = `${state.profile.xp} XP`;
     if (els.headerRankXpMobile) els.headerRankXpMobile.textContent = `${state.profile.xp} XP`;
     if (els.headerUserName) els.headerUserName.textContent = state.profile.name || 'User';
@@ -845,6 +866,63 @@
         state.direction = state.direction === 'en-kr' ? 'kr-en' : 'en-kr';
         renderHeaderTranslations();
         renderActiveDeck();
+      });
+    }
+
+    // Mode tab buttons (Flashcards | Visual Sheet | Quiz | Match | Typing | Hangman | Manage)
+    if (els.btnModeStudy) els.btnModeStudy.addEventListener('click', () => setMode('study'));
+    if (els.btnModeSheet) els.btnModeSheet.addEventListener('click', () => setMode('sheet'));
+    if (els.btnModeQuiz) els.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
+    if (els.btnModeMatch) els.btnModeMatch.addEventListener('click', () => setMode('match'));
+    if (els.btnModeTyping) els.btnModeTyping.addEventListener('click', () => setMode('typing'));
+    if (els.btnModeHangman) els.btnModeHangman.addEventListener('click', () => setMode('hangman'));
+    if (els.btnModeManage) els.btnModeManage.addEventListener('click', () => setMode('manage'));
+
+    // Quiz Words header button
+    if (els.btnOpenQuizWords) {
+      els.btnOpenQuizWords.addEventListener('click', () => {
+        setMode('quiz');
+      });
+    }
+
+    // Filter pills (All / Learning / Mastered)
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter || 'all';
+        state.cardIndex = 0;
+        state.isFlipped = false;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const isActive = b.dataset.filter === state.filter;
+          b.className = isActive
+            ? 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer'
+            : 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        });
+        renderAll();
+      });
+    });
+
+    // Shuffle button
+    if (els.btnShuffleCards) {
+      els.btnShuffleCards.addEventListener('click', () => {
+        const deck = getActiveDeck();
+        if (!deck || !Array.isArray(deck.cards) || deck.cards.length < 2) return;
+        for (let i = deck.cards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck.cards[i], deck.cards[j]] = [deck.cards[j], deck.cards[i]];
+        }
+        state.cardIndex = 0;
+        state.isFlipped = false;
+        renderAll();
+        showToast(state.uiLang === 'ko' ? '카드를 섞었습니다!' : 'Cards shuffled!');
+      });
+    }
+
+    // 3D Flashcard flip on click
+    if (els.flashcardInner) {
+      els.flashcardInner.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        state.isFlipped = !state.isFlipped;
+        els.flashcardInner.style.transform = state.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
       });
     }
 
