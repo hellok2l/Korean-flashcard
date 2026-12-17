@@ -3844,14 +3844,15 @@
     renderActiveDeckBanner();
 
     if (els.liveSyncStatusText) {
+      const acctCount = state.profile.leaderboard.length;
       els.liveSyncStatusText.textContent = syncedAny
-        ? 'Live connected • Account & Leaderboard synced'
+        ? `Live connected • ${acctCount} ${acctCount === 1 ? 'account' : 'accounts'} synced`
         : 'Local leaderboard active';
     }
     if (showFeedback) {
       showToast(
         syncedAny
-          ? `Synced! Current score: ${state.profile.todayXp} XP`
+          ? `Synced! ${state.profile.leaderboard.length} accounts • ${state.profile.todayXp} XP`
           : 'Saved locally (check internet for cloud sync)'
       );
     }
