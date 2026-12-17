@@ -415,14 +415,23 @@
   }
 
   function getCategoryDecks(category) {
-    const isGrammar = category === 'grammar';
-    let list = state.decks.filter((d) => {
-      const isGrammarDeck =
-        d.category === 'grammar' ||
-        detectWordGroup(d) === 'grammar-actions';
-      return isGrammar ? isGrammarDeck : !isGrammarDeck;
-    });
-    if (!isGrammar && state.activeWordGroup !== 'all') {
+    const isQuizWordsDeck = (d) =>
+      d.category === 'quiz-words' || /^week\s*\d+/i.test(String(d.title || ''));
+    const isGrammarDeck = (d) =>
+      !isQuizWordsDeck(d) &&
+      (d.category === 'grammar' ||
+        /essential\s+particles|tenses?\b|grammar\s+patterns|intermediate\s+grammar|advanced\s+grammar/i.test(
+          String(d.title || '')
+        ));
+
+    if (category === 'quiz-words') {
+      return state.decks.filter((d) => isQuizWordsDeck(d));
+    }
+    if (category === 'grammar') {
+      return state.decks.filter((d) => isGrammarDeck(d));
+    }
+    let list = state.decks.filter((d) => !isQuizWordsDeck(d) && !isGrammarDeck(d));
+    if (state.activeWordGroup !== 'all') {
       list = list.filter((d) => detectWordGroup(d) === state.activeWordGroup);
     }
     return list;
@@ -449,12 +458,20 @@
 
   function renderWordMainGroupsBar() {
     if (!els.wordMainGroupsBar) return;
-    if (state.mainCategory === 'grammar') {
+    if (state.mainCategory === 'grammar' || state.mainCategory === 'quiz-words') {
       els.wordMainGroupsBar.classList.add('hidden');
       return;
     }
     els.wordMainGroupsBar.classList.remove('hidden');
-    const allWordDecks = state.decks.filter((d) => d.category !== 'grammar');
+    const allWordDecks = state.decks.filter((d) => {
+      const t = String(d.title || '');
+      const isQuiz = d.category === 'quiz-words' || /^week\s*\d+/i.test(t);
+      const isGram =
+        !isQuiz &&
+        (d.category === 'grammar' ||
+          /essential\s+particles|tenses?\b|grammar\s+patterns|intermediate\s+grammar|advanced\s+grammar/i.test(t));
+      return !isQuiz && !isGram;
+    });
     els.wordMainGroupsBar.innerHTML = '';
 
     WORD_MAIN_GROUPS.forEach((grp) => {
@@ -580,6 +597,10 @@
     }
     if (els.btnOpenQuizWords) {
       els.btnOpenQuizWords.innerHTML = `<span>📝</span><span>${escapeHtml(t.quizWords)}</span>`;
+      els.btnOpenQuizWords.className =
+        state.mainCategory === 'quiz-words'
+          ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white border border-purple-700 text-xs font-bold shadow-2xs transition cursor-pointer'
+          : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-purple-800 border border-purple-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
     if (els.btnDataMenu) {
       els.btnDataMenu.innerHTML = `<span>💾</span><span class="hidden sm:inline">${escapeHtml(t.data)}</span><span class="text-[10px] opacity-60">▾</span>`;
@@ -899,23 +920,23 @@
         }
         const newDeck = {
           id: `custom-${Date.now()}`,
-          category: state.mainCategory === 'grammar' ? 'grammar' : 'words',
+          category: state.mainCategory === 'grammar' ? 'grammar' : state.mainCategory === 'quiz-words' ? 'quiz-words' : 'words',
           group: els.selectTopicWordGroup ? els.selectTopicWordGroup.value : 'daily-life',
           emoji,
           title: name,
           cards: [],
         };
-        state.decks.push(newDeck);
-        state.activeDeckId = newDeck.id;
+    // Quiz Words header button -> open Quiz Words weekly decks category
+    if (els.btnOpenQuizWords) {
+      els.btnOpenQuizWords.addEventListener('click', () => {
+        state.mainCategory = 'quiz-words';
+        state.mode = 'study';
         state.cardIndex = 0;
         state.sheetPage = 0;
-        if (state.mainCategory !== 'grammar' && state.activeWordGroup !== 'all') {
-          state.activeWordGroup = newDeck.group;
-        }
-        els.topicModal.classList.add('hidden');
+        const first = getCategoryDecks('quiz-words')[0];
+        if (first) state.activeDeckId = first.id;
         saveState();
         renderAll();
-        showToast(state.uiLang === 'ko' ? `"${name}" 주제가 추가되었습니다` : `Added topic "${name}"`);
       });
     }
 
