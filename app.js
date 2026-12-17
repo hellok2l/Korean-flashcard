@@ -339,6 +339,7 @@
     filter: 'all', // 'all' | 'learning' | 'mastered'
     direction: 'kr-en', // 'kr-en' | 'en-kr'
     theme: 'light', // 'light' | 'dark' | 'khmer-royal' | 'khmer-angkor' | 'cherry-blossom'
+    uiLang: 'en', // 'en' | 'ko'
     currentIndex: 0,
     isFlipped: false,
     modalMode: 'create', // 'create' | 'rename'
@@ -759,6 +760,8 @@
       'theme-toggle-icon',
       'theme-toggle-label',
       'theme-dropdown-panel',
+      'btn-toggle-ui-lang',
+      'ui-lang-label',
       'btn-open-ranking',
       'header-rank-icon',
       'header-rank-xp',
@@ -1119,6 +1122,9 @@
         if (VALID_THEMES.includes(parsed.theme)) {
           state.theme = parsed.theme;
         }
+        if (parsed.uiLang === 'ko' || parsed.uiLang === 'en') {
+          state.uiLang = parsed.uiLang;
+        }
         if (parsed.quizFilter === 'all' || parsed.quizFilter === 'mastered') {
           state.quiz.filter = parsed.quizFilter;
         }
@@ -1207,6 +1213,7 @@
       filter: state.filter,
       direction: state.direction,
       theme: state.theme,
+      uiLang: state.uiLang,
       quizFilter: state.quiz.filter,
       quizDirection: state.quiz.direction,
       bestTimes: state.match.bestTimes,
@@ -1417,6 +1424,98 @@
       btn.classList.toggle('bg-indigo-50', isSelected);
       btn.classList.toggle('font-bold', isSelected);
     });
+  }
+
+  const UI_STRINGS = {
+    en: {
+      badge: 'EN',
+      switchToGrammar: 'Switch to Grammar',
+      switchToWords: 'Switch to Words',
+      quizWords: 'Quiz Words',
+      newTopic: 'New Topic',
+      study: 'Flashcards',
+      sheet: 'Visual Sheet',
+      quiz: 'Quiz',
+      match: 'Match',
+      typing: 'Typing',
+      hangman: 'Hangman',
+      manage: 'Manage',
+      prev: '← Prev',
+      next: 'Next →',
+      markMastered: '✓ Mark Mastered',
+      unmarkMastered: '↺ Unmark Mastered',
+      shuffle: '🔀 Shuffle',
+      dirKrEn: '⇄ Korean → English',
+      dirEnKr: '⇄ English → Korean',
+      prevPage: '← Prev Page',
+      nextPage: 'Next Page →',
+      restart: '↻ Restart',
+      toastSwitched: 'Interface language: English',
+    },
+    ko: {
+      badge: '한',
+      switchToGrammar: '문법으로 전환',
+      switchToWords: '단어로 전환',
+      quizWords: '퀴즈 단어',
+      newTopic: '새 주제',
+      study: '플래시카드',
+      sheet: '비주얼 시트',
+      quiz: '퀴즈',
+      match: '짝 맞추기',
+      typing: '타자 연습',
+      hangman: '행맨',
+      manage: '관리',
+      prev: '← 이전',
+      next: '다음 →',
+      markMastered: '✓ 암기 완료',
+      unmarkMastered: '↺ 암기 취소',
+      shuffle: '🔀 섞기',
+      dirKrEn: '⇄ 한국어 → 영어',
+      dirEnKr: '⇄ 영어 → 한국어',
+      prevPage: '← 이전 페이지',
+      nextPage: '다음 페이지 →',
+      restart: '↻ 다시 시작',
+      toastSwitched: '인터페이스 언어: 한국어',
+    },
+  };
+
+  function getUiStrings() {
+    return UI_STRINGS[state.uiLang === 'ko' ? 'ko' : 'en'];
+  }
+
+  function applyUiLanguage() {
+    const t = getUiStrings();
+    if (els.uiLangLabel) els.uiLangLabel.textContent = t.badge;
+    if (els.btnOpenQuizWordsPage) {
+      const span = els.btnOpenQuizWordsPage.querySelector('span:last-child');
+      if (span) span.textContent = t.quizWords;
+    }
+    if (els.btnAddTopic) {
+      const span = els.btnAddTopic.querySelector('span:last-child');
+      if (span) span.textContent = t.newTopic;
+    }
+    if (els.btnModeStudy) els.btnModeStudy.textContent = t.study;
+    if (els.btnModeSheet) els.btnModeSheet.textContent = t.sheet;
+    if (els.btnModeQuiz) els.btnModeQuiz.textContent = t.quiz;
+    if (els.btnModeMatch) els.btnModeMatch.textContent = t.match;
+    if (els.btnModeTyping) els.btnModeTyping.textContent = t.typing;
+    if (els.btnModeHangman) els.btnModeHangman.textContent = t.hangman;
+    if (els.btnModeManage) els.btnModeManage.textContent = t.manage;
+    if (els.btnPrevCard) els.btnPrevCard.textContent = t.prev;
+    if (els.btnNextCard) els.btnNextCard.textContent = t.next;
+    if (els.btnShuffleCards) els.btnShuffleCards.textContent = t.shuffle;
+    if (els.btnSheetPrevPage) els.btnSheetPrevPage.textContent = t.prevPage;
+    if (els.btnSheetNextPage) els.btnSheetNextPage.textContent = t.nextPage;
+    if (els.btnRestartQuiz) els.btnRestartQuiz.textContent = t.restart;
+    if (els.btnRestartTyping) els.btnRestartTyping.textContent = t.restart;
+    if (els.toggleCategoryText) {
+      els.toggleCategoryText.textContent =
+        state.mainCategory === 'main-grammar' ? t.switchToWords : t.switchToGrammar;
+    }
+    if (els.btnToggleDirection) {
+      els.btnToggleDirection.textContent =
+        state.direction === 'kr-en' ? t.dirKrEn : t.dirEnKr;
+    }
   }
 
   function speakKorean(text, rate = 0.95) {
@@ -1737,6 +1836,7 @@
   }
 
   function renderAll() {
+    applyUiLanguage();
     renderHeaderCategoryButtons();
     renderDeckTabs();
     renderActiveDeckBanner();
@@ -4381,6 +4481,17 @@
       els.btnToggleTheme.addEventListener('click', (e) => {
         e.stopPropagation();
         els.themeDropdownPanel.classList.toggle('hidden');
+      });
+    }
+
+    if (els.btnToggleUiLang) {
+      els.btnToggleUiLang.addEventListener('click', () => {
+        state.uiLang = state.uiLang === 'ko' ? 'en' : 'ko';
+        applyUiLanguage();
+        renderHeaderCategoryButtons();
+        renderFlashcard();
+        saveState();
+        showToast(getUiStrings().toastSwitched);
       });
     }
 
