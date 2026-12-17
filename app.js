@@ -973,12 +973,11 @@
       'auth-error-msg',
       'btn-save-welcome-user-name',
       'confirm-reset-modal',
-  const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v6';
-  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
-  const LIVE_ROOM_POLL_URLS = [
-    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
-    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=7d`,
-  ];
+      'input-reset-confirm-password',
+      'reset-confirm-error',
+      'btn-cancel-reset-modal',
+      'btn-confirm-reset-submit',
+    ];
 
     ids.forEach((id) => {
       const camel = id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
