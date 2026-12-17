@@ -1029,10 +1029,472 @@
     }
   }
 
+  /* ------------------------------------------------------------------------
+     QUIZ, MATCH, TYPING, HANGMAN, MANAGE & LEADERBOARD RENDERERS
+     ------------------------------------------------------------------------ */
+  const quizState = { questions: [], index: 0, score: 0, answered: false, filter: 'all', dir: 'kr-en' };
+  const matchState = { pairs: [], selectedKr: null, selectedEn: null, matchedCount: 0, startTs: 0, timer: null };
+  const typingState = { queue: [], index: 0, correct: 0, total: 0, timeLeft: 60, timer: null };
+  const hangmanState = { card: null, target: '', guessed: new Set(), lives: 6, streak: 0, lang: 'kr' };
+
+  function speakText(text, rate = 1.0) {
+    if (!text || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startQuiz() {
+    const deck = getActiveDeck();
+    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    const masteredCount = cards.filter((c) => state.masteredMap[c.id || c.kr]).length;
+    const countAll = document.getElementById('quiz-count-all');
+    const countMast = document.getElementById('quiz-count-mastered');
+    if (countAll) countAll.textContent = String(cards.length);
+    if (countMast) countMast.textContent = String(masteredCount);
+
+    const pool = quizState.filter === 'mastered'
+      ? cards.filter((c) => state.masteredMap[c.id || c.kr])
+      : cards;
+    quizState.questions = shuffleArray(pool).slice(0, 10);
+    quizState.index = 0;
+    quizState.score = 0;
+    quizState.answered = false;
+
+    const qWrap = document.getElementById('quiz-question-container');
+    const sumWrap = document.getElementById('quiz-summary-container');
+    if (qWrap) qWrap.classList.remove('hidden');
+    if (sumWrap) sumWrap.classList.add('hidden');
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    const qText = document.getElementById('quiz-question-text');
+    const optGrid = document.getElementById('quiz-options-grid');
+    const prog = document.getElementById('quiz-progress-badge');
+    const score = document.getElementById('quiz-score-badge');
+    const fb = document.getElementById('quiz-feedback-footer');
+    const qWrap = document.getElementById('quiz-question-container');
+    const sumWrap = document.getElementById('quiz-summary-container');
+    const deck = getActiveDeck();
+    const allCards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+
+    if (fb) fb.classList.add('hidden');
+    quizState.answered = false;
+
+    if (quizState.questions.length === 0) {
+      if (qText) qText.textContent = 'No cards available';
+      if (optGrid) optGrid.innerHTML = '';
+      if (prog) prog.textContent = 'Question 0 / 0';
+      if (score) score.textContent = 'Score: 0 / 0';
+      return;
+    }
+
+    if (quizState.index >= quizState.questions.length) {
+      if (qWrap) qWrap.classList.add('hidden');
+      if (sumWrap) sumWrap.classList.remove('hidden');
+      const finalTxt = document.getElementById('quiz-final-score-text');
+      if (finalTxt) finalTxt.textContent = `You scored ${quizState.score} out of ${quizState.questions.length}!`;
+      return;
+    }
+
+    const cur = quizState.questions[quizState.index];
+    const dir = quizState.dir === 'mixed' ? (Math.random() < 0.5 ? 'kr-en' : 'en-kr') : quizState.dir;
+    const isKrToEn = dir === 'kr-en';
+    if (qText) qText.textContent = isKrToEn ? (cur.kr || '') : (cur.en || '');
+    if (prog) prog.textContent = `Question ${quizState.index + 1} / ${quizState.questions.length}`;
+    if (score) score.textContent = `Score: ${quizState.score} / ${quizState.index}`;
+
+    const distractors = shuffleArray(allCards.filter((c) => (c.id || c.kr) !== (cur.id || cur.kr))).slice(0, 3);
+    const options = shuffleArray([cur, ...distractors]);
+
+    if (optGrid) {
+      optGrid.innerHTML = options
+        .map((opt) => {
+          const label = isKrToEn ? (opt.en || '') : (opt.kr || '');
+          const isRight = (opt.id || opt.kr) === (cur.id || cur.kr);
+          return `<button type="button" data-correct="${isRight ? '1' : '0'}" class="quiz-opt-btn p-3.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-left text-sm font-bold text-slate-800 transition cursor-pointer">${escapeHtml(label)}</button>`;
+        })
+        .join('');
+
+      optGrid.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (quizState.answered) return;
+          quizState.answered = true;
+          const ok = btn.dataset.correct === '1';
+          if (ok) {
+            quizState.score += 1;
+            state.profile.xp = (state.profile.xp || 0) + 5;
+            state.profile.todayXp = (state.profile.todayXp || 0) + 5;
+            saveState();
+            renderHeaderTranslations();
+            pushDeviceScoreLive();
+            btn.className = 'quiz-opt-btn p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-left text-sm font-bold text-emerald-800';
+          } else {
+            btn.className = 'quiz-opt-btn p-3.5 rounded-xl bg-rose-50 border-2 border-rose-500 text-left text-sm font-bold text-rose-800';
+            optGrid.querySelectorAll('[data-correct="1"]').forEach((r) => {
+              r.className = 'quiz-opt-btn p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-left text-sm font-bold text-emerald-800';
+            });
+          }
+          if (score) score.textContent = `Score: ${quizState.score} / ${quizState.index + 1}`;
+          const fbTxt = document.getElementById('quiz-feedback-text');
+          if (fbTxt) {
+            fbTxt.textContent = ok ? '✓ Correct! (+5 XP)' : `✕ Answer: ${isKrToEn ? cur.en : cur.kr}`;
+            fbTxt.className = ok ? 'text-xs sm:text-sm font-bold text-emerald-700' : 'text-xs sm:text-sm font-bold text-rose-700';
+          }
+          if (fb) fb.classList.remove('hidden');
+        });
+      });
+    }
+  }
+
+  function startMatch() {
+    clearInterval(matchState.timer);
+    const deck = getActiveDeck();
+    const cards = deck && Array.isArray(deck.cards) ? shuffleArray(deck.cards).slice(0, 6) : [];
+    matchState.pairs = cards;
+    matchState.selectedKr = null;
+    matchState.selectedEn = null;
+    matchState.matchedCount = 0;
+    matchState.startTs = Date.now();
+
+    const board = document.getElementById('match-board-container');
+    const sum = document.getElementById('match-summary-container');
+    const colKr = document.getElementById('match-col-kr');
+    const colEn = document.getElementById('match-col-en');
+    const pairsBadge = document.getElementById('match-pairs-badge');
+    const timerBadge = document.getElementById('match-timer-badge');
+    if (board) board.classList.remove('hidden');
+    if (sum) sum.classList.add('hidden');
+    if (pairsBadge) pairsBadge.textContent = `Matched: 0 / ${cards.length}`;
+    if (timerBadge) timerBadge.textContent = '⏱️ 0.0s';
+
+    matchState.timer = setInterval(() => {
+      if (timerBadge) timerBadge.textContent = `⏱️ ${((Date.now() - matchState.startTs) / 1000).toFixed(1)}s`;
+    }, 100);
+
+    const checkPair = () => {
+      if (!matchState.selectedKr || !matchState.selectedEn) return;
+      const krBtn = matchState.selectedKr;
+      const enBtn = matchState.selectedEn;
+      if (krBtn.dataset.key === enBtn.dataset.key) {
+        krBtn.disabled = enBtn.disabled = true;
+        krBtn.className = enBtn.className = 'w-full p-3 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-xs sm:text-sm font-bold text-emerald-700 opacity-70';
+        matchState.matchedCount += 1;
+        if (pairsBadge) pairsBadge.textContent = `Matched: ${matchState.matchedCount} / ${cards.length}`;
+        if (matchState.matchedCount === cards.length) {
+          clearInterval(matchState.timer);
+          const secs = ((Date.now() - matchState.startTs) / 1000).toFixed(1);
+          if (board) board.classList.add('hidden');
+          if (sum) sum.classList.remove('hidden');
+          const ft = document.getElementById('match-final-time-text');
+          if (ft) ft.textContent = `Completed in ${secs} seconds! (+15 XP)`;
+          state.profile.xp = (state.profile.xp || 0) + 15;
+          state.profile.todayXp = (state.profile.todayXp || 0) + 15;
+          saveState();
+          renderHeaderTranslations();
+          pushDeviceScoreLive();
+        }
+      } else {
+        krBtn.classList.remove('ring-2', 'ring-indigo-500');
+        enBtn.classList.remove('ring-2', 'ring-indigo-500');
+      }
+      matchState.selectedKr = null;
+      matchState.selectedEn = null;
+    };
+
+    if (colKr) {
+      colKr.innerHTML = shuffleArray(cards)
+        .map((c) => `<button type="button" data-key="${escapeHtml(c.id || c.kr)}" class="match-kr-btn font-kr w-full p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm font-bold text-slate-900 cursor-pointer">${escapeHtml(c.kr || '')}</button>`)
+        .join('');
+      colKr.querySelectorAll('.match-kr-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          colKr.querySelectorAll('.match-kr-btn').forEach((x) => x.classList.remove('ring-2', 'ring-indigo-500'));
+          b.classList.add('ring-2', 'ring-indigo-500');
+          matchState.selectedKr = b;
+          checkPair();
+        });
+      });
+    }
+    if (colEn) {
+      colEn.innerHTML = shuffleArray(cards)
+        .map((c) => `<button type="button" data-key="${escapeHtml(c.id || c.kr)}" class="match-en-btn w-full p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer">${escapeHtml(c.en || '')}</button>`)
+        .join('');
+      colEn.querySelectorAll('.match-en-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          colEn.querySelectorAll('.match-en-btn').forEach((x) => x.classList.remove('ring-2', 'ring-indigo-500'));
+          b.classList.add('ring-2', 'ring-indigo-500');
+          matchState.selectedEn = b;
+          checkPair();
+        });
+      });
+    }
+  }
+
+  function startTyping() {
+    clearInterval(typingState.timer);
+    const deck = getActiveDeck();
+    typingState.queue = deck && Array.isArray(deck.cards) ? shuffleArray(deck.cards) : [];
+    typingState.index = 0;
+    typingState.correct = 0;
+    typingState.total = 0;
+    typingState.timeLeft = 60;
+
+    const arena = document.getElementById('typing-arena-container');
+    const sum = document.getElementById('typing-summary-container');
+    const inp = document.getElementById('input-typing-box');
+    const tBadge = document.getElementById('typing-timer-badge');
+    const wBadge = document.getElementById('typing-wpm-badge');
+    if (arena) arena.classList.remove('hidden');
+    if (sum) sum.classList.add('hidden');
+    if (inp) inp.value = '';
+    if (tBadge) tBadge.textContent = '⏱️ 60s';
+    if (wBadge) wBadge.textContent = '⚡ 0 WPM';
+
+    renderTypingWord();
+    typingState.timer = setInterval(() => {
+      typingState.timeLeft -= 1;
+      if (tBadge) tBadge.textContent = `⏱️ ${typingState.timeLeft}s`;
+      if (typingState.timeLeft <= 0) {
+        clearInterval(typingState.timer);
+        if (arena) arena.classList.add('hidden');
+        if (sum) sum.classList.remove('hidden');
+        const wpm = typingState.correct;
+        const rw = document.getElementById('typing-result-wpm');
+        const rwords = document.getElementById('typing-result-words');
+        if (rw) rw.textContent = `${wpm} WPM`;
+        if (rwords) rwords.textContent = String(typingState.correct);
+      }
+    }, 1000);
+  }
+
+  function renderTypingWord() {
+    const cur = typingState.queue[typingState.index % Math.max(1, typingState.queue.length)];
+    const kr = document.getElementById('typing-target-kr');
+    const en = document.getElementById('typing-target-en');
+    if (kr) kr.textContent = cur ? (cur.kr || '') : '—';
+    if (en) en.textContent = cur ? (cur.en || '') : '—';
+  }
+
+  function startHangman() {
+    const deck = getActiveDeck();
+    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    const cur = cards.length ? cards[Math.floor(Math.random() * cards.length)] : null;
+    hangmanState.card = cur;
+    hangmanState.guessed = new Set();
+    hangmanState.lives = 6;
+    const target = cur ? (hangmanState.lang === 'en' ? String(cur.en || '').toUpperCase().replace(/[^A-Z]/g, '') : String(cur.kr || '').replace(/\s+/g, '')) : '';
+    hangmanState.target = target;
+
+    const banner = document.getElementById('hangman-result-banner');
+    if (banner) banner.classList.add('hidden');
+    for (let i = 1; i <= 6; i++) {
+      const p = document.getElementById(`hm-part-${i}`);
+      if (p) p.classList.add('hidden');
+    }
+    renderHangman();
+  }
+
+  function renderHangman() {
+    const clue = document.getElementById('hangman-clue-text');
+    const lives = document.getElementById('hangman-lives-badge');
+    const slots = document.getElementById('hangman-word-slots');
+    const kbd = document.getElementById('hangman-keyboard');
+    const cur = hangmanState.card;
+    if (lives) lives.textContent = `❤️ ${hangmanState.lives} Lives Left`;
+    if (clue) clue.textContent = cur ? (hangmanState.lang === 'en' ? cur.kr : cur.en) : '—';
+    if (slots) {
+      slots.innerHTML = Array.from(hangmanState.target)
+        .map((ch) => {
+          const shown = hangmanState.guessed.has(ch) || hangmanState.lives <= 0;
+          return `<span class="w-9 h-10 rounded-lg border-2 ${shown ? 'border-indigo-400 bg-indigo-50 text-indigo-900' : 'border-slate-300 bg-white text-transparent'} flex items-center justify-center font-kr text-base font-extrabold">${escapeHtml(ch)}</span>`;
+        })
+        .join('');
+    }
+    if (kbd) {
+      const keys = hangmanState.lang === 'en'
+        ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+        : Array.from(new Set(hangmanState.target + '가나다라마바사아자차카타파하'));
+      kbd.innerHTML = `<div class="flex flex-wrap justify-center gap-1.5">${keys
+        .map((k) => {
+          const used = hangmanState.guessed.has(k);
+          return `<button type="button" data-key="${escapeHtml(k)}" ${used ? 'disabled' : ''} class="hm-key-btn px-2.5 py-1.5 rounded-lg border text-xs font-bold ${used ? 'bg-slate-200 text-slate-400 border-slate-200' : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800 cursor-pointer'}">${escapeHtml(k)}</button>`;
+        })
+        .join('')}</div>`;
+      kbd.querySelectorAll('.hm-key-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.key;
+          if (!k || hangmanState.lives <= 0) return;
+          hangmanState.guessed.add(k);
+          if (!hangmanState.target.includes(k)) {
+            hangmanState.lives -= 1;
+            const part = document.getElementById(`hm-part-${6 - hangmanState.lives}`);
+            if (part) part.classList.remove('hidden');
+          }
+          renderHangman();
+        });
+      });
+    }
+  }
+
+  function renderManageList() {
+    const list = document.getElementById('manage-cards-list');
+    if (!list) return;
+    const deck = getActiveDeck();
+    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    if (cards.length === 0) {
+      list.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">No items in this topic yet. Add one above!</div>';
+      return;
+    }
+    list.innerHTML = cards
+      .map((c, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${getWordIllustrationUrl(c)}" alt="" class="w-10 h-10 rounded-lg bg-[#f7f1e3] object-contain shrink-0" />
+            <div class="min-w-0">
+              <p class="font-kr text-sm font-extrabold text-slate-900 truncate">${escapeHtml(c.kr || '')}</p>
+              <p class="text-xs text-slate-600 truncate">${escapeHtml(c.en || '')}${c.note ? ` • ${escapeHtml(c.note)}` : ''}</p>
+            </div>
+          </div>
+          <button type="button" data-del-idx="${idx}" class="btn-del-card px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">🗑️</button>
+        </div>
+      `)
+      .join('');
+    list.querySelectorAll('.btn-del-card').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.delIdx);
+        deck.cards.splice(idx, 1);
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderRankingLeaderboard() {
+    if (!els.rankingLeaderboardList) return;
+    const meId = state.profile.email || state.profile.name || 'guest';
+    const map = { ...state.liveScores };
+    map[meId] = {
+      deviceId: meId,
+      name: state.profile.name || 'User',
+      xp: state.profile.xp || 0,
+      todayXp: state.profile.todayXp || 0,
+    };
+    const entries = Object.values(map).sort((a, b) => (b.todayXp || 0) - (a.todayXp || 0));
+    els.rankingLeaderboardList.innerHTML = entries
+      .map((u, i) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${u.deviceId === meId ? 'bg-indigo-50/70 border-indigo-300' : 'bg-slate-50 border-slate-200'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-sm font-extrabold text-slate-500 w-5">#${i + 1}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(u.name || 'User')} ${u.deviceId === meId ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] ml-1">YOU</span>' : ''}</p>
+              <p class="text-[11px] text-slate-500">All-time ${u.xp || 0} XP</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-indigo-700">${u.todayXp || 0} XP</span>
+        </div>
+      `)
+      .join('');
+  }
+
+  const _origRenderActiveDeck = renderActiveDeck;
+  renderActiveDeck = function () {
+    _origRenderActiveDeck();
+    if (state.mode === 'quiz') startQuiz();
+    else if (state.mode === 'match') startMatch();
+    else if (state.mode === 'typing') startTyping();
+    else if (state.mode === 'hangman') startHangman();
+    else if (state.mode === 'manage') renderManageList();
+  };
+
+  function bindExtraViewEvents() {
+    const qNext = document.getElementById('btn-quiz-next');
+    if (qNext) qNext.addEventListener('click', () => { quizState.index += 1; renderQuizQuestion(); });
+    const qRestart = document.getElementById('btn-restart-quiz');
+    if (qRestart) qRestart.addEventListener('click', startQuiz);
+    const qAgain = document.getElementById('btn-quiz-play-again');
+    if (qAgain) qAgain.addEventListener('click', startQuiz);
+    const qDir = document.getElementById('select-quiz-direction');
+    if (qDir) qDir.addEventListener('change', () => { quizState.dir = qDir.value; startQuiz(); });
+    const qSlow = document.getElementById('btn-quiz-speak-slow');
+    if (qSlow) qSlow.addEventListener('click', () => { const c = quizState.questions[quizState.index]; if (c) speakText(c.kr, 0.7); });
+    const qFast = document.getElementById('btn-quiz-speak-fast');
+    if (qFast) qFast.addEventListener('click', () => { const c = quizState.questions[quizState.index]; if (c) speakText(c.kr, 1.0); });
+    document.querySelectorAll('.quiz-filter-btn').forEach((b) => {
+      b.addEventListener('click', () => { quizState.filter = b.dataset.quizFilter || 'all'; startQuiz(); });
+    });
+
+    const mRestart = document.getElementById('btn-restart-match');
+    if (mRestart) mRestart.addEventListener('click', startMatch);
+    const mAgain = document.getElementById('btn-match-play-again');
+    if (mAgain) mAgain.addEventListener('click', startMatch);
+
+    const tRestart = document.getElementById('btn-restart-typing');
+    if (tRestart) tRestart.addEventListener('click', startTyping);
+    const tAgain = document.getElementById('btn-typing-play-again');
+    if (tAgain) tAgain.addEventListener('click', startTyping);
+    const tInput = document.getElementById('input-typing-box');
+    if (tInput) {
+      tInput.addEventListener('input', () => {
+        const cur = typingState.queue[typingState.index % Math.max(1, typingState.queue.length)];
+        if (cur && tInput.value.trim() === (cur.kr || '').trim()) {
+          typingState.correct += 1;
+          typingState.index += 1;
+          tInput.value = '';
+          const wBadge = document.getElementById('typing-wpm-badge');
+          if (wBadge) wBadge.textContent = `⚡ ${typingState.correct} WPM`;
+          renderTypingWord();
+        }
+      });
+    }
+
+    const hmRestart = document.getElementById('btn-restart-hangman');
+    if (hmRestart) hmRestart.addEventListener('click', startHangman);
+    const hmLang = document.getElementById('select-hangman-lang');
+    if (hmLang) hmLang.addEventListener('change', () => { hangmanState.lang = hmLang.value; startHangman(); });
+
+    const formAdd = document.getElementById('form-add-card');
+    if (formAdd) {
+      formAdd.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const deck = getActiveDeck();
+        if (!deck) return;
+        const kr = (document.getElementById('input-new-kr')?.value || '').trim();
+        const en = (document.getElementById('input-new-en')?.value || '').trim();
+        const note = (document.getElementById('input-new-note')?.value || '').trim();
+        const img = (document.getElementById('input-new-img')?.value || '').trim();
+        if (!kr || !en) return;
+        deck.cards.push({ id: `c-${Date.now()}`, kr, en, note, img });
+        formAdd.reset();
+        saveState();
+        renderAll();
+        showToast('Item added!');
+      });
+    }
+
+    if (els.btnOpenRanking) els.btnOpenRanking.addEventListener('click', renderRankingLeaderboard);
+    if (els.btnOpenRankingMobile) els.btnOpenRankingMobile.addEventListener('click', renderRankingLeaderboard);
+    if (els.btnForceLiveSync) els.btnForceLiveSync.addEventListener('click', renderRankingLeaderboard);
+  }
+
   async function init() {
     cacheElements();
     loadState();
     bindEvents();
+    bindExtraViewEvents();
     await loadDecks();
     renderAll();
     pullLiveScoresFromCloud();
