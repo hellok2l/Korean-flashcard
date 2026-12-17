@@ -4140,6 +4140,35 @@
 
     let matchedAccount = vault[email] || null;
     if (!matchedAccount) {
+      // Directly poll this email's dedicated cloud channel so a brand-new device
+      // can always locate the account, verify its password, and restore all data.
+      const acctTopic = getAccountCloudTopic(email);
+      if (acctTopic) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(`https://ntfy.sh/${acctTopic}/json?poll=1&since=all&_=${Date.now()}`, {
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const text = await res.text();
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            for (const line of lines) {
+              const item = parseScoreFromRawMessage(line);
+              if (item && normalizeEmail(item.email || '') === email) {
+                if (!matchedAccount || (Number(item.updatedAt) || 0) >= (Number(matchedAccount.updatedAt) || 0)) {
+                  matchedAccount = item;
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (!matchedAccount) {
       await pullLiveScoresFromCloud(false);
       const cloudEntry = state.profile.leaderboard.find((e) => e.deviceId === `acct-${email}`);
       if (cloudEntry) {
