@@ -926,6 +926,17 @@
           title: name,
           cards: [],
         };
+        state.decks.push(newDeck);
+        state.activeDeckId = newDeck.id;
+        state.cardIndex = 0;
+        state.sheetPage = 0;
+        els.topicModal.classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast(state.uiLang === 'ko' ? '새 주제가 추가되었습니다!' : 'Topic created!');
+      });
+    }
+
     // Quiz Words header button -> open Quiz Words weekly decks category
     if (els.btnOpenQuizWords) {
       els.btnOpenQuizWords.addEventListener('click', () => {
@@ -956,13 +967,6 @@
     if (els.btnModeTyping) els.btnModeTyping.addEventListener('click', () => setMode('typing'));
     if (els.btnModeHangman) els.btnModeHangman.addEventListener('click', () => setMode('hangman'));
     if (els.btnModeManage) els.btnModeManage.addEventListener('click', () => setMode('manage'));
-
-    // Quiz Words header button
-    if (els.btnOpenQuizWords) {
-      els.btnOpenQuizWords.addEventListener('click', () => {
-        setMode('quiz');
-      });
-    }
 
     // Filter pills (All / Learning / Mastered)
     document.querySelectorAll('.filter-btn').forEach((btn) => {
