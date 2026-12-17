@@ -85,6 +85,10 @@
       markMastered: '✓ Mark Mastered',
       unmarkMastered: '✓ Mastered',
       shuffle: '🔀 Shuffle',
+      dirKrEn: '⇄ Korean → English',
+      dirEnKr: '⇄ English → Korean',
+      revealHint: 'Tap card or press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600">Space</kbd> to reveal',
+      flipBackHint: 'Tap card to flip back',
     },
     ko: {
       langLabel: '한',
@@ -115,6 +119,10 @@
       markMastered: '✓ 암기 완료',
       unmarkMastered: '✓ 완료됨',
       shuffle: '🔀 섞기',
+      dirKrEn: '⇄ 한국어 → 영어',
+      dirEnKr: '⇄ 영어 → 한국어',
+      revealHint: '카드를 누르거나 <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600">Space</kbd> 키를 눌러 확인하세요',
+      flipBackHint: '카드를 누르면 앞면으로 돌아갑니다',
     },
   };
 
@@ -278,11 +286,24 @@
     els.themeToggleIcon = document.getElementById('theme-toggle-icon');
     els.themeToggleLabel = document.getElementById('theme-toggle-label');
     els.wordMainGroupsBar = document.getElementById('word-main-groups-bar');
+    els.btnScrollTabsLeft = document.getElementById('btn-scroll-tabs-left');
+    els.btnScrollTabsRight = document.getElementById('btn-scroll-tabs-right');
     els.deckTabsBar = document.getElementById('deck-tabs-bar');
     els.btnAllTopicsMenu = document.getElementById('btn-all-topics-menu');
     els.allTopicsCountLabel = document.getElementById('all-topics-count-label');
     els.allTopicsDropdown = document.getElementById('all-topics-dropdown');
     els.btnAddTopic = document.getElementById('btn-add-topic');
+    els.topicModal = document.getElementById('topic-modal');
+    els.topicModalTitle = document.getElementById('topic-modal-title');
+    els.inputTopicEmoji = document.getElementById('input-topic-emoji');
+    els.inputTopicName = document.getElementById('input-topic-name');
+    els.topicGroupSelectWrap = document.getElementById('topic-group-select-wrap');
+    els.selectTopicWordGroup = document.getElementById('select-topic-word-group');
+    els.btnCancelTopicModal = document.getElementById('btn-cancel-topic-modal');
+    els.btnSaveTopicModal = document.getElementById('btn-save-topic-modal');
+    els.btnDataMenu = document.getElementById('btn-data-menu');
+    els.btnShuffleCards = document.getElementById('btn-shuffle-cards');
+    els.btnToggleDirection = document.getElementById('btn-toggle-direction');
     els.deckEmoji = document.getElementById('deck-emoji');
     els.deckTitle = document.getElementById('deck-title');
     els.deckStats = document.getElementById('deck-stats');
@@ -518,6 +539,41 @@
     if (els.btnPrevCard) els.btnPrevCard.textContent = t.prev;
     if (els.btnNextCard) els.btnNextCard.textContent = t.next;
 
+    if (els.btnAddTopic) {
+      els.btnAddTopic.innerHTML = `<span>+</span><span class="hidden sm:inline">${escapeHtml(t.newTopic)}</span>`;
+    }
+    if (els.btnOpenQuizWords) {
+      els.btnOpenQuizWords.innerHTML = `<span>📝</span><span>${escapeHtml(t.quizWords)}</span>`;
+    }
+    if (els.btnDataMenu) {
+      els.btnDataMenu.innerHTML = `<span>💾</span><span class="hidden sm:inline">${escapeHtml(t.data)}</span><span class="text-[10px] opacity-60">▾</span>`;
+    }
+    if (els.btnShuffleCards) {
+      els.btnShuffleCards.textContent = t.shuffle;
+    }
+    if (els.btnToggleDirection) {
+      els.btnToggleDirection.textContent = state.direction === 'en-kr' ? t.dirEnKr : t.dirKrEn;
+    }
+    if (els.btnToggleMastered) {
+      const deck = getActiveDeck();
+      const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+      const curCard = cards[state.cardIndex];
+      const isMastered = curCard && state.masteredMap[curCard.id || curCard.kr];
+      els.btnToggleMastered.textContent = isMastered ? t.unmarkMastered : t.markMastered;
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      const f = btn.dataset.filter;
+      const deck = getActiveDeck();
+      const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+      const masteredCount = cards.filter((c) => state.masteredMap[c.id || c.kr]).length;
+      const learningCount = Math.max(0, cards.length - masteredCount);
+      const countVal = f === 'mastered' ? masteredCount : f === 'learning' ? learningCount : cards.length;
+      if (t.filters[f]) {
+        btn.innerHTML = `${escapeHtml(t.filters[f])} (<span>${countVal}</span>)`;
+      }
+    });
+
     const isGrammar = state.mainCategory === 'grammar';
     if (els.btnModeTyping) els.btnModeTyping.classList.toggle('hidden', isGrammar);
     if (els.btnModeHangman) els.btnModeHangman.classList.toggle('hidden', isGrammar);
@@ -721,22 +777,94 @@
       });
     }
 
-    [
-      ['btnModeStudy', 'study'],
-      ['btnModeSheet', 'sheet'],
-      ['btnModeQuiz', 'quiz'],
-      ['btnModeMatch', 'match'],
-      ['btnModeTyping', 'typing'],
-      ['btnModeHangman', 'hangman'],
-      ['btnModeManage', 'manage'],
-    ].forEach(([key, mode]) => {
-      if (els[key]) els[key].addEventListener('click', () => setMode(mode));
-    });
+    if (els.btnScrollTabsLeft && els.deckTabsBar) {
+      els.btnScrollTabsLeft.addEventListener('click', () => {
+        els.deckTabsBar.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+    }
 
-    if (els.flashcardInner) {
-      els.flashcardInner.addEventListener('click', () => {
-        state.isFlipped = !state.isFlipped;
-        els.flashcardInner.style.transform = state.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+    if (els.btnScrollTabsRight && els.deckTabsBar) {
+      els.btnScrollTabsRight.addEventListener('click', () => {
+        els.deckTabsBar.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+    }
+
+    if (els.btnAddTopic && els.topicModal) {
+      els.btnAddTopic.addEventListener('click', () => {
+        if (els.topicModalTitle) {
+          els.topicModalTitle.textContent = state.uiLang === 'ko' ? '새 주제 만들기' : 'New Topic';
+        }
+        if (els.inputTopicEmoji) els.inputTopicEmoji.value = '📚';
+        if (els.inputTopicName) els.inputTopicName.value = '';
+        if (els.topicGroupSelectWrap) {
+          els.topicGroupSelectWrap.classList.toggle('hidden', state.mainCategory === 'grammar');
+        }
+        els.topicModal.classList.remove('hidden');
+        if (els.inputTopicName) els.inputTopicName.focus();
+      });
+    }
+
+    if (els.btnCancelTopicModal && els.topicModal) {
+      els.btnCancelTopicModal.addEventListener('click', () => {
+        els.topicModal.classList.add('hidden');
+      });
+    }
+
+    if (els.btnSaveTopicModal && els.topicModal) {
+      els.btnSaveTopicModal.addEventListener('click', () => {
+        const name = (els.inputTopicName && els.inputTopicName.value || '').trim();
+        const emoji = (els.inputTopicEmoji && els.inputTopicEmoji.value || '📚').trim() || '📚';
+        if (!name) {
+          showToast(state.uiLang === 'ko' ? '주제 이름을 입력하세요' : 'Please enter a topic name');
+          return;
+        }
+        const newDeck = {
+          id: `custom-${Date.now()}`,
+          category: state.mainCategory === 'grammar' ? 'grammar' : 'words',
+          group: els.selectTopicWordGroup ? els.selectTopicWordGroup.value : 'daily-life',
+          emoji,
+          title: name,
+          cards: [],
+        };
+        state.decks.push(newDeck);
+        state.activeDeckId = newDeck.id;
+        state.cardIndex = 0;
+        state.sheetPage = 0;
+        if (state.mainCategory !== 'grammar' && state.activeWordGroup !== 'all') {
+          state.activeWordGroup = newDeck.group;
+        }
+        els.topicModal.classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast(state.uiLang === 'ko' ? `"${name}" 주제가 추가되었습니다` : `Added topic "${name}"`);
+      });
+    }
+
+    if (els.btnToggleDirection) {
+      els.btnToggleDirection.addEventListener('click', () => {
+        state.direction = state.direction === 'en-kr' ? 'kr-en' : 'en-kr';
+        renderHeaderTranslations();
+        renderActiveDeck();
+      });
+    }
+
+    if (els.btnToggleMastered) {
+      els.btnToggleMastered.addEventListener('click', () => {
+        const deck = getActiveDeck();
+        if (!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) return;
+        const card = deck.cards[state.cardIndex];
+        if (!card) return;
+        const key = card.id || card.kr;
+        if (state.masteredMap[key]) {
+          delete state.masteredMap[key];
+        } else {
+          state.masteredMap[key] = true;
+          state.profile.xp = (state.profile.xp || 0) + 5;
+          state.profile.todayXp = (state.profile.todayXp || 0) + 5;
+        }
+        saveState();
+        renderAll();
+        pushDeviceScoreLive();
       });
     }
 
