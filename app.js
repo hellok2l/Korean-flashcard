@@ -969,14 +969,16 @@
       'input-welcome-user-name',
       'input-auth-email',
       'input-auth-password',
+      'btn-toggle-auth-password',
       'auth-error-msg',
       'btn-save-welcome-user-name',
       'confirm-reset-modal',
-      'input-reset-confirm-password',
-      'reset-confirm-error',
-      'btn-cancel-reset-modal',
-      'btn-confirm-reset-submit',
-    ];
+  const LIVE_ROOM_ID = 'hellok2l-korean-flashcard-live-v6';
+  const NTFY_TOPIC_URL = `https://ntfy.sh/${LIVE_ROOM_ID}`;
+  const LIVE_ROOM_POLL_URLS = [
+    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=all`,
+    `https://ntfy.sh/${LIVE_ROOM_ID}/json?poll=1&since=7d`,
+  ];
 
     ids.forEach((id) => {
       const camel = id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
@@ -4816,6 +4818,17 @@
           e.preventDefault();
           submitWelcomeDeviceName();
         }
+      });
+    }
+    if (els.btnToggleAuthPassword && els.inputAuthPassword) {
+      els.btnToggleAuthPassword.addEventListener('click', () => {
+        const isHidden = els.inputAuthPassword.type === 'password';
+        els.inputAuthPassword.type = isHidden ? 'text' : 'password';
+        els.btnToggleAuthPassword.textContent = isHidden ? '🙈' : '👁️';
+        els.btnToggleAuthPassword.setAttribute(
+          'aria-label',
+          isHidden ? 'Hide password' : 'Show password'
+        );
       });
     }
     if (els.inputWelcomeUserName) {
