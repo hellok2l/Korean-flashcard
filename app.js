@@ -3811,13 +3811,13 @@
 
     // Send a compact payload (without masteredMap/passwordHash) to the global
     // leaderboard so it stays well under ntfy.sh's 4KB message limit.
+    // Avoid custom headers like 'Title' to prevent CORS preflight failures.
     const leaderboardPayload = buildLeaderboardPayload(payload);
     try {
       await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'text/plain',
-          'Title': 'HangulStudioScore',
         },
         body: JSON.stringify(leaderboardPayload),
       });
@@ -3830,7 +3830,6 @@
           method: 'POST',
           headers: {
             'Content-Type': 'text/plain',
-            'Title': 'HangulStudioAccountSync',
           },
           body: JSON.stringify(payload),
         });
