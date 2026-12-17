@@ -368,6 +368,37 @@
     } catch (_) {}
   }
 
+  function applyTheme(themeName) {
+    const html = document.documentElement;
+    html.classList.remove('dark', 'theme-khmer-royal', 'theme-khmer-angkor', 'theme-cherry-blossom');
+    state.theme = themeName || 'light';
+    if (state.theme === 'dark') html.classList.add('dark');
+    else if (state.theme === 'khmer-royal') html.classList.add('theme-khmer-royal');
+    else if (state.theme === 'khmer-angkor') html.classList.add('theme-khmer-angkor');
+    else if (state.theme === 'cherry-blossom') html.classList.add('theme-cherry-blossom');
+
+    const meta = {
+      light: ['☀️', 'Light'],
+      dark: ['🌙', 'Dark'],
+      'khmer-royal': ['🏛️', 'Khmer'],
+      'khmer-angkor': ['🪷', 'Angkor'],
+      'cherry-blossom': ['🌸', 'Blossom'],
+    }[state.theme] || ['☀️', 'Light'];
+    if (els.themeToggleIcon) els.themeToggleIcon.textContent = meta[0];
+    if (els.themeToggleLabel) els.themeToggleLabel.textContent = meta[1];
+  }
+
+  function getFilteredCards(deck) {
+    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    if (state.filter === 'mastered') {
+      return cards.filter((c) => state.masteredMap[c.id || c.kr]);
+    }
+    if (state.filter === 'learning') {
+      return cards.filter((c) => !state.masteredMap[c.id || c.kr]);
+    }
+    return cards;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -617,38 +648,38 @@
     if (els.deckTitle) els.deckTitle.textContent = getLocalizedDeckTitle(deck.title);
     if (els.deckStats) {
       els.deckStats.textContent =
-        state.uiLang === 'ko'
-          ? `${total}개 • ${masteredCount}개 암기 완료 (${pct}%)`
-          : `${total} items • ${masteredCount} mastered (${pct}%)`;
-    }
-    if (els.deckProgressBar) els.deckProgressBar.style.width = `${pct}%`;
+    if (state.mode === 'study') {
+      const filtered = getFilteredCards(deck);
+      const stage = document.getElementById('flashcard-stage');
+      const empty = document.getElementById('empty-study-state');
+      if (filtered.length === 0) {
+        if (stage) stage.classList.add('hidden');
+        if (empty) empty.classList.remove('hidden');
+        if (els.cardCounter) els.cardCounter.textContent = '0 / 0';
+      } else {
+        if (stage) stage.classList.remove('hidden');
+        if (empty) empty.classList.add('hidden');
+        state.cardIndex = Math.max(0, Math.min(state.cardIndex, filtered.length - 1));
+        const card = filtered[state.cardIndex];
+        const imgUrl = getWordIllustrationUrl(card);
+        const isEnToKr = state.direction === 'en-kr';
+        const frontLang = document.getElementById('card-front-lang');
+        const backLang = document.getElementById('card-back-lang');
+        const mastBadge = document.getElementById('card-mastered-badge');
+        const isMastered = !!state.masteredMap[card.id || card.kr];
 
-    const views = {
-      study: els.viewStudy,
-      sheet: els.viewSheet,
-      quiz: els.viewQuiz,
-      match: els.viewMatch,
-      typing: els.viewTyping,
-      hangman: els.viewHangman,
-      manage: els.viewManage,
-      'grammar-test': els.viewGrammarTest,
-    };
-    Object.entries(views).forEach(([k, el]) => {
-      if (el) el.classList.toggle('hidden', state.mode !== k);
-    });
-
-    if (state.mode === 'study' && total > 0) {
-      const idx = Math.max(0, Math.min(state.cardIndex, total - 1));
-      const card = cards[idx];
-      const imgUrl = getWordIllustrationUrl(card);
-      if (els.cardFrontImg) els.cardFrontImg.src = imgUrl;
-      if (els.cardBackImg) els.cardBackImg.src = imgUrl;
-      if (els.cardFrontText) els.cardFrontText.textContent = card.kr || '';
-      if (els.cardBackText) els.cardBackText.textContent = card.en || '';
-      if (els.cardBackNote) els.cardBackNote.textContent = card.note || '';
-      if (els.cardCounter) els.cardCounter.textContent = `${idx + 1} / ${total}`;
-      if (els.flashcardInner) {
-        els.flashcardInner.style.transform = state.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        if (els.cardFrontImg) els.cardFrontImg.src = imgUrl;
+        if (els.cardBackImg) els.cardBackImg.src = imgUrl;
+        if (els.cardFrontText) els.cardFrontText.textContent = isEnToKr ? (card.en || '') : (card.kr || '');
+        if (els.cardBackText) els.cardBackText.textContent = isEnToKr ? (card.kr || '') : (card.en || '');
+        if (els.cardBackNote) els.cardBackNote.textContent = card.note || '';
+        if (frontLang) frontLang.textContent = isEnToKr ? 'ENGLISH' : 'KOREAN';
+        if (backLang) backLang.textContent = isEnToKr ? 'KOREAN' : 'ENGLISH MEANING';
+        if (mastBadge) mastBadge.classList.toggle('hidden', !isMastered);
+        if (els.cardCounter) els.cardCounter.textContent = `${state.cardIndex + 1} / ${filtered.length}`;
+        if (els.flashcardInner) {
+          els.flashcardInner.style.transform = state.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        }
       }
     }
 
@@ -929,8 +960,9 @@
     if (els.btnToggleMastered) {
       els.btnToggleMastered.addEventListener('click', () => {
         const deck = getActiveDeck();
-        if (!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) return;
-        const card = deck.cards[state.cardIndex];
+        const filtered = getFilteredCards(deck);
+        if (filtered.length === 0) return;
+        const card = filtered[state.cardIndex];
         if (!card) return;
         const key = card.id || card.kr;
         if (state.masteredMap[key]) {
@@ -957,12 +989,145 @@
     if (els.btnNextCard) {
       els.btnNextCard.addEventListener('click', () => {
         const deck = getActiveDeck();
-        const max = deck ? Math.max(0, (deck.cards || []).length - 1) : 0;
+        const filtered = getFilteredCards(deck);
+        const max = Math.max(0, filtered.length - 1);
         state.cardIndex = Math.min(max, state.cardIndex + 1);
         state.isFlipped = false;
         renderActiveDeck();
       });
     }
+
+    // Flashcard audio buttons
+    const speakCurrentCard = (rate) => {
+      const deck = getActiveDeck();
+      const filtered = getFilteredCards(deck);
+      const cur = filtered[state.cardIndex];
+      if (cur && cur.kr) speakText(cur.kr, rate);
+    };
+    ['btn-speak-front-slow', 'btn-speak-back-slow'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', (e) => { e.stopPropagation(); speakCurrentCard(0.7); });
+    });
+    ['btn-speak-front-fast', 'btn-speak-back-fast'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', (e) => { e.stopPropagation(); speakCurrentCard(1.0); });
+    });
+
+    // Keyboard shortcuts (Space to flip, Left/Right arrows to navigate)
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (state.mode !== 'study') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        state.isFlipped = !state.isFlipped;
+        if (els.flashcardInner) {
+          els.flashcardInner.style.transform = state.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        }
+      } else if (e.code === 'ArrowLeft') {
+        els.btnPrevCard?.click();
+      } else if (e.code === 'ArrowRight') {
+        els.btnNextCard?.click();
+      }
+    });
+
+    // Theme option buttons
+    document.querySelectorAll('.theme-option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeChoice);
+        saveState();
+        if (els.themeDropdownPanel) els.themeDropdownPanel.classList.add('hidden');
+      });
+    });
+
+    // Data menu dropdown & Export/Import
+    const dataPanel = document.getElementById('data-dropdown-panel');
+    if (els.btnDataMenu && dataPanel) {
+      els.btnDataMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dataPanel.classList.toggle('hidden');
+      });
+    }
+    const btnSyncGh = document.getElementById('btn-sync-github');
+    if (btnSyncGh) {
+      btnSyncGh.addEventListener('click', async () => {
+        if (dataPanel) dataPanel.classList.add('hidden');
+        await loadDecks();
+        renderAll();
+        showToast('Synced from GitHub!');
+      });
+    }
+    const btnExportJson = document.getElementById('btn-export-json');
+    if (btnExportJson) {
+      btnExportJson.addEventListener('click', () => {
+        if (dataPanel) dataPanel.classList.add('hidden');
+        const blob = new Blob([JSON.stringify({ decks: state.decks }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'decks.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Exported decks.json!');
+      });
+    }
+    const inputImportJson = document.getElementById('input-import-json');
+    if (inputImportJson) {
+      inputImportJson.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const imported = Array.isArray(parsed) ? parsed : parsed.decks;
+          if (Array.isArray(imported) && imported.length > 0) {
+            state.decks = imported;
+            state.activeDeckId = imported[0].id;
+            saveState();
+            renderAll();
+            showToast(`Imported ${imported.length} topics!`);
+          }
+        } catch (_) {
+          showToast('Invalid JSON file');
+        }
+        e.target.value = '';
+        if (dataPanel) dataPanel.classList.add('hidden');
+      });
+    }
+
+    // Rename & Delete active topic buttons
+    const btnRenameDeck = document.getElementById('btn-rename-deck');
+    if (btnRenameDeck) {
+      btnRenameDeck.addEventListener('click', () => {
+        const deck = getActiveDeck();
+        if (!deck) return;
+        const newName = window.prompt('Rename topic:', deck.title || '');
+        if (newName && newName.trim()) {
+          deck.title = newName.trim();
+          saveState();
+          renderAll();
+        }
+      });
+    }
+    const deleteCurrentDeck = () => {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      if (!window.confirm(`Delete topic "${deck.title}"?`)) return;
+      state.decks = state.decks.filter((d) => d.id !== deck.id);
+      state.activeDeckId = state.decks[0]?.id || null;
+      saveState();
+      renderAll();
+      showToast('Topic deleted');
+    };
+    const btnDelDeckHdr = document.getElementById('btn-delete-deck-header');
+    const btnDelDeckManage = document.getElementById('btn-delete-deck');
+    if (btnDelDeckHdr) btnDelDeckHdr.addEventListener('click', deleteCurrentDeck);
+    if (btnDelDeckManage) btnDelDeckManage.addEventListener('click', deleteCurrentDeck);
+
+    // Close open dropdowns when clicking outside
+    document.addEventListener('click', (e) => {
+      if (dataPanel && !e.target.closest('#data-menu-container')) dataPanel.classList.add('hidden');
+      if (els.themeDropdownPanel && !e.target.closest('#theme-menu-container')) els.themeDropdownPanel.classList.add('hidden');
+      if (els.allTopicsDropdown && !e.target.closest('#all-topics-menu-container')) els.allTopicsDropdown.classList.add('hidden');
+    });
 
     if (els.btnSheetPrevPage) {
       els.btnSheetPrevPage.addEventListener('click', () => {
@@ -1488,11 +1653,74 @@
     if (els.btnOpenRanking) els.btnOpenRanking.addEventListener('click', renderRankingLeaderboard);
     if (els.btnOpenRankingMobile) els.btnOpenRankingMobile.addEventListener('click', renderRankingLeaderboard);
     if (els.btnForceLiveSync) els.btnForceLiveSync.addEventListener('click', renderRankingLeaderboard);
+
+    // Bulk Paste in Manage tab
+    const bulkPanel = document.getElementById('bulk-add-panel');
+    const btnToggleBulk = document.getElementById('btn-toggle-bulk-add');
+    const btnCloseBulk = document.getElementById('btn-close-bulk-add');
+    const btnSubmitBulk = document.getElementById('btn-submit-bulk-list');
+    if (btnToggleBulk && bulkPanel) btnToggleBulk.addEventListener('click', () => bulkPanel.classList.toggle('hidden'));
+    if (btnCloseBulk && bulkPanel) btnCloseBulk.addEventListener('click', () => bulkPanel.classList.add('hidden'));
+    if (btnSubmitBulk) {
+      btnSubmitBulk.addEventListener('click', () => {
+        const deck = getActiveDeck();
+        const ta = document.getElementById('textarea-bulk-list');
+        if (!deck || !ta) return;
+        const lines = ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        let added = 0;
+        lines.forEach((line) => {
+          const parts = line.split(/\s*[-–—|]\s*/);
+          if (parts.length >= 2) {
+            deck.cards.push({ id: `c-${Date.now()}-${added}`, kr: parts[0], en: parts[1], note: parts[2] || '' });
+            added += 1;
+          }
+        });
+        ta.value = '';
+        if (bulkPanel) bulkPanel.classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast(`Added ${added} items!`);
+      });
+    }
+
+    // Hangman Hint & Audio
+    const hmHint = document.getElementById('btn-hangman-hint');
+    if (hmHint) {
+      hmHint.addEventListener('click', () => {
+        if (!hangmanState.target || hangmanState.lives <= 1) return;
+        const unguessed = Array.from(hangmanState.target).filter((ch) => !hangmanState.guessed.has(ch));
+        if (unguessed.length === 0) return;
+        hangmanState.guessed.add(unguessed[0]);
+        hangmanState.lives -= 1;
+        const part = document.getElementById(`hm-part-${6 - hangmanState.lives}`);
+        if (part) part.classList.remove('hidden');
+        renderHangman();
+      });
+    }
+    const hmSpeak = document.getElementById('btn-hangman-speak');
+    if (hmSpeak) hmSpeak.addEventListener('click', () => { if (hangmanState.card?.kr) speakText(hangmanState.card.kr, 0.9); });
+
+    // Save display name in Leaderboard modal
+    const btnSaveNick = document.getElementById('btn-save-nickname');
+    if (btnSaveNick) {
+      btnSaveNick.addEventListener('click', async () => {
+        const inp = document.getElementById('input-user-nickname');
+        const name = (inp?.value || '').trim();
+        if (!name) return;
+        state.profile.name = name;
+        saveState();
+        renderHeaderTranslations();
+        renderRankingLeaderboard();
+        await pushDeviceScoreLive();
+        showToast('Display name saved!');
+      });
+    }
   }
 
   async function init() {
     cacheElements();
     loadState();
+    applyTheme(state.theme);
     bindEvents();
     bindExtraViewEvents();
     await loadDecks();
