@@ -3619,6 +3619,23 @@
     };
   }
 
+  function buildLeaderboardPayload(fullPayload) {
+    const src = fullPayload || buildCurrentDevicePayload();
+    return {
+      deviceId: src.deviceId,
+      name: src.name || 'Student',
+      deviceType: src.deviceType || 'desktop',
+      deviceLabel: src.deviceLabel || 'Account',
+      deviceIcon: src.deviceIcon || '👤',
+      todayDate: src.todayDate || getTodayDateString(),
+      todayXp: Number(src.todayXp) || 0,
+      totalXp: Number(src.totalXp) || 0,
+      streak: Math.max(1, Number(src.streak) || 1),
+      isReset: Boolean(src.isReset),
+      updatedAt: src.updatedAt || Date.now(),
+    };
+  }
+
   function consolidateAllDeviceEntries(entries) {
     const today = getTodayDateString();
     const byDevice = new Map();
@@ -3752,6 +3769,9 @@
       }
     } catch (_) {}
 
+    // Send a compact payload (without masteredMap/passwordHash) to the global
+    // leaderboard so it stays well under ntfy.sh's 4KB message limit.
+    const leaderboardPayload = buildLeaderboardPayload(payload);
     try {
       await fetch(NTFY_TOPIC_URL, {
         method: 'POST',
@@ -3759,7 +3779,7 @@
           'Content-Type': 'text/plain',
           'Title': 'HangulStudioScore',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(leaderboardPayload),
       });
     } catch (_) {}
 
