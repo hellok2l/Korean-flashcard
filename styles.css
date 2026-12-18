@@ -34,7 +34,9 @@ html, body { margin: 0; padding: 0; background-color: var(--bg-page); color: var
 
 .floating-lang-btn.snapping { transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* Subtle mobile refinements */ @media (max-width: 640px) { header .overflow-x-auto { -webkit-overflow-scrolling: touch; } }
+/* Subtle mobile refinements */ @media (max-width: 639px) { header .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+#btn-scroll-tabs-left, #btn-scroll-tabs-right { display: none !important; } }
 
 /* ========================================================================== 2. DARK MIDNIGHT THEME (html.dark) ========================================================================== */ html.dark { --bg-page: #0b1120; --bg-card: #111827; --text-main: #f8fafc; --text-muted: #94a3b8; --border-color: #1f2937; }
 
