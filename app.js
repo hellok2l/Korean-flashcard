@@ -529,12 +529,10 @@
     bar.innerHTML = '';
 
     if (state.mainCategory === 'topik') {
-      if (els.allTopicsCountLabel) {
-        els.allTopicsCountLabel.textContent =
-          state.uiLang === 'ko'
-            ? `전체 연도 (${state.topikYears.length})`
-            : `All Years (${state.topikYears.length})`;
-      }
+      const allTopicsWrap = document.getElementById('all-topics-menu-container');
+      if (allTopicsWrap) allTopicsWrap.classList.add('hidden');
+      if (els.btnAddTopic) els.btnAddTopic.classList.add('hidden');
+
       state.topikYears.forEach((yr) => {
         const isSelected = yr === state.activeTopikYear;
         const btn = document.createElement('button');
@@ -553,6 +551,10 @@
       });
       return;
     }
+
+    const allTopicsWrap = document.getElementById('all-topics-menu-container');
+    if (allTopicsWrap) allTopicsWrap.classList.remove('hidden');
+    if (els.btnAddTopic) els.btnAddTopic.classList.remove('hidden');
 
     const isGrammar = state.mainCategory === 'grammar';
     const isSentenceTestActive = state.mode === 'grammar-test';
