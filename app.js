@@ -1973,6 +1973,15 @@
     if (qContainer) {
       qContainer.innerHTML = questions
         .map((q, idx) => {
+          const sectionHeader = q.section
+            ? `<div class="mb-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-kr font-bold text-slate-700 whitespace-pre-line">${escapeHtml(q.section)}</div>`
+            : '';
+          const exampleBox = q.example
+            ? `<div class="mb-2 px-3.5 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm font-kr text-slate-800 whitespace-pre-line"><span class="inline-block px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 font-bold text-[10px] mr-1.5">&lt;보기&gt;</span>${escapeHtml(q.example)}</div>`
+            : '';
+          const passageBox = q.passage
+            ? `<div class="mb-3 px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-kr text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(q.passage)}</div>`
+            : '';
           const picked = answers[idx];
           const qNum = q.num != null ? q.num : idx + 1;
           const optsHtml = (q.options || [])
@@ -1992,9 +2001,12 @@
               return `<button type="button" data-q="${idx}" data-o="${oi}" class="topik-opt-btn ${cls}">${circled} ${escapeHtml(opt)}</button>`;
             })
             .join('');
-          return `<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-            <p class="font-kr text-sm sm:text-base font-bold text-slate-900"><span class="text-amber-700 mr-1.5">${escapeHtml(qNum)}.</span>${escapeHtml(q.prompt)}</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
+          return `<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-2.5">
+            ${sectionHeader}
+            ${exampleBox}
+            ${passageBox}
+            <p class="font-kr text-sm sm:text-base font-bold text-slate-900 whitespace-pre-line"><span class="text-amber-700 mr-1.5">${escapeHtml(qNum)}.</span>${escapeHtml(q.prompt)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">${optsHtml}</div>
           </div>`;
         })
         .join('');
@@ -2019,10 +2031,11 @@
     // 2. Remove web-print headers, footers, timers, URLs, and page numbers
     const noiseLinePatterns = [
       /^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)?/i,
-      /TOPIK\s*기출\s*문제/i,
+      /^TOPIK\s*기출\s*문제$/i,
+      /^TOPIK\s+I+\s+읽기/i,
       /남은\s*시간/i,
       /최상단으로/i,
-      /최히|최하/i,
+      /^(최히|최하)$/,
       /https?:\/\/\S+/i,
       /^\d{1,2}\s*\/\s*\d{1,2}$/,
     ];
@@ -2035,12 +2048,8 @@
 
     const cleaned = cleanedLines.join('\n');
 
-    // 3. Split by question number at the start of a line (e.g. "31.", "32.", "37.(3점)")
-    const parts = cleaned.split(/\n(?=\s*\d{1,2}\s*\.(?!\d))/);
-    const questions = [];
-
+    // 3. Helper to split circled (①②③④) or plain-numbered (1 2 3 4) choices
     const extractOptions = (text) => {
-      // Case A: Circled numbers ① ② ③ ④
       if (/[①②③④]/.test(text)) {
         const idx = text.search(/[①②③④]/);
         const prompt = text.slice(0, idx).replace(/\s+/g, ' ').trim();
@@ -2053,7 +2062,6 @@
         if (opts.length >= 2) return { prompt, options: opts };
       }
 
-      // Case B: Plain numbers "1 ... 2 ... 3 ... 4 ..." (common in TOPIK web prints)
       const numMatch = text.match(/^([\s\S]*?)\s+1[\s.)]+([^2]+?)\s+2[\s.)]+([^3]+?)\s+3[\s.)]+([^4]+?)\s+4[\s.)]+(.+)$/);
       if (numMatch) {
         return {
@@ -2065,37 +2073,89 @@
       return null;
     };
 
-    parts.forEach((part) => {
-      const m = part.match(/^\s*(\d{1,2})\s*\.\s*([\s\S]+)/);
-      if (!m) return;
-      const qNum = Number(m[1]);
-      if (qNum < 1 || qNum > 100) return;
+    // 4. Walk line by line so we keep ※ section headers, <보기> examples,
+    //    shared reading passages, and EVERY question number (e.g. 31..70)
+    const questions = [];
+    let pendingSection = '';
+    let pendingExample = '';
+    let pendingPassage = '';
+    let currentQ = null;
+    let mode = 'none'; // 'section' | 'example' | 'passage' | 'question'
 
-      // Remove section instruction lines that trail after a question
-      let body = m[2].split(/\n※\s*\[/)[0].trim();
-      const parsed = extractOptions(body);
-      if (parsed && parsed.prompt && parsed.options.length >= 2) {
+    const flushCurrentQuestion = () => {
+      if (!currentQ) return;
+      const bodyText = currentQ.lines.join('\n').trim();
+      const parsed = extractOptions(bodyText);
+      if (parsed && (parsed.prompt || currentQ.passage)) {
         questions.push({
-          num: qNum,
-          prompt: parsed.prompt,
-          options: parsed.options,
+          num: currentQ.num,
+          section: currentQ.section,
+          example: currentQ.example,
+          passage: currentQ.passage,
+          prompt: parsed.prompt || '다음을 읽고 알맞은 것을 고르십시오.',
+          options: parsed.options.length === 4 ? parsed.options : [...parsed.options, ...Array(4 - parsed.options.length).fill('—')],
           correctIndex: 0,
         });
-      }
-    });
-
-    // 4. Fallback only if no structured questions were detected
-    if (questions.length === 0 && cleaned.trim().length > 0) {
-      const chunks = cleaned.match(/.{1,160}(\s|$)/g) || [cleaned.slice(0, 160)];
-      chunks.slice(0, 10).forEach((chunk, i) => {
+      } else if (bodyText) {
         questions.push({
-          num: i + 1,
-          prompt: chunk.trim() || `Question ${i + 1}`,
+          num: currentQ.num,
+          section: currentQ.section,
+          example: currentQ.example,
+          passage: currentQ.passage,
+          prompt: bodyText.replace(/\s+/g, ' ').trim(),
           options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
           correctIndex: 0,
         });
-      });
+      }
+      currentQ = null;
+    };
+
+    for (const line of cleanedLines) {
+      if (/^※\s*\[/.test(line)) {
+        flushCurrentQuestion();
+        pendingSection = line;
+        pendingExample = '';
+        pendingPassage = '';
+        mode = 'section';
+        continue;
+      }
+      if (/^<\s*보\s*기\s*>/.test(line)) {
+        flushCurrentQuestion();
+        pendingExample = line.replace(/^<\s*보\s*기\s*>\s*/, '').trim();
+        mode = 'example';
+        continue;
+      }
+
+      const qStart = line.match(/^(\d{1,2})\s*\.\s*(.*)$/);
+      if (qStart && Number(qStart[1]) >= 1 && Number(qStart[1]) <= 100) {
+        flushCurrentQuestion();
+        currentQ = {
+          num: Number(qStart[1]),
+          section: pendingSection,
+          example: pendingExample,
+          passage: pendingPassage,
+          lines: qStart[2] ? [qStart[2]] : [],
+        };
+        pendingSection = '';
+        pendingExample = '';
+        pendingPassage = '';
+        mode = 'question';
+        continue;
+      }
+
+      if (mode === 'question' && currentQ) {
+        currentQ.lines.push(line);
+      } else if (mode === 'example') {
+        pendingExample = pendingExample ? `${pendingExample}\n${line}` : line;
+      } else if (mode === 'section') {
+        // After the ※ instruction line, any extra prose before the question is a shared reading passage
+        pendingPassage = pendingPassage ? `${pendingPassage}\n${line}` : line;
+      } else {
+        pendingPassage = pendingPassage ? `${pendingPassage}\n${line}` : line;
+      }
     }
+    flushCurrentQuestion();
+
     return questions;
   }
 
