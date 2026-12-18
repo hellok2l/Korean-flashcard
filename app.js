@@ -520,8 +520,8 @@
         : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition cursor-pointer';
       testBtn.innerHTML =
         state.uiLang === 'ko'
-          ? '<span>✍️</span><span>문장 테스트</span>'
-          : '<span>✍️</span><span>Sentence Test</span>';
+          ? '<span>문장 테스트</span>'
+          : '<span>Sentence Test</span>';
       testBtn.addEventListener('click', () => setMode('grammar-test'));
       bar.appendChild(testBtn);
     }
@@ -541,7 +541,7 @@
         item.type = 'button';
         item.className = 'w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer';
         item.innerHTML = `
-          <span class="truncate">${escapeHtml(deck.emoji || '📚')} ${escapeHtml(getLocalizedDeckTitle(deck.title))}</span>
+          <span class="truncate">${escapeHtml(getLocalizedDeckTitle(deck.title))}</span>
           <span class="text-[11px] opacity-70 shrink-0">${(deck.cards || []).length}</span>
         `;
         item.addEventListener('click', () => {
@@ -566,7 +566,7 @@
         : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer';
       const count = Array.isArray(deck.cards) ? deck.cards.length : 0;
       const displayTitle = getLocalizedDeckTitle(deck.title);
-      btn.innerHTML = `<span>${escapeHtml(deck.emoji || '📚')}</span><span>${escapeHtml(displayTitle)}</span><span class="opacity-75">(${count})</span>`;
+      btn.innerHTML = `<span>${escapeHtml(displayTitle)}</span><span class="opacity-75">(${count})</span>`;
       btn.addEventListener('click', () => {
         state.activeDeckId = deck.id;
         state.cardIndex = 0;
