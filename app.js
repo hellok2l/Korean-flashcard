@@ -2070,6 +2070,24 @@
         };
       }
 
+      // Handle PDF text where each choice appears BEFORE its number: "음 식 1 나 라 2 요 일 3 선 물 4"
+      const trailingMatch = text.match(/^([\s\S]+?)\s+1\s+([\s\S]+?)\s+2\s+([\s\S]+?)\s+3\s+([\s\S]+?)\s+4\s*$/);
+      if (trailingMatch) {
+        const beforeOne = trailingMatch[1].replace(/\s+/g, ' ').trim();
+        const splitIdx = Math.max(beforeOne.lastIndexOf('.'), beforeOne.lastIndexOf('?'), beforeOne.lastIndexOf(')'));
+        const prompt = splitIdx >= 0 ? beforeOne.slice(0, splitIdx + 1).trim() : beforeOne;
+        const opt1 = splitIdx >= 0 ? beforeOne.slice(splitIdx + 1).trim() : '';
+        const collapseSpaces = (s) => s.replace(/([가-힣])\s+(?=[가-힣])/g, '$1').trim();
+        if (opt1) {
+          return {
+            prompt,
+            options: [opt1, trailingMatch[2], trailingMatch[3], trailingMatch[4]].map((s) =>
+              collapseSpaces(s.replace(/\s+/g, ' '))
+            ),
+          };
+        }
+      }
+
       return null;
     };
 
