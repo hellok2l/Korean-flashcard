@@ -621,8 +621,8 @@
     if (els.btnToggleMainCategory) {
       const isMainActive = state.mainCategory !== 'quiz-words' && state.mainCategory !== 'topik';
       els.btnToggleMainCategory.className = isMainActive
-        ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold shadow-2xs transition cursor-pointer'
-        : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+        ? 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold shadow-2xs transition cursor-pointer'
+        : 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
     if (els.toggleCategoryText) {
       els.toggleCategoryText.textContent =
@@ -645,8 +645,15 @@
       els.btnOpenQuizWords.innerHTML = `<span>📝</span><span>${escapeHtml(t.quizWords)}</span>`;
       els.btnOpenQuizWords.className =
         state.mainCategory === 'quiz-words'
-          ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white border border-purple-700 text-xs font-bold shadow-2xs transition cursor-pointer'
-          : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-purple-800 border border-purple-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+          ? 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white border border-purple-700 text-xs font-bold shadow-2xs transition cursor-pointer'
+          : 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-purple-800 border border-purple-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+    }
+    if (els.btnOpenTopik) {
+      els.btnOpenTopik.innerHTML = `<span>🎯</span><span>${escapeHtml(t.topik)}</span>`;
+      els.btnOpenTopik.className =
+        state.mainCategory === 'topik'
+          ? 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white border border-amber-700 text-xs font-bold shadow-2xs transition cursor-pointer'
+          : 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-800 border border-amber-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
     if (els.btnOpenTopik) {
       els.btnOpenTopik.innerHTML = `<span>🎯</span><span>${escapeHtml(t.topik)}</span>`;
@@ -701,8 +708,8 @@
       if (!btn) return;
       const active = state.mode === k;
       btn.className = active
-        ? 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
-        : 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
+        ? 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
+        : 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
       if (k === 'hangman' || (isGrammar && k === 'typing')) {
         btn.classList.add('hidden');
       }
@@ -921,11 +928,92 @@
 
   function bindEvents() {
     if (els.btnToggleUiLang) {
-      els.btnToggleUiLang.addEventListener('click', () => {
+      const btn = els.btnToggleUiLang;
+      const posKey = 'hangul_lang_btn_pos_v1';
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      const applyPos = (left, top) => {
+        const w = btn.offsetWidth || 48;
+        const h = btn.offsetHeight || 48;
+        const clampedX = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+        const clampedY = Math.max(64, Math.min(window.innerHeight - h - 16, top));
+        btn.style.left = `${clampedX}px`;
+        btn.style.top = `${clampedY}px`;
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
+      };
+
+      try {
+        const savedPos = JSON.parse(localStorage.getItem(posKey) || 'null');
+        if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+          applyPos(savedPos.left, savedPos.top);
+        } else {
+          applyPos(window.innerWidth - 60, Math.round(window.innerHeight * 0.44));
+        }
+      } catch (_) {
+        applyPos(window.innerWidth - 60, Math.round(window.innerHeight * 0.44));
+      }
+
+      const onDown = (clientX, clientY) => {
+        dragging = true;
+        moved = false;
+        const rect = btn.getBoundingClientRect();
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        btn.classList.remove('snapping');
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        applyPos(origLeft + dx, origTop + dy);
+      };
+
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        const rect = btn.getBoundingClientRect();
+        const snapLeft = rect.left + rect.width / 2 < window.innerWidth / 2
+          ? 10
+          : window.innerWidth - rect.width - 10;
+        btn.classList.add('snapping');
+        applyPos(snapLeft, rect.top);
+        try {
+          localStorage.setItem(posKey, JSON.stringify({ left: snapLeft, top: rect.top }));
+        } catch (_) {}
+      };
+
+      btn.addEventListener('pointerdown', (e) => {
+        btn.setPointerCapture?.(e.pointerId);
+        onDown(e.clientX, e.clientY);
+      });
+      btn.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
+      btn.addEventListener('pointerup', onUp);
+      btn.addEventListener('pointercancel', onUp);
+
+      btn.addEventListener('click', () => {
+        if (moved) {
+          moved = false;
+          return;
+        }
         state.uiLang = state.uiLang === 'ko' ? 'en' : 'ko';
         saveState();
         renderAll();
         showToast(getUiStrings().toastSwitched);
+      });
+
+      window.addEventListener('resize', () => {
+        const rect = btn.getBoundingClientRect();
+        applyPos(rect.left, rect.top);
       });
     }
 
