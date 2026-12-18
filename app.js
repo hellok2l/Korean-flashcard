@@ -423,7 +423,7 @@
     if (isQuiz) return false;
     return (
       d.category === 'grammar' ||
-      /essential\s+particles|tenses?\b|grammar\s+patterns|intermediate\s+grammar|advanced\s+grammar|mastery|literary|academic|classical|legal|idiom/i.test(
+      /essential\s+particles|tenses?\b|grammar\s+patterns|upper[\s-]*intermediate|intermediate\s+grammar|advanced\s+grammar|mastery|literary|academic|classical|legal|idiom/i.test(
         title
       )
     );
