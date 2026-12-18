@@ -1719,11 +1719,106 @@
         tKbdWrap.classList.toggle('hidden');
       });
     }
+
+    // Auto English QWERTY -> Korean Hangul (2-bulsik) converter
+    const EN_TO_KO_KEY = {
+      q: 'ㅂ', Q: 'ㅃ', w: 'ㅈ', W: 'ㅉ', e: 'ㄷ', E: 'ㄸ', r: 'ㄱ', R: 'ㄲ', t: 'ㅅ', T: 'ㅆ',
+      y: 'ㅛ', Y: 'ㅛ', u: 'ㅕ', U: 'ㅕ', i: 'ㅑ', I: 'ㅑ', o: 'ㅐ', O: 'ㅒ', p: 'ㅔ', P: 'ㅖ',
+      a: 'ㅁ', A: 'ㅁ', s: 'ㄴ', S: 'ㄴ', d: 'ㅇ', D: 'ㅇ', f: 'ㄹ', F: 'ㄹ', g: 'ㅎ', G: 'ㅎ',
+      h: 'ㅗ', H: 'ㅗ', j: 'ㅓ', J: 'ㅓ', k: 'ㅏ', K: 'ㅏ', l: 'ㅣ', L: 'ㅣ',
+      z: 'ㅋ', Z: 'ㅋ', x: 'ㅌ', X: 'ㅌ', c: 'ㅊ', C: 'ㅊ', v: 'ㅍ', V: 'ㅍ',
+      b: 'ㅠ', B: 'ㅠ', n: 'ㅜ', N: 'ㅜ', m: 'ㅡ', M: 'ㅡ',
+    };
+    const KO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const KO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+    const KO_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const COMB_JUNG = { 'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
+    const COMB_JONG = { 'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ' };
+    const SPLIT_JONG = Object.fromEntries(Object.entries(COMB_JONG).map(([k, v]) => [v, [k[0], k[1]]]));
+
+    function assembleHangul(str) {
+      const jamos = Array.from(str).map((ch) => EN_TO_KO_KEY[ch] || ch);
+      const out = [];
+      let cho = -1, jung = -1, jong = 0;
+
+      const flush = () => {
+        if (cho !== -1 && jung !== -1) {
+          out.push(String.fromCharCode(0xac00 + (cho * 21 + jung) * 28 + jong));
+        } else if (cho !== -1) {
+          out.push(KO_CHO[cho]);
+        } else if (jung !== -1) {
+          out.push(KO_JUNG[jung]);
+        }
+        cho = -1; jung = -1; jong = 0;
+      };
+
+      for (const j of jamos) {
+        const cIdx = KO_CHO.indexOf(j);
+        const vIdx = KO_JUNG.indexOf(j);
+
+        if (cIdx === -1 && vIdx === -1) {
+          flush();
+          out.push(j);
+          continue;
+        }
+        if (cIdx !== -1) {
+          if (cho === -1) {
+            cho = cIdx;
+          } else if (jung === -1) {
+            flush();
+            cho = cIdx;
+          } else if (jong === 0) {
+            const jg = KO_JONG.indexOf(j);
+            if (jg > 0) jong = jg;
+            else { flush(); cho = cIdx; }
+          } else {
+            const comb = COMB_JONG[KO_JONG[jong] + j];
+            if (comb) jong = KO_JONG.indexOf(comb);
+            else { flush(); cho = cIdx; }
+          }
+        } else {
+          if (cho === -1) {
+            if (jung === -1) jung = vIdx;
+            else {
+              const comb = COMB_JUNG[KO_JUNG[jung] + j];
+              if (comb) jung = KO_JUNG.indexOf(comb);
+              else { flush(); jung = vIdx; }
+            }
+          } else if (jung === -1) {
+            jung = vIdx;
+          } else if (jong === 0) {
+            const comb = COMB_JUNG[KO_JUNG[jung] + j];
+            if (comb) jung = KO_JUNG.indexOf(comb);
+            else { flush(); jung = vIdx; }
+          } else {
+            const curJong = KO_JONG[jong];
+            const split = SPLIT_JONG[curJong];
+            if (split) {
+              jong = KO_JONG.indexOf(split[0]);
+              flush();
+              cho = KO_CHO.indexOf(split[1]);
+              jung = vIdx;
+            } else {
+              jong = 0;
+              flush();
+              cho = KO_CHO.indexOf(curJong);
+              jung = vIdx;
+            }
+          }
+        }
+      }
+      flush();
+      return out.join('');
+    }
+
     const tInput = document.getElementById('input-typing-box');
     const checkTypingInput = (forceCheck = false) => {
       if (typingState.queue.length === 0 || !tInput) return;
       const cur = typingState.queue[typingState.index % typingState.queue.length];
       if (!cur) return;
+      if (/[a-zA-Z]/.test(tInput.value)) {
+        tInput.value = assembleHangul(tInput.value);
+      }
       const typed = tInput.value.trim();
       const target = String(cur.kr || '').trim();
       if (!typed) return;
