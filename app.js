@@ -1925,6 +1925,7 @@
     const statusEl = document.getElementById('topik-exam-status');
     const hudBar = document.getElementById('topik-hud-bar');
     const startBtn = document.getElementById('btn-topik-start-timer');
+    const keyBtn = document.getElementById('btn-topik-set-key');
     const submitBtn = document.getElementById('btn-topik-submit-exam');
     const qContainer = document.getElementById('topik-questions-container');
     const answeredBadge = document.getElementById('topik-answered-badge');
@@ -1935,6 +1936,7 @@
       if (statusEl) statusEl.textContent = 'Upload a TOPIK PDF exam paper to turn it into an interactive real test.';
       if (hudBar) hudBar.classList.add('hidden');
       if (startBtn) startBtn.classList.add('hidden');
+      if (keyBtn) keyBtn.classList.add('hidden');
       if (submitBtn) submitBtn.classList.add('hidden');
       if (qContainer) {
         qContainer.innerHTML = `<div class="bg-white border border-dashed border-amber-300 rounded-2xl p-10 text-center space-y-2">
@@ -1952,18 +1954,25 @@
     if (statusEl) statusEl.textContent = `Loaded: ${exam.fileName} • ${questions.length} questions`;
     if (hudBar) hudBar.classList.remove('hidden');
     if (startBtn) startBtn.classList.remove('hidden');
+    if (keyBtn) keyBtn.classList.remove('hidden');
     if (submitBtn) submitBtn.classList.remove('hidden');
     if (answeredBadge) answeredBadge.textContent = `Answered: ${answeredCount} / ${questions.length}`;
 
     if (scoreBadge) {
       if (exam.graded) {
         let correct = 0;
+        let hasKey = false;
         questions.forEach((q, idx) => {
-          if (answers[idx] !== undefined && Number(answers[idx]) === Number(q.correctIndex)) {
-            correct += 1;
+          if (q.correctIndex !== null && q.correctIndex !== undefined) {
+            hasKey = true;
+            if (answers[idx] !== undefined && Number(answers[idx]) === Number(q.correctIndex)) {
+              correct += 1;
+            }
           }
         });
-        scoreBadge.textContent = `Score: ${correct} / ${questions.length}`;
+        scoreBadge.textContent = hasKey
+          ? `Score: ${correct} / ${questions.length}`
+          : `Answered: ${answeredCount} / ${questions.length} (No answer key)`;
         scoreBadge.classList.remove('hidden');
       } else {
         scoreBadge.classList.add('hidden');
@@ -1987,8 +1996,9 @@
           const optsHtml = (q.options || [])
             .map((opt, oi) => {
               const isPicked = picked === oi;
+              const hasCorrectKey = q.correctIndex !== null && q.correctIndex !== undefined;
               let cls = 'w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-kr font-medium transition cursor-pointer ';
-              if (exam.graded) {
+              if (exam.graded && hasCorrectKey) {
                 if (oi === q.correctIndex) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold';
                 else if (isPicked) cls += 'bg-rose-50 border-rose-500 text-rose-800 font-bold';
                 else cls += 'bg-slate-50 border-slate-200 text-slate-600';
@@ -2128,7 +2138,7 @@
           passage: currentQ.passage,
           prompt: parsed.prompt || '다음을 읽고 알맞은 것을 고르십시오.',
           options: parsed.options.length === 4 ? parsed.options : [...parsed.options, ...Array(4 - parsed.options.length).fill('—')],
-          correctIndex: 0,
+          correctIndex: null,
         });
       } else if (bodyText) {
         questions.push({
@@ -2138,7 +2148,7 @@
           passage: currentQ.passage,
           prompt: bodyText.replace(/\s+/g, ' ').trim(),
           options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
-          correctIndex: 0,
+          correctIndex: null,
         });
       }
       currentQ = null;
@@ -2199,6 +2209,7 @@
     const loadingBox = document.getElementById('topik-loading-box');
     const btnAddYear = document.getElementById('btn-topik-add-year');
     const btnStartTimer = document.getElementById('btn-topik-start-timer');
+    const btnSetKey = document.getElementById('btn-topik-set-key');
     const btnSubmit = document.getElementById('btn-topik-submit-exam');
 
     if (btnAddYear) {
@@ -2281,6 +2292,33 @@
           if (badge) badge.textContent = `⏱️ ${m}:${s}`;
         }, 1000);
         showToast('TOPIK timer started (60:00)!');
+      });
+    }
+
+    if (btnSetKey) {
+      btnSetKey.addEventListener('click', () => {
+        const exam = state.topikExams[state.activeTopikYear];
+        if (!exam || !Array.isArray(exam.questions) || exam.questions.length === 0) return;
+        const raw = window.prompt(
+          `Paste the answer key for ${exam.questions.length} questions (e.g. 2 1 4 3... or ②①④③...):`
+        );
+        if (!raw) return;
+        const circledMap = { '①': 1, '②': 2, '③': 3, '④': 4, '⑤': 5 };
+        const normalized = raw.replace(/[①②③④⑤]/g, (m) => ` ${circledMap[m]} `);
+        const nums = (normalized.match(/[1-5]/g) || []).map((n) => Number(n) - 1);
+        if (nums.length === 0) {
+          showToast('No valid answer numbers (1–4) found.');
+          return;
+        }
+        let applied = 0;
+        exam.questions.forEach((q, idx) => {
+          if (idx < nums.length) {
+            q.correctIndex = nums[idx];
+            applied += 1;
+          }
+        });
+        renderTopikExam();
+        showToast(`Answer key saved for ${applied} questions!`);
       });
     }
 
