@@ -1383,13 +1383,14 @@
 
   function startMatch() {
     clearInterval(matchState.timer);
+    matchState.timer = null;
     const deck = getActiveDeck();
     const cards = deck && Array.isArray(deck.cards) ? shuffleArray(deck.cards).slice(0, 6) : [];
     matchState.pairs = cards;
     matchState.selectedKr = null;
     matchState.selectedEn = null;
     matchState.matchedCount = 0;
-    matchState.startTs = Date.now();
+    matchState.startTs = 0;
 
     const board = document.getElementById('match-board-container');
     const sum = document.getElementById('match-summary-container');
@@ -1402,9 +1403,13 @@
     if (pairsBadge) pairsBadge.textContent = `Matched: 0 / ${cards.length}`;
     if (timerBadge) timerBadge.textContent = '⏱️ 0.0s';
 
-    matchState.timer = setInterval(() => {
-      if (timerBadge) timerBadge.textContent = `⏱️ ${((Date.now() - matchState.startTs) / 1000).toFixed(1)}s`;
-    }, 100);
+    const ensureMatchTimerStarted = () => {
+      if (matchState.timer || matchState.startTs) return;
+      matchState.startTs = Date.now();
+      matchState.timer = setInterval(() => {
+        if (timerBadge) timerBadge.textContent = `⏱️ ${((Date.now() - matchState.startTs) / 1000).toFixed(1)}s`;
+      }, 100);
+    };
 
     const checkPair = () => {
       if (!matchState.selectedKr || !matchState.selectedEn) return;
@@ -1417,6 +1422,7 @@
         if (pairsBadge) pairsBadge.textContent = `Matched: ${matchState.matchedCount} / ${cards.length}`;
         if (matchState.matchedCount === cards.length) {
           clearInterval(matchState.timer);
+          matchState.timer = null;
           const secs = ((Date.now() - matchState.startTs) / 1000).toFixed(1);
           if (board) board.classList.add('hidden');
           if (sum) sum.classList.remove('hidden');
@@ -1442,6 +1448,7 @@
         .join('');
       colKr.querySelectorAll('.match-kr-btn').forEach((b) => {
         b.addEventListener('click', () => {
+          ensureMatchTimerStarted();
           colKr.querySelectorAll('.match-kr-btn').forEach((x) => x.classList.remove('ring-2', 'ring-indigo-500'));
           b.classList.add('ring-2', 'ring-indigo-500');
           matchState.selectedKr = b;
@@ -1455,6 +1462,7 @@
         .join('');
       colEn.querySelectorAll('.match-en-btn').forEach((b) => {
         b.addEventListener('click', () => {
+          ensureMatchTimerStarted();
           colEn.querySelectorAll('.match-en-btn').forEach((x) => x.classList.remove('ring-2', 'ring-indigo-500'));
           b.classList.add('ring-2', 'ring-indigo-500');
           matchState.selectedEn = b;
@@ -1464,8 +1472,33 @@
     }
   }
 
+  function ensureTypingTimerStarted() {
+    if (typingState.timer || typingState.timeLeft <= 0) return;
+    const tBadge = document.getElementById('typing-timer-badge');
+    typingState.timer = setInterval(() => {
+      typingState.timeLeft -= 1;
+      if (tBadge) tBadge.textContent = `⏱️ ${typingState.timeLeft}s`;
+      if (typingState.timeLeft <= 0) {
+        clearInterval(typingState.timer);
+        typingState.timer = null;
+        const arena = document.getElementById('typing-arena-container');
+        const sum = document.getElementById('typing-summary-container');
+        if (arena) arena.classList.add('hidden');
+        if (sum) sum.classList.remove('hidden');
+        const rw = document.getElementById('typing-result-wpm');
+        const rwords = document.getElementById('typing-result-words');
+        const racc = document.getElementById('typing-result-acc');
+        const acc = typingState.total > 0 ? Math.round((typingState.correct / typingState.total) * 100) : 100;
+        if (rw) rw.textContent = `${typingState.correct} WPM`;
+        if (rwords) rwords.textContent = String(typingState.correct);
+        if (racc) racc.textContent = `${acc}%`;
+      }
+    }, 1000);
+  }
+
   function startTyping() {
     clearInterval(typingState.timer);
+    typingState.timer = null;
     const deck = getActiveDeck();
     typingState.queue = deck && Array.isArray(deck.cards) ? shuffleArray(deck.cards) : [];
     typingState.index = 0;
@@ -1478,33 +1511,30 @@
     const inp = document.getElementById('input-typing-box');
     const tBadge = document.getElementById('typing-timer-badge');
     const wBadge = document.getElementById('typing-wpm-badge');
+    const aBadge = document.getElementById('typing-acc-badge');
     if (arena) arena.classList.remove('hidden');
     if (sum) sum.classList.add('hidden');
-    if (inp) inp.value = '';
+    if (inp) {
+      inp.value = '';
+      inp.disabled = typingState.queue.length === 0;
+      setTimeout(() => inp.focus(), 50);
+    }
     if (tBadge) tBadge.textContent = '⏱️ 60s';
     if (wBadge) wBadge.textContent = '⚡ 0 WPM';
+    if (aBadge) aBadge.textContent = '🎯 100% Acc';
 
     renderTypingWord();
-    typingState.timer = setInterval(() => {
-      typingState.timeLeft -= 1;
-      if (tBadge) tBadge.textContent = `⏱️ ${typingState.timeLeft}s`;
-      if (typingState.timeLeft <= 0) {
-        clearInterval(typingState.timer);
-        if (arena) arena.classList.add('hidden');
-        if (sum) sum.classList.remove('hidden');
-        const wpm = typingState.correct;
-        const rw = document.getElementById('typing-result-wpm');
-        const rwords = document.getElementById('typing-result-words');
-        if (rw) rw.textContent = `${wpm} WPM`;
-        if (rwords) rwords.textContent = String(typingState.correct);
-      }
-    }, 1000);
   }
 
   function renderTypingWord() {
-    const cur = typingState.queue[typingState.index % Math.max(1, typingState.queue.length)];
     const kr = document.getElementById('typing-target-kr');
     const en = document.getElementById('typing-target-en');
+    if (typingState.queue.length === 0) {
+      if (kr) kr.textContent = '—';
+      if (en) en.textContent = 'No cards in this topic';
+      return;
+    }
+    const cur = typingState.queue[typingState.index % typingState.queue.length];
     if (kr) kr.textContent = cur ? (cur.kr || '') : '—';
     if (en) en.textContent = cur ? (cur.en || '') : '—';
   }
@@ -1632,6 +1662,14 @@
 
   const _origRenderActiveDeck = renderActiveDeck;
   renderActiveDeck = function () {
+    if (state.mode !== 'match' && matchState.timer) {
+      clearInterval(matchState.timer);
+      matchState.timer = null;
+    }
+    if (state.mode !== 'typing' && typingState.timer) {
+      clearInterval(typingState.timer);
+      typingState.timer = null;
+    }
     _origRenderActiveDeck();
     if (state.mode === 'quiz') startQuiz();
     else if (state.mode === 'match') startMatch();
@@ -1666,17 +1704,62 @@
     if (tRestart) tRestart.addEventListener('click', startTyping);
     const tAgain = document.getElementById('btn-typing-play-again');
     if (tAgain) tAgain.addEventListener('click', startTyping);
+    const tSpeak = document.getElementById('btn-typing-speak-fast');
+    if (tSpeak) {
+      tSpeak.addEventListener('click', () => {
+        if (typingState.queue.length === 0) return;
+        const cur = typingState.queue[typingState.index % typingState.queue.length];
+        if (cur && cur.kr) speakText(cur.kr, 0.9);
+      });
+    }
+    const tKbdBtn = document.getElementById('btn-toggle-typing-kbd');
+    const tKbdWrap = document.getElementById('typing-hangul-keyboard');
+    if (tKbdBtn && tKbdWrap) {
+      tKbdBtn.addEventListener('click', () => {
+        tKbdWrap.classList.toggle('hidden');
+      });
+    }
     const tInput = document.getElementById('input-typing-box');
+    const checkTypingInput = (forceCheck = false) => {
+      if (typingState.queue.length === 0 || !tInput) return;
+      const cur = typingState.queue[typingState.index % typingState.queue.length];
+      if (!cur) return;
+      const typed = tInput.value.trim();
+      const target = String(cur.kr || '').trim();
+      if (!typed) return;
+      ensureTypingTimerStarted();
+      if (typed === target) {
+        typingState.correct += 1;
+        typingState.total += 1;
+        typingState.index += 1;
+        tInput.value = '';
+        state.profile.xp = (state.profile.xp || 0) + 2;
+        state.profile.todayXp = (state.profile.todayXp || 0) + 2;
+        saveState();
+        renderHeaderTranslations();
+        const wBadge = document.getElementById('typing-wpm-badge');
+        const aBadge = document.getElementById('typing-acc-badge');
+        const acc = Math.round((typingState.correct / typingState.total) * 100);
+        if (wBadge) wBadge.textContent = `⚡ ${typingState.correct} WPM`;
+        if (aBadge) aBadge.textContent = `🎯 ${acc}% Acc`;
+        renderTypingWord();
+      } else if (forceCheck) {
+        typingState.total += 1;
+        typingState.index += 1;
+        tInput.value = '';
+        const aBadge = document.getElementById('typing-acc-badge');
+        const acc = Math.round((typingState.correct / typingState.total) * 100);
+        if (aBadge) aBadge.textContent = `🎯 ${acc}% Acc`;
+        renderTypingWord();
+      }
+    };
     if (tInput) {
-      tInput.addEventListener('input', () => {
-        const cur = typingState.queue[typingState.index % Math.max(1, typingState.queue.length)];
-        if (cur && tInput.value.trim() === (cur.kr || '').trim()) {
-          typingState.correct += 1;
-          typingState.index += 1;
-          tInput.value = '';
-          const wBadge = document.getElementById('typing-wpm-badge');
-          if (wBadge) wBadge.textContent = `⚡ ${typingState.correct} WPM`;
-          renderTypingWord();
+      tInput.addEventListener('input', () => checkTypingInput(false));
+      tInput.addEventListener('compositionend', () => checkTypingInput(false));
+      tInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkTypingInput(true);
         }
       });
     }
