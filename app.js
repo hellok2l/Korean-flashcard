@@ -1798,6 +1798,124 @@
     const KO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
     const KO_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
     const COMB_JUNG = { 'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
+    const COMB_JONG = { 'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ' };
+
+    const enToHangul = (raw) => {
+      const jamos = [];
+      for (const ch of raw) {
+        if (EN_TO_KO_KEY[ch]) jamos.push(EN_TO_KO_KEY[ch]);
+        else jamos.push(ch);
+      }
+      let out = '';
+      let i = 0;
+      const isCons = (c) => KO_CHO.includes(c);
+      const isVowel = (c) => KO_JUNG.includes(c);
+      while (i < jamos.length) {
+        const c = jamos[i];
+        if (isCons(c) && i + 1 < jamos.length && isVowel(jamos[i + 1])) {
+          const cho = KO_CHO.indexOf(c);
+          let v = jamos[i + 1];
+          let step = 2;
+          if (i + 2 < jamos.length && isVowel(jamos[i + 2]) && COMB_JUNG[v + jamos[i + 2]]) {
+            v = COMB_JUNG[v + jamos[i + 2]];
+            step = 3;
+          }
+          const jung = KO_JUNG.indexOf(v);
+          let jong = 0;
+          if (i + step < jamos.length && isCons(jamos[i + step])) {
+            const c1 = jamos[i + step];
+            if (i + step + 1 < jamos.length && isCons(jamos[i + step + 1]) && COMB_JONG[c1 + jamos[i + step + 1]]) {
+              if (!(i + step + 2 < jamos.length && isVowel(jamos[i + step + 2]))) {
+                jong = KO_JONG.indexOf(COMB_JONG[c1 + jamos[i + step + 1]]);
+                step += 2;
+              } else {
+                jong = KO_JONG.indexOf(c1);
+                step += 1;
+              }
+            } else if (!(i + step + 1 < jamos.length && isVowel(jamos[i + step + 1]))) {
+              const idx = KO_JONG.indexOf(c1);
+              if (idx > 0) {
+                jong = idx;
+                step += 1;
+              }
+            }
+          }
+          out += String.fromCharCode(0xAC00 + (cho * 21 + jung) * 28 + jong);
+          i += step;
+        } else {
+          out += c;
+          i += 1;
+        }
+      }
+      return out;
+    };
+
+    const tInput = document.getElementById('input-typing-box');
+    if (tInput) {
+      const checkTypingValue = () => {
+        ensureTypingTimerStarted();
+        if (typingState.queue.length === 0) return;
+        const cur = typingState.queue[typingState.index % typingState.queue.length];
+        if (!cur) return;
+        const target = String(cur.kr || '').trim();
+        const typed = String(tInput.value || '').trim();
+        if (typed === target) {
+          typingState.correct += 1;
+          typingState.total += 1;
+          typingState.index += 1;
+          tInput.value = '';
+          const wBadge = document.getElementById('typing-wpm-badge');
+          const aBadge = document.getElementById('typing-acc-badge');
+          if (wBadge) wBadge.textContent = `⚡ ${typingState.correct} WPM`;
+          if (aBadge) aBadge.textContent = `🎯 ${Math.round((typingState.correct / typingState.total) * 100)}% Acc`;
+          renderTypingWord();
+        }
+      };
+
+      tInput.addEventListener('input', (e) => {
+        if (!e.isComposing && /[a-zA-Z]/.test(tInput.value)) {
+          tInput.value = enToHangul(tInput.value);
+        }
+        checkTypingValue();
+      });
+      tInput.addEventListener('compositionend', checkTypingValue);
+      tInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          typingState.total += 1;
+          typingState.index += 1;
+          tInput.value = '';
+          renderTypingWord();
+        }
+      });
+    }
+
+    const hRestart = document.getElementById('btn-restart-hangman');
+    if (hRestart) hRestart.addEventListener('click', startHangman);
+    const addCardBtn = document.getElementById('btn-add-card');
+    if (addCardBtn) {
+      addCardBtn.addEventListener('click', () => {
+        const deck = getActiveDeck();
+        if (!deck) return;
+        const kr = (document.getElementById('input-new-kr')?.value || '').trim();
+        const en = (document.getElementById('input-new-en')?.value || '').trim();
+        const note = (document.getElementById('input-new-note')?.value || '').trim();
+        if (!kr || !en) {
+          showToast('Enter Korean and English');
+          return;
+        }
+        deck.cards = deck.cards || [];
+        deck.cards.push({ id: `c-${Date.now()}`, kr, en, note });
+        document.getElementById('input-new-kr').value = '';
+        document.getElementById('input-new-en').value = '';
+        document.getElementById('input-new-note').value = '';
+        saveState();
+        renderAll();
+        showToast('Added card!');
+      });
+    }
+  }
+
   function renderTopikExam() {
     const yr = state.activeTopikYear || '2025';
     const exam = state.topikExams[yr] || null;
