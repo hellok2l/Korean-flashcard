@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Hangul Studio PRO — Korean Flashcards &amp; Games</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hangul Studio PRO</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,61 +11,40 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=44" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=45" />
 </head>
-<body class="app-bg text-slate-900 min-h-screen antialiased">
-  <!-- Full-screen loading overlay -->
-  <div
-    id="app-loading-overlay"
-    class="hidden fixed inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-4"
-  >
-    <div class="loader"></div>
-    <p id="loading-overlay-title" class="text-sm font-bold text-slate-900">Loading Hangul Studio...</p>
-    <p id="loading-overlay-sub" class="text-xs text-slate-500">Syncing your decks and progress</p>
-  </div>
+<body class="app-bg min-h-screen text-slate-900 antialiased">
 
   <!-- Toast Banner -->
   <div
     id="toast-banner"
-    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 max-w-[92vw]"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg"
   >
-    <span>✨</span>
-    <span id="toast-message" class="truncate">Saved!</span>
+    <span id="toast-message"></span>
   </div>
 
-  <!-- Sticky Top Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <!-- Brand + Mobile Rank Pill -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-slate-900 text-white font-kr font-extrabold text-base flex items-center justify-center shrink-0 shadow-2xs">
-            한
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">Hangul Studio</h1>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">PRO</span>
-            </div>
-            <p id="sync-status-label" class="text-[11px] text-slate-500 truncate">Connecting to GitHub...</p>
-          </div>
+  <!-- ================================================================== -->
+  <!-- TOP HEADER                                                         -->
+  <!-- ================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-kr font-extrabold text-sm shadow-2xs shrink-0">
+          한
         </div>
-
-        <!-- Mobile Leaderboard Trigger -->
-        <button
-          id="btn-open-ranking-mobile"
-          type="button"
-          class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xs shrink-0 cursor-pointer"
-        >
-          <span id="header-rank-icon-mobile">🌱</span>
-          <span id="header-rank-xp-mobile">0 XP</span>
-          <span class="opacity-50">•</span>
-          <span id="header-user-name-mobile" class="max-w-[70px] truncate">User</span>
-        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">Hangul Studio</h1>
+            <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold">PRO</span>
+          </div>
+          <p id="sync-status-label" class="text-[11px] text-slate-500 truncate">Connecting to GitHub...</p>
+        </div>
       </div>
 
-      <!-- Action Toolbar -->
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
+      <!-- Header Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
         <button
           id="btn-toggle-main-category"
           type="button"
@@ -84,12 +63,21 @@
           <span>Quiz Words</span>
         </button>
 
+        <button
+          id="btn-open-topik-page"
+          type="button"
+          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-800 border border-amber-200 text-xs font-semibold shadow-2xs transition cursor-pointer"
+        >
+          <span>🎯</span>
+          <span>TOPIK</span>
+        </button>
+
         <!-- Data Dropdown -->
         <div id="data-menu-container" class="relative">
           <button
             id="btn-data-menu"
             type="button"
-            class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer"
           >
             <span>💾</span>
             <span class="hidden sm:inline">Data</span>
@@ -97,40 +85,30 @@
           </button>
           <div
             id="data-dropdown-panel"
-            class="hidden absolute right-0 mt-1.5 w-48 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-40"
+            class="hidden absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-40"
           >
-            <button
-              id="btn-sync-github"
-              type="button"
-              class="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
-            >
-              <span>🔄</span> Sync from GitHub
+            <button id="btn-sync-github" type="button" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              🔄 Sync from GitHub
             </button>
-            <button
-              id="btn-export-json"
-              type="button"
-              class="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
-            >
-              <span>⬇️</span> Export decks.json
+            <button id="btn-export-json" type="button" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              ⬇️ Export decks.json
             </button>
-            <label
-              class="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
-            >
-              <span>⬆️</span> Import JSON
-              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            <label for="input-import-json" class="block w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              ⬆️ Import decks.json
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
             </label>
           </div>
         </div>
 
-        <!-- UI Language Toggle (English <-> Korean) -->
+        <!-- UI Language Toggle -->
         <button
           id="btn-toggle-ui-lang"
           type="button"
-          title="Switch interface language (English / 한국어)"
-          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-2xs transition cursor-pointer"
+          title="Toggle English / Korean UI"
         >
           <span>🌐</span>
-          <span id="ui-lang-label" class="font-kr">EN</span>
+          <span id="ui-lang-label">EN</span>
         </button>
 
         <!-- Theme Dropdown -->
@@ -138,7 +116,7 @@
           <button
             id="btn-toggle-theme"
             type="button"
-            class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+            class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer"
           >
             <span id="theme-toggle-icon">☀️</span>
             <span id="theme-toggle-label" class="hidden sm:inline">Light</span>
@@ -146,67 +124,68 @@
           </button>
           <div
             id="theme-dropdown-panel"
-            class="hidden absolute right-0 mt-1.5 w-44 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-40"
+            class="hidden absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-40"
           >
-            <button type="button" data-theme-choice="light" class="theme-option-btn w-full px-3.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
-              <span>☀️</span> Light Studio
-            </button>
-            <button type="button" data-theme-choice="dark" class="theme-option-btn w-full px-3.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
-              <span>🌙</span> Dark Midnight
-            </button>
-            <button type="button" data-theme-choice="khmer-royal" class="theme-option-btn w-full px-3.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
-              <span>🏛️</span> Khmer Gold
-            </button>
-            <button type="button" data-theme-choice="khmer-angkor" class="theme-option-btn w-full px-3.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
-              <span>🪷</span> Angkor Sandstone
-            </button>
-            <button type="button" data-theme-choice="cherry-blossom" class="theme-option-btn w-full px-3.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
-              <span>🌸</span> Seoul Blossom
-            </button>
+            <button type="button" data-theme-choice="light" class="theme-option-btn w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">☀️ Light Studio</button>
+            <button type="button" data-theme-choice="dark" class="theme-option-btn w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">🌙 Dark Midnight</button>
+            <button type="button" data-theme-choice="khmer-royal" class="theme-option-btn w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">🏛️ Khmer Gold</button>
+            <button type="button" data-theme-choice="khmer-angkor" class="theme-option-btn w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">🪷 Angkor Sandstone</button>
+            <button type="button" data-theme-choice="cherry-blossom" class="theme-option-btn w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">🌸 Seoul Blossom</button>
           </div>
         </div>
 
-        <!-- Desktop Leaderboard Trigger -->
+        <!-- Ranking / XP Button (Desktop) -->
         <button
           id="btn-open-ranking"
           type="button"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-2xs transition cursor-pointer shrink-0"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
         >
-          <span id="header-rank-icon">🌱</span>
+          <span>🌱</span>
           <span id="header-rank-xp">0 XP</span>
           <span class="opacity-40">•</span>
-          <span id="header-user-name" class="max-w-[100px] truncate">User</span>
+          <span id="header-user-name" class="max-w-[80px] truncate">User</span>
+        </button>
+
+        <!-- Ranking / XP Button (Mobile) -->
+        <button
+          id="btn-open-ranking-mobile"
+          type="button"
+          class="sm:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold shadow-2xs cursor-pointer"
+        >
+          <span>🌱</span>
+          <span id="header-rank-xp-mobile">0 XP</span>
+          <span id="header-user-name-mobile" class="sr-only">User</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
-    <!-- Word Main Category Tabs (Daily Life, Core Grammar, Food & Flavors, Numbers & Math, All Words) -->
-    <div
-      id="word-main-groups-bar"
-      class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
-    ></div>
+  <!-- ================================================================== -->
+  <!-- MAIN CONTENT                                                       -->
+  <!-- ================================================================== -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4">
 
-    <!-- Sub-Topic Tabs Bar -->
-    <div class="flex items-center gap-1.5 sm:gap-2">
+    <!-- Tier 1: Main Word Groups Bar -->
+    <div id="word-main-groups-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+    <!-- Tier 2: Sub-Topic Tabs Bar -->
+    <div class="flex items-center gap-2">
       <button
         id="btn-scroll-tabs-left"
         type="button"
-        class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-sm font-bold shrink-0 cursor-pointer"
-        aria-label="Scroll topics left"
+        class="shrink-0 w-8 h-8 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-sm font-bold shadow-2xs flex items-center justify-center cursor-pointer"
+        aria-label="Scroll left"
       >
         ‹
       </button>
 
-      <div id="deck-tabs-bar" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      <div id="deck-tabs-bar" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
 
       <button
         id="btn-scroll-tabs-right"
         type="button"
-        class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-sm font-bold shrink-0 cursor-pointer"
-        aria-label="Scroll topics right"
+        class="shrink-0 w-8 h-8 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-sm font-bold shadow-2xs flex items-center justify-center cursor-pointer"
+        aria-label="Scroll right"
       >
         ›
       </button>
@@ -216,21 +195,22 @@
         <button
           id="btn-all-topics-menu"
           type="button"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer"
         >
           <span id="all-topics-count-label">All Topics (0)</span>
           <span class="text-[10px] opacity-60">▾</span>
         </button>
         <div
           id="all-topics-dropdown"
-          class="hidden absolute right-0 mt-1.5 w-56 max-h-72 overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-40"
+          class="hidden absolute right-0 mt-2 w-60 max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-40"
         ></div>
       </div>
 
+      <!-- + New Topic -->
       <button
         id="btn-add-topic"
         type="button"
-        class="shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 cursor-pointer"
+        class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 shadow-2xs cursor-pointer"
       >
         <span>+</span>
         <span class="hidden sm:inline">New Topic</span>
@@ -242,36 +222,36 @@
       id="active-deck-banner"
       class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3"
     >
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-2xl shrink-0">
-            <span id="deck-emoji">📚</span>
+          <div id="deck-emoji" class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">
+            📚
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-2">
               <h2 id="deck-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Loading Topic...</h2>
-              <button id="btn-rename-deck" type="button" class="text-xs opacity-60 hover:opacity-100 transition cursor-pointer" title="Rename topic">✏️</button>
-              <button id="btn-delete-deck-header" type="button" class="text-xs opacity-60 hover:opacity-100 transition cursor-pointer" title="Delete topic">🗑️</button>
+              <button id="btn-rename-deck" type="button" class="text-xs opacity-60 hover:opacity-100 cursor-pointer" title="Rename topic">✏️</button>
+              <button id="btn-delete-deck-header" type="button" class="text-xs opacity-60 hover:opacity-100 cursor-pointer" title="Delete topic">🗑️</button>
             </div>
             <p id="deck-stats" class="text-xs text-slate-500">0 items • 0 mastered (0%)</p>
           </div>
         </div>
 
         <!-- Mode Tabs -->
-        <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 overflow-x-auto no-scrollbar">
           <button id="btn-mode-study" type="button" class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center">Flashcards</button>
           <button id="btn-mode-sheet" type="button" class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center">Visual Sheet</button>
           <button id="btn-mode-quiz" type="button" class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center">Quiz</button>
           <button id="btn-mode-match" type="button" class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center">Match</button>
           <button id="btn-mode-typing" type="button" class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center">Typing</button>
-          <button id="btn-mode-hangman" type="button" class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center">Hangman</button>
+          <button id="btn-mode-hangman" type="button" class="hidden shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center">Hangman</button>
           <button id="btn-mode-manage" type="button" class="shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center">Manage</button>
         </div>
       </div>
 
       <!-- Progress Bar -->
-      <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div id="deck-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="deck-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
     </section>
 
@@ -279,82 +259,72 @@
     <!-- VIEW 1: FLASHCARDS                                               -->
     <!-- ================================================================ -->
     <section id="view-study" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70 self-start">
-          <button type="button" data-filter="all" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
-            All (<span id="count-all">0</span>)
-          </button>
-          <button type="button" data-filter="learning" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            Learning (<span id="count-learning">0</span>)
-          </button>
-          <button type="button" data-filter="mastered" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            Mastered (<span id="count-mastered">0</span>)
-          </button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer">All (0)</button>
+          <button type="button" data-filter="learning" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Learning (0)</button>
+          <button type="button" data-filter="mastered" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Mastered (0)</button>
         </div>
 
         <div class="flex items-center gap-2">
-          <button
-            id="btn-shuffle-cards"
-            type="button"
-            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer"
-          >
+          <button id="btn-shuffle-cards" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer">
             🔀 Shuffle
           </button>
-          <button
-            id="btn-toggle-direction"
-            type="button"
-            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer"
-          >
+          <button id="btn-toggle-direction" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer">
             ⇄ Korean → English
           </button>
         </div>
       </div>
 
-      <!-- 3D Flip Stage -->
-      <div id="flashcard-stage" class="perspective-1000 w-full">
-        <div id="flashcard-inner" class="preserve-3d relative w-full h-96 sm:h-[420px] cursor-pointer">
+      <!-- Empty State -->
+      <div id="empty-study-state" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2">
+        <p class="text-3xl">📭</p>
+        <p class="text-sm font-bold text-slate-800">No cards match this filter.</p>
+      </div>
+
+      <!-- 3D Flashcard Stage -->
+      <div id="flashcard-stage" class="perspective-1000">
+        <div
+          id="flashcard-inner"
+          class="relative w-full min-h-[300px] sm:min-h-[340px] preserve-3d cursor-pointer"
+        >
           <!-- Front Face -->
-          <div class="flashcard-face backface-hidden absolute inset-0 bg-white border border-slate-200 rounded-3xl shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+          <div class="flashcard-face backface-hidden absolute inset-0 bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span id="card-front-lang" class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">KOREAN</span>
-                <span id="card-mastered-badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Mastered</span>
+                <span id="card-front-lang" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-extrabold tracking-wide text-slate-600">KOREAN</span>
+                <span id="card-mastered-badge" class="hidden px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">✓ Mastered</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button id="btn-speak-front-slow" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs transition cursor-pointer" title="Slow audio">🐢</button>
-                <button id="btn-speak-front-fast" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs transition cursor-pointer" title="Normal audio">🔊</button>
+                <button id="btn-speak-front-slow" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm flex items-center justify-center cursor-pointer" title="Slow Audio">🐢</button>
+                <button id="btn-speak-front-fast" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm flex items-center justify-center cursor-pointer" title="Listen">🔊</button>
               </div>
             </div>
 
-            <div class="flex flex-col items-center justify-center text-center gap-3">
-              <div id="card-front-img-wrap" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#f7f3ea] border border-slate-200/80 flex items-center justify-center p-2 shadow-2xs">
-                <img id="card-front-img" src="" alt="" class="w-20 h-20 sm:w-24 sm:h-24 object-contain" />
-              </div>
-              <p id="card-front-text" class="font-kr text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">봄</p>
-              <p id="card-front-sub" class="text-xs text-slate-400 font-medium"></p>
+            <div class="flex flex-col items-center justify-center gap-4 my-4">
+              <img id="card-front-img" src="" alt="" class="w-24 h-24 rounded-2xl bg-[#f7f1e3] object-contain border border-slate-200/70" />
+              <p id="card-front-text" class="font-kr text-4xl sm:text-5xl font-extrabold text-slate-900 text-center">—</p>
             </div>
 
-            <p class="text-center text-xs text-slate-400">
+            <p id="card-front-hint" class="text-center text-xs text-slate-400">
               Tap card or press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600">Space</kbd> to reveal
             </p>
           </div>
 
           <!-- Back Face -->
-          <div class="flashcard-face backface-hidden rotate-y-180 absolute inset-0 bg-white border border-indigo-200 rounded-3xl shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+          <div class="flashcard-face backface-hidden rotate-y-180 absolute inset-0 bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-              <span id="card-back-lang" class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">ENGLISH MEANING</span>
+              <span id="card-back-lang" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-[10px] font-extrabold tracking-wide text-indigo-700">ENGLISH MEANING</span>
               <div class="flex items-center gap-1.5">
-                <button id="btn-speak-back-slow" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs transition cursor-pointer" title="Slow audio">🐢</button>
-                <button id="btn-speak-back-fast" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs transition cursor-pointer" title="Normal audio">🔊</button>
+                <button id="btn-speak-back-slow" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm flex items-center justify-center cursor-pointer" title="Slow Audio">🐢</button>
+                <button id="btn-speak-back-fast" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm flex items-center justify-center cursor-pointer" title="Listen">🔊</button>
               </div>
             </div>
 
-            <div class="flex flex-col items-center justify-center text-center gap-3">
-              <div id="card-back-img-wrap" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#f7f3ea] border border-slate-200/80 flex items-center justify-center p-2 shadow-2xs">
-                <img id="card-back-img" src="" alt="" class="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
-              </div>
-              <p id="card-back-text" class="font-kr text-3xl sm:text-4xl font-extrabold text-slate-900">Spring</p>
-              <p id="card-back-note" class="font-kr text-sm sm:text-base font-medium text-slate-500 max-w-lg"></p>
+            <div class="flex flex-col items-center justify-center gap-3 my-4">
+              <img id="card-back-img" src="" alt="" class="w-20 h-20 rounded-2xl bg-[#f7f1e3] object-contain border border-slate-200/70" />
+              <p id="card-back-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900 text-center">—</p>
+              <p id="card-back-note" class="text-sm font-semibold text-rose-500 text-center"></p>
             </div>
 
             <p class="text-center text-xs text-slate-400">Tap card to flip back</p>
@@ -362,77 +332,56 @@
         </div>
       </div>
 
-      <!-- Empty Filter State -->
-      <div id="empty-study-state" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2">
-        <p class="text-2xl">📭</p>
-        <p class="text-sm font-bold text-slate-800">No cards match this filter.</p>
-        <p class="text-xs text-slate-500">Switch back to "All" or add new items in Manage.</p>
-      </div>
-
-      <!-- Controls -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div class="flex items-center justify-center sm:justify-start gap-2">
-          <button id="btn-prev-card" type="button" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer">← Prev</button>
-          <span id="card-counter" class="text-xs font-bold text-slate-600 min-w-[60px] text-center">1 / 1</span>
-          <button id="btn-next-card" type="button" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer">Next →</button>
+      <!-- Flashcard Footer Controls -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btn-prev-card" type="button" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer">← Prev</button>
+          <span id="card-counter" class="text-xs font-bold text-slate-500 px-2">0 / 0</span>
+          <button id="btn-next-card" type="button" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer">Next →</button>
         </div>
 
-        <button
-          id="btn-toggle-mastered"
-          type="button"
-          class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-semibold transition cursor-pointer text-center"
-        >
+        <button id="btn-toggle-mastered" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs cursor-pointer">
           ✓ Mark Mastered
         </button>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- VIEW 1.5: VISUAL POSTER SHEET (2-COLUMN ILLUSTRATED CARDS)       -->
+    <!-- VIEW 2: VISUAL SHEET                                             -->
     <!-- ================================================================ -->
     <section id="view-sheet" class="hidden space-y-4">
-      <div class="bg-[#fdfaf3] border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
-        <div class="bg-[#1e293b] text-white px-5 sm:px-7 py-5 flex items-center justify-between gap-3">
-          <div class="space-y-1">
-            <p id="sheet-poster-kicker" class="text-[11px] font-bold tracking-widest text-amber-300 uppercase">DAILY LIFE • VISUAL VOCABULARY</p>
-            <h3 id="sheet-poster-title" class="text-xl sm:text-2xl font-extrabold tracking-tight">Topic Title</h3>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="sheet-poster-emoji" class="text-xl">📚</span>
+            <h3 id="sheet-poster-title" class="text-base font-extrabold text-slate-900">Topic</h3>
           </div>
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-100/95 border-2 border-amber-300 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
-            <span id="sheet-poster-emoji">📚</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-sheet-prev-page" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer">‹</button>
+            <span id="sheet-page-indicator" class="text-xs font-bold text-slate-600">1 / 1</span>
+            <button id="btn-sheet-next-page" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer">›</button>
           </div>
         </div>
-
-        <div id="sheet-cards-grid" class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
-
-        <div class="px-5 sm:px-7 py-3.5 bg-[#f4efe4] border-t border-slate-200/80 flex items-center justify-between gap-2">
-          <button id="btn-sheet-prev-page" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">← Prev Page</button>
-          <span id="sheet-page-indicator" class="text-xs font-bold text-slate-600">1 / 1</span>
-          <button id="btn-sheet-next-page" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Next Page →</button>
-        </div>
+        <div id="sheet-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- VIEW 2: QUIZ                                                     -->
+    <!-- VIEW 3: QUIZ                                                     -->
     <!-- ================================================================ -->
     <section id="view-quiz" class="hidden space-y-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
-            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
-              <button type="button" data-quiz-filter="all" class="quiz-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs cursor-pointer">
-                All (<span id="quiz-count-all">0</span>)
-              </button>
-              <button type="button" data-quiz-filter="mastered" class="quiz-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
-                Mastered (<span id="quiz-count-mastered">0</span>)
-              </button>
+            <div class="inline-flex p-1 rounded-xl bg-slate-100">
+              <button type="button" data-quiz-filter="all" class="quiz-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs cursor-pointer">All (<span id="quiz-count-all">0</span>)</button>
+              <button type="button" data-quiz-filter="mastered" class="quiz-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Mastered (<span id="quiz-count-mastered">0</span>)</button>
             </div>
             <span id="quiz-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Question 1 / 10</span>
             <span id="quiz-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Score: 0 / 0</span>
           </div>
-
           <div class="flex items-center gap-2">
-            <select id="select-quiz-direction" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+            <select id="select-quiz-direction" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">
               <option value="kr-en">Korean → English</option>
               <option value="en-kr">English → Korean</option>
               <option value="mixed">Mixed</option>
@@ -441,262 +390,141 @@
           </div>
         </div>
 
-        <div id="quiz-question-container" class="space-y-4 pt-2">
-          <div class="text-center space-y-2 py-4">
-            <p id="quiz-prompt-label" class="text-[11px] font-bold tracking-wider uppercase text-indigo-600">SELECT THE MATCHING MEANING</p>
+        <div id="quiz-question-container" class="space-y-4">
+          <div class="text-center py-4 space-y-2">
+            <p class="text-[11px] font-extrabold tracking-wider text-indigo-600 uppercase">Select the matching meaning</p>
             <p id="quiz-question-text" class="font-kr text-3xl sm:text-4xl font-extrabold text-slate-900">—</p>
-            <div id="quiz-audio-controls" class="flex items-center justify-center gap-2 pt-1">
-              <button id="btn-quiz-speak-slow" type="button" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold cursor-pointer">🐢 Slow</button>
-              <button id="btn-quiz-speak-fast" type="button" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold cursor-pointer">🔊 Listen</button>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button id="btn-quiz-speak-slow" type="button" class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold cursor-pointer">🐢 Slow</button>
+              <button id="btn-quiz-speak-fast" type="button" class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold cursor-pointer">🔊 Listen</button>
             </div>
           </div>
 
-          <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+          <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
-          <div id="quiz-feedback-footer" class="hidden pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            <p id="quiz-feedback-text" class="text-xs sm:text-sm font-bold text-emerald-700 text-center sm:text-left"></p>
-            <button id="btn-quiz-next" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Next Question →</button>
+          <div id="quiz-feedback-footer" class="hidden flex items-center justify-between pt-2 border-t border-slate-100">
+            <p id="quiz-feedback-text" class="text-sm font-bold"></p>
+            <button id="btn-quiz-next" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Next →</button>
           </div>
         </div>
 
-        <div id="quiz-summary-container" class="hidden py-8 text-center space-y-3">
+        <div id="quiz-summary-container" class="hidden text-center py-8 space-y-3">
           <p class="text-4xl">🎉</p>
-          <h3 class="text-lg font-extrabold text-slate-900">Quiz Complete!</h3>
-          <p id="quiz-final-score-text" class="text-sm text-slate-600">You scored 0 out of 0!</p>
-          <button id="btn-quiz-play-again" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Play Again</button>
+          <p id="quiz-final-score-text" class="text-base font-extrabold text-slate-900">Quiz Complete!</p>
+          <button id="btn-quiz-play-again" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Play Again</button>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- VIEW 2.5: SPEED MATCH                                            -->
+    <!-- VIEW 4: SPEED MATCH                                              -->
     <!-- ================================================================ -->
     <section id="view-match" class="hidden space-y-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
             <span id="match-timer-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">⏱️ 0.0s</span>
             <span id="match-pairs-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Matched: 0 / 6</span>
-            <span id="match-best-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">🏆 Best: —</span>
           </div>
           <button id="btn-restart-match" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">↻ New Board</button>
         </div>
 
-        <div id="match-board-container" class="grid grid-cols-2 gap-3 sm:gap-4">
-          <div id="match-col-kr" class="space-y-2.5"></div>
-          <div id="match-col-en" class="space-y-2.5"></div>
+        <div id="match-board-container" class="grid grid-cols-2 gap-3">
+          <div id="match-col-kr" class="space-y-2"></div>
+          <div id="match-col-en" class="space-y-2"></div>
         </div>
 
-        <div id="match-summary-container" class="hidden py-8 text-center space-y-3">
-          <p class="text-4xl">🏆</p>
-          <h3 class="text-lg font-extrabold text-slate-900">Board Cleared!</h3>
-          <p id="match-final-time-text" class="text-sm text-slate-600">Completed in 0.0 seconds!</p>
-          <button id="btn-match-play-again" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Play Again</button>
+        <div id="match-summary-container" class="hidden text-center py-8 space-y-3">
+          <p class="text-4xl">⚡</p>
+          <p id="match-final-time-text" class="text-base font-extrabold text-slate-900">Done!</p>
+          <button id="btn-match-play-again" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">New Board</button>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- VIEW 2.75: TYPING TEST                                           -->
+    <!-- VIEW 5: TYPING TEST                                              -->
     <!-- ================================================================ -->
     <section id="view-typing" class="hidden space-y-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
             <span id="typing-timer-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">⏱️ 60s</span>
             <span id="typing-wpm-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">⚡ 0 WPM</span>
-            <span id="typing-acc-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">🎯 100% Acc</span>
-            <span id="typing-best-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">🏆 Best: —</span>
+            <span id="typing-acc-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">🎯 100% Acc</span>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-toggle-typing-kbd" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">⌨️ Keyboard</button>
-            <button id="btn-restart-typing" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">↻ Restart</button>
+            <button id="btn-toggle-typing-kbd" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">⌨️ Keyboard</button>
+            <button id="btn-restart-typing" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">↻ Restart</button>
           </div>
         </div>
 
-        <div id="typing-arena-container" class="space-y-4">
-          <div id="typing-queue-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
-
-          <div class="text-center py-4 space-y-1.5">
-            <div class="flex items-center justify-center gap-2">
-              <p id="typing-target-kr" class="font-kr text-3xl sm:text-4xl font-extrabold text-slate-900">—</p>
-              <button id="btn-typing-speak-fast" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs cursor-pointer">🔊</button>
-            </div>
-            <p id="typing-target-en" class="text-sm font-medium text-slate-500">—</p>
+        <div id="typing-arena-container" class="text-center py-6 space-y-4">
+          <div class="flex items-center justify-center gap-2">
+            <p id="typing-target-kr" class="font-kr text-3xl sm:text-4xl font-extrabold text-slate-900">—</p>
+            <button id="btn-typing-speak-fast" type="button" class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-sm cursor-pointer">🔊</button>
           </div>
-
+          <p id="typing-target-en" class="text-sm text-slate-500">—</p>
           <input
             id="input-typing-box"
             type="text"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
             placeholder="Type the Korean word here..."
-            class="font-kr w-full max-w-md mx-auto block px-4 py-3 rounded-xl bg-slate-50 border-2 border-indigo-200 text-center text-xl font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="font-kr w-full max-w-md mx-auto block px-4 py-3 rounded-xl border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none text-center text-lg font-bold"
           />
-
-          <div id="typing-hangul-keyboard" class="max-w-2xl mx-auto"></div>
+          <div id="typing-hangul-keyboard" class="hidden pt-2 text-xs text-slate-500">
+            Auto 2-bulsik Hangul conversion is active—you can type with an English or Korean keyboard.
+          </div>
         </div>
 
-        <div id="typing-summary-container" class="hidden py-8 text-center space-y-3">
-          <p class="text-4xl">⚡</p>
-          <h3 class="text-lg font-extrabold text-slate-900">Time's Up!</h3>
-          <div class="flex items-center justify-center gap-4 text-sm font-bold text-slate-700">
-            <span>Speed: <strong id="typing-result-wpm" class="text-indigo-600">0 WPM</strong></span>
-            <span>Words: <strong id="typing-result-words" class="text-emerald-600">0</strong></span>
-            <span>Acc: <strong id="typing-result-acc">100%</strong></span>
-          </div>
-          <p id="typing-result-record-msg" class="text-xs font-bold text-amber-600"></p>
-          <button id="btn-typing-play-again" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Play Again</button>
+        <div id="typing-summary-container" class="hidden text-center py-8 space-y-3">
+          <p class="text-4xl">🏆</p>
+          <p id="typing-result-wpm" class="text-2xl font-extrabold text-indigo-700">0 WPM</p>
+          <p class="text-xs text-slate-500">Words: <span id="typing-result-words">0</span> • Accuracy: <span id="typing-result-acc">100%</span></p>
+          <button id="btn-typing-play-again" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer">Try Again</button>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- VIEW 2.85: HANGMAN GAME                                          -->
+    <!-- VIEW 6: HANGMAN (HIDDEN)                                         -->
     <!-- ================================================================ -->
     <section id="view-hangman" class="hidden space-y-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="hangman-lives-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">❤️ 6 Lives Left</span>
-            <span id="hangman-streak-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">🔥 Streak: 0</span>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <select id="select-hangman-lang" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
-              <option value="kr">한글 Korean Word (Jamo)</option>
-              <option value="en">ABC English Meaning</option>
-            </select>
-            <button id="btn-hangman-hint" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-800 cursor-pointer">💡 Hint (-1 ❤️)</button>
-            <button id="btn-restart-hangman" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">↻ New Word</button>
-          </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span id="hangman-lives-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">❤️ 6 Lives Left</span>
+          <button id="btn-restart-hangman" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold cursor-pointer">↻ New Word</button>
         </div>
-
-        <div class="flex flex-col items-center gap-4">
-          <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200/80 p-3 flex items-center justify-center">
-            <svg viewBox="0 0 220 180" class="w-44 h-36 sm:w-52 sm:h-40 stroke-slate-800" fill="none" stroke-width="4" stroke-linecap="round">
-              <line x1="20" y1="165" x2="120" y2="165" />
-              <line x1="55" y1="165" x2="55" y2="20" />
-              <line x1="55" y1="20" x2="135" y2="20" />
-              <line x1="55" y1="45" x2="80" y2="20" />
-              <line x1="135" y1="20" x2="135" y2="42" />
-              <circle id="hm-part-1" class="hidden stroke-indigo-600" cx="135" cy="58" r="16" />
-              <line id="hm-part-2" class="hidden stroke-indigo-600" x1="135" y1="74" x2="135" y2="118" />
-              <line id="hm-part-3" class="hidden stroke-indigo-600" x1="135" y1="86" x2="112" y2="106" />
-              <line id="hm-part-4" class="hidden stroke-indigo-600" x1="135" y1="86" x2="158" y2="106" />
-              <line id="hm-part-5" class="hidden stroke-rose-600" x1="135" y1="118" x2="115" y2="148" />
-              <line id="hm-part-6" class="hidden stroke-rose-600" x1="135" y1="118" x2="155" y2="148" />
-            </svg>
-          </div>
-
-          <div class="text-center space-y-1">
-            <p id="hangman-clue-label" class="text-[11px] font-bold tracking-wider uppercase text-indigo-600">ENGLISH MEANING CLUE</p>
-            <div class="flex items-center justify-center gap-2">
-              <p id="hangman-clue-text" class="font-kr text-lg sm:text-xl font-extrabold text-slate-900">—</p>
-              <button id="btn-hangman-speak" type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs cursor-pointer" title="Listen">🔊</button>
-            </div>
-            <p id="hangman-note-hint" class="hidden text-xs font-semibold text-amber-700"></p>
-          </div>
-
-          <div id="hangman-word-slots" class="flex flex-wrap items-center justify-center gap-2 py-1"></div>
-
-          <div id="hangman-result-banner" class="hidden w-full max-w-md p-3.5 rounded-xl border text-center space-y-2">
-            <p id="hangman-result-title" class="text-sm sm:text-base font-extrabold"></p>
-            <p id="hangman-result-sub" class="text-xs font-semibold"></p>
-            <button id="btn-hangman-next-word" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Next Word →</button>
-          </div>
-
-          <div id="hangman-keyboard" class="w-full pt-2"></div>
-        </div>
+        <div id="hangman-word-slots" class="flex flex-wrap justify-center gap-2 py-4"></div>
+        <p id="hangman-clue-text" class="text-center text-sm font-bold text-slate-700">—</p>
+        <div id="hangman-keyboard" class="pt-2"></div>
+        <div id="hangman-result-banner" class="hidden text-center p-3 rounded-xl bg-slate-100 text-sm font-bold"></div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- VIEW 3: MANAGE ITEMS                                             -->
+    <!-- VIEW 7: MANAGE CARDS                                             -->
     <!-- ================================================================ -->
     <section id="view-manage" class="hidden space-y-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-slate-900">Add New Word / Item</h3>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="btn-export-word-list" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-700 cursor-pointer">📤 Export List</button>
-            <button id="btn-toggle-bulk-add" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs font-bold text-indigo-700 cursor-pointer">📋 Bulk Paste</button>
-            <button id="btn-delete-deck" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold text-rose-700 cursor-pointer">🗑️ Delete Topic</button>
-          </div>
+          <button id="btn-delete-deck" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">🗑️ Delete Topic</button>
         </div>
-
-        <form id="form-add-card" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-          <input id="input-new-kr" type="text" required placeholder="Korean (e.g. 바쁘다)" class="font-kr px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <input id="input-new-en" type="text" required placeholder="English meaning" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <input id="input-new-note" type="text" placeholder="Note / Romanization" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <input id="input-new-img" type="url" placeholder="Custom Image URL (optional)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">+ Add</button>
-        </form>
-
-        <div id="bulk-add-panel" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-bold text-slate-700">Paste one per line: <code>Korean - English - Note</code></p>
-            <button id="btn-close-bulk-add" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">✕</button>
-          </div>
-          <textarea id="textarea-bulk-list" rows="5" placeholder="바쁘다 - To be busy - bappeuda&#10;피곤하다 - To be tired - pigonhada" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-kr focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-          <button id="btn-submit-bulk-list" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Add All Lines</button>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="input-new-kr" type="text" placeholder="Korean (e.g. 바쁘다)" class="font-kr px-3 py-2 rounded-lg border border-slate-200 text-xs" />
+          <input id="input-new-en" type="text" placeholder="English meaning" class="px-3 py-2 rounded-lg border border-slate-200 text-xs" />
+          <input id="input-new-note" type="text" placeholder="Note / Romanization" class="px-3 py-2 rounded-lg border border-slate-200 text-xs" />
+          <button id="btn-add-card" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">+ Add</button>
         </div>
       </div>
-
       <div id="manage-cards-list" class="space-y-2"></div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- VIEW 4: GRAMMAR SENTENCE TEST                                    -->
+    <!-- VIEW 8: GRAMMAR SENTENCE TEST (HIDDEN)                           -->
     <!-- ================================================================ -->
     <section id="view-grammar-test" class="hidden space-y-4">
-      <div id="practice-config-card" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="select-grammar-practice" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"></select>
-          <select id="select-word-source-deck" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"></select>
-        </div>
-        <button id="btn-generate-sentence" type="button" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer">✨ Generate Prompt</button>
-      </div>
-
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="prompt-grammar-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">📐 Grammar</span>
-            <div id="prompt-vocab-pills" class="flex items-center gap-1.5 flex-wrap"></div>
-          </div>
-          <span id="grammar-test-score" class="text-xs font-bold text-slate-600">📊 0 / 0 passed</span>
-        </div>
-
-        <div class="py-2 space-y-1">
-          <p id="grammar-english-prompt" class="text-base sm:text-lg font-extrabold text-slate-900">Click "Generate Prompt" to start practicing Korean sentences!</p>
-          <p id="grammar-pattern-hint" class="text-xs font-semibold text-slate-500"></p>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="input-korean-answer" class="text-xs font-bold text-slate-700">Your Korean Translation</label>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-toggle-grammar-kbd" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">⌨️ Keyboard</button>
-              <button id="btn-clear-korean-input" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">Clear</button>
-            </div>
-          </div>
-          <input
-            id="input-korean-answer"
-            type="text"
-            placeholder="Type your Korean sentence here..."
-            class="font-kr w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
-          />
-          <div id="grammar-hangul-keyboard" class="max-w-2xl mx-auto"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-check-korean-answer" type="button" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer">✓ Check Sentence</button>
-          <button id="btn-speak-model-slow" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">🐢 Slow Model</button>
-          <button id="btn-speak-model-fast" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">🔊 Model Audio</button>
-          <button id="btn-next-grammar-prompt" type="button" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Next Prompt →</button>
-        </div>
-
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
         <div id="grammar-feedback-box" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span id="feedback-status-badge" class="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-600 text-white">✓ Great Job!</span>
@@ -711,192 +539,130 @@
         </div>
       </div>
     </section>
-  </main>
 
-  <!-- Topic Create / Rename Modal -->
-  <div id="topic-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
-      <h3 id="topic-modal-title" class="text-base font-extrabold text-slate-900">New Topic</h3>
-      <div class="flex items-center gap-2">
-        <input id="input-topic-emoji" type="text" maxlength="4" value="📚" class="w-14 text-center text-xl px-2 py-2 rounded-xl bg-slate-100 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <input id="input-topic-name" type="text" placeholder="Topic name..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-      </div>
-      <div id="topic-group-select-wrap" class="space-y-1">
-        <label for="select-topic-word-group" class="block text-xs font-bold text-slate-700">Main Category Group</label>
-        <select id="select-topic-word-group" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800">
-          <option value="daily-life">🏠 Daily Life &amp; Places</option>
-          <option value="grammar-actions">📖 Core Grammar &amp; Actions</option>
-          <option value="food-flavors">🍎 Food &amp; Flavors</option>
-          <option value="numbers-math">🔢 Numbers &amp; Math</option>
-        </select>
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <button id="btn-cancel-topic-modal" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
-        <button id="btn-save-topic-modal" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Live Leaderboard & Account Modal -->
-  <div id="ranking-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">🏆 Live Device &amp; Study Leaderboard</h3>
-          <p id="ranking-date-subtitle" class="text-xs text-slate-500">Real-time cross-device &amp; multi-account sync</p>
-        </div>
-        <button id="btn-close-ranking-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-600 cursor-pointer">✕</button>
-      </div>
-
-      <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="detected-device-icon" class="text-lg">🔐</span>
-          <div class="min-w-0">
-            <p id="detected-device-label" class="text-xs font-bold text-slate-900 truncate">Account</p>
-            <p id="live-sync-status-text" class="text-[11px] text-indigo-700 truncate">Live connected</p>
+    <!-- ================================================================ -->
+    <!-- VIEW 9: TOPIK REAL TEST (PDF UPLOAD & INTERACTIVE EXAM)          -->
+    <!-- ================================================================ -->
+    <section id="view-topik" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 id="topik-active-year-title" class="text-base font-extrabold text-slate-900">TOPIK 2025</h3>
+            <p id="topik-exam-status" class="text-xs text-slate-500">Upload a TOPIK PDF exam paper to turn it into an interactive real test.</p>
           </div>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-force-live-sync" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">🔄 Sync</button>
-          <button id="btn-logout-account" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">🚪 Log Out</button>
-        </div>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span id="rank-card-badge" class="text-2xl">🌱</span>
-            <div>
-              <p id="rank-card-tier" class="text-sm font-extrabold">Lv.1 입문자 (Beginner)</p>
-              <p id="rank-card-xp-label" class="text-xs text-slate-300">Today: 0 XP • Total: 0 XP</p>
-            </div>
-          </div>
-          <span id="rank-card-position" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold">#1 Today</span>
-        </div>
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-[11px] text-slate-300">
-            <span id="rank-next-label">Next rank</span>
-            <span id="rank-next-xp">0 / 100 XP</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
-            <div id="rank-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <label for="input-user-nickname" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Display Name (Account)</label>
-        <div class="flex items-center gap-2">
-          <input id="input-user-nickname" type="text" maxlength="24" placeholder="Your name" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="btn-save-nickname" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Save Name</button>
-        </div>
-      </div>
-
-      <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-        <p class="text-[11px] text-slate-500">Need to reset your own XP &amp; progress? Password confirmation required.</p>
-        <button id="btn-reset-device-rank" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold text-rose-700 cursor-pointer">🔒 Reset My XP</button>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Today's Daily Leaderboard</p>
-          <span id="daily-leader-crown" class="text-[11px] font-bold text-amber-600"></span>
-        </div>
-        <div id="ranking-leaderboard-list" class="space-y-2"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Password-Protected Reset Confirmation Modal -->
-  <div id="confirm-reset-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
-      <h3 class="text-base font-extrabold text-slate-900">🔒 Confirm Account XP Reset</h3>
-      <p class="text-xs text-slate-600">Enter your account password to reset your XP back to 0. Other users will not be affected.</p>
-      <input id="input-reset-confirm-password" type="password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500" />
-      <p id="reset-confirm-error" class="hidden text-xs font-bold text-rose-600"></p>
-      <div class="flex items-center justify-end gap-2">
-        <button id="btn-cancel-reset-modal" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
-        <button id="btn-confirm-reset-submit" type="button" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Reset My XP</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Email & Password Sign In / Create Account Modal -->
-  <div id="welcome-device-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-sm p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Hangul Studio Account</h3>
-        <span id="welcome-device-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">🔐 Sync &amp; Save</span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
-        <button id="btn-auth-tab-login" type="button" class="py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer">Sign In</button>
-        <button id="btn-auth-tab-register" type="button" class="py-1.5 rounded-lg text-slate-600 text-xs font-bold transition cursor-pointer">Create Account</button>
-      </div>
-
-      <p id="auth-modal-subtitle" class="text-xs text-slate-500 leading-relaxed">
-        Sign in with your email &amp; password to restore your saved XP, rank, and study progress.
-      </p>
-
-      <div class="space-y-3">
-        <div id="auth-name-field-wrap" class="hidden">
-          <label for="input-welcome-user-name" class="block text-xs font-bold text-slate-700 mb-1">Display Name</label>
-          <input
-            id="input-welcome-user-name"
-            type="text"
-            maxlength="24"
-            placeholder="Your name (e.g. Lykaing)"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-
-        <div>
-          <label for="input-auth-email" class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-          <input
-            id="input-auth-email"
-            type="email"
-            autocomplete="email"
-            placeholder="you@example.com"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-
-        <div>
-          <label for="input-auth-password" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-          <div class="relative">
-            <input
-              id="input-auth-password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Enter password"
-              class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-100 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-            <button
-              id="btn-toggle-auth-password"
-              type="button"
-              aria-label="Show password"
-              title="Show / hide password"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-slate-200/70 flex items-center justify-center text-sm text-slate-600 transition cursor-pointer"
+          <div class="flex items-center gap-2 flex-wrap">
+            <label
+              for="input-topik-pdf"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
             >
-              👁️
+              <span>📄</span>
+              <span id="topik-upload-label">Upload PDF</span>
+              <input id="input-topik-pdf" type="file" accept="application/pdf,.pdf" class="hidden" />
+            </label>
+            <button
+              id="btn-topik-add-year"
+              type="button"
+              class="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              + Year
+            </button>
+            <button
+              id="btn-topik-start-timer"
+              type="button"
+              class="hidden px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+            >
+              ⏱️ Start Test
+            </button>
+            <button
+              id="btn-topik-submit-exam"
+              type="button"
+              class="hidden px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            >
+              ✓ Submit &amp; Grade
             </button>
           </div>
         </div>
+
+        <div id="topik-hud-bar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <span id="topik-timer-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">⏱️ 60:00</span>
+            <span id="topik-answered-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Answered: 0 / 0</span>
+          </div>
+          <span id="topik-score-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Score: 0 / 0</span>
+        </div>
       </div>
 
-      <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-600"></p>
+      <div id="topik-loading-box" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-2">
+        <div class="loader mx-auto"></div>
+        <p class="text-xs font-bold text-slate-700">Reading PDF and extracting TOPIK questions...</p>
+      </div>
 
-      <button
-        id="btn-save-welcome-user-name"
-        type="button"
-        class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
-      >
-        Sign In &amp; Sync Data →
-      </button>
+      <div id="topik-questions-container" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: CREATE NEW TOPIC                                            -->
+  <!-- ================================================================== -->
+  <div id="topic-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <h3 id="topic-modal-title" class="text-base font-extrabold text-slate-900">New Topic</h3>
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <input id="input-topic-emoji" type="text" value="📚" class="w-14 px-2 py-2 rounded-lg border border-slate-200 text-center text-lg" />
+          <input id="input-topic-name" type="text" placeholder="Topic name" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+        </div>
+        <div id="topic-group-select-wrap">
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Category Group</label>
+          <select id="select-topic-word-group" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold">
+            <option value="daily-life">🏠 Daily Life &amp; Places</option>
+            <option value="grammar-actions">📖 Core Grammar &amp; Actions</option>
+            <option value="food-flavors">🍎 Food &amp; Flavors</option>
+            <option value="numbers-math">🔢 Numbers &amp; Math</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-cancel-topic-modal" type="button" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+        <button id="btn-save-topic-modal" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Save Topic</button>
+      </div>
     </div>
   </div>
 
-  <script src="korean-grammar.js?v=44"></script>
-  <script src="app.js?v=44"></script>
+  <!-- ================================================================== -->
+  <!-- MODAL: LIVE LEADERBOARD & ACCOUNT SYNC                             -->
+  <!-- ================================================================== -->
+  <div id="ranking-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-md max-h-[88vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🏆 Live Device &amp; Study Leaderboard</h3>
+          <p class="text-xs text-slate-500">Real-time cross-device &amp; multi-account sync</p>
+        </div>
+        <button id="btn-close-ranking-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+        <div>
+          <p class="text-xs font-extrabold text-slate-900">Account</p>
+          <p id="live-sync-status-text" class="text-[11px] text-indigo-700">Live connected • 1 account synced</p>
+        </div>
+        <button id="btn-force-live-sync" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">🔄 Sync</button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Today's Daily Leaderboard</p>
+        <div id="ranking-leaderboard-list" class="space-y-2"></div>
+      </div>
+
+      <div class="hidden">
+        <input id="input-auth-password" type="password" />
+        <button id="btn-toggle-auth-password" type="button">👁️</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="korean-grammar.js?v=45"></script>
+  <script src="app.js?v=45"></script>
 </body>
 </html>
