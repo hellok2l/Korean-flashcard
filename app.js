@@ -1974,6 +1974,7 @@
       qContainer.innerHTML = questions
         .map((q, idx) => {
           const picked = answers[idx];
+          const qNum = q.num != null ? q.num : idx + 1;
           const optsHtml = (q.options || [])
             .map((opt, oi) => {
               const isPicked = picked === oi;
@@ -1992,7 +1993,7 @@
             })
             .join('');
           return `<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-            <p class="font-kr text-sm sm:text-base font-bold text-slate-900"><span class="text-amber-700 mr-1.5">${idx + 1}.</span>${escapeHtml(q.prompt)}</p>
+            <p class="font-kr text-sm sm:text-base font-bold text-slate-900"><span class="text-amber-700 mr-1.5">${escapeHtml(qNum)}.</span>${escapeHtml(q.prompt)}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
           </div>`;
         })
@@ -2012,28 +2013,83 @@
   }
 
   function parseTopikPdfText(fullText) {
-    const cleaned = fullText.replace(/\r/g, '\n').replace(/[ \t]+/g, ' ');
-    const blocks = cleaned.split(/\n(?=\s*\d{1,2}\s*[.)]\s*)/);
+    // 1. Cut off the final score/grade summary table ("결과 보기") if present
+    const mainBody = fullText.split(/결과\s*보기/)[0] || fullText;
+
+    // 2. Remove web-print headers, footers, timers, URLs, and page numbers
+    const noiseLinePatterns = [
+      /^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)?/i,
+      /TOPIK\s*기출\s*문제/i,
+      /남은\s*시간/i,
+      /최상단으로/i,
+      /최히|최하/i,
+      /https?:\/\/\S+/i,
+      /^\d{1,2}\s*\/\s*\d{1,2}$/,
+    ];
+
+    const cleanedLines = mainBody
+      .replace(/\r/g, '\n')
+      .split('\n')
+      .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+      .filter((l) => l && !noiseLinePatterns.some((re) => re.test(l)));
+
+    const cleaned = cleanedLines.join('\n');
+
+    // 3. Split by question number at the start of a line (e.g. "31.", "32.", "37.(3점)")
+    const parts = cleaned.split(/\n(?=\s*\d{1,2}\s*\.(?!\d))/);
     const questions = [];
 
-    blocks.forEach((blk) => {
-      const m = blk.match(/^\s*\d{1,2}\s*[.)]\s*([\s\S]+)/);
+    const extractOptions = (text) => {
+      // Case A: Circled numbers ① ② ③ ④
+      if (/[①②③④]/.test(text)) {
+        const idx = text.search(/[①②③④]/);
+        const prompt = text.slice(0, idx).replace(/\s+/g, ' ').trim();
+        const optsPart = text.slice(idx);
+        const opts = optsPart
+          .split(/[①②③④]/)
+          .map((s) => s.replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .slice(0, 4);
+        if (opts.length >= 2) return { prompt, options: opts };
+      }
+
+      // Case B: Plain numbers "1 ... 2 ... 3 ... 4 ..." (common in TOPIK web prints)
+      const numMatch = text.match(/^([\s\S]*?)\s+1[\s.)]+([^2]+?)\s+2[\s.)]+([^3]+?)\s+3[\s.)]+([^4]+?)\s+4[\s.)]+(.+)$/);
+      if (numMatch) {
+        return {
+          prompt: numMatch[1].replace(/\s+/g, ' ').trim(),
+          options: [numMatch[2], numMatch[3], numMatch[4], numMatch[5]].map((s) => s.replace(/\s+/g, ' ').trim()),
+        };
+      }
+
+      return null;
+    };
+
+    parts.forEach((part) => {
+      const m = part.match(/^\s*(\d{1,2})\s*\.\s*([\s\S]+)/);
       if (!m) return;
-      const body = m[1].trim();
-      const optMatches = body.split(/[①②③④]/);
-      if (optMatches.length >= 3) {
-        const prompt = optMatches[0].replace(/\s+/g, ' ').trim();
-        const options = optMatches.slice(1, 5).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-        if (prompt && options.length >= 2) {
-          questions.push({ prompt, options, correctIndex: 0 });
-        }
+      const qNum = Number(m[1]);
+      if (qNum < 1 || qNum > 100) return;
+
+      // Remove section instruction lines that trail after a question
+      let body = m[2].split(/\n※\s*\[/)[0].trim();
+      const parsed = extractOptions(body);
+      if (parsed && parsed.prompt && parsed.options.length >= 2) {
+        questions.push({
+          num: qNum,
+          prompt: parsed.prompt,
+          options: parsed.options,
+          correctIndex: 0,
+        });
       }
     });
 
+    // 4. Fallback only if no structured questions were detected
     if (questions.length === 0 && cleaned.trim().length > 0) {
       const chunks = cleaned.match(/.{1,160}(\s|$)/g) || [cleaned.slice(0, 160)];
       chunks.slice(0, 10).forEach((chunk, i) => {
         questions.push({
+          num: i + 1,
           prompt: chunk.trim() || `Question ${i + 1}`,
           options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
           correctIndex: 0,
@@ -2078,7 +2134,19 @@
             for (let p = 1; p <= pdf.numPages; p++) {
               const page = await pdf.getPage(p);
               const content = await page.getTextContent();
-              text += content.items.map((it) => it.str).join(' ') + '\n';
+              let lastY = null;
+              let pageText = '';
+              content.items.forEach((it) => {
+                const y = it.transform ? Math.round(it.transform[5]) : null;
+                if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+                  pageText += '\n';
+                } else if (pageText && !pageText.endsWith(' ') && !pageText.endsWith('\n')) {
+                  pageText += ' ';
+                }
+                pageText += it.str;
+                lastY = y;
+              });
+              text += pageText + '\n';
             }
             const questions = parseTopikPdfText(text);
             state.topikExams[state.activeTopikYear] = {
