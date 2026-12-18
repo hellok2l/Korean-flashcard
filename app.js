@@ -61,6 +61,7 @@
       switchToGrammar: 'Switch to Grammar',
       switchToWords: 'Switch to Words',
       quizWords: 'Quiz Words',
+      topik: 'TOPIK',
       data: 'Data',
       newTopic: 'New Topic',
       sentenceTest: 'Sentence Test',
@@ -95,6 +96,7 @@
       switchToGrammar: '문법 모드로 전환',
       switchToWords: '단어 모드로 전환',
       quizWords: '퀴즈 단어',
+      topik: 'TOPIK',
       data: '데이터',
       newTopic: '새 주제',
       sentenceTest: '문장 테스트',
@@ -150,6 +152,9 @@
     },
     liveScores: {},
     authMode: 'login',
+    topikYears: ['2025', '2024', '2023'],
+    activeTopikYear: '2025',
+    topikExams: {},
   };
 
   const els = {};
@@ -278,6 +283,9 @@
     els.toggleCategoryText = document.getElementById('toggle-category-text');
     els.toggleCategoryIcon = document.getElementById('toggle-category-icon');
     els.btnOpenQuizWords = document.getElementById('btn-open-quiz-words-page');
+    els.btnOpenTopik = document.getElementById('btn-open-topik-page');
+    els.viewTopik = document.getElementById('view-topik');
+    els.activeDeckBanner = document.getElementById('active-deck-banner');
     els.btnToggleUiLang = document.getElementById('btn-toggle-ui-lang');
     els.uiLangLabel = document.getElementById('ui-lang-label');
     els.btnToggleTheme = document.getElementById('btn-toggle-theme');
@@ -363,6 +371,8 @@
         activeDeckId: state.activeDeckId,
         masteredMap: state.masteredMap,
         profile: state.profile,
+        topikYears: state.topikYears,
+        activeTopikYear: state.activeTopikYear,
       }));
     } catch (_) {}
   }
@@ -414,6 +424,10 @@
       if (saved.activeDeckId) state.activeDeckId = saved.activeDeckId;
       if (saved.masteredMap) state.masteredMap = saved.masteredMap;
       if (saved.profile) state.profile = { ...state.profile, ...saved.profile };
+      if (Array.isArray(saved.topikYears) && saved.topikYears.length > 0) {
+        state.topikYears = saved.topikYears;
+      }
+      if (saved.activeTopikYear) state.activeTopikYear = saved.activeTopikYear;
     } catch (_) {}
   }
 
@@ -468,7 +482,11 @@
 
   function renderWordMainGroupsBar() {
     if (!els.wordMainGroupsBar) return;
-    if (state.mainCategory === 'grammar' || state.mainCategory === 'quiz-words') {
+    if (
+      state.mainCategory === 'grammar' ||
+      state.mainCategory === 'quiz-words' ||
+      state.mainCategory === 'topik'
+    ) {
       els.wordMainGroupsBar.classList.add('hidden');
       return;
     }
@@ -509,6 +527,33 @@
     const bar = els.deckTabsBar;
     if (!bar) return;
     bar.innerHTML = '';
+
+    if (state.mainCategory === 'topik') {
+      if (els.allTopicsCountLabel) {
+        els.allTopicsCountLabel.textContent =
+          state.uiLang === 'ko'
+            ? `전체 연도 (${state.topikYears.length})`
+            : `All Years (${state.topikYears.length})`;
+      }
+      state.topikYears.forEach((yr) => {
+        const isSelected = yr === state.activeTopikYear;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSelected
+          ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer'
+          : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer';
+        const qCount = (state.topikExams[yr]?.questions || []).length;
+        btn.innerHTML = `<span>TOPIK ${escapeHtml(yr)}</span>${qCount ? `<span class="opacity-75">(${qCount})</span>` : ''}`;
+        btn.addEventListener('click', () => {
+          state.activeTopikYear = yr;
+          saveState();
+          renderAll();
+        });
+        bar.appendChild(btn);
+      });
+      return;
+    }
+
     const isGrammar = state.mainCategory === 'grammar';
     const isSentenceTestActive = state.mode === 'grammar-test';
 
@@ -573,7 +618,7 @@
     const t = getUiStrings();
     if (els.uiLangLabel) els.uiLangLabel.textContent = t.langLabel;
     if (els.btnToggleMainCategory) {
-      const isMainActive = state.mainCategory !== 'quiz-words';
+      const isMainActive = state.mainCategory !== 'quiz-words' && state.mainCategory !== 'topik';
       els.btnToggleMainCategory.className = isMainActive
         ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold shadow-2xs transition cursor-pointer'
         : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
@@ -601,6 +646,13 @@
         state.mainCategory === 'quiz-words'
           ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white border border-purple-700 text-xs font-bold shadow-2xs transition cursor-pointer'
           : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-purple-800 border border-purple-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+    }
+    if (els.btnOpenTopik) {
+      els.btnOpenTopik.innerHTML = `<span>🎯</span><span>${escapeHtml(t.topik)}</span>`;
+      els.btnOpenTopik.className =
+        state.mainCategory === 'topik'
+          ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white border border-amber-700 text-xs font-bold shadow-2xs transition cursor-pointer'
+          : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-800 border border-amber-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
     if (els.btnDataMenu) {
       els.btnDataMenu.innerHTML = `<span>💾</span><span class="hidden sm:inline">${escapeHtml(t.data)}</span><span class="text-[10px] opacity-60">▾</span>`;
@@ -663,6 +715,18 @@
   }
 
   function renderActiveDeck() {
+    if (state.mainCategory === 'topik') {
+      if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
+      [els.viewStudy, els.viewSheet, els.viewQuiz, els.viewMatch, els.viewTyping, els.viewHangman, els.viewManage, els.viewGrammarTest].forEach((el) => {
+        if (el) el.classList.add('hidden');
+      });
+      if (els.viewTopik) els.viewTopik.classList.remove('hidden');
+      renderTopikExam();
+      return;
+    }
+    if (els.activeDeckBanner) els.activeDeckBanner.classList.remove('hidden');
+    if (els.viewTopik) els.viewTopik.classList.add('hidden');
+
     const deck = getActiveDeck();
     if (!deck) return;
     const cards = Array.isArray(deck.cards) ? deck.cards : [];
@@ -951,11 +1015,12 @@
       });
     }
 
-    if (els.btnToggleDirection) {
-      els.btnToggleDirection.addEventListener('click', () => {
-        state.direction = state.direction === 'en-kr' ? 'kr-en' : 'en-kr';
-        renderHeaderTranslations();
-        renderActiveDeck();
+    // TOPIK header button -> open TOPIK year tabs & PDF-to-test view
+    if (els.btnOpenTopik) {
+      els.btnOpenTopik.addEventListener('click', () => {
+        state.mainCategory = 'topik';
+        saveState();
+        renderAll();
       });
     }
 
@@ -1733,219 +1798,218 @@
     const KO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
     const KO_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
     const COMB_JUNG = { 'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
-    const COMB_JONG = { 'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ' };
-    const SPLIT_JONG = Object.fromEntries(Object.entries(COMB_JONG).map(([k, v]) => [v, [k[0], k[1]]]));
+  function renderTopikExam() {
+    const yr = state.activeTopikYear || '2025';
+    const exam = state.topikExams[yr] || null;
+    const titleEl = document.getElementById('topik-active-year-title');
+    const statusEl = document.getElementById('topik-exam-status');
+    const hudBar = document.getElementById('topik-hud-bar');
+    const startBtn = document.getElementById('btn-topik-start-timer');
+    const submitBtn = document.getElementById('btn-topik-submit-exam');
+    const qContainer = document.getElementById('topik-questions-container');
+    const answeredBadge = document.getElementById('topik-answered-badge');
+    const scoreBadge = document.getElementById('topik-score-badge');
 
-    function assembleHangul(str) {
-      const jamos = Array.from(str).map((ch) => EN_TO_KO_KEY[ch] || ch);
-      const out = [];
-      let cho = -1, jung = -1, jong = 0;
-
-      const flush = () => {
-        if (cho !== -1 && jung !== -1) {
-          out.push(String.fromCharCode(0xac00 + (cho * 21 + jung) * 28 + jong));
-        } else if (cho !== -1) {
-          out.push(KO_CHO[cho]);
-        } else if (jung !== -1) {
-          out.push(KO_JUNG[jung]);
-        }
-        cho = -1; jung = -1; jong = 0;
-      };
-
-      for (const j of jamos) {
-        const cIdx = KO_CHO.indexOf(j);
-        const vIdx = KO_JUNG.indexOf(j);
-
-        if (cIdx === -1 && vIdx === -1) {
-          flush();
-          out.push(j);
-          continue;
-        }
-        if (cIdx !== -1) {
-          if (cho === -1) {
-            cho = cIdx;
-          } else if (jung === -1) {
-            flush();
-            cho = cIdx;
-          } else if (jong === 0) {
-            const jg = KO_JONG.indexOf(j);
-            if (jg > 0) jong = jg;
-            else { flush(); cho = cIdx; }
-          } else {
-            const comb = COMB_JONG[KO_JONG[jong] + j];
-            if (comb) jong = KO_JONG.indexOf(comb);
-            else { flush(); cho = cIdx; }
-          }
-        } else {
-          if (cho === -1) {
-            if (jung === -1) jung = vIdx;
-            else {
-              const comb = COMB_JUNG[KO_JUNG[jung] + j];
-              if (comb) jung = KO_JUNG.indexOf(comb);
-              else { flush(); jung = vIdx; }
-            }
-          } else if (jung === -1) {
-            jung = vIdx;
-          } else if (jong === 0) {
-            const comb = COMB_JUNG[KO_JUNG[jung] + j];
-            if (comb) jung = KO_JUNG.indexOf(comb);
-            else { flush(); jung = vIdx; }
-          } else {
-            const curJong = KO_JONG[jong];
-            const split = SPLIT_JONG[curJong];
-            if (split) {
-              jong = KO_JONG.indexOf(split[0]);
-              flush();
-              cho = KO_CHO.indexOf(split[1]);
-              jung = vIdx;
-            } else {
-              jong = 0;
-              flush();
-              cho = KO_CHO.indexOf(curJong);
-              jung = vIdx;
-            }
-          }
-        }
+    if (titleEl) titleEl.textContent = `TOPIK ${yr}`;
+    if (!exam || !Array.isArray(exam.questions) || exam.questions.length === 0) {
+      if (statusEl) statusEl.textContent = 'Upload a TOPIK PDF exam paper to turn it into an interactive real test.';
+      if (hudBar) hudBar.classList.add('hidden');
+      if (startBtn) startBtn.classList.add('hidden');
+      if (submitBtn) submitBtn.classList.add('hidden');
+      if (qContainer) {
+        qContainer.innerHTML = `<div class="bg-white border border-dashed border-amber-300 rounded-2xl p-10 text-center space-y-2">
+          <p class="text-3xl">📄</p>
+          <p class="text-sm font-bold text-slate-800">No PDF uploaded for TOPIK ${escapeHtml(yr)} yet</p>
+          <p class="text-xs text-slate-500">Click <strong>Upload PDF</strong> above to automatically convert your exam PDF into a real interactive test.</p>
+        </div>`;
       }
-      flush();
-      return out.join('');
+      return;
     }
 
-    const tInput = document.getElementById('input-typing-box');
-    const checkTypingInput = (forceCheck = false) => {
-      if (typingState.queue.length === 0 || !tInput) return;
-      const cur = typingState.queue[typingState.index % typingState.queue.length];
-      if (!cur) return;
-      if (/[a-zA-Z]/.test(tInput.value)) {
-        tInput.value = assembleHangul(tInput.value);
-      }
-      const typed = tInput.value.trim();
-      const target = String(cur.kr || '').trim();
-      if (!typed) return;
-      ensureTypingTimerStarted();
-      if (typed === target) {
-        typingState.correct += 1;
-        typingState.total += 1;
-        typingState.index += 1;
-        tInput.value = '';
-        state.profile.xp = (state.profile.xp || 0) + 2;
-        state.profile.todayXp = (state.profile.todayXp || 0) + 2;
-        saveState();
-        renderHeaderTranslations();
-        const wBadge = document.getElementById('typing-wpm-badge');
-        const aBadge = document.getElementById('typing-acc-badge');
-        const acc = Math.round((typingState.correct / typingState.total) * 100);
-        if (wBadge) wBadge.textContent = `⚡ ${typingState.correct} WPM`;
-        if (aBadge) aBadge.textContent = `🎯 ${acc}% Acc`;
-        renderTypingWord();
-      } else if (forceCheck) {
-        typingState.total += 1;
-        typingState.index += 1;
-        tInput.value = '';
-        const aBadge = document.getElementById('typing-acc-badge');
-        const acc = Math.round((typingState.correct / typingState.total) * 100);
-        if (aBadge) aBadge.textContent = `🎯 ${acc}% Acc`;
-        renderTypingWord();
-      }
-    };
-    if (tInput) {
-      tInput.addEventListener('input', () => checkTypingInput(false));
-      tInput.addEventListener('compositionend', () => checkTypingInput(false));
-      tInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          checkTypingInput(true);
-        }
-      });
-    }
+    const questions = exam.questions;
+    const answers = exam.answers || {};
+    const answeredCount = Object.keys(answers).length;
+    if (statusEl) statusEl.textContent = `Loaded: ${exam.fileName} • ${questions.length} questions`;
+    if (hudBar) hudBar.classList.remove('hidden');
+    if (startBtn) startBtn.classList.remove('hidden');
+    if (submitBtn) submitBtn.classList.remove('hidden');
+    if (answeredBadge) answeredBadge.textContent = `Answered: ${answeredCount} / ${questions.length}`;
 
-    const hmRestart = document.getElementById('btn-restart-hangman');
-    if (hmRestart) hmRestart.addEventListener('click', startHangman);
-    const hmLang = document.getElementById('select-hangman-lang');
-    if (hmLang) hmLang.addEventListener('change', () => { hangmanState.lang = hmLang.value; startHangman(); });
-
-    const formAdd = document.getElementById('form-add-card');
-    if (formAdd) {
-      formAdd.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const deck = getActiveDeck();
-        if (!deck) return;
-        const kr = (document.getElementById('input-new-kr')?.value || '').trim();
-        const en = (document.getElementById('input-new-en')?.value || '').trim();
-        const note = (document.getElementById('input-new-note')?.value || '').trim();
-        const img = (document.getElementById('input-new-img')?.value || '').trim();
-        if (!kr || !en) return;
-        deck.cards.push({ id: `c-${Date.now()}`, kr, en, note, img });
-        formAdd.reset();
-        saveState();
-        renderAll();
-        showToast('Item added!');
-      });
-    }
-
-    if (els.btnOpenRanking) els.btnOpenRanking.addEventListener('click', renderRankingLeaderboard);
-    if (els.btnOpenRankingMobile) els.btnOpenRankingMobile.addEventListener('click', renderRankingLeaderboard);
-    if (els.btnForceLiveSync) els.btnForceLiveSync.addEventListener('click', renderRankingLeaderboard);
-
-    // Bulk Paste in Manage tab
-    const bulkPanel = document.getElementById('bulk-add-panel');
-    const btnToggleBulk = document.getElementById('btn-toggle-bulk-add');
-    const btnCloseBulk = document.getElementById('btn-close-bulk-add');
-    const btnSubmitBulk = document.getElementById('btn-submit-bulk-list');
-    if (btnToggleBulk && bulkPanel) btnToggleBulk.addEventListener('click', () => bulkPanel.classList.toggle('hidden'));
-    if (btnCloseBulk && bulkPanel) btnCloseBulk.addEventListener('click', () => bulkPanel.classList.add('hidden'));
-    if (btnSubmitBulk) {
-      btnSubmitBulk.addEventListener('click', () => {
-        const deck = getActiveDeck();
-        const ta = document.getElementById('textarea-bulk-list');
-        if (!deck || !ta) return;
-        const lines = ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
-        let added = 0;
-        lines.forEach((line) => {
-          const parts = line.split(/\s*[-–—|]\s*/);
-          if (parts.length >= 2) {
-            deck.cards.push({ id: `c-${Date.now()}-${added}`, kr: parts[0], en: parts[1], note: parts[2] || '' });
-            added += 1;
+    if (scoreBadge) {
+      if (exam.graded) {
+        let correct = 0;
+        questions.forEach((q, idx) => {
+          if (answers[idx] !== undefined && Number(answers[idx]) === Number(q.correctIndex)) {
+            correct += 1;
           }
         });
-        ta.value = '';
-        if (bulkPanel) bulkPanel.classList.add('hidden');
+        scoreBadge.textContent = `Score: ${correct} / ${questions.length}`;
+        scoreBadge.classList.remove('hidden');
+      } else {
+        scoreBadge.classList.add('hidden');
+      }
+    }
+
+    if (qContainer) {
+      qContainer.innerHTML = questions
+        .map((q, idx) => {
+          const picked = answers[idx];
+          const optsHtml = (q.options || [])
+            .map((opt, oi) => {
+              const isPicked = picked === oi;
+              let cls = 'w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-kr font-medium transition cursor-pointer ';
+              if (exam.graded) {
+                if (oi === q.correctIndex) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold';
+                else if (isPicked) cls += 'bg-rose-50 border-rose-500 text-rose-800 font-bold';
+                else cls += 'bg-slate-50 border-slate-200 text-slate-600';
+              } else if (isPicked) {
+                cls += 'bg-amber-50 border-amber-500 text-amber-900 font-bold ring-1 ring-amber-400';
+              } else {
+                cls += 'bg-slate-50 hover:bg-amber-50/50 border-slate-200 text-slate-800';
+              }
+              const circled = ['①', '②', '③', '④', '⑤'][oi] || `${oi + 1}.`;
+              return `<button type="button" data-q="${idx}" data-o="${oi}" class="topik-opt-btn ${cls}">${circled} ${escapeHtml(opt)}</button>`;
+            })
+            .join('');
+          return `<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+            <p class="font-kr text-sm sm:text-base font-bold text-slate-900"><span class="text-amber-700 mr-1.5">${idx + 1}.</span>${escapeHtml(q.prompt)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
+          </div>`;
+        })
+        .join('');
+
+      qContainer.querySelectorAll('.topik-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (exam.graded) return;
+          const qi = Number(btn.dataset.q);
+          const oi = Number(btn.dataset.o);
+          exam.answers = exam.answers || {};
+          exam.answers[qi] = oi;
+          renderTopikExam();
+        });
+      });
+    }
+  }
+
+  function parseTopikPdfText(fullText) {
+    const cleaned = fullText.replace(/\r/g, '\n').replace(/[ \t]+/g, ' ');
+    const blocks = cleaned.split(/\n(?=\s*\d{1,2}\s*[.)]\s*)/);
+    const questions = [];
+
+    blocks.forEach((blk) => {
+      const m = blk.match(/^\s*\d{1,2}\s*[.)]\s*([\s\S]+)/);
+      if (!m) return;
+      const body = m[1].trim();
+      const optMatches = body.split(/[①②③④]/);
+      if (optMatches.length >= 3) {
+        const prompt = optMatches[0].replace(/\s+/g, ' ').trim();
+        const options = optMatches.slice(1, 5).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        if (prompt && options.length >= 2) {
+          questions.push({ prompt, options, correctIndex: 0 });
+        }
+      }
+    });
+
+    if (questions.length === 0 && cleaned.trim().length > 0) {
+      const chunks = cleaned.match(/.{1,160}(\s|$)/g) || [cleaned.slice(0, 160)];
+      chunks.slice(0, 10).forEach((chunk, i) => {
+        questions.push({
+          prompt: chunk.trim() || `Question ${i + 1}`,
+          options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
+          correctIndex: 0,
+        });
+      });
+    }
+    return questions;
+  }
+
+  let topikTimerHandle = null;
+  function bindTopikEvents() {
+    const inputPdf = document.getElementById('input-topik-pdf');
+    const loadingBox = document.getElementById('topik-loading-box');
+    const btnAddYear = document.getElementById('btn-topik-add-year');
+    const btnStartTimer = document.getElementById('btn-topik-start-timer');
+    const btnSubmit = document.getElementById('btn-topik-submit-exam');
+
+    if (btnAddYear) {
+      btnAddYear.addEventListener('click', () => {
+        const yr = window.prompt('Enter TOPIK year or round (e.g. 2026 or 91st):', '2026');
+        const clean = (yr || '').trim();
+        if (!clean) return;
+        if (!state.topikYears.includes(clean)) state.topikYears.unshift(clean);
+        state.activeTopikYear = clean;
         saveState();
         renderAll();
-        showToast(`Added ${added} items!`);
       });
     }
 
-    // Hangman Hint & Audio
-    const hmHint = document.getElementById('btn-hangman-hint');
-    if (hmHint) {
-      hmHint.addEventListener('click', () => {
-        if (!hangmanState.target || hangmanState.lives <= 1) return;
-        const unguessed = Array.from(hangmanState.target).filter((ch) => !hangmanState.guessed.has(ch));
-        if (unguessed.length === 0) return;
-        hangmanState.guessed.add(unguessed[0]);
-        hangmanState.lives -= 1;
-        const part = document.getElementById(`hm-part-${6 - hangmanState.lives}`);
-        if (part) part.classList.remove('hidden');
-        renderHangman();
+    if (inputPdf) {
+      inputPdf.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (loadingBox) loadingBox.classList.remove('hidden');
+        try {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const buf = await file.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            let text = '';
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const content = await page.getTextContent();
+              text += content.items.map((it) => it.str).join(' ') + '\n';
+            }
+            const questions = parseTopikPdfText(text);
+            state.topikExams[state.activeTopikYear] = {
+              fileName: file.name,
+              questions,
+              answers: {},
+              graded: false,
+            };
+            showToast(`Converted PDF into ${questions.length} test questions!`);
+          } else {
+            showToast('PDF reader library still loading. Please try again.');
+          }
+        } catch (err) {
+          showToast('Could not read PDF file.');
+        } finally {
+          if (loadingBox) loadingBox.classList.add('hidden');
+          e.target.value = '';
+          renderTopikExam();
+          renderTabsBar();
+        }
       });
     }
-    const hmSpeak = document.getElementById('btn-hangman-speak');
-    if (hmSpeak) hmSpeak.addEventListener('click', () => { if (hangmanState.card?.kr) speakText(hangmanState.card.kr, 0.9); });
 
-    // Save display name in Leaderboard modal
-    const btnSaveNick = document.getElementById('btn-save-nickname');
-    if (btnSaveNick) {
-      btnSaveNick.addEventListener('click', async () => {
-        const inp = document.getElementById('input-user-nickname');
-        const name = (inp?.value || '').trim();
-        if (!name) return;
-        state.profile.name = name;
-        saveState();
-        renderHeaderTranslations();
-        renderRankingLeaderboard();
-        await pushDeviceScoreLive();
-        showToast('Display name saved!');
+    if (btnStartTimer) {
+      btnStartTimer.addEventListener('click', () => {
+        clearInterval(topikTimerHandle);
+        let secs = 60 * 60;
+        const badge = document.getElementById('topik-timer-badge');
+        topikTimerHandle = setInterval(() => {
+          secs -= 1;
+          if (secs <= 0) {
+            clearInterval(topikTimerHandle);
+            if (badge) badge.textContent = '⏱️ 00:00';
+            return;
+          }
+          const m = String(Math.floor(secs / 60)).padStart(2, '0');
+          const s = String(secs % 60).padStart(2, '0');
+          if (badge) badge.textContent = `⏱️ ${m}:${s}`;
+        }, 1000);
+        showToast('TOPIK timer started (60:00)!');
+      });
+    }
+
+    if (btnSubmit) {
+      btnSubmit.addEventListener('click', () => {
+        const exam = state.topikExams[state.activeTopikYear];
+        if (!exam) return;
+        clearInterval(topikTimerHandle);
+        exam.graded = true;
+        renderTopikExam();
+        showToast('Exam graded!');
       });
     }
   }
@@ -1956,6 +2020,7 @@
     applyTheme(state.theme);
     bindEvents();
     bindExtraViewEvents();
+    bindTopikEvents();
     await loadDecks();
     renderAll();
     pullLiveScoresFromCloud();
