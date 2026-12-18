@@ -512,18 +512,8 @@
     const isGrammar = state.mainCategory === 'grammar';
     const isSentenceTestActive = state.mode === 'grammar-test';
 
-    if (isGrammar) {
-      const testBtn = document.createElement('button');
-      testBtn.type = 'button';
-      testBtn.className = isSentenceTestActive
-        ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer'
-        : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition cursor-pointer';
-      testBtn.innerHTML =
-        state.uiLang === 'ko'
-          ? '<span>문장 테스트</span>'
-          : '<span>Sentence Test</span>';
-      testBtn.addEventListener('click', () => setMode('grammar-test'));
-      bar.appendChild(testBtn);
+    if (isSentenceTestActive) {
+      state.mode = 'study';
     }
 
     const catDecks = getCategoryDecks(state.mainCategory);
