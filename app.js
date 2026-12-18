@@ -25,7 +25,6 @@
   ];
 
   const WORD_MAIN_GROUPS = [
-    { id: 'all', icon: '🌟', label: 'All Words', labelKo: '전체 단어' },
     { id: 'daily-life', icon: '🏠', label: 'Daily Life & Places', labelKo: '일상생활 & 장소' },
     { id: 'grammar-actions', icon: '📖', label: 'Core Grammar & Actions', labelKo: '핵심 문법 & 동사' },
     { id: 'food-flavors', icon: '🍎', label: 'Food & Flavors', labelKo: '음식 & 맛' },
@@ -130,7 +129,7 @@
     uiLang: 'en',
     theme: 'light',
     mainCategory: 'words',
-    activeWordGroup: 'all',
+    activeWordGroup: 'daily-life',
     activeDeckId: null,
     mode: 'study',
     decks: [],
@@ -407,22 +406,33 @@
       if (saved.uiLang) state.uiLang = saved.uiLang;
       if (saved.theme) state.theme = saved.theme;
       if (saved.mainCategory) state.mainCategory = saved.mainCategory;
-      if (saved.activeWordGroup) state.activeWordGroup = saved.activeWordGroup;
+      if (saved.activeWordGroup && saved.activeWordGroup !== 'all') {
+        state.activeWordGroup = saved.activeWordGroup;
+      } else {
+        state.activeWordGroup = 'daily-life';
+      }
       if (saved.activeDeckId) state.activeDeckId = saved.activeDeckId;
       if (saved.masteredMap) state.masteredMap = saved.masteredMap;
       if (saved.profile) state.profile = { ...state.profile, ...saved.profile };
     } catch (_) {}
   }
 
+  function isGrammarDeckItem(d) {
+    const title = String(d.title || '');
+    const isQuiz = d.category === 'quiz-words' || /^week\s*\d+/i.test(title);
+    if (isQuiz) return false;
+    return (
+      d.category === 'grammar' ||
+      /essential\s+particles|tenses?\b|grammar\s+patterns|intermediate\s+grammar|advanced\s+grammar|mastery|literary|academic|classical|legal|idiom/i.test(
+        title
+      )
+    );
+  }
+
   function getCategoryDecks(category) {
     const isQuizWordsDeck = (d) =>
       d.category === 'quiz-words' || /^week\s*\d+/i.test(String(d.title || ''));
-    const isGrammarDeck = (d) =>
-      !isQuizWordsDeck(d) &&
-      (d.category === 'grammar' ||
-        /essential\s+particles|tenses?\b|grammar\s+patterns|intermediate\s+grammar|advanced\s+grammar/i.test(
-          String(d.title || '')
-        ));
+    const isGrammarDeck = (d) => isGrammarDeckItem(d);
 
     if (category === 'quiz-words') {
       return state.decks.filter((d) => isQuizWordsDeck(d));
@@ -431,7 +441,7 @@
       return state.decks.filter((d) => isGrammarDeck(d));
     }
     let list = state.decks.filter((d) => !isQuizWordsDeck(d) && !isGrammarDeck(d));
-    if (state.activeWordGroup !== 'all') {
+    if (state.activeWordGroup && state.activeWordGroup !== 'all') {
       list = list.filter((d) => detectWordGroup(d) === state.activeWordGroup);
     }
     return list;
@@ -466,19 +476,13 @@
     const allWordDecks = state.decks.filter((d) => {
       const t = String(d.title || '');
       const isQuiz = d.category === 'quiz-words' || /^week\s*\d+/i.test(t);
-      const isGram =
-        !isQuiz &&
-        (d.category === 'grammar' ||
-          /essential\s+particles|tenses?\b|grammar\s+patterns|intermediate\s+grammar|advanced\s+grammar/i.test(t));
+      const isGram = isGrammarDeckItem(d);
       return !isQuiz && !isGram;
     });
     els.wordMainGroupsBar.innerHTML = '';
 
     WORD_MAIN_GROUPS.forEach((grp) => {
-      const count =
-        grp.id === 'all'
-          ? allWordDecks.length
-          : allWordDecks.filter((d) => detectWordGroup(d) === grp.id).length;
+      const count = allWordDecks.filter((d) => detectWordGroup(d) === grp.id).length;
       const isSelected = state.activeWordGroup === grp.id;
       const displayLabel = state.uiLang === 'ko' && grp.labelKo ? grp.labelKo : grp.label;
 
