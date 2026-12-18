@@ -2088,8 +2088,9 @@
       }
 
       // Handle PDF text where each choice appears BEFORE its number: "음 식 1 나 라 2 요 일 3 선 물 4"
-      // Also handles Q40 where all 4 choices end with "." and there is no prompt before them.
-      const trailingMatch = text.match(/^([\s\S]+?)\s+1\s+([\s\S]+?)\s+2\s+([\s\S]+?)\s+3\s+([\s\S]+?)\s+4(?:\s*\(\s*[23]\s*점\s*\))?\s*$/);
+      // Use a non-greedy match from the start so we stop at the FIRST 1..2..3..4 set (e.g. Q33)
+      // instead of grabbing a leaked <보기> set that follows it.
+      const trailingMatch = text.match(/^([\s\S]+?)\s+1\s+([\s\S]+?)\s+2\s+([\s\S]+?)\s+3\s+([\s\S]+?)\s+4(?:\s|$|\()/);
       if (trailingMatch) {
         const beforeOne = trailingMatch[1].replace(/\s+/g, ' ').trim();
         // Check if beforeOne itself ends with a sentence period directly before "1" (Q40 style)
