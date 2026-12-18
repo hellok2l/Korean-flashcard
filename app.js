@@ -2028,20 +2028,26 @@
     // 1. Cut off the final score/grade summary table ("결과 보기") if present
     const mainBody = fullText.split(/결과\s*보기/)[0] || fullText;
 
-    // 2. Remove web-print headers, footers, timers, URLs, and page numbers
+    // 2. Remove web-print headers, footers, timers (including spaced Korean characters), URLs, and page numbers
+    const cleanedRaw = mainBody
+      .replace(/\r/g, '\n')
+      .replace(/남\s*은\s*시\s*간\s*:\s*[\d\s시시간분초]*최\s*상\s*단\s*으\s*로\s*▲?\s*최\s*[히하]/g, '\n')
+      .replace(/최\s*상\s*단\s*으\s*로\s*▲?\s*최\s*[히하]/g, '\n')
+      .replace(/https?:\/\/\S+/gi, '\n')
+      .replace(/\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)?/gi, '\n')
+      .replace(/(\(\s*[23]\s*점\s*\))\s*(\d{1,2})\s*\./g, '$1\n$2.')
+      .replace(/(\s)(\d{1,2})\s*\.\s*(?=[가-힣(])/g, '\n$2. ');
+
     const noiseLinePatterns = [
-      /^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)?/i,
       /^TOPIK\s*기출\s*문제$/i,
       /^TOPIK\s+I+\s+읽기/i,
-      /남은\s*시간/i,
-      /최상단으로/i,
+      /남\s*은\s*시\s*간/i,
+      /최\s*상\s*단\s*으\s*로/i,
       /^(최히|최하)$/,
-      /https?:\/\/\S+/i,
       /^\d{1,2}\s*\/\s*\d{1,2}$/,
     ];
 
-    const cleanedLines = mainBody
-      .replace(/\r/g, '\n')
+    const cleanedLines = cleanedRaw
       .split('\n')
       .map((l) => l.replace(/[ \t]+/g, ' ').trim())
       .filter((l) => l && !noiseLinePatterns.some((re) => re.test(l)));
@@ -2049,6 +2055,7 @@
     const cleaned = cleanedLines.join('\n');
 
     // 3. Helper to split circled (①②③④) or plain-numbered (1 2 3 4) choices
+    const collapseSpaces = (s) => s.replace(/([가-힣])\s+(?=[가-힣])/g, '$1').replace(/\s+\./g, '.').trim();
     const extractOptions = (text) => {
       if (/[①②③④]/.test(text)) {
         const idx = text.search(/[①②③④]/);
@@ -2066,18 +2073,27 @@
       if (numMatch) {
         return {
           prompt: numMatch[1].replace(/\s+/g, ' ').trim(),
-          options: [numMatch[2], numMatch[3], numMatch[4], numMatch[5]].map((s) => s.replace(/\s+/g, ' ').trim()),
+          options: [numMatch[2], numMatch[3], numMatch[4], numMatch[5]].map((s) => collapseSpaces(s.replace(/\s+/g, ' '))),
         };
       }
 
       // Handle PDF text where each choice appears BEFORE its number: "음 식 1 나 라 2 요 일 3 선 물 4"
-      const trailingMatch = text.match(/^([\s\S]+?)\s+1\s+([\s\S]+?)\s+2\s+([\s\S]+?)\s+3\s+([\s\S]+?)\s+4\s*$/);
+      // Also handles Q40 where all 4 choices end with "." and there is no prompt before them.
+      const trailingMatch = text.match(/^([\s\S]+?)\s+1\s+([\s\S]+?)\s+2\s+([\s\S]+?)\s+3\s+([\s\S]+?)\s+4(?:\s*\(\s*[23]\s*점\s*\))?\s*$/);
       if (trailingMatch) {
         const beforeOne = trailingMatch[1].replace(/\s+/g, ' ').trim();
+        // Check if beforeOne itself ends with a sentence period directly before "1" (Q40 style)
+        if (/^[^1-4]+\.\s*$/.test(beforeOne) && !/\(\s*\)/.test(beforeOne)) {
+          return {
+            prompt: '다음 글을 읽고 알맞은 것을 고르십시오.',
+            options: [beforeOne, trailingMatch[2], trailingMatch[3], trailingMatch[4]].map((s) =>
+              collapseSpaces(s.replace(/\s+/g, ' '))
+            ),
+          };
+        }
         const splitIdx = Math.max(beforeOne.lastIndexOf('.'), beforeOne.lastIndexOf('?'), beforeOne.lastIndexOf(')'));
         const prompt = splitIdx >= 0 ? beforeOne.slice(0, splitIdx + 1).trim() : beforeOne;
         const opt1 = splitIdx >= 0 ? beforeOne.slice(splitIdx + 1).trim() : '';
-        const collapseSpaces = (s) => s.replace(/([가-힣])\s+(?=[가-힣])/g, '$1').trim();
         if (opt1) {
           return {
             prompt,
