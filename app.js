@@ -578,6 +578,12 @@
   function renderHeaderTranslations() {
     const t = getUiStrings();
     if (els.uiLangLabel) els.uiLangLabel.textContent = t.langLabel;
+    if (els.btnToggleMainCategory) {
+      const isMainActive = state.mainCategory !== 'quiz-words';
+      els.btnToggleMainCategory.className = isMainActive
+        ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold shadow-2xs transition cursor-pointer'
+        : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+    }
     if (els.toggleCategoryText) {
       els.toggleCategoryText.textContent =
         state.mainCategory === 'grammar' ? t.switchToWords : t.switchToGrammar;
