@@ -7,6 +7,7 @@
    - Kawaii Male Character SVG Illustration Engine
    - Cross-device Account Sync & Lightweight Multi-Account Leaderboard (ntfy.sh)
    - Flashcards, Visual Sheet, Quiz, Speed Match, Typing Test, Hangman, Manage
+   - TOPIK PDF-to-Real-Test Engine (with official exam paper layout & Set Key)
    ========================================================================== */
 
 (() => {
@@ -556,9 +557,7 @@
     if (allTopicsWrap) allTopicsWrap.classList.remove('hidden');
     if (els.btnAddTopic) els.btnAddTopic.classList.remove('hidden');
 
-    const isGrammar = state.mainCategory === 'grammar';
     const isSentenceTestActive = state.mode === 'grammar-test';
-
     if (isSentenceTestActive) {
       state.mode = 'study';
     }
@@ -689,7 +688,6 @@
     if (els.btnModeTyping) els.btnModeTyping.classList.toggle('hidden', isGrammar);
     if (els.btnModeHangman) els.btnModeHangman.classList.add('hidden');
 
-    // Highlight active mode button
     const modeButtons = {
       study: els.btnModeStudy,
       sheet: els.btnModeSheet,
@@ -1003,7 +1001,6 @@
       });
     }
 
-    // Quiz Words header button -> open Quiz Words weekly decks category
     if (els.btnOpenQuizWords) {
       els.btnOpenQuizWords.addEventListener('click', () => {
         state.mainCategory = 'quiz-words';
@@ -1017,7 +1014,6 @@
       });
     }
 
-    // TOPIK header button -> open TOPIK year tabs & PDF-to-test view
     if (els.btnOpenTopik) {
       els.btnOpenTopik.addEventListener('click', () => {
         state.mainCategory = 'topik';
@@ -1026,7 +1022,6 @@
       });
     }
 
-    // Mode tab buttons (Flashcards | Visual Sheet | Quiz | Match | Typing | Hangman | Manage)
     if (els.btnModeStudy) els.btnModeStudy.addEventListener('click', () => setMode('study'));
     if (els.btnModeSheet) els.btnModeSheet.addEventListener('click', () => setMode('sheet'));
     if (els.btnModeQuiz) els.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
@@ -1035,7 +1030,6 @@
     if (els.btnModeHangman) els.btnModeHangman.addEventListener('click', () => setMode('hangman'));
     if (els.btnModeManage) els.btnModeManage.addEventListener('click', () => setMode('manage'));
 
-    // Filter pills (All / Learning / Mastered)
     document.querySelectorAll('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filter = btn.dataset.filter || 'all';
@@ -1051,7 +1045,6 @@
       });
     });
 
-    // Shuffle button
     if (els.btnShuffleCards) {
       els.btnShuffleCards.addEventListener('click', () => {
         const deck = getActiveDeck();
@@ -1067,7 +1060,6 @@
       });
     }
 
-    // 3D Flashcard flip on click
     if (els.flashcardInner) {
       els.flashcardInner.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
@@ -1116,7 +1108,6 @@
       });
     }
 
-    // Flashcard audio buttons
     const speakCurrentCard = (rate) => {
       const deck = getActiveDeck();
       const filtered = getFilteredCards(deck);
@@ -1132,7 +1123,6 @@
       if (el) el.addEventListener('click', (e) => { e.stopPropagation(); speakCurrentCard(1.0); });
     });
 
-    // Keyboard shortcuts (Space to flip, Left/Right arrows to navigate)
     document.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
       if (state.mode !== 'study') return;
@@ -1149,7 +1139,6 @@
       }
     });
 
-    // Theme option buttons
     document.querySelectorAll('.theme-option-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         applyTheme(btn.dataset.themeChoice);
@@ -1158,7 +1147,6 @@
       });
     });
 
-    // Data menu dropdown & Export/Import
     const dataPanel = document.getElementById('data-dropdown-panel');
     if (els.btnDataMenu && dataPanel) {
       els.btnDataMenu.addEventListener('click', (e) => {
@@ -1212,7 +1200,6 @@
       });
     }
 
-    // Rename & Delete active topic buttons
     const btnRenameDeck = document.getElementById('btn-rename-deck');
     if (btnRenameDeck) {
       btnRenameDeck.addEventListener('click', () => {
@@ -1241,7 +1228,6 @@
     if (btnDelDeckHdr) btnDelDeckHdr.addEventListener('click', deleteCurrentDeck);
     if (btnDelDeckManage) btnDelDeckManage.addEventListener('click', deleteCurrentDeck);
 
-    // Close open dropdowns when clicking outside
     document.addEventListener('click', (e) => {
       if (dataPanel && !e.target.closest('#data-menu-container')) dataPanel.classList.add('hidden');
       if (els.themeDropdownPanel && !e.target.closest('#theme-menu-container')) els.themeDropdownPanel.classList.add('hidden');
@@ -1279,6 +1265,7 @@
         els.rankingModal.classList.remove('hidden');
         await pushDeviceScoreLive();
         await pullLiveScoresFromCloud();
+        renderRankingLeaderboard();
       });
     }
 
@@ -1287,6 +1274,7 @@
         els.rankingModal.classList.remove('hidden');
         await pushDeviceScoreLive();
         await pullLiveScoresFromCloud();
+        renderRankingLeaderboard();
       });
     }
 
@@ -1300,6 +1288,7 @@
       els.btnForceLiveSync.addEventListener('click', async () => {
         await pushDeviceScoreLive();
         await pullLiveScoresFromCloud();
+        renderRankingLeaderboard();
         showToast('Synced leaderboard & account!');
       });
     }
@@ -2011,12 +2000,15 @@
               return `<button type="button" data-q="${idx}" data-o="${oi}" class="topik-opt-btn ${cls}">${circled} ${escapeHtml(opt)}</button>`;
             })
             .join('');
-          return `<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-2.5">
+          return `<div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-3">
             ${sectionHeader}
             ${exampleBox}
             ${passageBox}
-            <p class="font-kr text-sm sm:text-base font-bold text-slate-900 whitespace-pre-line"><span class="text-amber-700 mr-1.5">${escapeHtml(qNum)}.</span>${escapeHtml(q.prompt)}</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">${optsHtml}</div>
+            <div class="flex items-start gap-2.5">
+              <span class="font-kr text-base font-extrabold text-slate-900 shrink-0 pt-2">${escapeHtml(qNum)}.</span>
+              <div class="flex-1 border border-slate-400/80 rounded-sm px-4 py-3 bg-white font-kr text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line">${escapeHtml(q.prompt)}</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-6 pt-1">${optsHtml}</div>
           </div>`;
         })
         .join('');
@@ -2038,7 +2030,7 @@
     // 1. Cut off the final score/grade summary table ("결과 보기") if present
     const mainBody = fullText.split(/결과\s*보기/)[0] || fullText;
 
-    // 2. Remove web-print headers, footers, timers (including spaced Korean characters), URLs, and page numbers
+    // 2. Remove web-print headers, footers, timers, URLs, and page numbers
     const cleanedRaw = mainBody
       .replace(/\r/g, '\n')
       .replace(/남\s*은\s*시\s*간\s*:\s*[\d\s시시간분초]*최\s*상\s*단\s*으\s*로\s*▲?\s*최\s*[히하]/g, '\n')
@@ -2062,9 +2054,6 @@
       .map((l) => l.replace(/[ \t]+/g, ' ').trim())
       .filter((l) => l && !noiseLinePatterns.some((re) => re.test(l)));
 
-    const cleaned = cleanedLines.join('\n');
-
-    // 3. Helper to split circled (①②③④) or plain-numbered (1 2 3 4) choices
     const collapseSpaces = (s) => s.replace(/([가-힣])\s+(?=[가-힣])/g, '$1').replace(/\s+\./g, '.').trim();
     const extractOptions = (text) => {
       if (/[①②③④]/.test(text)) {
@@ -2087,13 +2076,10 @@
         };
       }
 
-      // Handle PDF text where each choice appears BEFORE its number: "음 식 1 나 라 2 요 일 3 선 물 4"
-      // Use a non-greedy match from the start so we stop at the FIRST 1..2..3..4 set (e.g. Q33)
-      // instead of grabbing a leaked <보기> set that follows it.
+      // Non-greedy match from start so we stop at the FIRST 1..2..3..4 set (e.g. Q33)
       const trailingMatch = text.match(/^([\s\S]+?)\s+1\s+([\s\S]+?)\s+2\s+([\s\S]+?)\s+3\s+([\s\S]+?)\s+4(?:\s|$|\()/);
       if (trailingMatch) {
         const beforeOne = trailingMatch[1].replace(/\s+/g, ' ').trim();
-        // Check if beforeOne itself ends with a sentence period directly before "1" (Q40 style)
         if (/^[^1-4]+\.\s*$/.test(beforeOne) && !/\(\s*\)/.test(beforeOne)) {
           return {
             prompt: '다음 글을 읽고 알맞은 것을 고르십시오.',
@@ -2118,14 +2104,12 @@
       return null;
     };
 
-    // 4. Walk line by line so we keep ※ section headers, <보기> examples,
-    //    shared reading passages, and EVERY question number (e.g. 31..70)
     const questions = [];
     let pendingSection = '';
     let pendingExample = '';
     let pendingPassage = '';
     let currentQ = null;
-    let mode = 'none'; // 'section' | 'example' | 'passage' | 'question'
+    let mode = 'none';
 
     const flushCurrentQuestion = () => {
       if (!currentQ) return;
@@ -2193,7 +2177,6 @@
       } else if (mode === 'example') {
         pendingExample = pendingExample ? `${pendingExample}\n${line}` : line;
       } else if (mode === 'section') {
-        // After the ※ instruction line, any extra prose before the question is a shared reading passage
         pendingPassage = pendingPassage ? `${pendingPassage}\n${line}` : line;
       } else {
         pendingPassage = pendingPassage ? `${pendingPassage}\n${line}` : line;
