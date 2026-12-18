@@ -459,7 +459,7 @@
 
   function setMode(mode) {
     const isGrammar = state.mainCategory === 'grammar';
-    if (isGrammar && (mode === 'typing' || mode === 'hangman')) {
+    if (mode === 'hangman' || (isGrammar && mode === 'typing')) {
       mode = 'study';
     }
     state.mode = mode;
@@ -633,7 +633,7 @@
 
     const isGrammar = state.mainCategory === 'grammar';
     if (els.btnModeTyping) els.btnModeTyping.classList.toggle('hidden', isGrammar);
-    if (els.btnModeHangman) els.btnModeHangman.classList.toggle('hidden', isGrammar);
+    if (els.btnModeHangman) els.btnModeHangman.classList.add('hidden');
 
     // Highlight active mode button
     const modeButtons = {
@@ -651,7 +651,7 @@
       btn.className = active
         ? 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
         : 'shrink-0 flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
-      if (isGrammar && (k === 'typing' || k === 'hangman')) {
+      if (k === 'hangman' || (isGrammar && k === 'typing')) {
         btn.classList.add('hidden');
       }
     });
