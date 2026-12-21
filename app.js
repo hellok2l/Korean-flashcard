@@ -1670,6 +1670,103 @@
     const deck = getActiveDeck();
     typingState.queue = deck && Array.isArray(deck.cards) ? shuffleArray(deck.cards) : [];
     typingState.index = 0;
+    typingState.correct = 0;
+    typingState.total = 0;
+    typingState.timeLeft = 60;
+
+    const arena = document.getElementById('typing-arena-container');
+    const sum = document.getElementById('typing-summary-container');
+    const tBadge = document.getElementById('typing-timer-badge');
+    const wBadge = document.getElementById('typing-wpm-badge');
+    const aBadge = document.getElementById('typing-acc-badge');
+    const tInput = document.getElementById('input-typing-box');
+    if (arena) arena.classList.remove('hidden');
+    if (sum) sum.classList.add('hidden');
+    if (tBadge) tBadge.textContent = '⏱️ 60s';
+    if (wBadge) wBadge.textContent = '⚡ 0 WPM';
+    if (aBadge) aBadge.textContent = '🎯 100% Acc';
+    if (tInput) {
+      tInput.value = '';
+      tInput.focus();
+    }
+    renderTypingWord();
+  }
+
+  function renderTypingWord() {
+    const krEl = document.getElementById('typing-target-kr');
+    const enEl = document.getElementById('typing-target-en');
+    if (typingState.queue.length === 0) {
+      if (krEl) krEl.textContent = 'No cards';
+      if (enEl) enEl.textContent = '';
+      return;
+    }
+    const cur = typingState.queue[typingState.index % typingState.queue.length];
+    if (krEl) krEl.textContent = cur.kr || '';
+    if (enEl) enEl.textContent = cur.en || '';
+  }
+
+  function startHangman() {
+    // Hangman mode is hidden in UI; keep function defined to avoid ReferenceError.
+  }
+
+  function renderManageList() {
+    const list = document.getElementById('manage-cards-list');
+    if (!list) return;
+    const deck = getActiveDeck();
+    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    if (cards.length === 0) {
+      list.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">No items in this topic yet. Add one above!</div>`;
+      return;
+    }
+    list.innerHTML = cards
+      .map((c, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+          <div class="min-w-0 flex-1">
+            <p class="font-kr text-sm font-extrabold text-slate-900 truncate">${escapeHtml(c.kr || '')}</p>
+            <p class="text-xs text-slate-600 truncate">${escapeHtml(c.en || '')}${c.note ? ` • <span class="text-rose-500">${escapeHtml(c.note)}</span>` : ''}</p>
+          </div>
+          <button type="button" data-del-idx="${idx}" class="manage-del-btn shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Delete</button>
+        </div>
+      `)
+      .join('');
+    list.querySelectorAll('.manage-del-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.delIdx);
+        if (!deck || !Array.isArray(deck.cards)) return;
+        deck.cards.splice(i, 1);
+        saveState();
+        renderAll();
+        showToast('Card deleted');
+      });
+    });
+  }
+
+  function renderRankingLeaderboard() {
+    const list = document.getElementById('ranking-leaderboard-list');
+    if (!list) return;
+    const entries = Object.values(state.liveScores || {});
+    if (entries.length === 0) {
+      entries.push({
+        name: state.profile.name || 'User',
+        xp: state.profile.xp || 0,
+        todayXp: state.profile.todayXp || 0,
+      });
+    }
+    entries.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+    list.innerHTML = entries
+      .slice(0, 20)
+      .map((u, i) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 text-center text-xs font-extrabold text-slate-500">${i + 1}</span>
+            <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(u.name || 'User')}</span>
+          </div>
+          <span class="text-xs font-extrabold text-indigo-700 shrink-0">${Number(u.xp || 0)} XP</span>
+        </div>
+      `)
+      .join('');
+  }
+
   function resizeHwCanvas() {
     const canvas = document.getElementById('hw-canvas');
     if (!canvas) return;
