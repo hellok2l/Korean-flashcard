@@ -484,6 +484,21 @@
           <input id="input-new-note" type="text" placeholder="Pronunciation / Note" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
           <button id="btn-add-card" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">+ Add Card</button>
         </div>
+
+        <!-- Bulk List Upload -->
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-slate-700">Bulk Import List <span class="font-medium text-slate-400">(Korean, English, Note — one per line)</span></p>
+            <label for="input-bulk-file" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+              📄 Upload .txt / .csv
+              <input id="input-bulk-file" type="file" accept=".txt,.csv,text/plain,text/csv" class="hidden" />
+            </label>
+          </div>
+          <textarea id="input-bulk-list" rows="3" placeholder="사랑, Love, sarang&#10;학교, School, hakgyo&#10;수학 - Math" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-kr focus:border-indigo-500 outline-none"></textarea>
+          <div class="flex justify-end">
+            <button id="btn-bulk-import" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">+ Import List</button>
+          </div>
+        </div>
       </div>
       <div id="manage-cards-list" class="space-y-2"></div>
     </section>
