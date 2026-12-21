@@ -73,6 +73,7 @@
         quiz: 'Quiz',
         match: 'Match',
         typing: 'Typing',
+        handwriting: 'Handwriting',
         hangman: 'Hangman',
         manage: 'Manage',
       },
@@ -108,6 +109,7 @@
         quiz: '퀴즈',
         match: '짝 맞추기',
         typing: '타자 연습',
+        handwriting: '손글씨',
         hangman: '행맨',
         manage: '관리',
       },
@@ -321,6 +323,7 @@
     els.btnModeQuiz = document.getElementById('btn-mode-quiz');
     els.btnModeMatch = document.getElementById('btn-mode-match');
     els.btnModeTyping = document.getElementById('btn-mode-typing');
+    els.btnModeHandwriting = document.getElementById('btn-mode-handwriting');
     els.btnModeHangman = document.getElementById('btn-mode-hangman');
     els.btnModeManage = document.getElementById('btn-mode-manage');
     els.viewStudy = document.getElementById('view-study');
@@ -328,6 +331,7 @@
     els.viewQuiz = document.getElementById('view-quiz');
     els.viewMatch = document.getElementById('view-match');
     els.viewTyping = document.getElementById('view-typing');
+    els.viewHandwriting = document.getElementById('view-handwriting');
     els.viewHangman = document.getElementById('view-hangman');
     els.viewManage = document.getElementById('view-manage');
     els.viewGrammarTest = document.getElementById('view-grammar-test');
@@ -474,7 +478,7 @@
 
   function setMode(mode) {
     const isGrammar = state.mainCategory === 'grammar';
-    if (mode === 'hangman' || (isGrammar && mode === 'typing')) {
+    if (mode === 'hangman' || (isGrammar && (mode === 'typing' || mode === 'handwriting'))) {
       mode = 'study';
     }
     state.mode = mode;
@@ -633,6 +637,7 @@
     if (els.btnModeQuiz) els.btnModeQuiz.textContent = t.modes.quiz;
     if (els.btnModeMatch) els.btnModeMatch.textContent = t.modes.match;
     if (els.btnModeTyping) els.btnModeTyping.textContent = t.modes.typing;
+    if (els.btnModeHandwriting) els.btnModeHandwriting.textContent = t.modes.handwriting;
     if (els.btnModeHangman) els.btnModeHangman.textContent = t.modes.hangman;
     if (els.btnModeManage) els.btnModeManage.textContent = t.modes.manage;
     if (els.btnPrevCard) els.btnPrevCard.textContent = t.prev;
@@ -693,6 +698,7 @@
 
     const isGrammar = state.mainCategory === 'grammar';
     if (els.btnModeTyping) els.btnModeTyping.classList.toggle('hidden', isGrammar);
+    if (els.btnModeHandwriting) els.btnModeHandwriting.classList.toggle('hidden', isGrammar);
     if (els.btnModeHangman) els.btnModeHangman.classList.add('hidden');
 
     const modeButtons = {
@@ -701,6 +707,7 @@
       quiz: els.btnModeQuiz,
       match: els.btnModeMatch,
       typing: els.btnModeTyping,
+      handwriting: els.btnModeHandwriting,
       hangman: els.btnModeHangman,
       manage: els.btnModeManage,
     };
@@ -710,7 +717,7 @@
       btn.className = active
         ? 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer text-center'
         : 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer text-center';
-      if (k === 'hangman' || (isGrammar && k === 'typing')) {
+      if (k === 'hangman' || (isGrammar && (k === 'typing' || k === 'handwriting'))) {
         btn.classList.add('hidden');
       }
     });
@@ -724,7 +731,7 @@
   function renderActiveDeck() {
     if (state.mainCategory === 'topik') {
       if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
-      [els.viewStudy, els.viewSheet, els.viewQuiz, els.viewMatch, els.viewTyping, els.viewHangman, els.viewManage, els.viewGrammarTest].forEach((el) => {
+      [els.viewStudy, els.viewSheet, els.viewQuiz, els.viewMatch, els.viewTyping, els.viewHandwriting, els.viewHangman, els.viewManage, els.viewGrammarTest].forEach((el) => {
         if (el) el.classList.add('hidden');
       });
       if (els.viewTopik) els.viewTopik.classList.remove('hidden');
@@ -759,6 +766,7 @@
       quiz: els.viewQuiz,
       match: els.viewMatch,
       typing: els.viewTyping,
+      handwriting: els.viewHandwriting,
       hangman: els.viewHangman,
       manage: els.viewManage,
       'grammar-test': els.viewGrammarTest,
@@ -1005,6 +1013,11 @@
           moved = false;
           return;
         }
+        btn.classList.remove('spinning');
+        void btn.offsetWidth;
+        btn.classList.add('spinning');
+        setTimeout(() => btn.classList.remove('spinning'), 480);
+
         state.uiLang = state.uiLang === 'ko' ? 'en' : 'ko';
         saveState();
         renderAll();
@@ -1020,7 +1033,7 @@
     if (els.btnToggleMainCategory) {
       els.btnToggleMainCategory.addEventListener('click', () => {
         state.mainCategory = state.mainCategory === 'grammar' ? 'words' : 'grammar';
-        if (state.mainCategory === 'grammar' && (state.mode === 'typing' || state.mode === 'hangman')) {
+        if (state.mainCategory === 'grammar' && (state.mode === 'typing' || state.mode === 'handwriting' || state.mode === 'hangman')) {
           state.mode = 'study';
         }
         state.cardIndex = 0;
@@ -1115,6 +1128,7 @@
     if (els.btnModeQuiz) els.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
     if (els.btnModeMatch) els.btnModeMatch.addEventListener('click', () => setMode('match'));
     if (els.btnModeTyping) els.btnModeTyping.addEventListener('click', () => setMode('typing'));
+    if (els.btnModeHandwriting) els.btnModeHandwriting.addEventListener('click', () => setMode('handwriting'));
     if (els.btnModeHangman) els.btnModeHangman.addEventListener('click', () => setMode('hangman'));
     if (els.btnModeManage) els.btnModeManage.addEventListener('click', () => setMode('manage'));
 
@@ -1396,6 +1410,16 @@
   const quizState = { questions: [], index: 0, score: 0, answered: false, filter: 'all', dir: 'kr-en' };
   const matchState = { pairs: [], selectedKr: null, selectedEn: null, matchedCount: 0, startTs: 0, timer: null };
   const typingState = { queue: [], index: 0, correct: 0, total: 0, timeLeft: 60, timer: null };
+  const hwState = {
+    filter: 'all',
+    manualIds: new Set(),
+    queue: [],
+    index: 0,
+    correct: 0,
+    strokes: [],
+    drawing: false,
+    penOnly: false,
+  };
   const hangmanState = { card: null, target: '', guessed: new Set(), lives: 6, streak: 0, lang: 'kr' };
 
   function speakText(text, rate = 1.0) {
@@ -1646,162 +1670,161 @@
     const deck = getActiveDeck();
     typingState.queue = deck && Array.isArray(deck.cards) ? shuffleArray(deck.cards) : [];
     typingState.index = 0;
-    typingState.correct = 0;
-    typingState.total = 0;
-    typingState.timeLeft = 60;
-
-    const arena = document.getElementById('typing-arena-container');
-    const sum = document.getElementById('typing-summary-container');
-    const inp = document.getElementById('input-typing-box');
-    const tBadge = document.getElementById('typing-timer-badge');
-    const wBadge = document.getElementById('typing-wpm-badge');
-    const aBadge = document.getElementById('typing-acc-badge');
-    if (arena) arena.classList.remove('hidden');
-    if (sum) sum.classList.add('hidden');
-    if (inp) {
-      inp.value = '';
-      inp.disabled = typingState.queue.length === 0;
-      setTimeout(() => inp.focus(), 50);
+  function resizeHwCanvas() {
+    const canvas = document.getElementById('hw-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
     }
-    if (tBadge) tBadge.textContent = '⏱️ 60s';
-    if (wBadge) wBadge.textContent = '⚡ 0 WPM';
-    if (aBadge) aBadge.textContent = '🎯 100% Acc';
-
-    renderTypingWord();
+    redrawHwCanvas();
   }
 
-  function renderTypingWord() {
-    const kr = document.getElementById('typing-target-kr');
-    const en = document.getElementById('typing-target-en');
-    if (typingState.queue.length === 0) {
-      if (kr) kr.textContent = '—';
-      if (en) en.textContent = 'No cards in this topic';
-      return;
-    }
-    const cur = typingState.queue[typingState.index % typingState.queue.length];
-    if (kr) kr.textContent = cur ? (cur.kr || '') : '—';
-    if (en) en.textContent = cur ? (cur.en || '') : '—';
+  function redrawHwCanvas() {
+    const canvas = document.getElementById('hw-canvas');
+    const placeholder = document.getElementById('hw-canvas-placeholder');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const isDark = document.documentElement.classList.contains('dark');
+    ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+    ctx.lineWidth = 4;
+    hwState.strokes.forEach((stroke) => {
+      if (stroke.length < 1) return;
+      ctx.beginPath();
+      ctx.moveTo(stroke[0].x, stroke[0].y);
+      if (stroke.length === 1) {
+        ctx.lineTo(stroke[0].x + 0.1, stroke[0].y + 0.1);
+      } else {
+        for (let i = 1; i < stroke.length; i++) {
+          ctx.lineTo(stroke[i].x, stroke[i].y);
+        }
+      }
+      ctx.stroke();
+    });
+    if (placeholder) placeholder.classList.toggle('hidden', hwState.strokes.length > 0);
   }
 
-  function startHangman() {
+  function updateHwCounts() {
     const deck = getActiveDeck();
     const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
-    const cur = cards.length ? cards[Math.floor(Math.random() * cards.length)] : null;
-    hangmanState.card = cur;
-    hangmanState.guessed = new Set();
-    hangmanState.lives = 6;
-    const target = cur ? (hangmanState.lang === 'en' ? String(cur.en || '').toUpperCase().replace(/[^A-Z]/g, '') : String(cur.kr || '').replace(/\s+/g, '')) : '';
-    hangmanState.target = target;
+    const masteredCount = cards.filter((c) => state.masteredMap[c.id || c.kr]).length;
+    const manualCount = cards.filter((c) => hwState.manualIds.has(c.id || c.kr)).length;
+    const ca = document.getElementById('hw-count-all');
+    const cm = document.getElementById('hw-count-mastered');
+    const cman = document.getElementById('hw-count-manual');
+    if (ca) ca.textContent = String(cards.length);
+    if (cm) cm.textContent = String(masteredCount);
+    if (cman) cman.textContent = String(manualCount);
+    const btnOpen = document.getElementById('btn-hw-open-manual');
+    if (btnOpen) btnOpen.classList.toggle('hidden', hwState.filter !== 'manual');
 
-    const banner = document.getElementById('hangman-result-banner');
-    if (banner) banner.classList.add('hidden');
-    for (let i = 1; i <= 6; i++) {
-      const p = document.getElementById(`hm-part-${i}`);
-      if (p) p.classList.add('hidden');
-    }
-    renderHangman();
-  }
-
-  function renderHangman() {
-    const clue = document.getElementById('hangman-clue-text');
-    const lives = document.getElementById('hangman-lives-badge');
-    const slots = document.getElementById('hangman-word-slots');
-    const kbd = document.getElementById('hangman-keyboard');
-    const cur = hangmanState.card;
-    if (lives) lives.textContent = `❤️ ${hangmanState.lives} Lives Left`;
-    if (clue) clue.textContent = cur ? (hangmanState.lang === 'en' ? cur.kr : cur.en) : '—';
-    if (slots) {
-      slots.innerHTML = Array.from(hangmanState.target)
-        .map((ch) => {
-          const shown = hangmanState.guessed.has(ch) || hangmanState.lives <= 0;
-          return `<span class="w-9 h-10 rounded-lg border-2 ${shown ? 'border-indigo-400 bg-indigo-50 text-indigo-900' : 'border-slate-300 bg-white text-transparent'} flex items-center justify-center font-kr text-base font-extrabold">${escapeHtml(ch)}</span>`;
-        })
-        .join('');
-    }
-    if (kbd) {
-      const keys = hangmanState.lang === 'en'
-        ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
-        : Array.from(new Set(hangmanState.target + '가나다라마바사아자차카타파하'));
-      kbd.innerHTML = `<div class="flex flex-wrap justify-center gap-1.5">${keys
-        .map((k) => {
-          const used = hangmanState.guessed.has(k);
-          return `<button type="button" data-key="${escapeHtml(k)}" ${used ? 'disabled' : ''} class="hm-key-btn px-2.5 py-1.5 rounded-lg border text-xs font-bold ${used ? 'bg-slate-200 text-slate-400 border-slate-200' : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800 cursor-pointer'}">${escapeHtml(k)}</button>`;
-        })
-        .join('')}</div>`;
-      kbd.querySelectorAll('.hm-key-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          const k = b.dataset.key;
-          if (!k || hangmanState.lives <= 0) return;
-          hangmanState.guessed.add(k);
-          if (!hangmanState.target.includes(k)) {
-            hangmanState.lives -= 1;
-            const part = document.getElementById(`hm-part-${6 - hangmanState.lives}`);
-            if (part) part.classList.remove('hidden');
-          }
-          renderHangman();
-        });
-      });
-    }
-  }
-
-  function renderManageList() {
-    const list = document.getElementById('manage-cards-list');
-    if (!list) return;
-    const deck = getActiveDeck();
-    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
-    if (cards.length === 0) {
-      list.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">No items in this topic yet. Add one above!</div>';
-      return;
-    }
-    list.innerHTML = cards
-      .map((c, idx) => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${getWordIllustrationUrl(c)}" alt="" class="w-10 h-10 rounded-lg bg-[#f7f1e3] object-contain shrink-0" />
-            <div class="min-w-0">
-              <p class="font-kr text-sm font-extrabold text-slate-900 truncate">${escapeHtml(c.kr || '')}</p>
-              <p class="text-xs text-slate-600 truncate">${escapeHtml(c.en || '')}${c.note ? ` • ${escapeHtml(c.note)}` : ''}</p>
-            </div>
-          </div>
-          <button type="button" data-del-idx="${idx}" class="btn-del-card px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">🗑️</button>
-        </div>
-      `)
-      .join('');
-    list.querySelectorAll('.btn-del-card').forEach((b) => {
-      b.addEventListener('click', () => {
-        const idx = Number(b.dataset.delIdx);
-        deck.cards.splice(idx, 1);
-        saveState();
-        renderAll();
-      });
+    document.querySelectorAll('.hw-filter-btn').forEach((b) => {
+      const active = b.dataset.hwFilter === hwState.filter;
+      b.className = active
+        ? 'hw-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer'
+        : 'hw-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
     });
   }
 
-  function renderRankingLeaderboard() {
-    if (!els.rankingLeaderboardList) return;
-    const meId = state.profile.email || state.profile.name || 'guest';
-    const map = { ...state.liveScores };
-    map[meId] = {
-      deviceId: meId,
-      name: state.profile.name || 'User',
-      xp: state.profile.xp || 0,
-      todayXp: state.profile.todayXp || 0,
-    };
-    const entries = Object.values(map).sort((a, b) => (b.todayXp || 0) - (a.todayXp || 0));
-    els.rankingLeaderboardList.innerHTML = entries
-      .map((u, i) => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${u.deviceId === meId ? 'bg-indigo-50/70 border-indigo-300' : 'bg-slate-50 border-slate-200'}">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-sm font-extrabold text-slate-500 w-5">#${i + 1}</span>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(u.name || 'User')} ${u.deviceId === meId ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] ml-1">YOU</span>' : ''}</p>
-              <p class="text-[11px] text-slate-500">All-time ${u.xp || 0} XP</p>
-            </div>
-          </div>
-          <span class="text-xs font-extrabold text-indigo-700">${u.todayXp || 0} XP</span>
-        </div>
-      `)
+  function startHandwriting() {
+    const deck = getActiveDeck();
+    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    updateHwCounts();
+    let pool = cards;
+    if (hwState.filter === 'mastered') {
+      pool = cards.filter((c) => state.masteredMap[c.id || c.kr]);
+    } else if (hwState.filter === 'manual') {
+      pool = cards.filter((c) => hwState.manualIds.has(c.id || c.kr));
+    }
+    hwState.queue = shuffleArray(pool);
+    hwState.index = 0;
+    hwState.correct = 0;
+    hwState.strokes = [];
+
+    const arena = document.getElementById('hw-arena');
+    const summary = document.getElementById('hw-summary');
+    if (arena) arena.classList.remove('hidden');
+    if (summary) summary.classList.add('hidden');
+    renderHandwritingCard();
+    setTimeout(resizeHwCanvas, 30);
+  }
+
+  function renderHandwritingCard() {
+    const total = hwState.queue.length;
+    const progLabel = document.getElementById('hw-progress-label');
+    const pctLabel = document.getElementById('hw-percent-label');
+    const progBar = document.getElementById('hw-progress-bar');
+    const promptEl = document.getElementById('hw-prompt-en');
+    const ansBox = document.getElementById('hw-answer-box');
+    const revealBtn = document.getElementById('btn-hw-reveal');
+    const arena = document.getElementById('hw-arena');
+    const summary = document.getElementById('hw-summary');
+    const sumText = document.getElementById('hw-summary-text');
+
+    if (total === 0) {
+      if (promptEl) {
+        promptEl.textContent = hwState.filter === 'manual' ? 'Tap "Select Words" to pick words' : 'No words in this filter';
+      }
+      if (progLabel) progLabel.textContent = '0 / 0';
+      if (pctLabel) pctLabel.textContent = '0% done';
+      if (progBar) progBar.style.width = '0%';
+      if (ansBox) ansBox.classList.add('hidden');
+      if (revealBtn) revealBtn.classList.add('hidden');
+      hwState.strokes = [];
+      redrawHwCanvas();
+      return;
+    }
+
+    if (hwState.index >= total) {
+      if (arena) arena.classList.add('hidden');
+      if (summary) summary.classList.remove('hidden');
+      if (progLabel) progLabel.textContent = `${total} / ${total}`;
+      if (pctLabel) pctLabel.textContent = '100% done';
+      if (progBar) progBar.style.width = '100%';
+      if (sumText) sumText.textContent = `Done! You got ${hwState.correct} / ${total} right.`;
+      return;
+    }
+
+    const cur = hwState.queue[hwState.index];
+    const pct = Math.round((hwState.index / total) * 100);
+    if (progLabel) progLabel.textContent = `${hwState.index + 1} / ${total}`;
+    if (pctLabel) pctLabel.textContent = `${pct}% done`;
+    if (progBar) progBar.style.width = `${pct}%`;
+    if (promptEl) promptEl.textContent = cur.en || '—';
+    if (ansBox) ansBox.classList.add('hidden');
+    if (revealBtn) revealBtn.classList.remove('hidden');
+    hwState.strokes = [];
+    redrawHwCanvas();
+  }
+
+  function openHwManualModal() {
+    const modal = document.getElementById('hw-manual-modal');
+    const list = document.getElementById('hw-manual-list');
+    const deck = getActiveDeck();
+    const cards = deck && Array.isArray(deck.cards) ? deck.cards : [];
+    if (!modal || !list) return;
+    list.innerHTML = cards
+      .map((c) => {
+        const key = c.id || c.kr;
+        const checked = hwState.manualIds.has(key) ? 'checked' : '';
+        return `<label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-hw-id="${escapeHtml(key)}" ${checked} class="hw-manual-chk rounded border-slate-300 text-indigo-600" />
+          <span class="font-kr text-sm font-extrabold text-slate-900">${escapeHtml(c.kr || '')}</span>
+          <span class="text-xs text-slate-500 truncate ml-auto">${escapeHtml(c.en || '')}</span>
+        </label>`;
+      })
       .join('');
+    modal.classList.remove('hidden');
   }
 
   const _origRenderActiveDeck = renderActiveDeck;
@@ -1818,6 +1841,7 @@
     if (state.mode === 'quiz') startQuiz();
     else if (state.mode === 'match') startMatch();
     else if (state.mode === 'typing') startTyping();
+    else if (state.mode === 'handwriting') startHandwriting();
     else if (state.mode === 'hangman') startHangman();
     else if (state.mode === 'manage') renderManageList();
   };
@@ -1971,6 +1995,133 @@
 
     const hRestart = document.getElementById('btn-restart-hangman');
     if (hRestart) hRestart.addEventListener('click', startHangman);
+
+    // Handwriting events
+    document.querySelectorAll('.hw-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hwState.filter = btn.dataset.hwFilter || 'all';
+        if (hwState.filter === 'manual' && hwState.manualIds.size === 0) {
+          updateHwCounts();
+          openHwManualModal();
+          return;
+        }
+        startHandwriting();
+      });
+    });
+    const hwOpenManual = document.getElementById('btn-hw-open-manual');
+    const hwCloseManual = document.getElementById('btn-hw-close-manual');
+    const hwManualModal = document.getElementById('hw-manual-modal');
+    const hwManualAll = document.getElementById('btn-hw-manual-all');
+    const hwManualNone = document.getElementById('btn-hw-manual-none');
+    const hwApplyManual = document.getElementById('btn-hw-apply-manual');
+    if (hwOpenManual) hwOpenManual.addEventListener('click', openHwManualModal);
+    if (hwCloseManual && hwManualModal) hwCloseManual.addEventListener('click', () => hwManualModal.classList.add('hidden'));
+    if (hwManualAll) {
+      hwManualAll.addEventListener('click', () => {
+        document.querySelectorAll('.hw-manual-chk').forEach((chk) => { chk.checked = true; });
+      });
+    }
+    if (hwManualNone) {
+      hwManualNone.addEventListener('click', () => {
+        document.querySelectorAll('.hw-manual-chk').forEach((chk) => { chk.checked = false; });
+      });
+    }
+    if (hwApplyManual && hwManualModal) {
+      hwApplyManual.addEventListener('click', () => {
+        hwState.manualIds = new Set();
+        document.querySelectorAll('.hw-manual-chk:checked').forEach((chk) => {
+          hwState.manualIds.add(chk.dataset.hwId);
+        });
+        hwManualModal.classList.add('hidden');
+        hwState.filter = 'manual';
+        startHandwriting();
+      });
+    }
+
+    const hwCanvas = document.getElementById('hw-canvas');
+    if (hwCanvas) {
+      const getPos = (e) => {
+        const rect = hwCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+      hwCanvas.addEventListener('pointerdown', (e) => {
+        if (hwState.penOnly && e.pointerType !== 'pen') return;
+        e.preventDefault();
+        hwCanvas.setPointerCapture?.(e.pointerId);
+        hwState.drawing = true;
+        hwState.strokes.push([getPos(e)]);
+        redrawHwCanvas();
+      });
+      hwCanvas.addEventListener('pointermove', (e) => {
+        if (!hwState.drawing) return;
+        if (hwState.penOnly && e.pointerType !== 'pen') return;
+        e.preventDefault();
+        const curStroke = hwState.strokes[hwState.strokes.length - 1];
+        if (curStroke) {
+          curStroke.push(getPos(e));
+          redrawHwCanvas();
+        }
+      });
+      const stopDraw = () => { hwState.drawing = false; };
+      hwCanvas.addEventListener('pointerup', stopDraw);
+      hwCanvas.addEventListener('pointercancel', stopDraw);
+      window.addEventListener('resize', () => {
+        if (state.mode === 'handwriting') resizeHwCanvas();
+      });
+    }
+
+    const hwPenChk = document.getElementById('chk-hw-pen-only');
+    if (hwPenChk) hwPenChk.addEventListener('change', () => { hwState.penOnly = hwPenChk.checked; });
+    const hwUndo = document.getElementById('btn-hw-undo');
+    if (hwUndo) hwUndo.addEventListener('click', () => { hwState.strokes.pop(); redrawHwCanvas(); });
+    const hwClear = document.getElementById('btn-hw-clear');
+    if (hwClear) hwClear.addEventListener('click', () => { hwState.strokes = []; redrawHwCanvas(); });
+    const hwRestart = document.getElementById('btn-hw-restart');
+    if (hwRestart) hwRestart.addEventListener('click', startHandwriting);
+    const hwAgain = document.getElementById('btn-hw-play-again');
+    if (hwAgain) hwAgain.addEventListener('click', startHandwriting);
+    const hwSpeak = document.getElementById('btn-hw-speak');
+    if (hwSpeak) {
+      hwSpeak.addEventListener('click', () => {
+        const cur = hwState.queue[hwState.index];
+        if (cur && cur.kr) speakText(cur.kr, 0.85);
+      });
+    }
+    const hwReveal = document.getElementById('btn-hw-reveal');
+    if (hwReveal) {
+      hwReveal.addEventListener('click', () => {
+        const cur = hwState.queue[hwState.index];
+        if (!cur) return;
+        const ansBox = document.getElementById('hw-answer-box');
+        const krEl = document.getElementById('hw-answer-kr');
+        const noteEl = document.getElementById('hw-answer-note');
+        if (krEl) krEl.textContent = cur.kr || '';
+        if (noteEl) noteEl.textContent = cur.note || '';
+        if (ansBox) ansBox.classList.remove('hidden');
+        hwReveal.classList.add('hidden');
+      });
+    }
+    const hwRight = document.getElementById('btn-hw-mark-right');
+    if (hwRight) {
+      hwRight.addEventListener('click', () => {
+        hwState.correct += 1;
+        state.profile.xp = (state.profile.xp || 0) + 5;
+        state.profile.todayXp = (state.profile.todayXp || 0) + 5;
+        saveState();
+        renderHeaderTranslations();
+        pushDeviceScoreLive();
+        hwState.index += 1;
+        renderHandwritingCard();
+      });
+    }
+    const hwWrong = document.getElementById('btn-hw-mark-wrong');
+    if (hwWrong) {
+      hwWrong.addEventListener('click', () => {
+        hwState.index += 1;
+        renderHandwritingCard();
+      });
+    }
+
     const addCardBtn = document.getElementById('btn-add-card');
     if (addCardBtn) {
       addCardBtn.addEventListener('click', () => {
