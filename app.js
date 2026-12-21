@@ -2241,6 +2241,61 @@
         showToast('Added card!');
       });
     }
+
+    const bulkImportBtn = document.getElementById('btn-bulk-import');
+    const bulkTextarea = document.getElementById('input-bulk-list');
+    const bulkFileInput = document.getElementById('input-bulk-file');
+
+    const importBulkText = (rawText) => {
+      const deck = getActiveDeck();
+      if (!deck) return 0;
+      deck.cards = deck.cards || [];
+      let added = 0;
+      String(rawText || '')
+        .split(/\r?\n/)
+        .forEach((line) => {
+          const clean = line.trim();
+          if (!clean) return;
+          const parts = clean.split(/\t|,|\s+-\s+|:/).map((p) => p.trim());
+          const kr = parts[0] || '';
+          const en = parts[1] || '';
+          const note = parts.slice(2).join(' ').trim();
+          if (kr && en) {
+            deck.cards.push({ id: `c-${Date.now()}-${added}`, kr, en, note });
+            added += 1;
+          }
+        });
+      if (added > 0) {
+        saveState();
+        renderAll();
+        showToast(`Imported ${added} items!`);
+      } else {
+        showToast('No valid lines found (use: Korean, English)');
+      }
+      return added;
+    };
+
+    if (bulkImportBtn && bulkTextarea) {
+      bulkImportBtn.addEventListener('click', () => {
+        if (importBulkText(bulkTextarea.value) > 0) {
+          bulkTextarea.value = '';
+        }
+      });
+    }
+
+    if (bulkFileInput) {
+      bulkFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          importBulkText(text);
+        } catch (_) {
+          showToast('Could not read file');
+        }
+        e.target.value = '';
+      });
+    }
   }
 
   function renderTopikExam() {
