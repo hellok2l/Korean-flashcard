@@ -532,6 +532,22 @@
         <input id="input-topic-emoji" type="text" value="📚" class="w-14 px-2 py-2 rounded-xl border border-slate-200 text-center text-lg" />
         <input id="input-topic-name" type="text" placeholder="Topic name..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
       </div>
+      <div id="topic-group-select-wrap" class="space-y-1">
+        <label for="select-topic-word-group" class="text-[11px] font-bold text-slate-500">Category Group</label>
+        <select id="select-topic-word-group" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+          <option value="daily-life">🏠 Daily Life &amp; Places</option>
+          <option value="grammar-actions">📖 Core Grammar &amp; Actions</option>
+          <option value="food-flavors">🍎 Food &amp; Flavors</option>
+          <option value="numbers-math">🔢 Numbers &amp; Math</option>
+        </select>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btn-cancel-topic-modal" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+        <button id="btn-save-topic-modal" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Manual Select Words for Handwriting -->
   <div id="hw-manual-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-xl space-y-3">
