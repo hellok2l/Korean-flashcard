@@ -1250,10 +1250,23 @@
     });
 
     const dataPanel = document.getElementById('data-dropdown-panel');
+    const positionFixedDropdown = (triggerBtn, panelEl) => {
+      if (!triggerBtn || !panelEl) return;
+      const rect = triggerBtn.getBoundingClientRect();
+      const panelW = panelEl.offsetWidth || 192;
+      const left = Math.max(8, Math.min(window.innerWidth - panelW - 8, rect.right - panelW));
+      panelEl.style.top = `${rect.bottom + 8}px`;
+      panelEl.style.left = `${left}px`;
+      panelEl.style.right = 'auto';
+    };
+
     if (els.btnDataMenu && dataPanel) {
       els.btnDataMenu.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (els.themeDropdownPanel) els.themeDropdownPanel.classList.add('hidden');
+        const willOpen = dataPanel.classList.contains('hidden');
         dataPanel.classList.toggle('hidden');
+        if (willOpen) positionFixedDropdown(els.btnDataMenu, dataPanel);
       });
     }
     const btnSyncGh = document.getElementById('btn-sync-github');
@@ -1357,8 +1370,12 @@
     }
 
     if (els.btnToggleTheme && els.themeDropdownPanel) {
-      els.btnToggleTheme.addEventListener('click', () => {
+      els.btnToggleTheme.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (dataPanel) dataPanel.classList.add('hidden');
+        const willOpen = els.themeDropdownPanel.classList.contains('hidden');
         els.themeDropdownPanel.classList.toggle('hidden');
+        if (willOpen) positionFixedDropdown(els.btnToggleTheme, els.themeDropdownPanel);
       });
     }
 
