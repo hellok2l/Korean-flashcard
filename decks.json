@@ -8879,6 +8879,129 @@
           "mastered": false
         }
       ]
+    },
+    {
+      "id": "custom-1797898058734",
+      "category": "words",
+      "group": "numbers-math",
+      "emoji": "📚",
+      "title": "Math Final",
+      "cards": [
+        {
+          "id": "c-1797898080263-0",
+          "kr": "코사인 유사도",
+          "en": "Cosine similarity",
+          "note": "kosain yusado"
+        },
+        {
+          "id": "c-1797898080263-1",
+          "kr": "내적",
+          "en": "Inner product",
+          "note": "naejeok"
+        },
+        {
+          "id": "c-1797898080263-2",
+          "kr": "고윳값",
+          "en": "Eigenvalue",
+          "note": "goyutgwap"
+        },
+        {
+          "id": "c-1797898080263-3",
+          "kr": "고유벡터",
+          "en": "Eigenvector",
+          "note": "goyubekteo"
+        },
+        {
+          "id": "c-1797898080263-4",
+          "kr": "자연로그",
+          "en": "Natural log",
+          "note": "jayeonrogeu"
+        },
+        {
+          "id": "c-1797898080263-5",
+          "kr": "손실 함수",
+          "en": "Loss function",
+          "note": "sonsil hamsu"
+        },
+        {
+          "id": "c-1797898080263-6",
+          "kr": "경사하강법",
+          "en": "Gradient descent",
+          "note": "gyeongsahagangbeop"
+        },
+        {
+          "id": "c-1797898080263-7",
+          "kr": "행렬식",
+          "en": "Determinant",
+          "note": "haengnyeolsik"
+        },
+        {
+          "id": "c-1797898080263-8",
+          "kr": "기댓값",
+          "en": "Expected value",
+          "note": "gidaetgwap"
+        },
+        {
+          "id": "c-1797898080263-9",
+          "kr": "과적합",
+          "en": "Overfitting",
+          "note": "gwajeokhap"
+        },
+        {
+          "id": "c-1797898080263-10",
+          "kr": "과소적합",
+          "en": "Underfitting",
+          "note": "gwasojeokhap"
+        },
+        {
+          "id": "c-1797898080263-11",
+          "kr": "우도",
+          "en": "Likelihood",
+          "note": "udo"
+        },
+        {
+          "id": "c-1797898080263-12",
+          "kr": "확률변수",
+          "en": "Random variable",
+          "note": "hwangnyulbyeonsu"
+        },
+        {
+          "id": "c-1797898080263-13",
+          "kr": "분류",
+          "en": "Classification",
+          "note": "bullyu"
+        },
+        {
+          "id": "c-1797898080263-14",
+          "kr": "회귀",
+          "en": "Regression",
+          "note": "hoegwi"
+        },
+        {
+          "id": "c-1797898080263-15",
+          "kr": "정규화",
+          "en": "Normalization",
+          "note": "jeonggyuhwa"
+        },
+        {
+          "id": "c-1797898080263-16",
+          "kr": "지도학습",
+          "en": "Supervised learning",
+          "note": "jidohakseup"
+        },
+        {
+          "id": "c-1797898080263-17",
+          "kr": "비지도학습",
+          "en": "Unsupervised learning",
+          "note": "bijidohakseup"
+        },
+        {
+          "id": "c-1797898080263-18",
+          "kr": "피처 엔지니어링",
+          "en": "Feature engineering",
+          "note": "picheo enjiniieoring"
+        }
+      ]
     }
   ]
 }
