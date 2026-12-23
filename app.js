@@ -1162,6 +1162,15 @@
       });
     }
 
+    if (els.btnToggleDirection) {
+      els.btnToggleDirection.addEventListener('click', () => {
+        state.direction = state.direction === 'en-kr' ? 'kr-en' : 'en-kr';
+        state.isFlipped = false;
+        saveState();
+        renderAll();
+      });
+    }
+
     if (els.flashcardInner) {
       els.flashcardInner.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
