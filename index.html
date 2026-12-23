@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=46" />
+  <link rel="stylesheet" href="styles.css?v=47" />
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <!-- Toast Banner -->
@@ -116,34 +116,6 @@
           <div
             id="theme-dropdown-panel"
             class="hidden fixed w-40 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50"
-          >
-            <button id="btn-sync-github" type="button" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
-              🔄 Sync from GitHub
-            </button>
-            <button id="btn-export-json" type="button" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
-              ⬇️ Export decks.json
-            </button>
-            <label for="input-import-json" class="block w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
-              ⬆️ Import decks.json
-              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-        <!-- Theme Dropdown -->
-        <div id="theme-menu-container" class="relative shrink-0">
-          <button
-            id="btn-toggle-theme"
-            type="button"
-            class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer"
-          >
-            <span id="theme-toggle-icon">☀️</span>
-            <span id="theme-toggle-label" class="hidden sm:inline">Light</span>
-            <span class="text-[10px] opacity-60">▾</span>
-          </button>
-          <div
-            id="theme-dropdown-panel"
-            class="hidden absolute right-0 mt-2 w-40 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-40"
           >
             <button type="button" data-theme-choice="light" class="theme-option-btn w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">☀️ Light</button>
             <button type="button" data-theme-choice="dark" class="theme-option-btn w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">🌙 Dark</button>
@@ -634,6 +606,6 @@
     <span id="ui-lang-label" class="text-[10px] font-extrabold mt-0.5 tracking-tight">EN</span>
   </button>
 
-  <script src="app.js?v=46"></script>
+  <script src="app.js?v=47"></script>
 </body>
 </html>
