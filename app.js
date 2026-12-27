@@ -1075,7 +1075,10 @@
         if (els.inputTopicEmoji) els.inputTopicEmoji.value = '📚';
         if (els.inputTopicName) els.inputTopicName.value = '';
         if (els.topicGroupSelectWrap) {
-          els.topicGroupSelectWrap.classList.toggle('hidden', state.mainCategory === 'grammar');
+          els.topicGroupSelectWrap.classList.toggle(
+            'hidden',
+            state.mainCategory === 'grammar' || state.mainCategory === 'quiz-words'
+          );
         }
         els.topicModal.classList.remove('hidden');
         if (els.inputTopicName) els.inputTopicName.focus();
