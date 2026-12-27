@@ -1118,6 +1118,25 @@
       hwState.drawing = true;
       canvas.setPointerCapture(e.pointerId);
       const p = getPos(e);
+      hwState.currentStroke = [p];
+      hwState.strokes.push(hwState.currentStroke);
+      redrawHwCanvas();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!hwState.drawing || !hwState.currentStroke) return;
+      if (hwState.penOnly && e.pointerType === 'touch') return;
+      hwState.currentStroke.push(getPos(e));
+      redrawHwCanvas();
+    });
+    const endStroke = () => {
+      hwState.drawing = false;
+      hwState.currentStroke = null;
+    };
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+    window.addEventListener('resize', resizeHwCanvas);
+  }
+
   // ===== DAILY STUDY =====
   function getTodayKey() {
     const d = new Date();
