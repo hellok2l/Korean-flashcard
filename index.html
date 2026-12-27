@@ -74,6 +74,15 @@
           <span>TOPIK</span>
         </button>
 
+        <button
+          id="btn-open-builder-page"
+          type="button"
+          class="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] text-emerald-800 border border-emerald-200 text-xs font-semibold shadow-2xs transition cursor-pointer"
+        >
+          <span>🧩</span>
+          <span>Builder</span>
+        </button>
+
         <!-- Data Dropdown -->
         <div id="data-menu-container" class="relative shrink-0">
           <button
@@ -505,6 +514,104 @@
 
     <!-- VIEW: GRAMMAR TEST (placeholder container) -->
     <section id="view-grammar-test" class="hidden"></section>
+
+    <!-- VIEW: SENTENCE BUILDER -->
+    <section id="view-builder" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5 max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-amber-900 text-amber-50 text-xs font-black flex items-center justify-center">2</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Choose your words and verb tense</h2>
+          </div>
+          <p class="text-xs text-slate-500">Pick a word for each part of your sentence, then choose a verb tense. Particles are added automatically!</p>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700"><b class="w-4 h-4 rounded bg-indigo-600 text-white inline-flex items-center justify-center text-[10px]">S</b> Subject</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700"><b class="w-4 h-4 rounded bg-emerald-600 text-white inline-flex items-center justify-center text-[10px]">W</b> When / Whom / Where</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-50 text-orange-700"><b class="w-4 h-4 rounded bg-orange-500 text-white inline-flex items-center justify-center text-[10px]">O</b> Object</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 text-violet-700"><b class="w-4 h-4 rounded bg-violet-600 text-white inline-flex items-center justify-center text-[10px]">V</b> Verb</span>
+        </div>
+
+        <!-- S: Subject -->
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="flex items-center gap-2.5 sm:w-32 shrink-0">
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-black flex items-center justify-center">S</span>
+            <span class="text-sm font-extrabold text-slate-800">Subject</span>
+          </div>
+          <select id="sb-subject" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer"></select>
+        </div>
+
+        <!-- W: When / Whom / Where -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex items-center gap-2.5 sm:w-32 shrink-0">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-black flex items-center justify-center">W</span>
+              <span class="text-sm font-extrabold text-slate-800">When</span>
+            </div>
+            <select id="sb-when" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer"></select>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex items-center gap-2.5 sm:w-32 shrink-0 sm:pl-9">
+              <span class="text-sm font-extrabold text-slate-700">Whom</span>
+            </div>
+            <select id="sb-whom" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer"></select>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex items-center gap-2.5 sm:w-32 shrink-0 sm:pl-9">
+              <span class="text-sm font-extrabold text-slate-700">Where</span>
+            </div>
+            <select id="sb-where" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer"></select>
+          </div>
+        </div>
+
+        <!-- O: Object -->
+        <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-200/80 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="flex items-center gap-2.5 sm:w-32 shrink-0">
+            <span class="w-7 h-7 rounded-lg bg-orange-500 text-white text-xs font-black flex items-center justify-center">O</span>
+            <span class="text-sm font-extrabold text-slate-800">Object</span>
+          </div>
+          <select id="sb-object" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-orange-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-orange-400 cursor-pointer"></select>
+        </div>
+
+        <!-- V: Verb + Tense Pills -->
+        <div class="p-3.5 rounded-2xl bg-violet-50/70 border border-violet-200/80 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div class="flex items-center gap-2.5 sm:w-32 shrink-0">
+              <span class="w-7 h-7 rounded-lg bg-violet-600 text-white text-xs font-black flex items-center justify-center">V</span>
+              <span class="text-sm font-extrabold text-slate-800">Verb</span>
+            </div>
+            <select id="sb-verb" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-violet-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-violet-400 cursor-pointer"></select>
+          </div>
+
+          <!-- Tense Buttons -->
+          <div id="sb-tense-group" class="flex flex-wrap items-center gap-2 sm:pl-32">
+            <button type="button" data-tense="present" class="sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-300 bg-white text-violet-900 hover:bg-violet-100 transition cursor-pointer">Present</button>
+            <button type="button" data-tense="past" class="sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-600 bg-violet-600 text-white shadow-2xs transition cursor-pointer">Past</button>
+            <button type="button" data-tense="future" class="sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-300 bg-white text-violet-900 hover:bg-violet-100 transition cursor-pointer">Future</button>
+            <button type="button" data-tense="present-ing" class="sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-300 bg-white text-violet-900 hover:bg-violet-100 transition cursor-pointer">Present -ing</button>
+            <button type="button" data-tense="past-ing" class="sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-300 bg-white text-violet-900 hover:bg-violet-100 transition cursor-pointer">Past -ing</button>
+            <button type="button" data-tense="future-ing" class="sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-300 bg-white text-violet-900 hover:bg-violet-100 transition cursor-pointer">Future -ing</button>
+          </div>
+        </div>
+
+        <!-- Live Output: See your sentence -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">See your sentence</h3>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-sb-speak" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">🔊 Listen</button>
+              <button id="btn-sb-copy" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Copy Sentence</button>
+              <button id="btn-sb-reset" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">Start Over</button>
+            </div>
+          </div>
+          <p id="sb-output-kr" class="font-kr text-xl sm:text-2xl font-black leading-relaxed text-slate-900 min-h-[2.5rem] flex flex-wrap items-center gap-1.5"></p>
+          <p id="sb-output-en" class="text-xs sm:text-sm font-semibold text-slate-500"></p>
+        </div>
+      </div>
+    </section>
 
     <!-- VIEW: TOPIK REAL TEST -->
     <section id="view-topik" class="hidden space-y-4">
