@@ -287,7 +287,9 @@
     els.toggleCategoryIcon = document.getElementById('toggle-category-icon');
     els.btnOpenQuizWords = document.getElementById('btn-open-quiz-words-page');
     els.btnOpenTopik = document.getElementById('btn-open-topik-page');
+    els.btnOpenBuilder = document.getElementById('btn-open-builder-page');
     els.viewTopik = document.getElementById('view-topik');
+    els.viewBuilder = document.getElementById('view-builder');
     els.activeDeckBanner = document.getElementById('active-deck-banner');
     els.btnToggleUiLang = document.getElementById('btn-toggle-ui-lang');
     els.uiLangLabel = document.getElementById('ui-lang-label');
@@ -660,12 +662,11 @@
           ? 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white border border-amber-700 text-xs font-bold shadow-2xs transition cursor-pointer'
           : 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-800 border border-amber-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
-    if (els.btnOpenTopik) {
-      els.btnOpenTopik.innerHTML = `<span>🎯</span><span>${escapeHtml(t.topik)}</span>`;
-      els.btnOpenTopik.className =
-        state.mainCategory === 'topik'
-          ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white border border-amber-700 text-xs font-bold shadow-2xs transition cursor-pointer'
-          : 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-800 border border-amber-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
+    if (els.btnOpenBuilder) {
+      els.btnOpenBuilder.className =
+        state.mainCategory === 'builder'
+          ? 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white border border-emerald-700 text-xs font-bold shadow-2xs transition cursor-pointer'
+          : 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] text-emerald-800 border border-emerald-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
     }
     if (els.btnDataMenu) {
       els.btnDataMenu.innerHTML = `<span>💾</span><span class="hidden sm:inline">${escapeHtml(t.data)}</span><span class="text-[10px] opacity-60">▾</span>`;
@@ -729,6 +730,18 @@
   }
 
   function renderActiveDeck() {
+    if (state.mainCategory === 'builder') {
+      if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
+      if (els.wordMainGroupsBar) els.wordMainGroupsBar.classList.add('hidden');
+      [els.viewStudy, els.viewSheet, els.viewQuiz, els.viewMatch, els.viewTyping, els.viewHandwriting, els.viewHangman, els.viewManage, els.viewGrammarTest, els.viewTopik].forEach((el) => {
+        if (el) el.classList.add('hidden');
+      });
+      if (els.viewBuilder) els.viewBuilder.classList.remove('hidden');
+      renderSentenceBuilder();
+      return;
+    }
+    if (els.viewBuilder) els.viewBuilder.classList.add('hidden');
+
     if (state.mainCategory === 'topik') {
       if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
       [els.viewStudy, els.viewSheet, els.viewQuiz, els.viewMatch, els.viewTyping, els.viewHandwriting, els.viewHangman, els.viewManage, els.viewGrammarTest].forEach((el) => {
@@ -1118,6 +1131,14 @@
     if (els.btnOpenTopik) {
       els.btnOpenTopik.addEventListener('click', () => {
         state.mainCategory = 'topik';
+        saveState();
+        renderAll();
+      });
+    }
+
+    if (els.btnOpenBuilder) {
+      els.btnOpenBuilder.addEventListener('click', () => {
+        state.mainCategory = 'builder';
         saveState();
         renderAll();
       });
@@ -2732,6 +2753,202 @@
         renderTopikExam();
         showToast('Exam graded!');
       });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     KOREAN SENTENCE BUILDER (S - W - O - V + 6 Verb Tenses)
+     ------------------------------------------------------------------------ */
+  const SB_DATA = {
+    subjects: [
+      { id: 'jeo', kr: '저', p: '는', en: 'I', label: 'I / me: 저 (jeo)' },
+      { id: 'na', kr: '나', p: '는', en: 'I (casual)', label: 'I (casual): 나 (na)' },
+      { id: 'chingu', kr: '친구', p: '는', en: 'My friend', label: 'Friend: 친구 (chin-gu)' },
+      { id: 'eomma', kr: '엄마', p: '는', en: 'Mom', label: 'Mom: 엄마 (eom-ma)' },
+      { id: 'uri', kr: '우리', p: '는', en: 'We', label: 'We: 우리 (u-ri)' },
+      { id: 'seonsaengnim', kr: '선생님', p: '은', en: 'The teacher', label: 'Teacher: 선생님 (seon-saeng-nim)' },
+    ],
+    whens: [
+      { id: '', kr: '', en: '', label: 'Choose when' },
+      { id: 'eoje', kr: '어제', en: 'yesterday', label: 'Yesterday: 어제 (eo-je)' },
+      { id: 'oneul', kr: '오늘', en: 'today', label: 'Today: 오늘 (o-neul)' },
+      { id: 'naeil', kr: '내일', en: 'tomorrow', label: 'Tomorrow: 내일 (nae-il)' },
+      { id: 'achim', kr: '아침에', en: 'in the morning', label: 'Morning: 아침 (a-chim)' },
+      { id: 'jeonyeok', kr: '저녁에', en: 'in the evening', label: 'Evening: 저녁 (jeo-nyeok)' },
+      { id: 'jumal', kr: '주말에', en: 'on the weekend', label: 'Weekend: 주말 (ju-mal)' },
+    ],
+    whoms: [
+      { id: '', kr: '', en: '', label: 'Choose whom' },
+      { id: 'bumonim', kr: '부모님하고', en: 'with parents', label: 'Parents: 부모님 (bu-mo-nim)' },
+      { id: 'chingu', kr: '친구하고', en: 'with a friend', label: 'Friend: 친구 (chin-gu)' },
+      { id: 'gajok', kr: '가족하고', en: 'with family', label: 'Family: 가족 (ga-jok)' },
+      { id: 'dongsaeng', kr: '동생하고', en: 'with younger sibling', label: 'Sibling: 동생 (dong-saeng)' },
+      { id: 'honja', kr: '혼자', en: 'alone', label: 'Alone: 혼자 (hon-ja)' },
+    ],
+    wheres: [
+      { id: '', kr: '', en: '', label: 'Choose where' },
+      { id: 'cafe', kr: '카페에서', en: 'at a cafe', label: 'Cafe: 카페 (ka-pe)' },
+      { id: 'jip', kr: '집에서', en: 'at home', label: 'Home: 집 (jip)' },
+      { id: 'hakgyo', kr: '학교에서', en: 'at school', label: 'School: 학교 (hak-gyo)' },
+      { id: 'sikdang', kr: '식당에서', en: 'at a restaurant', label: 'Restaurant: 식당 (sik-dang)' },
+      { id: 'gongwon', kr: '공원에서', en: 'at the park', label: 'Park: 공원 (gong-won)' },
+      { id: 'doseogwan', kr: '도서관에서', en: 'at the library', label: 'Library: 도서관 (do-seo-gwan)' },
+    ],
+    objects: [
+      { id: '', kr: '', p: '', en: '', label: 'Choose an object' },
+      { id: 'keopi', kr: '커피', p: '를', en: 'coffee', label: 'Coffee: 커피 (keo-pi)' },
+      { id: 'bap', kr: '밥', p: '을', en: 'a meal / rice', label: 'Meal: 밥 (bap)' },
+      { id: 'chaek', kr: '책', p: '을', en: 'a book', label: 'Book: 책 (chaek)' },
+      { id: 'yeonghwa', kr: '영화', p: '를', en: 'a movie', label: 'Movie: 영화 (yeong-hwa)' },
+      { id: 'hangugeo', kr: '한국어', p: '를', en: 'Korean', label: 'Korean: 한국어 (han-gug-eo)' },
+      { id: 'eumak', kr: '음악', p: '을', en: 'music', label: 'Music: 음악 (eu-mak)' },
+      { id: 'mul', kr: '물', p: '을', en: 'water', label: 'Water: 물 (mul)' },
+    ],
+    verbs: [
+      { id: '', label: 'Choose a verb', forms: {} },
+      {
+        id: 'masida', label: 'Drink: 마시다 (ma-si-da)', en: 'drink',
+        forms: { present: '마셔요', past: '마셨어요', future: '마실 거예요', 'present-ing': '마시고 있어요', 'past-ing': '마시고 있었어요', 'future-ing': '마시고 있을 거예요' },
+      },
+      {
+        id: 'meokda', label: 'Eat: 먹다 (meok-da)', en: 'eat',
+        forms: { present: '먹어요', past: '먹었어요', future: '먹을 거예요', 'present-ing': '먹고 있어요', 'past-ing': '먹고 있었어요', 'future-ing': '먹고 있을 거예요' },
+      },
+      {
+        id: 'ikda', label: 'Read: 읽다 (ik-da)', en: 'read',
+        forms: { present: '읽어요', past: '읽었어요', future: '읽을 거예요', 'present-ing': '읽고 있어요', 'past-ing': '읽고 있었어요', 'future-ing': '읽고 있을 거예요' },
+      },
+      {
+        id: 'boda', label: 'Watch / See: 보다 (bo-da)', en: 'watch',
+        forms: { present: '봐요', past: '봤어요', future: '볼 거예요', 'present-ing': '보고 있어요', 'past-ing': '보고 있었어요', 'future-ing': '보고 있을 거예요' },
+      },
+      {
+        id: 'gongbuhada', label: 'Study: 공부하다 (gong-bu-ha-da)', en: 'study',
+        forms: { present: '공부해요', past: '공부했어요', future: '공부할 거예요', 'present-ing': '공부하고 있어요', 'past-ing': '공부하고 있었어요', 'future-ing': '공부하고 있을 거예요' },
+      },
+      {
+        id: 'deutda', label: 'Listen: 듣다 (deut-da)', en: 'listen to',
+        forms: { present: '들어요', past: '들었어요', future: '들을 거예요', 'present-ing': '듣고 있어요', 'past-ing': '듣고 있었어요', 'future-ing': '듣고 있을 거예요' },
+      },
+    ],
+  };
+
+  let sbTense = 'past';
+  let sbInited = false;
+
+  function populateSelect(id, items, defaultVal) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = items.map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.label)}</option>`).join('');
+    if (defaultVal !== undefined) sel.value = defaultVal;
+  }
+
+  function renderSentenceBuilder() {
+    if (!sbInited) {
+      sbInited = true;
+      populateSelect('sb-subject', SB_DATA.subjects, 'jeo');
+      populateSelect('sb-when', SB_DATA.whens, 'eoje');
+      populateSelect('sb-whom', SB_DATA.whoms, 'bumonim');
+      populateSelect('sb-where', SB_DATA.wheres, '');
+      populateSelect('sb-object', SB_DATA.objects, '');
+      populateSelect('sb-verb', SB_DATA.verbs, '');
+
+      ['sb-subject', 'sb-when', 'sb-whom', 'sb-where', 'sb-object', 'sb-verb'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', renderSentenceBuilder);
+      });
+
+      document.querySelectorAll('.sb-tense-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sbTense = btn.dataset.tense || 'past';
+          document.querySelectorAll('.sb-tense-btn').forEach((b) => {
+            const active = b.dataset.tense === sbTense;
+            b.className = active
+              ? 'sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-600 bg-violet-600 text-white shadow-2xs transition cursor-pointer'
+              : 'sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-300 bg-white text-violet-900 hover:bg-violet-100 transition cursor-pointer';
+          });
+          renderSentenceBuilder();
+        });
+      });
+
+      const btnSpeak = document.getElementById('btn-sb-speak');
+      if (btnSpeak) {
+        btnSpeak.addEventListener('click', () => {
+          const out = document.getElementById('sb-output-kr');
+          const txt = (out?.textContent || '').trim();
+          if (txt) speakText(txt, 0.9);
+        });
+      }
+
+      const btnCopy = document.getElementById('btn-sb-copy');
+      if (btnCopy) {
+        btnCopy.addEventListener('click', () => {
+          const out = document.getElementById('sb-output-kr');
+          const txt = (out?.textContent || '').trim();
+          if (!txt) return;
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Sentence copied!');
+        });
+      }
+
+      const btnReset = document.getElementById('btn-sb-reset');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          document.getElementById('sb-subject').value = 'jeo';
+          document.getElementById('sb-when').value = '';
+          document.getElementById('sb-whom').value = '';
+          document.getElementById('sb-where').value = '';
+          document.getElementById('sb-object').value = '';
+          document.getElementById('sb-verb').value = '';
+          renderSentenceBuilder();
+        });
+      }
+    }
+
+    const subj = SB_DATA.subjects.find((x) => x.id === document.getElementById('sb-subject')?.value);
+    const when = SB_DATA.whens.find((x) => x.id === document.getElementById('sb-when')?.value);
+    const whom = SB_DATA.whoms.find((x) => x.id === document.getElementById('sb-whom')?.value);
+    const where = SB_DATA.wheres.find((x) => x.id === document.getElementById('sb-where')?.value);
+    const obj = SB_DATA.objects.find((x) => x.id === document.getElementById('sb-object')?.value);
+    const verb = SB_DATA.verbs.find((x) => x.id === document.getElementById('sb-verb')?.value);
+
+    const parts = [];
+    if (subj && subj.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-900">${escapeHtml(subj.kr + subj.p)}</span>`);
+    if (when && when.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900">${escapeHtml(when.kr)}</span>`);
+    if (whom && whom.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900">${escapeHtml(whom.kr)}</span>`);
+    if (where && where.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900">${escapeHtml(where.kr)}</span>`);
+    if (obj && obj.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-900">${escapeHtml(obj.kr + obj.p)}</span>`);
+    const verbForm = verb && verb.forms ? verb.forms[sbTense] : '';
+    if (verbForm) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-violet-100 text-violet-900">${escapeHtml(verbForm)}.</span>`);
+
+    const outKr = document.getElementById('sb-output-kr');
+    if (outKr) outKr.innerHTML = parts.join(' ');
+
+    const enParts = [];
+    if (subj && subj.en) enParts.push(subj.en);
+    if (verb && verb.en) {
+      const tensePrefix = {
+        present: '', past: '(past) ', future: 'will ', 'present-ing': 'am ', 'past-ing': 'was ', 'future-ing': 'will be ',
+      }[sbTense] || '';
+      enParts.push(`${tensePrefix}${verb.en}`);
+    }
+    if (obj && obj.en) enParts.push(obj.en);
+    if (whom && whom.en) enParts.push(whom.en);
+    if (where && where.en) enParts.push(where.en);
+    if (when && when.en) enParts.push(when.en);
+
+    const outEn = document.getElementById('sb-output-en');
+    if (outEn) {
+      if (!obj?.kr && !verb?.id) {
+        outEn.textContent = 'Choose an object and a verb to finish your sentence.';
+      } else {
+        outEn.textContent = enParts.join(' ') + '.';
+      }
     }
   }
 
