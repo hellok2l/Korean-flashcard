@@ -1267,6 +1267,137 @@
     }
   }
 
+  // ===== MANAGE LIST =====
+  function renderManageList(deck) {
+    if (!els.manageCardsList) return;
+    if (!deck || !deck.cards || deck.cards.length === 0) {
+      els.manageCardsList.innerHTML = `
+        <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-semibold text-slate-500">
+          No items in this topic yet. Add one above!
+        </div>`;
+      return;
+    }
+    els.manageCardsList.innerHTML = deck.cards.map((c, idx) => `
+      <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="font-kr text-sm font-black text-slate-900 truncate">${escapeHtml(c.kr)}</p>
+          <p class="text-xs font-semibold text-slate-600 truncate">${escapeHtml(c.en)}${c.note ? ` <span class="text-rose-500 font-normal">• ${escapeHtml(c.note)}</span>` : ''}</p>
+        </div>
+        <button type="button" data-del-card="${idx}" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">Delete</button>
+      </div>
+    `).join('');
+  }
+
+  // ===== SENTENCE BUILDER =====
+  function initSentenceBuilder() {
+    const fillSelect = (el, list) => {
+      if (!el) return;
+      el.innerHTML = list.map((item, idx) => {
+        const label = item.kr ? `${item.en}: ${item.kr} (${item.rom})` : item.en;
+        return `<option value="${idx}">${escapeHtml(label)}</option>`;
+      }).join('');
+    };
+
+    fillSelect(els.sbSubject, SB_DATA.subject);
+    fillSelect(els.sbWhen, SB_DATA.when);
+    fillSelect(els.sbWhom, SB_DATA.whom);
+    fillSelect(els.sbWhere, SB_DATA.where);
+    fillSelect(els.sbObject, SB_DATA.object);
+    fillSelect(els.sbVerb, SB_DATA.verb);
+
+    if (els.sbWhen) els.sbWhen.value = '1';
+    if (els.sbWhom) els.sbWhom.value = '1';
+
+    [els.sbSubject, els.sbWhen, els.sbWhom, els.sbWhere, els.sbObject, els.sbVerb].forEach((sel) => {
+      if (sel) sel.addEventListener('change', renderSentenceBuilder);
+    });
+
+    document.querySelectorAll('.sb-tense-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.sbTense = btn.dataset.tense || 'past';
+        renderSentenceBuilder();
+      });
+    });
+
+    if (els.btnSbSpeak) {
+      els.btnSbSpeak.addEventListener('click', () => {
+        const text = els.sbOutputKr?.textContent?.trim();
+        if (text) speakKorean(text, 1);
+      });
+    }
+    if (els.btnSbCopy) {
+      els.btnSbCopy.addEventListener('click', () => {
+        const text = els.sbOutputKr?.textContent?.trim();
+        if (!text) return;
+        navigator.clipboard?.writeText(text).then(() => showToast('Copied sentence!'));
+      });
+    }
+    if (els.btnSbReset) {
+      els.btnSbReset.addEventListener('click', () => {
+        if (els.sbSubject) els.sbSubject.value = '0';
+        if (els.sbWhen) els.sbWhen.value = '0';
+        if (els.sbWhom) els.sbWhom.value = '0';
+        if (els.sbWhere) els.sbWhere.value = '0';
+        if (els.sbObject) els.sbObject.value = '0';
+        if (els.sbVerb) els.sbVerb.value = '0';
+        state.sbTense = 'present';
+        renderSentenceBuilder();
+      });
+    }
+
+    renderSentenceBuilder();
+  }
+
+  function renderSentenceBuilder() {
+    document.querySelectorAll('.sb-tense-btn').forEach((btn) => {
+      const active = btn.dataset.tense === state.sbTense;
+      btn.className = `sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+        active
+          ? 'border-violet-600 bg-violet-600 text-white shadow-2xs'
+          : 'border-violet-300 bg-white text-violet-900 hover:bg-violet-100'
+      }`;
+    });
+
+    const subj = SB_DATA.subject[Number(els.sbSubject?.value || 0)] || SB_DATA.subject[0];
+    const when = SB_DATA.when[Number(els.sbWhen?.value || 0)] || SB_DATA.when[0];
+    const whom = SB_DATA.whom[Number(els.sbWhom?.value || 0)] || SB_DATA.whom[0];
+    const where = SB_DATA.where[Number(els.sbWhere?.value || 0)] || SB_DATA.where[0];
+    const obj = SB_DATA.object[Number(els.sbObject?.value || 0)] || SB_DATA.object[0];
+    const verb = SB_DATA.verb[Number(els.sbVerb?.value || 0)] || SB_DATA.verb[0];
+
+    const partsKr = [];
+    const partsEn = [];
+
+    if (subj && subj.kr) {
+      partsKr.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">${escapeHtml(subj.kr + subj.particle)}</span>`);
+      partsEn.push(subj.en.split('/')[0].trim());
+    }
+    if (when && when.kr) {
+      partsKr.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtml(when.kr)}</span>`);
+      partsEn.push(when.en.toLowerCase());
+    }
+    if (whom && whom.kr) {
+      partsKr.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtml(whom.kr)}</span>`);
+      partsEn.push(whom.en.toLowerCase());
+    }
+    if (where && where.kr) {
+      partsKr.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtml(where.kr)}</span>`);
+      partsEn.push(where.en.toLowerCase());
+    }
+    if (obj && obj.kr) {
+      partsKr.push(`<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">${escapeHtml(obj.kr + obj.particle)}</span>`);
+      partsEn.push(obj.en.toLowerCase());
+    }
+    if (verb && verb.tenses) {
+      const conj = verb.tenses[state.sbTense] || verb.tenses.present;
+      partsKr.push(`<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800">${escapeHtml(conj)}.</span>`);
+      partsEn.push(`(${state.sbTense}: ${verb.en})`);
+    }
+
+    if (els.sbOutputKr) els.sbOutputKr.innerHTML = partsKr.join(' ');
+    if (els.sbOutputEn) els.sbOutputEn.textContent = partsEn.join(' ');
+  }
+
   // ===== TOPIK =====
   function renderTopikExam() {
     const yr = state.activeTopikYear || '2025';
