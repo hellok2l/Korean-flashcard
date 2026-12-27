@@ -176,7 +176,7 @@
 
   let state = {
     decks: [],
-    mainCategory: 'words', // 'words' | 'grammar' | 'quiz-words' | 'topik' | 'builder'
+    mainCategory: 'words', // 'words' | 'grammar' | 'quiz-words' | 'topik' | 'builder' | 'daily'
     activeWordGroup: 'all',
     activeDeckId: null,
     mode: 'study', // 'study' | 'sheet' | 'quiz' | 'match' | 'typing' | 'handwriting' | 'manage'
@@ -192,7 +192,10 @@
     topikYears: ['2025', '2024', '2023'],
     activeTopikYear: '2025',
     topikExams: {},
-    sbTense: 'past'
+    sbTense: 'past',
+    dailySubTab: 'today', // 'today' | 'review' | 'list'
+    dailyDate: '',
+    dailyWordKeys: [] // array of "deckId::cardId"
   };
 
   const quizState = {
@@ -246,7 +249,7 @@
     const ids = [
       'toast-banner', 'toast-message', 'sync-status-label',
       'btn-toggle-main-category', 'toggle-category-icon', 'toggle-category-text',
-      'btn-open-quiz-words-page', 'btn-open-topik-page', 'btn-open-builder-page',
+      'btn-open-quiz-words-page', 'btn-open-topik-page', 'btn-open-daily-page', 'btn-open-builder-page',
       'btn-data-menu', 'data-dropdown-panel', 'btn-sync-github', 'btn-export-json', 'input-import-json',
       'btn-toggle-theme', 'theme-toggle-icon', 'theme-toggle-label', 'theme-dropdown-panel',
       'btn-open-ranking', 'btn-open-ranking-mobile', 'header-rank-xp', 'header-rank-xp-mobile',
@@ -258,7 +261,8 @@
       'btn-mode-study', 'btn-mode-sheet', 'btn-mode-quiz', 'btn-mode-match',
       'btn-mode-typing', 'btn-mode-handwriting', 'btn-mode-hangman', 'btn-mode-manage',
       'view-study', 'view-sheet', 'view-quiz', 'view-match', 'view-typing',
-      'view-handwriting', 'view-hangman', 'view-manage', 'view-grammar-test', 'view-builder', 'view-topik',
+      'view-handwriting', 'view-hangman', 'view-manage', 'view-grammar-test', 'view-builder', 'view-topik', 'view-daily',
+      'daily-date-label', 'daily-progress-badge', 'btn-daily-refresh', 'daily-content-container',
       'empty-study-state', 'flashcard-stage', 'flashcard-inner',
       'card-front-lang', 'card-back-lang', 'card-mastered-badge',
       'card-front-img', 'card-back-img', 'card-front-text', 'card-back-text', 'card-back-note',
@@ -339,7 +343,10 @@
         xp: state.xp,
         userName: state.userName,
         topikYears: state.topikYears,
-        activeTopikYear: state.activeTopikYear
+        activeTopikYear: state.activeTopikYear,
+        dailySubTab: state.dailySubTab,
+        dailyDate: state.dailyDate,
+        dailyWordKeys: state.dailyWordKeys
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     } catch (e) {
@@ -541,8 +548,15 @@
 
     if (els.btnOpenTopikPage) {
       const active = state.mainCategory === 'topik';
-      els.btnOpenTopikPage.className = `shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer ${
+      els.btnOpenTopikPage.className = `hidden shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer ${
         active ? 'bg-amber-600 text-white' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'
+      }`;
+    }
+
+    if (els.btnOpenDailyPage) {
+      const active = state.mainCategory === 'daily';
+      els.btnOpenDailyPage.className = `shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer ${
+        active ? 'bg-sky-600 text-white' : 'bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200'
       }`;
     }
 
@@ -564,6 +578,7 @@
       state.mainCategory === 'grammar' ||
       state.mainCategory === 'quiz-words' ||
       state.mainCategory === 'topik' ||
+      state.mainCategory === 'daily' ||
       state.mainCategory === 'builder'
     ) {
       els.wordMainGroupsBar.classList.add('hidden');
@@ -585,7 +600,7 @@
     const bar = els.deckTabsBar;
     if (!bar) return;
     const tabsRow = bar.parentElement;
-    if (state.mainCategory === 'builder') {
+    if (state.mainCategory === 'builder' || state.mainCategory === 'daily') {
       if (tabsRow) tabsRow.classList.add('hidden');
       bar.innerHTML = '';
       return;
@@ -659,6 +674,19 @@
   }
 
   function renderActiveDeck() {
+    if (state.mainCategory === 'daily') {
+      if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
+      if (els.viewTopik) els.viewTopik.classList.add('hidden');
+      if (els.viewBuilder) els.viewBuilder.classList.add('hidden');
+      [els.viewStudy, els.viewSheet, els.viewQuiz, els.viewMatch, els.viewTyping, els.viewHandwriting, els.viewHangman, els.viewManage, els.viewGrammarTest].forEach((el) => {
+        if (el) el.classList.add('hidden');
+      });
+      if (els.viewDaily) els.viewDaily.classList.remove('hidden');
+      renderDailyView();
+      return;
+    }
+    if (els.viewDaily) els.viewDaily.classList.add('hidden');
+
     if (state.mainCategory === 'builder') {
       if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
       if (els.viewTopik) els.viewTopik.classList.add('hidden');
@@ -1090,133 +1118,133 @@
       hwState.drawing = true;
       canvas.setPointerCapture(e.pointerId);
       const p = getPos(e);
-      hwState.currentStroke = [p];
-      hwState.strokes.push(hwState.currentStroke);
-      redrawHwCanvas();
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (!hwState.drawing || !hwState.currentStroke) return;
-      hwState.currentStroke.push(getPos(e));
-      redrawHwCanvas();
-    });
-    canvas.addEventListener('pointerup', () => {
-      hwState.drawing = false;
-      hwState.currentStroke = null;
-    });
-    window.addEventListener('resize', resizeHwCanvas);
+  // ===== DAILY STUDY =====
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
-  // ===== MANAGE =====
-  function renderManageList(deck) {
-    if (!els.manageCardsList) return;
-    if (!deck.cards || deck.cards.length === 0) {
-      els.manageCardsList.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-semibold text-slate-400">No items in this topic yet. Add one above!</div>`;
+  function generateDailyWords(forceNew = false) {
+    const today = getTodayKey();
+    if (!forceNew && state.dailyDate === today && Array.isArray(state.dailyWordKeys) && state.dailyWordKeys.length > 0) {
       return;
     }
-    els.manageCardsList.innerHTML = deck.cards.map((c, idx) => `
-      <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <p class="font-kr text-sm font-black text-slate-900 truncate">${escapeHtml(c.kr)} <span class="font-sans font-semibold text-slate-500">— ${escapeHtml(c.en)}</span></p>
-          ${c.note ? `<p class="text-[11px] text-rose-500 truncate">${escapeHtml(c.note)}</p>` : ''}
-        </div>
-        <button type="button" data-del-card="${idx}" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">Delete</button>
-      </div>
-    `).join('');
+    const wordDecks = state.decks.filter((d) => normalizeCategory(d) === 'words');
+    const candidates = [];
+    wordDecks.forEach((deck) => {
+      (deck.cards || []).forEach((card) => {
+        if (!card.mastered) {
+          candidates.push(`${deck.id}::${card.id}`);
+        }
+      });
+    });
+    candidates.sort(() => Math.random() - 0.5);
+    state.dailyDate = today;
+    state.dailyWordKeys = candidates.slice(0, 20);
+    saveState();
   }
 
-  // ===== SENTENCE BUILDER =====
-  function initSentenceBuilder() {
-    const fillSelect = (el, items, fmt) => {
-      if (!el) return;
-      el.innerHTML = items.map((item, i) => `<option value="${i}">${escapeHtml(fmt(item))}</option>`).join('');
-    };
-    fillSelect(els.sbSubject, SB_DATA.subject, (x) => `${x.en}: ${x.kr} (${x.rom})`);
-    fillSelect(els.sbWhen, SB_DATA.when, (x) => (x.kr ? `${x.en}: ${x.kr} (${x.rom})` : x.en));
-    fillSelect(els.sbWhom, SB_DATA.whom, (x) => (x.kr ? `${x.en}: ${x.kr} (${x.rom})` : x.en));
-    fillSelect(els.sbWhere, SB_DATA.where, (x) => (x.kr ? `${x.en}: ${x.kr} (${x.rom})` : x.en));
-    fillSelect(els.sbObject, SB_DATA.object, (x) => (x.kr ? `${x.en}: ${x.kr} (${x.rom})` : x.en));
-    fillSelect(els.sbVerb, SB_DATA.verb, (x) => `${x.en}: ${x.kr} (${x.rom})`);
+  function getDailyWordItems() {
+    generateDailyWords(false);
+    const items = [];
+    (state.dailyWordKeys || []).forEach((key) => {
+      const [deckId, cardId] = String(key).split('::');
+      const deck = state.decks.find((d) => d.id === deckId);
+      const card = deck ? (deck.cards || []).find((c) => c.id === cardId) : null;
+      if (deck && card) {
+        items.push({ key, deck, card });
+      }
+    });
+    return items;
+  }
 
-    if (els.sbWhen) els.sbWhen.value = '1';
-    if (els.sbWhom) els.sbWhom.value = '1';
-    if (els.sbObject) els.sbObject.value = '1';
+  function renderDailyView() {
+    const items = getDailyWordItems();
+    const masteredItems = items.filter((x) => x.card.mastered);
+    const unmasteredItems = items.filter((x) => !x.card.mastered);
 
-    [els.sbSubject, els.sbWhen, els.sbWhom, els.sbWhere, els.sbObject, els.sbVerb].forEach((sel) => {
-      if (sel) sel.addEventListener('change', renderSentenceBuilder);
+    if (els.dailyDateLabel) {
+      els.dailyDateLabel.textContent = `${state.dailyDate} • ${items.length} random words from your Words tab`;
+    }
+    if (els.dailyProgressBadge) {
+      els.dailyProgressBadge.textContent = `${masteredItems.length} / ${items.length} mastered`;
+    }
+
+    document.querySelectorAll('.daily-subtab-btn').forEach((btn) => {
+      const active = btn.dataset.dailyTab === state.dailySubTab;
+      btn.className = `daily-subtab-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+        active ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+      }`;
     });
 
-    if (els.sbTenseGroup) {
-      els.sbTenseGroup.querySelectorAll('.sb-tense-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.sbTense = btn.dataset.tense;
-          renderSentenceBuilder();
-        });
-      });
+    const container = els.dailyContentContainer;
+    if (!container) return;
+
+    const renderRow = (item) => `
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <p class="font-kr text-base font-black text-slate-900 truncate">${escapeHtml(item.card.kr)}</p>
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-500 truncate">${escapeHtml(item.deck.title)}</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-600 truncate">${escapeHtml(item.card.en)}</p>
+          ${item.card.note ? `<p class="text-[11px] text-rose-500 truncate">${escapeHtml(item.card.note)}</p>` : ''}
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-daily-speak="${escapeHtml(item.card.kr)}" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm cursor-pointer" title="Listen">🔊</button>
+          <button type="button" data-daily-toggle="${escapeHtml(item.key)}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+            item.card.mastered
+              ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
+              : 'bg-slate-900 hover:bg-slate-800 text-white'
+          }">${item.card.mastered ? '✓ Mastered' : 'Mark Done'}</button>
+        </div>
+      </div>
+    `;
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-semibold text-slate-500">
+          No unmastered words left in your Words tab!
+        </div>`;
+      return;
     }
 
-    if (els.btnSbSpeak) {
-      els.btnSbSpeak.addEventListener('click', () => {
-        const text = els.sbOutputKr ? els.sbOutputKr.textContent.trim() : '';
-        if (text) speakKorean(text, 0.95);
-      });
-    }
-
-    if (els.btnSbCopy) {
-      els.btnSbCopy.addEventListener('click', () => {
-        const text = els.sbOutputKr ? els.sbOutputKr.textContent.trim() : '';
-        if (!text) return;
-        navigator.clipboard?.writeText(text).then(() => showToast('Sentence copied!'));
-      });
-    }
-
-    if (els.btnSbReset) {
-      els.btnSbReset.addEventListener('click', () => {
-        if (els.sbSubject) els.sbSubject.value = '0';
-        if (els.sbWhen) els.sbWhen.value = '0';
-        if (els.sbWhom) els.sbWhom.value = '0';
-        if (els.sbWhere) els.sbWhere.value = '0';
-        if (els.sbObject) els.sbObject.value = '0';
-        if (els.sbVerb) els.sbVerb.value = '0';
-        state.sbTense = 'present';
-        renderSentenceBuilder();
-      });
-    }
-  }
-
-  function renderSentenceBuilder() {
-    if (els.sbTenseGroup) {
-      els.sbTenseGroup.querySelectorAll('.sb-tense-btn').forEach((btn) => {
-        const active = btn.dataset.tense === state.sbTense;
-        btn.className = active
-          ? 'sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-600 bg-violet-600 text-white shadow-2xs transition cursor-pointer'
-          : 'sb-tense-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-300 bg-white text-violet-900 hover:bg-violet-100 transition cursor-pointer';
-      });
-    }
-
-    const subj = SB_DATA.subject[Number(els.sbSubject?.value || 0)] || SB_DATA.subject[0];
-    const when = SB_DATA.when[Number(els.sbWhen?.value || 0)] || SB_DATA.when[0];
-    const whom = SB_DATA.whom[Number(els.sbWhom?.value || 0)] || SB_DATA.whom[0];
-    const where = SB_DATA.where[Number(els.sbWhere?.value || 0)] || SB_DATA.where[0];
-    const obj = SB_DATA.object[Number(els.sbObject?.value || 0)] || SB_DATA.object[0];
-    const verb = SB_DATA.verb[Number(els.sbVerb?.value || 0)] || SB_DATA.verb[0];
-
-    const parts = [];
-    parts.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800">${escapeHtml(subj.kr + subj.particle)}</span>`);
-    if (when.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">${escapeHtml(when.kr)}</span>`);
-    if (whom.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">${escapeHtml(whom.kr)}</span>`);
-    if (where.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">${escapeHtml(where.kr)}</span>`);
-    if (obj.kr) parts.push(`<span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800">${escapeHtml(obj.kr + obj.particle)}</span>`);
-    const vConj = verb.tenses[state.sbTense] || verb.tenses.present;
-    parts.push(`<span class="px-2 py-0.5 rounded-lg bg-violet-100 text-violet-800">${escapeHtml(vConj)}</span>`);
-
-    if (els.sbOutputKr) els.sbOutputKr.innerHTML = parts.join(' ');
-    if (els.sbOutputEn) {
-      const enPieces = [subj.en.split(' ')[0], verb.en];
-      if (obj.kr) enPieces.push(obj.en.toLowerCase());
-      if (whom.kr) enPieces.push(whom.en.toLowerCase());
-      if (where.kr) enPieces.push(where.en.toLowerCase());
-      if (when.kr) enPieces.push(when.en.toLowerCase());
-      els.sbOutputEn.textContent = enPieces.join(' ') + ` (${state.sbTense})`;
+    if (state.dailySubTab === 'today') {
+      container.innerHTML = unmasteredItems.length > 0
+        ? unmasteredItems.map(renderRow).join('')
+        : `<div class="bg-white border border-dashed border-emerald-300 rounded-2xl p-8 text-center text-sm font-bold text-emerald-700">🎉 You mastered all ${items.length} words for today!</div>`;
+    } else if (state.dailySubTab === 'review') {
+      container.innerHTML = masteredItems.length > 0
+        ? masteredItems.map(renderRow).join('')
+        : `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-semibold text-slate-500">No mastered words to review yet. Mark words done in Words of the Day!</div>`;
+    } else {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2">
+            <p class="text-xs font-extrabold text-slate-800">Not Yet Mastered (${unmasteredItems.length})</p>
+            ${unmasteredItems.length > 0
+              ? unmasteredItems.map((item) => `
+                  <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0 text-xs">
+                    <span class="font-kr font-bold text-slate-900 truncate">${escapeHtml(item.card.kr)}</span>
+                    <span class="text-slate-500 truncate">${escapeHtml(item.card.en)}</span>
+                  </div>`).join('')
+              : `<p class="text-[11px] text-slate-400">All done!</p>`}
+          </div>
+          <div class="bg-white border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+            <p class="text-xs font-extrabold text-emerald-700">Mastered (${masteredItems.length})</p>
+            ${masteredItems.length > 0
+              ? masteredItems.map((item) => `
+                  <div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-50 last:border-0 text-xs">
+                    <span class="font-kr font-bold text-emerald-900 truncate">${escapeHtml(item.card.kr)}</span>
+                    <span class="text-emerald-600 truncate">${escapeHtml(item.card.en)}</span>
+                  </div>`).join('')
+              : `<p class="text-[11px] text-slate-400">None yet</p>`}
+          </div>
+        </div>
+      `;
     }
   }
 
@@ -1373,6 +1401,47 @@
         state.mainCategory = 'topik';
         saveState();
         renderAll();
+      });
+    }
+    if (els.btnOpenDailyPage) {
+      els.btnOpenDailyPage.addEventListener('click', () => {
+        state.mainCategory = 'daily';
+        saveState();
+        renderAll();
+      });
+    }
+    document.querySelectorAll('.daily-subtab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.dailySubTab = btn.dataset.dailyTab;
+        saveState();
+        renderDailyView();
+      });
+    });
+    if (els.btnDailyRefresh) {
+      els.btnDailyRefresh.addEventListener('click', () => {
+        generateDailyWords(true);
+        renderDailyView();
+        showToast('Picked 20 new random words!');
+      });
+    }
+    if (els.dailyContentContainer) {
+      els.dailyContentContainer.addEventListener('click', (e) => {
+        const speakBtn = e.target.closest('[data-daily-speak]');
+        if (speakBtn) {
+          speakKorean(speakBtn.dataset.dailySpeak, 1);
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-daily-toggle]');
+        if (toggleBtn) {
+          const [deckId, cardId] = String(toggleBtn.dataset.dailyToggle).split('::');
+          const deck = state.decks.find((d) => d.id === deckId);
+          const card = deck ? (deck.cards || []).find((c) => c.id === cardId) : null;
+          if (!card) return;
+          card.mastered = !card.mastered;
+          if (card.mastered) updateXP(5);
+          saveState();
+          renderDailyView();
+        }
       });
     }
     if (els.btnOpenBuilderPage) {
