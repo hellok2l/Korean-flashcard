@@ -625,7 +625,10 @@
     const t = getUiStrings();
     if (els.uiLangLabel) els.uiLangLabel.textContent = t.langLabel;
     if (els.btnToggleMainCategory) {
-      const isMainActive = state.mainCategory !== 'quiz-words' && state.mainCategory !== 'topik';
+      const isMainActive =
+        state.mainCategory !== 'quiz-words' &&
+        state.mainCategory !== 'topik' &&
+        state.mainCategory !== 'builder';
       els.btnToggleMainCategory.className = isMainActive
         ? 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold shadow-2xs transition cursor-pointer'
         : 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer';
@@ -730,17 +733,17 @@
   }
 
   function renderActiveDeck() {
+  function renderTabsBar() {
+    const bar = els.deckTabsBar;
+    if (!bar) return;
+    const tabsRow = bar.parentElement;
     if (state.mainCategory === 'builder') {
-      if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
-      if (els.wordMainGroupsBar) els.wordMainGroupsBar.classList.add('hidden');
-      [els.viewStudy, els.viewSheet, els.viewQuiz, els.viewMatch, els.viewTyping, els.viewHandwriting, els.viewHangman, els.viewManage, els.viewGrammarTest, els.viewTopik].forEach((el) => {
-        if (el) el.classList.add('hidden');
-      });
-      if (els.viewBuilder) els.viewBuilder.classList.remove('hidden');
-      renderSentenceBuilder();
+      if (tabsRow) tabsRow.classList.add('hidden');
+      bar.innerHTML = '';
       return;
     }
-    if (els.viewBuilder) els.viewBuilder.classList.add('hidden');
+    if (tabsRow) tabsRow.classList.remove('hidden');
+    bar.innerHTML = '';
 
     if (state.mainCategory === 'topik') {
       if (els.activeDeckBanner) els.activeDeckBanner.classList.add('hidden');
