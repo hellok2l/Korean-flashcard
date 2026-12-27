@@ -9002,6 +9002,633 @@
           "note": "picheo enjiniieoring"
         }
       ]
+    },
+    {
+      "id": "custom-1798387250990",
+      "category": "quiz-words",
+      "group": "daily-life",
+      "emoji": "📚",
+      "title": "Week 3",
+      "cards": [
+        {
+          "id": "c-1798388456127-0",
+          "kr": "출근하다",
+          "en": "to go to work",
+          "note": "chulgeunhada"
+        },
+        {
+          "id": "c-1798388456127-1",
+          "kr": "영화",
+          "en": "movie",
+          "note": "yeonghwa"
+        },
+        {
+          "id": "c-1798388456127-2",
+          "kr": "기분",
+          "en": "feeling; mood",
+          "note": "gibun"
+        },
+        {
+          "id": "c-1798388456127-3",
+          "kr": "타다",
+          "en": "to ride",
+          "note": "tada"
+        },
+        {
+          "id": "c-1798388456127-4",
+          "kr": "풀리다",
+          "en": "to be relieved",
+          "note": "pullida"
+        },
+        {
+          "id": "c-1798388456127-5",
+          "kr": "일",
+          "en": "work; task",
+          "note": "il"
+        },
+        {
+          "id": "c-1798388456127-6",
+          "kr": "즐겁다",
+          "en": "to be enjoyable",
+          "note": "jeulgeopda"
+        },
+        {
+          "id": "c-1798388456127-7",
+          "kr": "잘하다",
+          "en": "to be good at",
+          "note": "jalhada"
+        },
+        {
+          "id": "c-1798388456127-8",
+          "kr": "와인",
+          "en": "wine",
+          "note": "wain"
+        },
+        {
+          "id": "c-1798388456127-9",
+          "kr": "평일",
+          "en": "weekday",
+          "note": "pyeongil"
+        },
+        {
+          "id": "c-1798388456127-10",
+          "kr": "남편",
+          "en": "husband",
+          "note": "nampyeon"
+        },
+        {
+          "id": "c-1798388456127-11",
+          "kr": "선택하다",
+          "en": "to choose",
+          "note": "seontaekhada"
+        },
+        {
+          "id": "c-1798388456127-12",
+          "kr": "글",
+          "en": "writing; text",
+          "note": "geul"
+        },
+        {
+          "id": "c-1798388456127-13",
+          "kr": "그림",
+          "en": "picture; drawing",
+          "note": "geurim"
+        },
+        {
+          "id": "c-1798388456127-14",
+          "kr": "걱정하다",
+          "en": "to worry",
+          "note": "geokjeonghada"
+        },
+        {
+          "id": "c-1798388456127-15",
+          "kr": "즐거워하다",
+          "en": "to be delighted",
+          "note": "jeulgeowohada"
+        },
+        {
+          "id": "c-1798388456127-16",
+          "kr": "행복하다",
+          "en": "to be happy",
+          "note": "haengbokhada"
+        },
+        {
+          "id": "c-1798388456127-17",
+          "kr": "웃음",
+          "en": "laughter",
+          "note": "useum"
+        },
+        {
+          "id": "c-1798388456127-18",
+          "kr": "운동",
+          "en": "exercise",
+          "note": "undong"
+        },
+        {
+          "id": "c-1798388456127-19",
+          "kr": "농구",
+          "en": "basketball",
+          "note": "nonggu"
+        },
+        {
+          "id": "c-1798388456127-20",
+          "kr": "슬프다",
+          "en": "to be sad",
+          "note": "seulpeuda"
+        },
+        {
+          "id": "c-1798388456127-21",
+          "kr": "만화책",
+          "en": "comic book",
+          "note": "manhwachaek"
+        },
+        {
+          "id": "c-1798388456127-22",
+          "kr": "잊어버리다",
+          "en": "to forget",
+          "note": "ijeobeorida"
+        },
+        {
+          "id": "c-1798388456127-23",
+          "kr": "취직하다",
+          "en": "to get a job",
+          "note": "chwijikhada"
+        },
+        {
+          "id": "c-1798388456127-24",
+          "kr": "분위기",
+          "en": "atmosphere",
+          "note": "bunwigi"
+        },
+        {
+          "id": "c-1798388456127-25",
+          "kr": "월급",
+          "en": "monthly salary",
+          "note": "wolgeup"
+        },
+        {
+          "id": "c-1798388456127-26",
+          "kr": "퇴근",
+          "en": "leaving work",
+          "note": "toegeun"
+        },
+        {
+          "id": "c-1798388456127-27",
+          "kr": "회식",
+          "en": "company dinner",
+          "note": "hoesik"
+        },
+        {
+          "id": "c-1798388456127-28",
+          "kr": "한식",
+          "en": "Korean food",
+          "note": "hansik"
+        },
+        {
+          "id": "c-1798388456127-29",
+          "kr": "뷔페",
+          "en": "buffet",
+          "note": "bwi-pe"
+        }
+      ]
+    },
+    {
+      "id": "custom-1798387264999",
+      "category": "quiz-words",
+      "group": "daily-life",
+      "emoji": "📚",
+      "title": "Week 4",
+      "cards": [
+        {
+          "id": "c-1798388539702-0",
+          "kr": "목마르다",
+          "en": "to be thirsty",
+          "note": "mongmareuda"
+        },
+        {
+          "id": "c-1798388539702-1",
+          "kr": "잡지",
+          "en": "magazine",
+          "note": "japji"
+        },
+        {
+          "id": "c-1798388539702-2",
+          "kr": "묻다",
+          "en": "to ask",
+          "note": "mutda"
+        },
+        {
+          "id": "c-1798388539702-3",
+          "kr": "기다리다",
+          "en": "to wait",
+          "note": "gidarida"
+        },
+        {
+          "id": "c-1798388539702-4",
+          "kr": "남다",
+          "en": "to remain",
+          "note": "namda"
+        },
+        {
+          "id": "c-1798388539702-5",
+          "kr": "막히다",
+          "en": "to be stuck in traffic",
+          "note": "makhida"
+        },
+        {
+          "id": "c-1798388539702-6",
+          "kr": "걸리다",
+          "en": "to take (time)",
+          "note": "geollida"
+        },
+        {
+          "id": "c-1798388539702-7",
+          "kr": "도착하다",
+          "en": "to arrive",
+          "note": "dochakhada"
+        },
+        {
+          "id": "c-1798388539702-8",
+          "kr": "고향",
+          "en": "hometown",
+          "note": "gohyang"
+        },
+        {
+          "id": "c-1798388539702-9",
+          "kr": "친절하다",
+          "en": "to be kind",
+          "note": "chinjeolhada"
+        },
+        {
+          "id": "c-1798388539702-10",
+          "kr": "부드럽다",
+          "en": "to be soft",
+          "note": "budeureopda"
+        },
+        {
+          "id": "c-1798388539702-11",
+          "kr": "빛나다",
+          "en": "to shine",
+          "note": "binnada"
+        },
+        {
+          "id": "c-1798388539702-12",
+          "kr": "복잡하다",
+          "en": "to be crowded",
+          "note": "bokjaphada"
+        },
+        {
+          "id": "c-1798388539702-13",
+          "kr": "무겁다",
+          "en": "to be heavy",
+          "note": "mugeopda"
+        },
+        {
+          "id": "c-1798388539702-14",
+          "kr": "가깝다",
+          "en": "to be close",
+          "note": "gakkapda"
+        },
+        {
+          "id": "c-1798388539702-15",
+          "kr": "취직",
+          "en": "getting a job",
+          "note": "chwijik"
+        },
+        {
+          "id": "c-1798388539702-16",
+          "kr": "퇴근",
+          "en": "leaving work",
+          "note": "toegeun"
+        },
+        {
+          "id": "c-1798388539702-17",
+          "kr": "월급",
+          "en": "monthly salary",
+          "note": "wolgeup"
+        },
+        {
+          "id": "c-1798388539702-18",
+          "kr": "분위기",
+          "en": "atmosphere",
+          "note": "bunwigi"
+        },
+        {
+          "id": "c-1798388539702-19",
+          "kr": "돈을 벌다",
+          "en": "to earn money",
+          "note": "doneul beolda"
+        },
+        {
+          "id": "c-1798388539702-20",
+          "kr": "회식",
+          "en": "company dinner",
+          "note": "hoesik"
+        },
+        {
+          "id": "c-1798388539702-21",
+          "kr": "선택하다",
+          "en": "to choose",
+          "note": "seontaekhada"
+        },
+        {
+          "id": "c-1798388539702-22",
+          "kr": "평일",
+          "en": "weekday",
+          "note": "pyeongil"
+        },
+        {
+          "id": "c-1798388539702-23",
+          "kr": "걱정하다",
+          "en": "to worry",
+          "note": "geokjeonghada"
+        },
+        {
+          "id": "c-1798388539702-24",
+          "kr": "구매하다",
+          "en": "to purchase",
+          "note": "gumaehada"
+        },
+        {
+          "id": "c-1798388539702-25",
+          "kr": "점점",
+          "en": "increasingly",
+          "note": "jeomjeom"
+        },
+        {
+          "id": "c-1798388539702-26",
+          "kr": "돌아다니다",
+          "en": "to go around",
+          "note": "doradanida"
+        },
+        {
+          "id": "c-1798388539702-27",
+          "kr": "선반",
+          "en": "shelf; rack",
+          "note": "seonban"
+        },
+        {
+          "id": "c-1798388539702-28",
+          "kr": "적시다",
+          "en": "to soak",
+          "note": "jeoksida"
+        },
+        {
+          "id": "c-1798388539702-29",
+          "kr": "붓다",
+          "en": "to swell",
+          "note": "butda"
+        }
+      ]
+    },
+    {
+      "id": "custom-1798387271606",
+      "category": "quiz-words",
+      "group": "daily-life",
+      "emoji": "📚",
+      "title": "Week 5",
+      "cards": [
+        {
+          "id": "c-1798388590790-0",
+          "kr": "해외여행",
+          "en": "overseas travel",
+          "note": "haeoeyeohaeng"
+        },
+        {
+          "id": "c-1798388590790-1",
+          "kr": "준비하다",
+          "en": "to prepare",
+          "note": "junbihada"
+        },
+        {
+          "id": "c-1798388590790-2",
+          "kr": "날씨",
+          "en": "weather",
+          "note": "nalssi"
+        },
+        {
+          "id": "c-1798388590790-3",
+          "kr": "알아보다",
+          "en": "to find out; to check",
+          "note": "araboda"
+        },
+        {
+          "id": "c-1798388590790-4",
+          "kr": "짐",
+          "en": "luggage; baggage",
+          "note": "jim"
+        },
+        {
+          "id": "c-1798388590790-5",
+          "kr": "줄이다",
+          "en": "to reduce",
+          "note": "jurida"
+        },
+        {
+          "id": "c-1798388590790-6",
+          "kr": "공항",
+          "en": "airport",
+          "note": "gonghang"
+        },
+        {
+          "id": "c-1798388590790-7",
+          "kr": "환율",
+          "en": "exchange rate",
+          "note": "hwanyul"
+        },
+        {
+          "id": "c-1798388590790-8",
+          "kr": "비용",
+          "en": "cost; expense",
+          "note": "biyong"
+        },
+        {
+          "id": "c-1798388590790-9",
+          "kr": "계산하다",
+          "en": "to calculate",
+          "note": "gyesanhada"
+        },
+        {
+          "id": "c-1798388590790-10",
+          "kr": "근처",
+          "en": "nearby; vicinity",
+          "note": "geuncheo"
+        },
+        {
+          "id": "c-1798388590790-11",
+          "kr": "환전하다",
+          "en": "to exchange money",
+          "note": "hwanjeonhada"
+        },
+        {
+          "id": "c-1798388590790-12",
+          "kr": "문화",
+          "en": "culture",
+          "note": "munhwa"
+        },
+        {
+          "id": "c-1798388590790-13",
+          "kr": "역사",
+          "en": "history",
+          "note": "yeoksa"
+        },
+        {
+          "id": "c-1798388590790-14",
+          "kr": "경험하다",
+          "en": "to experience",
+          "note": "gyeongheomhada"
+        },
+        {
+          "id": "c-1798388590790-15",
+          "kr": "미리",
+          "en": "in advance",
+          "note": "miri"
+        },
+        {
+          "id": "c-1798388590790-16",
+          "kr": "예약하다",
+          "en": "to reserve; to book",
+          "note": "yeyakhada"
+        },
+        {
+          "id": "c-1798388590790-17",
+          "kr": "취소하다",
+          "en": "to cancel",
+          "note": "chwisohada"
+        },
+        {
+          "id": "c-1798388590790-18",
+          "kr": "확인하다",
+          "en": "to confirm; to check",
+          "note": "hwaginhada"
+        },
+        {
+          "id": "c-1798388590790-19",
+          "kr": "간단하다",
+          "en": "to be simple",
+          "note": "gandanhada"
+        },
+        {
+          "id": "c-1798388590790-20",
+          "kr": "한옥",
+          "en": "traditional Korean house",
+          "note": "hanok"
+        },
+        {
+          "id": "c-1798388590790-21",
+          "kr": "방법",
+          "en": "method; way",
+          "note": "bangbeop"
+        },
+        {
+          "id": "c-1798388590790-22",
+          "kr": "차이",
+          "en": "difference",
+          "note": "chai"
+        },
+        {
+          "id": "c-1798388590790-23",
+          "kr": "밀다",
+          "en": "to push",
+          "note": "milda"
+        },
+        {
+          "id": "c-1798388590790-24",
+          "kr": "당기다",
+          "en": "to pull",
+          "note": "danggida"
+        },
+        {
+          "id": "c-1798388590790-25",
+          "kr": "집주인",
+          "en": "homeowner; landlord",
+          "note": "jipjuin"
+        },
+        {
+          "id": "c-1798388590790-26",
+          "kr": "불편하다",
+          "en": "to be uncomfortable",
+          "note": "bulpyeonhada"
+        },
+        {
+          "id": "c-1798388590790-27",
+          "kr": "그립다",
+          "en": "to miss; to long for",
+          "note": "geuripda"
+        },
+        {
+          "id": "c-1798388590790-28",
+          "kr": "목소리",
+          "en": "voice",
+          "note": "moksori"
+        },
+        {
+          "id": "c-1798388590790-29",
+          "kr": "통화하다",
+          "en": "to talk on the phone",
+          "note": "tonghwahada"
+        },
+        {
+          "id": "c-1798388590790-30",
+          "kr": "걱정하다",
+          "en": "to worry",
+          "note": "geokjeonghada"
+        },
+        {
+          "id": "c-1798388590790-31",
+          "kr": "다행이다",
+          "en": "to be fortunate; a relief",
+          "note": "dahaengida"
+        },
+        {
+          "id": "c-1798388590790-32",
+          "kr": "아파트",
+          "en": "apartment",
+          "note": "apateu"
+        },
+        {
+          "id": "c-1798388590790-33",
+          "kr": "손님",
+          "en": "guest",
+          "note": "sonnim"
+        },
+        {
+          "id": "c-1798388590790-34",
+          "kr": "생각하다",
+          "en": "to think",
+          "note": "saenggakhada"
+        },
+        {
+          "id": "c-1798388590790-35",
+          "kr": "부모님",
+          "en": "parents",
+          "note": "bumonim"
+        },
+        {
+          "id": "c-1798388590790-36",
+          "kr": "찾아뵙다",
+          "en": "to visit (respectful)",
+          "note": "chajaboepda"
+        },
+        {
+          "id": "c-1798388590790-37",
+          "kr": "전화하다",
+          "en": "to call; to telephone",
+          "note": "jeonhwahada"
+        },
+        {
+          "id": "c-1798388590790-38",
+          "kr": "스마트폰",
+          "en": "smartphone",
+          "note": "seumateupon"
+        },
+        {
+          "id": "c-1798388590790-39",
+          "kr": "사용하다",
+          "en": "to use",
+          "note": "sayonghada"
+        }
+      ]
     }
   ]
 }
