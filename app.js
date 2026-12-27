@@ -365,6 +365,16 @@
     }
   }
 
+  function normalizeCategory(d) {
+    if (!d) return 'words';
+    if (d.isGrammar === true) return 'grammar';
+    if (d.isQuiz === true || d.isQuizWords === true) return 'quiz-words';
+    const raw = String(d.category || d.mainCategory || d.type || d.section || d.kind || '').trim().toLowerCase();
+    if (raw === 'grammar' || raw.includes('gram')) return 'grammar';
+    if (raw === 'quiz-words' || raw === 'quizwords' || raw === 'quiz_words' || raw === 'quiz' || raw.includes('quiz')) return 'quiz-words';
+    return 'words';
+  }
+
   async function syncFromGitHub(silent = false) {
     try {
       const res = await fetch(`${GITHUB_DECKS_URL}?t=${Date.now()}`);
@@ -376,8 +386,8 @@
           id: d.id || `deck-${i}-${Date.now()}`,
           title: d.title || d.name || `Topic ${i + 1}`,
           emoji: d.emoji || '📚',
-          category: d.category || 'words',
-          group: d.group || 'daily-life',
+          category: normalizeCategory(d),
+          group: d.group || d.wordGroup || 'daily-life',
           cards: Array.isArray(d.cards) ? d.cards.map((c, j) => ({
             id: c.id || `c-${i}-${j}`,
             kr: c.kr || c.korean || '',
@@ -467,12 +477,12 @@
 
   function getVisibleDecks() {
     if (state.mainCategory === 'grammar') {
-      return state.decks.filter((d) => d.category === 'grammar');
+      return state.decks.filter((d) => normalizeCategory(d) === 'grammar');
     }
     if (state.mainCategory === 'quiz-words') {
-      return state.decks.filter((d) => d.category === 'quiz-words');
+      return state.decks.filter((d) => normalizeCategory(d) === 'quiz-words');
     }
-    const wordDecks = state.decks.filter((d) => !d.category || d.category === 'words');
+    const wordDecks = state.decks.filter((d) => normalizeCategory(d) === 'words');
     if (state.activeWordGroup && state.activeWordGroup !== 'all') {
       return wordDecks.filter((d) => (d.group || 'daily-life') === state.activeWordGroup);
     }
