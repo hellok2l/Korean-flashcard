@@ -1148,7 +1148,7 @@
 
   function generateDailyWords(forceNew = false) {
     const today = getTodayKey();
-    if (!forceNew && state.dailyDate === today && Array.isArray(state.dailyWordKeys) && state.dailyWordKeys.length > 0) {
+    if (!forceNew && state.dailyDate === today && Array.isArray(state.dailyWordKeys) && state.dailyWordKeys.length >= 20) {
       return;
     }
     const wordDecks = state.decks.filter((d) => normalizeCategory(d) === 'words');
@@ -1160,10 +1160,26 @@
         }
       });
     });
-    candidates.sort(() => Math.random() - 0.5);
-    state.dailyDate = today;
-    state.dailyWordKeys = candidates.slice(0, 20);
-    saveState();
+
+    if (forceNew || state.dailyDate !== today || !Array.isArray(state.dailyWordKeys)) {
+      candidates.sort(() => Math.random() - 0.5);
+      state.dailyDate = today;
+      state.dailyWordKeys = candidates.slice(0, 20);
+      saveState();
+      return;
+    }
+
+    // Keep valid existing keys and top up to 20 if more unmastered words exist
+    const validSet = new Set(candidates);
+    const kept = state.dailyWordKeys.filter((k) => validSet.has(k));
+    if (kept.length < 20) {
+      const remaining = candidates.filter((k) => !kept.includes(k)).sort(() => Math.random() - 0.5);
+      state.dailyWordKeys = [...kept, ...remaining.slice(0, 20 - kept.length)];
+      saveState();
+    } else if (kept.length !== state.dailyWordKeys.length) {
+      state.dailyWordKeys = kept.slice(0, 20);
+      saveState();
+    }
   }
 
   function getDailyWordItems() {
