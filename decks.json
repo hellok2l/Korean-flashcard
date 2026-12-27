@@ -2,10 +2,10 @@
   "decks": [
     {
       "id": "weather-default",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "🌤️",
       "title": "Weather (날씨)",
+      "emoji": "🌤️",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "w-1",
@@ -221,10 +221,10 @@
     },
     {
       "id": "deck-1796024399261",
-      "category": "main-words",
-      "wordGroup": "food-flavors",
-      "emoji": "😜",
       "title": "Taste",
+      "emoji": "😜",
+      "category": "words",
+      "group": "food-flavors",
       "cards": [
         {
           "id": "card-1796024399261-hv68v",
@@ -377,10 +377,10 @@
     },
     {
       "id": "deck-1796099346777",
-      "category": "main-words",
-      "wordGroup": "numbers-math",
-      "emoji": "❤️",
       "title": "Color",
+      "emoji": "❤️",
+      "category": "words",
+      "group": "numbers-math",
       "cards": [
         {
           "id": "card-1796099346777-4dqzk",
@@ -582,10 +582,10 @@
     },
     {
       "id": "deck-1796099489563",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "⌚",
       "title": "Time",
+      "emoji": "⌚",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796099489563-00q8v",
@@ -1032,10 +1032,10 @@
     },
     {
       "id": "deck-1796099589405",
-      "category": "main-words",
-      "wordGroup": "grammar-actions",
-      "emoji": "🌞",
       "title": "Adverbs of Frequency",
+      "emoji": "🌞",
+      "category": "words",
+      "group": "grammar-actions",
       "cards": [
         {
           "id": "card-1796099589405-2z4jq",
@@ -1223,10 +1223,10 @@
     },
     {
       "id": "deck-1796099695391",
-      "category": "main-words",
-      "wordGroup": "grammar-actions",
-      "emoji": "😒",
       "title": "Adjective",
+      "emoji": "😒",
+      "category": "words",
+      "group": "grammar-actions",
       "cards": [
         {
           "id": "card-1796099695391-jms2r",
@@ -1876,10 +1876,10 @@
     },
     {
       "id": "deck-1796099804638",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "📍",
       "title": "Place",
+      "emoji": "📍",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796099804638-wem0x",
@@ -2529,10 +2529,10 @@
     },
     {
       "id": "grammar-essential-particles",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "📐",
       "title": "Essential Particles",
+      "emoji": "📐",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194065864-0-ren",
@@ -2692,10 +2692,10 @@
     },
     {
       "id": "grammar-tenses",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "⏳",
       "title": "Tenses",
+      "emoji": "⏳",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194088550-0-4w1",
@@ -2784,1056 +2784,11 @@
       ]
     },
     {
-      "id": "deck-1796142313363",
-      "category": "main-words",
-      "wordGroup": "numbers-math",
-      "emoji": "➗",
-      "title": "Mathematics",
-      "cards": [
-        {
-          "id": "card-1796142405163-0-6o1",
-          "kr": "상수",
-          "en": "Constant",
-          "note": "sangsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405163-1-upe",
-          "kr": "변수",
-          "en": "Variable",
-          "note": "byeonsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405163-2-2ds",
-          "kr": "함수",
-          "en": "Function",
-          "note": "hamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405163-3-dix",
-          "kr": "실수",
-          "en": "Real number",
-          "note": "silsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405163-4-li9",
-          "kr": "자연수",
-          "en": "Natural number",
-          "note": "jayeonsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405163-5-9a7",
-          "kr": "정수",
-          "en": "Integer",
-          "note": "jeongsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405163-6-2dh",
-          "kr": "방정식 / 수식",
-          "en": "Equation",
-          "note": "bangjeongsik / susik",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-7-wmh",
-          "kr": "공식",
-          "en": "Formula",
-          "note": "gongsik",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-8-irr",
-          "kr": "제곱",
-          "en": "Square",
-          "note": "jegop",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-9-3rl",
-          "kr": "제곱근",
-          "en": "Square root",
-          "note": "jegopgeun",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-10-13m",
-          "kr": "다항 함수",
-          "en": "Polynomial function",
-          "note": "dahang hamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-11-y5u",
-          "kr": "난수",
-          "en": "Random number",
-          "note": "nansu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-12-grh",
-          "kr": "절댓값",
-          "en": "Absolute value / number",
-          "note": "jeoldaetgap",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-13-395",
-          "kr": "총합",
-          "en": "Summation (Σ)",
-          "note": "chonghap",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-14-tp4",
-          "kr": "총곱",
-          "en": "Product (Π)",
-          "note": "chonggop",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-15-ipd",
-          "kr": "삼각함수",
-          "en": "Trigonometric function",
-          "note": "samgakhamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-16-qk2",
-          "kr": "스칼라",
-          "en": "Scalar",
-          "note": "seukalla",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-17-n4p",
-          "kr": "벡터",
-          "en": "Vector",
-          "note": "bekteo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-18-any",
-          "kr": "행렬",
-          "en": "Matrix",
-          "note": "haengnyeol",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-19-q6j",
-          "kr": "텐서",
-          "en": "Tensor",
-          "note": "tenseo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-20-fk4",
-          "kr": "선형대수",
-          "en": "Linear algebra",
-          "note": "seonhyeongdaesu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-21-esl",
-          "kr": "선형 방정식",
-          "en": "Linear equation",
-          "note": "seonhyeong bangjeongsik",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-22-jhv",
-          "kr": "선형 변환",
-          "en": "Linear transformation",
-          "note": "seonhyeong byeonhwan",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-23-uq8",
-          "kr": "선형 종속",
-          "en": "Linear dependent",
-          "note": "seonhyeong jongsok",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-24-ne1",
-          "kr": "선형 독립",
-          "en": "Linear independent",
-          "note": "seonhyeong dongnip",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-25-jqm",
-          "kr": "정사각행렬",
-          "en": "Square matrix",
-          "note": "jeongsagakhaengnyeol",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-26-w3p",
-          "kr": "역행렬",
-          "en": "Inverse matrix",
-          "note": "yeokhaengnyeol",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-27-vhf",
-          "kr": "전치행렬",
-          "en": "Transposed matrix",
-          "note": "jeonchihaengnyeol",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-28-0n5",
-          "kr": "기저 벡터",
-          "en": "Basis vector",
-          "note": "gijeo bekteo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-29-4q5",
-          "kr": "고유값",
-          "en": "Eigenvalue",
-          "note": "goyugap",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-30-hh5",
-          "kr": "고유벡터",
-          "en": "Eigenvector",
-          "note": "goyubekteo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-31-mby",
-          "kr": "노름",
-          "en": "Norm",
-          "note": "noreum",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-32-4w4",
-          "kr": "내적",
-          "en": "Inner product",
-          "note": "naejeok",
-          "mastered": false
-        },
-        {
-          "id": "card-1796142405164-33-zma",
-          "kr": "코사인 유사도",
-          "en": "Cosine similarity",
-          "note": "kosain yusado",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-hqid4",
-          "kr": "방정식",
-          "en": "Equation",
-          "note": "bangjeongsik",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-ba15c",
-          "kr": "수식",
-          "en": "Mathematical expression",
-          "note": "susik",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-r3idr",
-          "kr": "다항함수",
-          "en": "Polynomial function",
-          "note": "dahanghamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-q3j7i",
-          "kr": "선형변환",
-          "en": "Linear transformation",
-          "note": "seonhyeongbyeonhwan",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-8oayf",
-          "kr": "정사각행렬 / 정방행렬",
-          "en": "Square matrix",
-          "note": "jeongsagakhaengnyeol / jeongbanghaengnyeol",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-lle9e",
-          "kr": "행렬식",
-          "en": "Determinant",
-          "note": "haengnyeolsik",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-n4cku",
-          "kr": "여인수",
-          "en": "Cofactor",
-          "note": "yeoinsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-sd02u",
-          "kr": "행렬분해",
-          "en": "Matrix decomposition",
-          "note": "haengnyeolbunhae",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-8koww",
-          "kr": "계수(랭크)",
-          "en": "Rank",
-          "note": "gyesu (raengkeu)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-utnua",
-          "kr": "차원",
-          "en": "Dimension",
-          "note": "chawon",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-2onjr",
-          "kr": "특이값 분해",
-          "en": "Singular value decomposition",
-          "note": "teugigap bunhae",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-xiuki",
-          "kr": "노름(놈)",
-          "en": "Norm",
-          "note": "noreum (nom)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-prtct",
-          "kr": "유클리드 거리",
-          "en": "Euclidean distance",
-          "note": "yukllideu geori",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-oyjex",
-          "kr": "맨해튼 거리",
-          "en": "Manhattan distance",
-          "note": "maenhaeteun geori",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-xqbvs",
-          "kr": "자카드 유사도",
-          "en": "Jaccard similarity",
-          "note": "jakadeu yusado",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-n4cp2",
-          "kr": "극한",
-          "en": "Limit",
-          "note": "geukhan",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-jzmnu",
-          "kr": "미분",
-          "en": "Differentiation",
-          "note": "mibun",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-u2l6f",
-          "kr": "도함수",
-          "en": "Derivative",
-          "note": "dohamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-zqim6",
-          "kr": "편미분",
-          "en": "Partial derivative",
-          "note": "pyeonmibun",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-dk99w",
-          "kr": "연쇄 법칙",
-          "en": "Chain rule",
-          "note": "yeonswae beopchik",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-mpxok",
-          "kr": "경사하강법",
-          "en": "Gradient descent",
-          "note": "gyeongsahagangbeop",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-8t8jy",
-          "kr": "자연로그",
-          "en": "Natural logarithm",
-          "note": "jayeonrogeu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-roapz",
-          "kr": "활성화 함수",
-          "en": "Activation function",
-          "note": "hwalseonghwa hamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-tvkfx",
-          "kr": "손실 함수",
-          "en": "Loss function",
-          "note": "sonsil hamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-3f3lm",
-          "kr": "확률변수",
-          "en": "Random variable",
-          "note": "hwangnyulbyeonsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-0odek",
-          "kr": "표본공간",
-          "en": "Sample space",
-          "note": "pyobongonggan",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-c4yhw",
-          "kr": "기댓값",
-          "en": "Expected value",
-          "note": "gidaetgap",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-dvs6n",
-          "kr": "평균",
-          "en": "Mean",
-          "note": "pyeonggyun",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-tk25i",
-          "kr": "중앙값",
-          "en": "Median",
-          "note": "jung-anggap",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-041lk",
-          "kr": "최빈값",
-          "en": "Mode",
-          "note": "choebingap",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-guyby",
-          "kr": "분산",
-          "en": "Variance",
-          "note": "bunsan",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-pm2z6",
-          "kr": "표준편차",
-          "en": "Standard deviation",
-          "note": "pyojunpyeoncha",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-iqvdp",
-          "kr": "공분산",
-          "en": "Covariance",
-          "note": "gongbunsan",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-52yir",
-          "kr": "상관계수",
-          "en": "Correlation coefficient",
-          "note": "sanggwangyesu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-u72xt",
-          "kr": "조건부 확률",
-          "en": "Conditional probability",
-          "note": "jogeonbu hwangnyul",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-dahcm",
-          "kr": "베이즈 정리",
-          "en": "Bayes’ theorem",
-          "note": "beijeu jeongni",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-q7pdx",
-          "kr": "확률질량함수",
-          "en": "Probability mass function",
-          "note": "hwangnyuljillyanghamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-dxzab",
-          "kr": "확률밀도함수",
-          "en": "Probability density function",
-          "note": "hwangnyulmildohamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-hpm6i",
-          "kr": "정규분포",
-          "en": "Normal distribution",
-          "note": "jeonggyubunpo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-d89y7",
-          "kr": "베르누이 분포",
-          "en": "Bernoulli distribution",
-          "note": "bereunui bunpo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-778fr",
-          "kr": "이항분포",
-          "en": "Binomial distribution",
-          "note": "ihangbunpo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964435-skfvf",
-          "kr": "우도 / 가능도",
-          "en": "Likelihood",
-          "note": "udo / ganeungdo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-a7lu5",
-          "kr": "최대우도추정",
-          "en": "Maximum likelihood estimation",
-          "note": "choedaeudochujeong",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-mrem9",
-          "kr": "엔트로피",
-          "en": "Entropy",
-          "note": "enteuropi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-bvgry",
-          "kr": "교차 엔트로피",
-          "en": "Cross-entropy",
-          "note": "gyocha enteuropi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-7nmur",
-          "kr": "정규화",
-          "en": "Normalization",
-          "note": "jeonggyuhwa",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-gbtal",
-          "kr": "표준화",
-          "en": "Standardization",
-          "note": "pyojunhwa",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-j8l85",
-          "kr": "전처리",
-          "en": "Preprocessing",
-          "note": "jeoncheori",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-953tk",
-          "kr": "결측치",
-          "en": "Missing value",
-          "note": "gyeolcheukchi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-wtw3n",
-          "kr": "이상치",
-          "en": "Outlier",
-          "note": "isangchi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-4a7f6",
-          "kr": "사분위 범위",
-          "en": "Interquartile range",
-          "note": "sabuni beomwi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-9mmpo",
-          "kr": "특성",
-          "en": "Feature",
-          "note": "teukseong",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-1cm86",
-          "kr": "타깃(목표 변수)",
-          "en": "Target",
-          "note": "tagit (mokpyo byeonsu)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-psqdh",
-          "kr": "특성 공학",
-          "en": "Feature engineering",
-          "note": "teukseong gonghak",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-gsrg5",
-          "kr": "지도학습",
-          "en": "Supervised learning",
-          "note": "jidohakseup",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-ydsyw",
-          "kr": "비지도학습",
-          "en": "Unsupervised learning",
-          "note": "bijidohakseup",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-r11l8",
-          "kr": "분류",
-          "en": "Classification",
-          "note": "bullyu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-we2vm",
-          "kr": "회귀",
-          "en": "Regression",
-          "note": "hoegwi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-r9stb",
-          "kr": "로지스틱 회귀",
-          "en": "Logistic regression",
-          "note": "rojiseutik hoegwi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-p103l",
-          "kr": "다중회귀",
-          "en": "Multiple regression",
-          "note": "dajunghoegwi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-49jvw",
-          "kr": "다항회귀",
-          "en": "Polynomial regression",
-          "note": "dahanghoegwi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-mjzjj",
-          "kr": "회귀계수",
-          "en": "Regression coefficient",
-          "note": "hoegwigyesu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-9o9x8",
-          "kr": "일반화",
-          "en": "Generalization",
-          "note": "ilbanhwa",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-wx90q",
-          "kr": "과적합(과학습)",
-          "en": "Overfitting",
-          "note": "gwajeokhap (gwahakseup)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-ucj0p",
-          "kr": "과소적합",
-          "en": "Underfitting",
-          "note": "gwasojeokhap",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-ku3v8",
-          "kr": "정칙화(규제)",
-          "en": "Regularization",
-          "note": "jeongchikhwa (gyuje)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-e0exq",
-          "kr": "리지 회귀",
-          "en": "Ridge regression",
-          "note": "riji hoegwi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-ovv1m",
-          "kr": "라쏘 회귀",
-          "en": "Lasso regression",
-          "note": "rasso hoegwi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-fwii5",
-          "kr": "혼동행렬",
-          "en": "Confusion matrix",
-          "note": "hondonghaengnyeol",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-yz68f",
-          "kr": "정확도",
-          "en": "Accuracy",
-          "note": "jeonghwakdo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-zuu5l",
-          "kr": "정밀도",
-          "en": "Precision",
-          "note": "jeongmildo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-r1uq7",
-          "kr": "재현율",
-          "en": "Recall",
-          "note": "jaehyeonyul",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-llgp9",
-          "kr": "평균제곱오차",
-          "en": "Mean squared error",
-          "note": "pyeonggyunjegobocha",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-bdomn",
-          "kr": "평균제곱근오차",
-          "en": "Root mean squared error",
-          "note": "pyeonggyunjegopgeunocha",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-ofyu6",
-          "kr": "결정계수",
-          "en": "Coefficient of determination",
-          "note": "gyeoljeonggyesu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-gdvmd",
-          "kr": "학습률",
-          "en": "Learning rate",
-          "note": "hakseumnyul",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-ayeoo",
-          "kr": "에포크",
-          "en": "Epoch",
-          "note": "epokeu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796375964436-7wjag",
-          "kr": "주성분분석",
-          "en": "Principal component analysis",
-          "note": "juseongbunbunseok",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597586-n4m75",
-          "kr": "확률분포",
-          "en": "Probability distribution",
-          "note": "hwangnyulbunpo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-e2409",
-          "kr": "결정 트리",
-          "en": "Decision tree",
-          "note": "gyeoljeong teuri",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-9yhi4",
-          "kr": "루트 노드",
-          "en": "Root node",
-          "note": "ruteu nodeu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-311jm",
-          "kr": "리프 노드(잎 노드)",
-          "en": "Leaf node",
-          "note": "ripeu nodeu (ip nodeu)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-id978",
-          "kr": "분할",
-          "en": "Split",
-          "note": "bunhal",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-beon0",
-          "kr": "불순도",
-          "en": "Impurity",
-          "note": "bulsundo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-0veqb",
-          "kr": "지니 불순도(슬라이드의 지니 계수)",
-          "en": "Gini impurity",
-          "note": "jini bulsundo (jini gyesu)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-a4uvx",
-          "kr": "가중 지니 불순도",
-          "en": "Weighted Gini impurity",
-          "note": "gajung jini bulsundo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-8415y",
-          "kr": "가지치기",
-          "en": "Pruning",
-          "note": "gajichigi",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-cb2zq",
-          "kr": "부트스트랩 표본추출",
-          "en": "Bootstrap sampling",
-          "note": "Buteuseuteuraep pyobonchuchul",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-o7opv",
-          "kr": "복원 추출",
-          "en": "Sampling with replacement",
-          "note": "bogwon chuchul",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-49sht",
-          "kr": "비복원 추출",
-          "en": "Sampling without replacement",
-          "note": "bibogwon chuchul",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-xu9x9",
-          "kr": "OOB 데이터(해당 표본에 뽑히지 않은 데이터)",
-          "en": "Out-of-bag data",
-          "note": "OOB deiteo",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-sfmr0",
-          "kr": "랜덤 포레스트",
-          "en": "Random Forest",
-          "note": "raendeom poreseuteu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-q2zqo",
-          "kr": "그래디언트 부스팅",
-          "en": "Gradient Boosting",
-          "note": "geuraedieonteu buseuting",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-a07mn",
-          "kr": "결정 경계",
-          "en": "Decision boundary",
-          "note": "gyeoljeong gyeonggye",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-vts1w",
-          "kr": "초평면",
-          "en": "Hyperplane",
-          "note": "chopyeongmyeon",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-928xx",
-          "kr": "마진",
-          "en": "Margin",
-          "note": "majin",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-gkls8",
-          "kr": "서포트 벡터(지지 벡터)",
-          "en": "Support vector",
-          "note": "seopoteu bekteo (jiji bekteo)",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-yd2mh",
-          "kr": "커널 함수",
-          "en": "Kernel function",
-          "note": "keoneol hamsu",
-          "mastered": false
-        },
-        {
-          "id": "card-1796376597587-l9rdv",
-          "kr": "라그랑주 승수",
-          "en": "Lagrange multiplier",
-          "note": "rageurangju seungsu",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-0",
-          "kr": "신경망",
-          "en": "Neural network",
-          "note": "singyeongmang",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-2",
-          "kr": "딥러닝",
-          "en": "Deep learning",
-          "note": "dimneoning",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-4",
-          "kr": "강화학습",
-          "en": "Reinforcement learning",
-          "note": "ganghwahakseup",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-6",
-          "kr": "매개변수 / 파라미터",
-          "en": "Parameter",
-          "note": "maegaebyeonsu / paramiteo",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-8",
-          "kr": "하이퍼파라미터",
-          "en": "Hyperparameter",
-          "note": "haipeoparamiteo",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-10",
-          "kr": "수렴",
-          "en": "Convergence",
-          "note": "suryeom",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-12",
-          "kr": "발산",
-          "en": "Divergence",
-          "note": "balsan",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-14",
-          "kr": "최적화",
-          "en": "Optimization",
-          "note": "choejeokhwa",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-16",
-          "kr": "목적함수",
-          "en": "Objective function",
-          "note": "mokjeokhamsu",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-18",
-          "kr": "제약조건",
-          "en": "Constraint",
-          "note": "jeyakjogeon",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-20",
-          "kr": "표준오차",
-          "en": "Standard error",
-          "note": "pyojunocha",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-22",
-          "kr": "가설검정",
-          "en": "Hypothesis testing",
-          "note": "gaseolgeomjeong",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-24",
-          "kr": "유의수준",
-          "en": "Significance level",
-          "note": "yuisujun",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-26",
-          "kr": "귀무가설",
-          "en": "Null hypothesis",
-          "note": "gwimugaseol",
-          "mastered": false
-        },
-        {
-          "id": "bulk-1797155791238-28",
-          "kr": "대립가설",
-          "en": "Alternative hypothesis",
-          "note": "daeripgaseol",
-          "mastered": false
-        }
-      ]
-    },
-    {
       "id": "deck-1796191113985",
-      "category": "main-words",
-      "wordGroup": "grammar-actions",
-      "emoji": "🙂‍↕",
       "title": "Verbs",
+      "emoji": "🙂‍↕",
+      "category": "words",
+      "group": "grammar-actions",
       "cards": [
         {
           "id": "card-1796191138628-0-50k",
@@ -4966,10 +3921,10 @@
     },
     {
       "id": "deck-1796191211793",
-      "category": "main-words",
-      "wordGroup": "food-flavors",
-      "emoji": "😋",
       "title": "Food",
+      "emoji": "😋",
+      "category": "words",
+      "group": "food-flavors",
       "cards": [
         {
           "id": "card-1796191220941-0-nmy",
@@ -5185,10 +4140,10 @@
     },
     {
       "id": "deck-1796191266519",
-      "category": "main-words",
-      "wordGroup": "numbers-math",
-      "emoji": "🔢",
       "title": "Number",
+      "emoji": "🔢",
+      "category": "words",
+      "group": "numbers-math",
       "cards": [
         {
           "id": "card-1796191269821-0-ktr",
@@ -5446,10 +4401,10 @@
     },
     {
       "id": "deck-1796191318205",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "💪",
       "title": "Body",
+      "emoji": "💪",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796191320319-0-m0p",
@@ -5721,10 +4676,10 @@
     },
     {
       "id": "deck-1796191368928",
-      "category": "main-words",
-      "wordGroup": "grammar-actions",
-      "emoji": "🫢",
       "title": "Prepositions",
+      "emoji": "🫢",
+      "category": "words",
+      "group": "grammar-actions",
       "cards": [
         {
           "id": "card-1796191380014-0-pgh",
@@ -5821,10 +4776,10 @@
     },
     {
       "id": "deck-1796194183579",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "🥹",
       "title": "Grammar Patterns(1A-1B)",
+      "emoji": "🥹",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194230153-0-mbu",
@@ -6012,10 +4967,10 @@
     },
     {
       "id": "deck-1796194274637",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "🥹🥹",
       "title": "Intermediate Grammar",
+      "emoji": "🥹🥹",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194283358-0-jsu",
@@ -6210,10 +5165,10 @@
     },
     {
       "id": "deck-1796194324897",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "🥹😒",
       "title": "Upper-Intermediate",
+      "emoji": "🥹😒",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194332904-0-40r",
@@ -6401,10 +5356,10 @@
     },
     {
       "id": "deck-1796194363561",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "😒🥹",
       "title": "Advanced Grammar",
+      "emoji": "😒🥹",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194373510-0-gqr",
@@ -6550,10 +5505,10 @@
     },
     {
       "id": "deck-1796194432043",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "🤣",
       "title": "Mastery / Literary & Academic Grammar",
+      "emoji": "🤣",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194438883-0-04e",
@@ -6699,10 +5654,10 @@
     },
     {
       "id": "deck-1796194479287",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "😂😂",
       "title": "Classical, Legal, & Idiomatic Rhetoric Grammar",
+      "emoji": "😂😂",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796194485134-0-f7c",
@@ -6848,10 +5803,10 @@
     },
     {
       "id": "deck-quiz-words",
-      "category": "main-quiz-words",
-      "wordGroup": "",
-      "emoji": "1️⃣",
       "title": "Week 1",
+      "emoji": "1️⃣",
+      "category": "quiz-words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796277485310-0-i8os",
@@ -7067,10 +6022,10 @@
     },
     {
       "id": "deck-1796310249256",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "😁",
       "title": "Feeling",
+      "emoji": "😁",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796310420312-vf6mn",
@@ -7566,10 +6521,10 @@
     },
     {
       "id": "deck-1796348686772",
-      "category": "main-quiz-words",
-      "wordGroup": "",
-      "emoji": "2️⃣",
       "title": "Week 2",
+      "emoji": "2️⃣",
+      "category": "quiz-words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "card-1796348785108-p83i3",
@@ -7785,10 +6740,10 @@
     },
     {
       "id": "deck-grammar-tenses",
-      "category": "main-grammar",
-      "wordGroup": "",
-      "emoji": "⏳",
       "title": "Tenses & Endings",
+      "emoji": "⏳",
+      "category": "grammar",
+      "group": "daily-life",
       "cards": [
         {
           "id": "gt-1",
@@ -7815,10 +6770,10 @@
     },
     {
       "id": "deck-1796958282733",
-      "category": "main-words",
-      "wordGroup": "food-flavors",
-      "emoji": "🍌",
       "title": "Fruits",
+      "emoji": "🍌",
+      "category": "words",
+      "group": "food-flavors",
       "cards": [
         {
           "id": "bulk-1796958597491-0",
@@ -8006,10 +6961,10 @@
     },
     {
       "id": "deck-1797338508992",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "📚",
       "title": "School & Classroom",
+      "emoji": "📚",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "bulk-1797338522863-0",
@@ -8358,10 +7313,10 @@
     },
     {
       "id": "deck-1797338537360",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "📚",
       "title": "Classroom Expressions",
+      "emoji": "📚",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "bulk-1797338551296-0",
@@ -8437,10 +7392,10 @@
     },
     {
       "id": "deck-1797338773928",
-      "category": "main-words",
-      "wordGroup": "grammar-actions",
-      "emoji": "💪",
       "title": "Daily Actions & Habits",
+      "emoji": "💪",
+      "category": "words",
+      "group": "grammar-actions",
       "cards": [
         {
           "id": "bulk-1797338788576-0",
@@ -8803,10 +7758,10 @@
     },
     {
       "id": "deck-1797338863856",
-      "category": "main-words",
-      "wordGroup": "daily-life",
-      "emoji": "📚",
       "title": "Daily Routine Expressions",
+      "emoji": "📚",
+      "category": "words",
+      "group": "daily-life",
       "cards": [
         {
           "id": "bulk-1797338875360-0",
@@ -8881,752 +7836,729 @@
       ]
     },
     {
-      "id": "custom-1797898058734",
-      "category": "words",
-      "group": "numbers-math",
-      "emoji": "📚",
-      "title": "Math Final",
-      "cards": [
-        {
-          "id": "c-1797898080263-0",
-          "kr": "코사인 유사도",
-          "en": "Cosine similarity",
-          "note": "kosain yusado"
-        },
-        {
-          "id": "c-1797898080263-1",
-          "kr": "내적",
-          "en": "Inner product",
-          "note": "naejeok"
-        },
-        {
-          "id": "c-1797898080263-2",
-          "kr": "고윳값",
-          "en": "Eigenvalue",
-          "note": "goyutgwap"
-        },
-        {
-          "id": "c-1797898080263-3",
-          "kr": "고유벡터",
-          "en": "Eigenvector",
-          "note": "goyubekteo"
-        },
-        {
-          "id": "c-1797898080263-4",
-          "kr": "자연로그",
-          "en": "Natural log",
-          "note": "jayeonrogeu"
-        },
-        {
-          "id": "c-1797898080263-5",
-          "kr": "손실 함수",
-          "en": "Loss function",
-          "note": "sonsil hamsu"
-        },
-        {
-          "id": "c-1797898080263-6",
-          "kr": "경사하강법",
-          "en": "Gradient descent",
-          "note": "gyeongsahagangbeop"
-        },
-        {
-          "id": "c-1797898080263-7",
-          "kr": "행렬식",
-          "en": "Determinant",
-          "note": "haengnyeolsik"
-        },
-        {
-          "id": "c-1797898080263-8",
-          "kr": "기댓값",
-          "en": "Expected value",
-          "note": "gidaetgwap"
-        },
-        {
-          "id": "c-1797898080263-9",
-          "kr": "과적합",
-          "en": "Overfitting",
-          "note": "gwajeokhap"
-        },
-        {
-          "id": "c-1797898080263-10",
-          "kr": "과소적합",
-          "en": "Underfitting",
-          "note": "gwasojeokhap"
-        },
-        {
-          "id": "c-1797898080263-11",
-          "kr": "우도",
-          "en": "Likelihood",
-          "note": "udo"
-        },
-        {
-          "id": "c-1797898080263-12",
-          "kr": "확률변수",
-          "en": "Random variable",
-          "note": "hwangnyulbyeonsu"
-        },
-        {
-          "id": "c-1797898080263-13",
-          "kr": "분류",
-          "en": "Classification",
-          "note": "bullyu"
-        },
-        {
-          "id": "c-1797898080263-14",
-          "kr": "회귀",
-          "en": "Regression",
-          "note": "hoegwi"
-        },
-        {
-          "id": "c-1797898080263-15",
-          "kr": "정규화",
-          "en": "Normalization",
-          "note": "jeonggyuhwa"
-        },
-        {
-          "id": "c-1797898080263-16",
-          "kr": "지도학습",
-          "en": "Supervised learning",
-          "note": "jidohakseup"
-        },
-        {
-          "id": "c-1797898080263-17",
-          "kr": "비지도학습",
-          "en": "Unsupervised learning",
-          "note": "bijidohakseup"
-        },
-        {
-          "id": "c-1797898080263-18",
-          "kr": "피처 엔지니어링",
-          "en": "Feature engineering",
-          "note": "picheo enjiniieoring"
-        }
-      ]
-    },
-    {
       "id": "custom-1798387250990",
+      "title": "Week 3",
+      "emoji": "📚",
       "category": "quiz-words",
       "group": "daily-life",
-      "emoji": "📚",
-      "title": "Week 3",
       "cards": [
         {
           "id": "c-1798388456127-0",
           "kr": "출근하다",
           "en": "to go to work",
-          "note": "chulgeunhada"
+          "note": "chulgeunhada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-1",
           "kr": "영화",
           "en": "movie",
-          "note": "yeonghwa"
+          "note": "yeonghwa",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-2",
           "kr": "기분",
           "en": "feeling; mood",
-          "note": "gibun"
+          "note": "gibun",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-3",
           "kr": "타다",
           "en": "to ride",
-          "note": "tada"
+          "note": "tada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-4",
           "kr": "풀리다",
           "en": "to be relieved",
-          "note": "pullida"
+          "note": "pullida",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-5",
           "kr": "일",
           "en": "work; task",
-          "note": "il"
+          "note": "il",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-6",
           "kr": "즐겁다",
           "en": "to be enjoyable",
-          "note": "jeulgeopda"
+          "note": "jeulgeopda",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-7",
           "kr": "잘하다",
           "en": "to be good at",
-          "note": "jalhada"
+          "note": "jalhada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-8",
           "kr": "와인",
           "en": "wine",
-          "note": "wain"
+          "note": "wain",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-9",
           "kr": "평일",
           "en": "weekday",
-          "note": "pyeongil"
+          "note": "pyeongil",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-10",
           "kr": "남편",
           "en": "husband",
-          "note": "nampyeon"
+          "note": "nampyeon",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-11",
           "kr": "선택하다",
           "en": "to choose",
-          "note": "seontaekhada"
+          "note": "seontaekhada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-12",
           "kr": "글",
           "en": "writing; text",
-          "note": "geul"
+          "note": "geul",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-13",
           "kr": "그림",
           "en": "picture; drawing",
-          "note": "geurim"
+          "note": "geurim",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-14",
           "kr": "걱정하다",
           "en": "to worry",
-          "note": "geokjeonghada"
+          "note": "geokjeonghada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-15",
           "kr": "즐거워하다",
           "en": "to be delighted",
-          "note": "jeulgeowohada"
+          "note": "jeulgeowohada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-16",
           "kr": "행복하다",
           "en": "to be happy",
-          "note": "haengbokhada"
+          "note": "haengbokhada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-17",
           "kr": "웃음",
           "en": "laughter",
-          "note": "useum"
+          "note": "useum",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-18",
           "kr": "운동",
           "en": "exercise",
-          "note": "undong"
+          "note": "undong",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-19",
           "kr": "농구",
           "en": "basketball",
-          "note": "nonggu"
+          "note": "nonggu",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-20",
           "kr": "슬프다",
           "en": "to be sad",
-          "note": "seulpeuda"
+          "note": "seulpeuda",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-21",
           "kr": "만화책",
           "en": "comic book",
-          "note": "manhwachaek"
+          "note": "manhwachaek",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-22",
           "kr": "잊어버리다",
           "en": "to forget",
-          "note": "ijeobeorida"
+          "note": "ijeobeorida",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-23",
           "kr": "취직하다",
           "en": "to get a job",
-          "note": "chwijikhada"
+          "note": "chwijikhada",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-24",
           "kr": "분위기",
           "en": "atmosphere",
-          "note": "bunwigi"
+          "note": "bunwigi",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-25",
           "kr": "월급",
           "en": "monthly salary",
-          "note": "wolgeup"
+          "note": "wolgeup",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-26",
           "kr": "퇴근",
           "en": "leaving work",
-          "note": "toegeun"
+          "note": "toegeun",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-27",
           "kr": "회식",
           "en": "company dinner",
-          "note": "hoesik"
+          "note": "hoesik",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-28",
           "kr": "한식",
           "en": "Korean food",
-          "note": "hansik"
+          "note": "hansik",
+          "mastered": false
         },
         {
           "id": "c-1798388456127-29",
           "kr": "뷔페",
           "en": "buffet",
-          "note": "bwi-pe"
+          "note": "bwi-pe",
+          "mastered": false
         }
       ]
     },
     {
       "id": "custom-1798387264999",
+      "title": "Week 4",
+      "emoji": "📚",
       "category": "quiz-words",
       "group": "daily-life",
-      "emoji": "📚",
-      "title": "Week 4",
       "cards": [
         {
           "id": "c-1798388539702-0",
           "kr": "목마르다",
           "en": "to be thirsty",
-          "note": "mongmareuda"
+          "note": "mongmareuda",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-1",
           "kr": "잡지",
           "en": "magazine",
-          "note": "japji"
+          "note": "japji",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-2",
           "kr": "묻다",
           "en": "to ask",
-          "note": "mutda"
+          "note": "mutda",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-3",
           "kr": "기다리다",
           "en": "to wait",
-          "note": "gidarida"
+          "note": "gidarida",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-4",
           "kr": "남다",
           "en": "to remain",
-          "note": "namda"
+          "note": "namda",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-5",
           "kr": "막히다",
           "en": "to be stuck in traffic",
-          "note": "makhida"
+          "note": "makhida",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-6",
           "kr": "걸리다",
           "en": "to take (time)",
-          "note": "geollida"
+          "note": "geollida",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-7",
           "kr": "도착하다",
           "en": "to arrive",
-          "note": "dochakhada"
+          "note": "dochakhada",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-8",
           "kr": "고향",
           "en": "hometown",
-          "note": "gohyang"
+          "note": "gohyang",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-9",
           "kr": "친절하다",
           "en": "to be kind",
-          "note": "chinjeolhada"
+          "note": "chinjeolhada",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-10",
           "kr": "부드럽다",
           "en": "to be soft",
-          "note": "budeureopda"
+          "note": "budeureopda",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-11",
           "kr": "빛나다",
           "en": "to shine",
-          "note": "binnada"
+          "note": "binnada",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-12",
           "kr": "복잡하다",
           "en": "to be crowded",
-          "note": "bokjaphada"
+          "note": "bokjaphada",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-13",
           "kr": "무겁다",
           "en": "to be heavy",
-          "note": "mugeopda"
+          "note": "mugeopda",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-14",
           "kr": "가깝다",
           "en": "to be close",
-          "note": "gakkapda"
+          "note": "gakkapda",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-15",
           "kr": "취직",
           "en": "getting a job",
-          "note": "chwijik"
+          "note": "chwijik",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-16",
           "kr": "퇴근",
           "en": "leaving work",
-          "note": "toegeun"
+          "note": "toegeun",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-17",
           "kr": "월급",
           "en": "monthly salary",
-          "note": "wolgeup"
+          "note": "wolgeup",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-18",
           "kr": "분위기",
           "en": "atmosphere",
-          "note": "bunwigi"
+          "note": "bunwigi",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-19",
           "kr": "돈을 벌다",
           "en": "to earn money",
-          "note": "doneul beolda"
+          "note": "doneul beolda",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-20",
           "kr": "회식",
           "en": "company dinner",
-          "note": "hoesik"
+          "note": "hoesik",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-21",
           "kr": "선택하다",
           "en": "to choose",
-          "note": "seontaekhada"
+          "note": "seontaekhada",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-22",
           "kr": "평일",
           "en": "weekday",
-          "note": "pyeongil"
+          "note": "pyeongil",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-23",
           "kr": "걱정하다",
           "en": "to worry",
-          "note": "geokjeonghada"
+          "note": "geokjeonghada",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-24",
           "kr": "구매하다",
           "en": "to purchase",
-          "note": "gumaehada"
+          "note": "gumaehada",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-25",
           "kr": "점점",
           "en": "increasingly",
-          "note": "jeomjeom"
+          "note": "jeomjeom",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-26",
           "kr": "돌아다니다",
           "en": "to go around",
-          "note": "doradanida"
+          "note": "doradanida",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-27",
           "kr": "선반",
           "en": "shelf; rack",
-          "note": "seonban"
+          "note": "seonban",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-28",
           "kr": "적시다",
           "en": "to soak",
-          "note": "jeoksida"
+          "note": "jeoksida",
+          "mastered": false
         },
         {
           "id": "c-1798388539702-29",
           "kr": "붓다",
           "en": "to swell",
-          "note": "butda"
+          "note": "butda",
+          "mastered": false
         }
       ]
     },
     {
       "id": "custom-1798387271606",
+      "title": "Week 5",
+      "emoji": "📚",
       "category": "quiz-words",
       "group": "daily-life",
-      "emoji": "📚",
-      "title": "Week 5",
       "cards": [
         {
           "id": "c-1798388590790-0",
           "kr": "해외여행",
           "en": "overseas travel",
-          "note": "haeoeyeohaeng"
+          "note": "haeoeyeohaeng",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-1",
           "kr": "준비하다",
           "en": "to prepare",
-          "note": "junbihada"
+          "note": "junbihada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-2",
           "kr": "날씨",
           "en": "weather",
-          "note": "nalssi"
+          "note": "nalssi",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-3",
           "kr": "알아보다",
           "en": "to find out; to check",
-          "note": "araboda"
+          "note": "araboda",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-4",
           "kr": "짐",
           "en": "luggage; baggage",
-          "note": "jim"
+          "note": "jim",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-5",
           "kr": "줄이다",
           "en": "to reduce",
-          "note": "jurida"
+          "note": "jurida",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-6",
           "kr": "공항",
           "en": "airport",
-          "note": "gonghang"
+          "note": "gonghang",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-7",
           "kr": "환율",
           "en": "exchange rate",
-          "note": "hwanyul"
+          "note": "hwanyul",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-8",
           "kr": "비용",
           "en": "cost; expense",
-          "note": "biyong"
+          "note": "biyong",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-9",
           "kr": "계산하다",
           "en": "to calculate",
-          "note": "gyesanhada"
+          "note": "gyesanhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-10",
           "kr": "근처",
           "en": "nearby; vicinity",
-          "note": "geuncheo"
+          "note": "geuncheo",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-11",
           "kr": "환전하다",
           "en": "to exchange money",
-          "note": "hwanjeonhada"
+          "note": "hwanjeonhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-12",
           "kr": "문화",
           "en": "culture",
-          "note": "munhwa"
+          "note": "munhwa",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-13",
           "kr": "역사",
           "en": "history",
-          "note": "yeoksa"
+          "note": "yeoksa",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-14",
           "kr": "경험하다",
           "en": "to experience",
-          "note": "gyeongheomhada"
+          "note": "gyeongheomhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-15",
           "kr": "미리",
           "en": "in advance",
-          "note": "miri"
+          "note": "miri",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-16",
           "kr": "예약하다",
           "en": "to reserve; to book",
-          "note": "yeyakhada"
+          "note": "yeyakhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-17",
           "kr": "취소하다",
           "en": "to cancel",
-          "note": "chwisohada"
+          "note": "chwisohada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-18",
           "kr": "확인하다",
           "en": "to confirm; to check",
-          "note": "hwaginhada"
+          "note": "hwaginhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-19",
           "kr": "간단하다",
           "en": "to be simple",
-          "note": "gandanhada"
+          "note": "gandanhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-20",
           "kr": "한옥",
           "en": "traditional Korean house",
-          "note": "hanok"
+          "note": "hanok",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-21",
           "kr": "방법",
           "en": "method; way",
-          "note": "bangbeop"
+          "note": "bangbeop",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-22",
           "kr": "차이",
           "en": "difference",
-          "note": "chai"
+          "note": "chai",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-23",
           "kr": "밀다",
           "en": "to push",
-          "note": "milda"
+          "note": "milda",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-24",
           "kr": "당기다",
           "en": "to pull",
-          "note": "danggida"
+          "note": "danggida",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-25",
           "kr": "집주인",
           "en": "homeowner; landlord",
-          "note": "jipjuin"
+          "note": "jipjuin",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-26",
           "kr": "불편하다",
           "en": "to be uncomfortable",
-          "note": "bulpyeonhada"
+          "note": "bulpyeonhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-27",
           "kr": "그립다",
           "en": "to miss; to long for",
-          "note": "geuripda"
+          "note": "geuripda",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-28",
           "kr": "목소리",
           "en": "voice",
-          "note": "moksori"
+          "note": "moksori",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-29",
           "kr": "통화하다",
           "en": "to talk on the phone",
-          "note": "tonghwahada"
+          "note": "tonghwahada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-30",
           "kr": "걱정하다",
           "en": "to worry",
-          "note": "geokjeonghada"
+          "note": "geokjeonghada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-31",
           "kr": "다행이다",
           "en": "to be fortunate; a relief",
-          "note": "dahaengida"
+          "note": "dahaengida",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-32",
           "kr": "아파트",
           "en": "apartment",
-          "note": "apateu"
+          "note": "apateu",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-33",
           "kr": "손님",
           "en": "guest",
-          "note": "sonnim"
+          "note": "sonnim",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-34",
           "kr": "생각하다",
           "en": "to think",
-          "note": "saenggakhada"
+          "note": "saenggakhada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-35",
           "kr": "부모님",
           "en": "parents",
-          "note": "bumonim"
+          "note": "bumonim",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-36",
           "kr": "찾아뵙다",
           "en": "to visit (respectful)",
-          "note": "chajaboepda"
+          "note": "chajaboepda",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-37",
           "kr": "전화하다",
           "en": "to call; to telephone",
-          "note": "jeonhwahada"
+          "note": "jeonhwahada",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-38",
           "kr": "스마트폰",
           "en": "smartphone",
-          "note": "seumateupon"
+          "note": "seumateupon",
+          "mastered": false
         },
         {
           "id": "c-1798388590790-39",
           "kr": "사용하다",
           "en": "to use",
-          "note": "sayonghada"
+          "note": "sayonghada",
+          "mastered": false
         }
       ]
     }
