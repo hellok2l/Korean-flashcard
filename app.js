@@ -56,120 +56,164 @@
     subject: [
       { kr: '저', en: 'I / me', rom: 'jeo', particle: '는' },
       { kr: '나', en: 'I / me (casual)', rom: 'na', particle: '는' },
+      { kr: '우리', en: 'We / us', rom: 'uri', particle: '는' },
       { kr: '친구', en: 'Friend', rom: 'chingu', particle: '는' },
       { kr: '부모님', en: 'Parents', rom: 'bumonim', particle: '은' },
+      { kr: '엄마', en: 'Mom', rom: 'eomma', particle: '는' },
+      { kr: '아빠', en: 'Dad', rom: 'appa', particle: '는' },
+      { kr: '형 / 오빠', en: 'Older brother', rom: 'hyeong / oppa', particle: '는' },
+      { kr: '누나 / 언니', en: 'Older sister', rom: 'nuna / eonni', particle: '는' },
+      { kr: '동생', en: 'Younger sibling', rom: 'dongsaeng', particle: '은' },
       { kr: '선생님', en: 'Teacher', rom: 'seonsaengnim', particle: '은' },
-      { kr: '우리', en: 'We', rom: 'uri', particle: '는' }
+      { kr: '학생', en: 'Student', rom: 'haksaeng', particle: '은' },
+      { kr: '회사원', en: 'Office worker', rom: 'hoesawon', particle: '은' },
+      { kr: '의사', en: 'Doctor', rom: 'uisa', particle: '는' },
+      { kr: '남자친구', en: 'Boyfriend', rom: 'namjachingu', particle: '는' },
+      { kr: '여자친구', en: 'Girlfriend', rom: 'yeojachingu', particle: '는' }
     ],
     when: [
       { kr: '', en: 'Choose when', rom: '' },
       { kr: '어제', en: 'Yesterday', rom: 'eo-je' },
       { kr: '오늘', en: 'Today', rom: 'o-neul' },
       { kr: '내일', en: 'Tomorrow', rom: 'nae-il' },
+      { kr: '지금', en: 'Now', rom: 'ji-geum' },
       { kr: '아침에', en: 'In the morning', rom: 'a-chim-e' },
-      { kr: '주말에', en: 'On the weekend', rom: 'ju-mal-e' }
+      { kr: '점심에', en: 'At lunch', rom: 'jeom-sim-e' },
+      { kr: '저녁에', en: 'In the evening', rom: 'jeo-nyeok-e' },
+      { kr: '밤에', en: 'At night', rom: 'bam-e' },
+      { kr: '주말에', en: 'On the weekend', rom: 'ju-mal-e' },
+      { kr: '지난주에', en: 'Last week', rom: 'ji-nan-ju-e' },
+      { kr: '이번 주에', en: 'This week', rom: 'i-beon-ju-e' },
+      { kr: '다음 주에', en: 'Next week', rom: 'da-eum-ju-e' },
+      { kr: '매일', en: 'Every day', rom: 'mae-il' },
+      { kr: '항상', en: 'Always', rom: 'hang-sang' }
     ],
     whom: [
       { kr: '', en: 'Choose whom', rom: '' },
-      { kr: '부모님하고', en: 'With parents', rom: 'bu-mo-nim-ha-go' },
-      { kr: '친구하고', en: 'With a friend', rom: 'chin-gu-ha-go' },
       { kr: '혼자', en: 'Alone', rom: 'hon-ja' },
-      { kr: '가족하고', en: 'With family', rom: 'ga-jok-ha-go' }
+      { kr: '부모님하고', en: 'With parents', rom: 'bu-mo-nim-ha-go' },
+      { kr: '가족하고', en: 'With family', rom: 'ga-jok-ha-go' },
+      { kr: '친구하고', en: 'With a friend', rom: 'chin-gu-ha-go' },
+      { kr: '친구들하고', en: 'With friends', rom: 'chin-gu-deul-ha-go' },
+      { kr: '선생님하고', en: 'With teacher', rom: 'seon-saeng-nim-ha-go' },
+      { kr: '동료하고', en: 'With a coworker', rom: 'dong-ryo-ha-go' },
+      { kr: '동생하고', en: 'With younger sibling', rom: 'dong-saeng-ha-go' },
+      { kr: '남자친구하고', en: 'With boyfriend', rom: 'nam-ja-chin-gu-ha-go' },
+      { kr: '여자친구하고', en: 'With girlfriend', rom: 'yeo-ja-chin-gu-ha-go' },
+      { kr: '강아지하고', en: 'With puppy', rom: 'gang-a-ji-ha-go' },
+      { kr: '고양이하고', en: 'With cat', rom: 'go-yang-i-ha-go' }
     ],
     where: [
       { kr: '', en: 'Choose where', rom: '' },
       { kr: '집에서', en: 'At home', rom: 'jip-e-seo' },
       { kr: '카페에서', en: 'At a cafe', rom: 'ka-pe-e-seo' },
       { kr: '학교에서', en: 'At school', rom: 'hak-gyo-e-seo' },
+      { kr: '도서관에서', en: 'At the library', rom: 'do-seo-gwan-e-seo' },
+      { kr: '회사에서', en: 'At the office', rom: 'hoe-sa-e-seo' },
       { kr: '식당에서', en: 'At a restaurant', rom: 'sik-dang-e-seo' },
-      { kr: '공원에서', en: 'At the park', rom: 'gong-won-e-seo' }
+      { kr: '공원에서', en: 'At the park', rom: 'gong-won-e-seo' },
+      { kr: '영화관에서', en: 'At the cinema', rom: 'yeong-hwa-gwan-e-seo' },
+      { kr: '백화점에서', en: 'At the department store', rom: 'baek-hwa-jeom-e-seo' },
+      { kr: '마트에서', en: 'At the mart', rom: 'ma-teu-e-seo' },
+      { kr: '편의점에서', en: 'At the convenience store', rom: 'pyeon-ui-jeom-e-seo' },
+      { kr: '헬스장에서', en: 'At the gym', rom: 'hel-seu-jang-e-seo' },
+      { kr: '병원에서', en: 'At the hospital', rom: 'byeong-won-e-seo' },
+      { kr: '공항에서', en: 'At the airport', rom: 'gong-hang-e-seo' },
+      { kr: '서울에서', en: 'In Seoul', rom: 'seo-ul-e-seo' }
     ],
     object: [
       { kr: '', en: 'Choose an object', rom: '' },
       { kr: '커피', en: 'Coffee', rom: 'keo-pi', particle: '를' },
+      { kr: '물', en: 'Water', rom: 'mul', particle: '을' },
+      { kr: '차', en: 'Tea', rom: 'cha', particle: '를' },
+      { kr: '주스', en: 'Juice', rom: 'ju-seu', particle: '를' },
       { kr: '밥', en: 'Meal / rice', rom: 'bap', particle: '을' },
+      { kr: '라면', en: 'Ramen', rom: 'ra-myeon', particle: '을' },
+      { kr: '김치', en: 'Kimchi', rom: 'gim-chi', particle: '를' },
+      { kr: '빵', en: 'Bread', rom: 'ppang', particle: '을' },
+      { kr: '피자', en: 'Pizza', rom: 'pi-ja', particle: '를' },
+      { kr: '과일', en: 'Fruit', rom: 'gwa-il', particle: '을' },
       { kr: '한국어', en: 'Korean', rom: 'han-gug-eo', particle: '를' },
+      { kr: '영어', en: 'English', rom: 'yeong-eo', particle: '를' },
+      { kr: '수학', en: 'Math', rom: 'su-hak', particle: '을' },
+      { kr: '책', en: 'Book', rom: 'chaek', particle: '을' },
       { kr: '영화', en: 'Movie', rom: 'yeong-hwa', particle: '를' },
-      { kr: '책', en: 'Book', rom: 'chaek', particle: '을' }
+      { kr: '음악', en: 'Music', rom: 'eum-ak', particle: '을' },
+      { kr: '게임', en: 'Game', rom: 'ge-im', particle: '을' },
+      { kr: '운동', en: 'Exercise', rom: 'un-dong', particle: '을' }
     ],
     verb: [
       {
-        kr: '마시다',
-        en: 'drink',
-        rom: 'ma-si-da',
-        tenses: {
-          present: '마셔요',
-          past: '마셨어요',
-          future: '마실 거예요',
-          'present-ing': '마시고 있어요',
-          'past-ing': '마시고 있었어요',
-          'future-ing': '마시고 있을 거예요'
-        }
+        kr: '마시다', en: 'drink', rom: 'ma-si-da',
+        tenses: { present: '마셔요', past: '마셨어요', future: '마실 거예요', 'present-ing': '마시고 있어요', 'past-ing': '마시고 있었어요', 'future-ing': '마시고 있을 거예요', negative: '안 마셔요', want: '마시고 싶어요', can: '마실 수 있어요', polite: '마시세요' }
       },
       {
-        kr: '먹다',
-        en: 'eat',
-        rom: 'meok-da',
-        tenses: {
-          present: '먹어요',
-          past: '먹었어요',
-          future: '먹을 거예요',
-          'present-ing': '먹고 있어요',
-          'past-ing': '먹고 있었어요',
-          'future-ing': '먹고 있을 거예요'
-        }
+        kr: '먹다', en: 'eat', rom: 'meok-da',
+        tenses: { present: '먹어요', past: '먹었어요', future: '먹을 거예요', 'present-ing': '먹고 있어요', 'past-ing': '먹고 있었어요', 'future-ing': '먹고 있을 거예요', negative: '안 먹어요', want: '먹고 싶어요', can: '먹을 수 있어요', polite: '드세요' }
       },
       {
-        kr: '공부하다',
-        en: 'study',
-        rom: 'gong-bu-ha-da',
-        tenses: {
-          present: '공부해요',
-          past: '공부했어요',
-          future: '공부할 거예요',
-          'present-ing': '공부하고 있어요',
-          'past-ing': '공부하고 있었어요',
-          'future-ing': '공부하고 있을 거예요'
-        }
+        kr: '공부하다', en: 'study', rom: 'gong-bu-ha-da',
+        tenses: { present: '공부해요', past: '공부했어요', future: '공부할 거예요', 'present-ing': '공부하고 있어요', 'past-ing': '공부하고 있었어요', 'future-ing': '공부하고 있을 거예요', negative: '공부 안 해요', want: '공부하고 싶어요', can: '공부할 수 있어요', polite: '공부하세요' }
       },
       {
-        kr: '보다',
-        en: 'watch / see',
-        rom: 'bo-da',
-        tenses: {
-          present: '봐요',
-          past: '봤어요',
-          future: '볼 거예요',
-          'present-ing': '보고 있어요',
-          'past-ing': '보고 있었어요',
-          'future-ing': '보고 있을 거예요'
-        }
+        kr: '보다', en: 'watch / see', rom: 'bo-da',
+        tenses: { present: '봐요', past: '봤어요', future: '볼 거예요', 'present-ing': '보고 있어요', 'past-ing': '보고 있었어요', 'future-ing': '보고 있을 거예요', negative: '안 봐요', want: '보고 싶어요', can: '볼 수 있어요', polite: '보세요' }
       },
       {
-        kr: '만나다',
-        en: 'meet',
-        rom: 'man-na-da',
-        tenses: {
-          present: '만나요',
-          past: '만났어요',
-          future: '만날 거예요',
-          'present-ing': '만나고 있어요',
-          'past-ing': '만나고 있었어요',
-          'future-ing': '만나고 있을 거예요'
-        }
+        kr: '만나다', en: 'meet', rom: 'man-na-da',
+        tenses: { present: '만나요', past: '만났어요', future: '만날 거예요', 'present-ing': '만나고 있어요', 'past-ing': '만나고 있었어요', 'future-ing': '만나고 있을 거예요', negative: '안 만나요', want: '만나고 싶어요', can: '만날 수 있어요', polite: '만나세요' }
       },
       {
-        kr: '읽다',
-        en: 'read',
-        rom: 'ik-da',
-        tenses: {
-          present: '읽어요',
-          past: '읽었어요',
-          future: '읽을 거예요',
-          'present-ing': '읽고 있어요',
-          'past-ing': '읽고 있었어요',
-          'future-ing': '읽고 있을 거예요'
-        }
+        kr: '읽다', en: 'read', rom: 'ik-da',
+        tenses: { present: '읽어요', past: '읽었어요', future: '읽을 거예요', 'present-ing': '읽고 있어요', 'past-ing': '읽고 있었어요', 'future-ing': '읽고 있을 거예요', negative: '안 읽어요', want: '읽고 싶어요', can: '읽을 수 있어요', polite: '읽으세요' }
+      },
+      {
+        kr: '쓰다', en: 'write', rom: 'sseu-da',
+        tenses: { present: '써요', past: '썼어요', future: '쓸 거예요', 'present-ing': '쓰고 있어요', 'past-ing': '쓰고 있었어요', 'future-ing': '쓰고 있을 거예요', negative: '안 써요', want: '쓰고 싶어요', can: '쓸 수 있어요', polite: '쓰세요' }
+      },
+      {
+        kr: '듣다', en: 'listen', rom: 'deut-da',
+        tenses: { present: '들어요', past: '들었어요', future: '들을 거예요', 'present-ing': '듣고 있어요', 'past-ing': '듣고 있었어요', 'future-ing': '듣고 있을 거예요', negative: '안 들어요', want: '듣고 싶어요', can: '들을 수 있어요', polite: '들으세요' }
+      },
+      {
+        kr: '말하다', en: 'speak / talk', rom: 'mal-ha-da',
+        tenses: { present: '말해요', past: '말했어요', future: '말할 거예요', 'present-ing': '말하고 있어요', 'past-ing': '말하고 있었어요', 'future-ing': '말하고 있을 거예요', negative: '말 안 해요', want: '말하고 싶어요', can: '말할 수 있어요', polite: '말하세요' }
+      },
+      {
+        kr: '사다', en: 'buy', rom: 'sa-da',
+        tenses: { present: '사요', past: '샀어요', future: '살 거예요', 'present-ing': '사고 있어요', 'past-ing': '사고 있었어요', 'future-ing': '사고 있을 거예요', negative: '안 사요', want: '사고 싶어요', can: '살 수 있어요', polite: '사세요' }
+      },
+      {
+        kr: '만들다', en: 'make', rom: 'man-deul-da',
+        tenses: { present: '만들어요', past: '만들었어요', future: '만들 거예요', 'present-ing': '만들고 있어요', 'past-ing': '만들고 있었어요', 'future-ing': '만들고 있을 거예요', negative: '안 만들어요', want: '만들고 싶어요', can: '만들 수 있어요', polite: '만드세요' }
+      },
+      {
+        kr: '하다', en: 'do', rom: 'ha-da',
+        tenses: { present: '해요', past: '했어요', future: '할 거예요', 'present-ing': '하고 있어요', 'past-ing': '하고 있었어요', 'future-ing': '하고 있을 거예요', negative: '안 해요', want: '하고 싶어요', can: '할 수 있어요', polite: '하세요' }
+      },
+      {
+        kr: '가다', en: 'go', rom: 'ga-da',
+        tenses: { present: '가요', past: '갔어요', future: '갈 거예요', 'present-ing': '가고 있어요', 'past-ing': '가고 있었어요', 'future-ing': '가고 있을 거예요', negative: '안 가요', want: '가고 싶어요', can: '갈 수 있어요', polite: '가세요' }
+      },
+      {
+        kr: '오다', en: 'come', rom: 'o-da',
+        tenses: { present: '와요', past: '왔어요', future: '올 거예요', 'present-ing': '오고 있어요', 'past-ing': '오고 있었어요', 'future-ing': '오고 있을 거예요', negative: '안 와요', want: '오고 싶어요', can: '올 수 있어요', polite: '오세요' }
+      },
+      {
+        kr: '자다', en: 'sleep', rom: 'ja-da',
+        tenses: { present: '자요', past: '잤어요', future: '잘 거예요', 'present-ing': '자고 있어요', 'past-ing': '자고 있었어요', 'future-ing': '자고 있을 거예요', negative: '안 자요', want: '자고 싶어요', can: '잘 수 있어요', polite: '주무세요' }
+      },
+      {
+        kr: '일하다', en: 'work', rom: 'il-ha-da',
+        tenses: { present: '일해요', past: '일했어요', future: '일할 거예요', 'present-ing': '일하고 있어요', 'past-ing': '일하고 있었어요', 'future-ing': '일하고 있을 거예요', negative: '일 안 해요', want: '일하고 싶어요', can: '일할 수 있어요', polite: '일하세요' }
+      },
+      {
+        kr: '운동하다', en: 'exercise', rom: 'un-dong-ha-da',
+        tenses: { present: '운동해요', past: '운동했어요', future: '운동할 거예요', 'present-ing': '운동하고 있어요', 'past-ing': '운동하고 있었어요', 'future-ing': '운동하고 있을 거예요', negative: '운동 안 해요', want: '운동하고 싶어요', can: '운동할 수 있어요', polite: '운동하세요' }
+      },
+      {
+        kr: '배우다', en: 'learn', rom: 'bae-u-da',
+        tenses: { present: '배워요', past: '배웠어요', future: '배울 거예요', 'present-ing': '배우고 있어요', 'past-ing': '배우고 있었어요', 'future-ing': '배우고 있을 거예요', negative: '안 배워요', want: '배우고 싶어요', can: '배울 수 있어요', polite: '배우세요' }
       }
     ]
   };
