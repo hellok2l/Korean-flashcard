@@ -290,7 +290,9 @@
     strokes: [],
     currentStroke: null,
     drawing: false,
-    penOnly: false
+    penOnly: false,
+    quizPool: null,
+    quizIndex: 0
   };
 
   let topikTimerId = null;
@@ -1339,9 +1341,19 @@
         ? unmasteredItems.map(renderRow).join('')
         : `<div class="bg-white border border-dashed border-emerald-300 rounded-2xl p-8 text-center text-sm font-bold text-emerald-700">🎉 You mastered all ${items.length} words for today!</div>`;
     } else if (state.dailySubTab === 'review') {
-      container.innerHTML = masteredItems.length > 0
-        ? masteredItems.map(renderRow).join('')
-        : `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-semibold text-slate-500">No mastered words to review yet. Mark words done in Words of the Day!</div>`;
+      if (masteredItems.length > 0) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-1">
+            <p class="text-xs font-bold text-slate-500">${masteredItems.length} word${masteredItems.length === 1 ? '' : 's'} ready to review</p>
+            <button id="btn-daily-start-writing-quiz" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-2xs cursor-pointer">
+              ✍️ Start Writing Quiz
+            </button>
+          </div>
+          ${masteredItems.map(renderRow).join('')}
+        `;
+      } else {
+        container.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-semibold text-slate-500">No mastered words to review yet. Mark words done in Words of the Day!</div>`;
+      }
     } else {
       container.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1715,6 +1727,10 @@
     }
     if (els.dailyContentContainer) {
       els.dailyContentContainer.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-daily-start-writing-quiz')) {
+          startDailyWritingQuiz();
+          return;
+        }
         const speakBtn = e.target.closest('[data-daily-speak]');
         if (speakBtn) {
           speakKorean(speakBtn.dataset.dailySpeak, 1);
@@ -2156,12 +2172,61 @@
     const found = getDailyCardByKey(dpState.key);
     if (!found) return;
     const { deck, card } = found;
-    if (els.dpDeckBadge) els.dpDeckBadge.textContent = deck.title;
+    const inQuiz = Array.isArray(dpState.quizPool) && dpState.quizPool.length > 0;
+    if (els.dpDeckBadge) {
+      els.dpDeckBadge.textContent = inQuiz
+        ? `Writing Quiz ${dpState.quizIndex + 1} / ${dpState.quizPool.length}`
+        : deck.title;
+    }
     if (els.dpWordEn) els.dpWordEn.textContent = card.en;
-    if (els.dpWordNote) els.dpWordNote.textContent = card.note || '';
+    if (els.dpWordNote) els.dpWordNote.textContent = dpState.krHidden ? '' : (card.note || '');
     if (els.dpWordKr) {
       els.dpWordKr.textContent = dpState.krHidden ? '• • • •' : card.kr;
     }
+    if (els.btnDpToggleKr) {
+      els.btnDpToggleKr.textContent = dpState.krHidden ? 'Reveal' : 'Hide';
+    }
+    if (els.dpMasteredBadge) {
+      els.dpMasteredBadge.classList.toggle('hidden', !card.mastered);
+    }
+    if (els.btnDpToggleMastered) {
+      if (inQuiz) {
+        const isLast = dpState.quizIndex >= dpState.quizPool.length - 1;
+        els.btnDpToggleMastered.textContent = isLast ? '✓ Finish Quiz (+5 XP)' : 'Next Word → (+5 XP)';
+        els.btnDpToggleMastered.className = 'w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold cursor-pointer';
+      } else {
+        els.btnDpToggleMastered.textContent = card.mastered ? '↩ Unmark Mastered' : '✓ Mark Mastered (+5 XP)';
+        els.btnDpToggleMastered.className = card.mastered
+          ? 'w-full py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-extrabold cursor-pointer'
+          : 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer';
+      }
+    }
+  }
+
+  function openDailyPracticeModal(key, hideKr = false) {
+    if (!getDailyCardByKey(key) || !els.dailyPracticeModal) return;
+    dpState.key = key;
+    dpState.krHidden = hideKr;
+    if (!hideKr) {
+      dpState.quizPool = null;
+      dpState.quizIndex = 0;
+    }
+    updateDpModalUI();
+    els.dailyPracticeModal.classList.remove('hidden');
+    clearDpCanvas();
+    setTimeout(resizeDpCanvas, 30);
+  }
+
+  function startDailyWritingQuiz() {
+    const masteredItems = getDailyWordItems().filter((x) => x.card.mastered);
+    if (masteredItems.length === 0) {
+      showToast('No mastered words to quiz yet!');
+      return;
+    }
+    dpState.quizPool = [...masteredItems].sort(() => Math.random() - 0.5).map((x) => x.key);
+    dpState.quizIndex = 0;
+    openDailyPracticeModal(dpState.quizPool[0], true);
+  }
     if (els.btnDpToggleKr) {
       els.btnDpToggleKr.textContent = dpState.krHidden ? 'Reveal' : 'Hide';
     }
@@ -2249,6 +2314,22 @@
     }
     if (els.btnDpToggleMastered) {
       els.btnDpToggleMastered.addEventListener('click', () => {
+        if (Array.isArray(dpState.quizPool) && dpState.quizPool.length > 0) {
+          updateXP(5);
+          if (dpState.quizIndex < dpState.quizPool.length - 1) {
+            dpState.quizIndex++;
+            dpState.key = dpState.quizPool[dpState.quizIndex];
+            dpState.krHidden = true;
+            updateDpModalUI();
+            clearDpCanvas();
+          } else {
+            dpState.quizPool = null;
+            dpState.quizIndex = 0;
+            els.dailyPracticeModal?.classList.add('hidden');
+            showToast('🎉 Writing quiz complete!');
+          }
+          return;
+        }
         const found = getDailyCardByKey(dpState.key);
         if (!found) return;
         found.card.mastered = !found.card.mastered;
