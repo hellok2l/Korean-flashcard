@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'hangul_studio_pro_state_v1';
+  const MASTERED_KEY = 'hangul_studio_mastered_v1';
   const LANG_POS_KEY = 'hangul_studio_floating_lang_pos_v1';
   const GITHUB_DECKS_URL = 'decks.json';
 
@@ -389,6 +390,16 @@
 
   function saveState() {
     try {
+      const masteredMap = {};
+      (state.decks || []).forEach((d) => {
+        (d.cards || []).forEach((c) => {
+          if (c.mastered) {
+            masteredMap[`${d.id}::${c.id}`] = true;
+          }
+        });
+      });
+      localStorage.setItem(MASTERED_KEY, JSON.stringify(masteredMap));
+
       const toSave = {
         decks: state.decks,
         mainCategory: state.mainCategory,
@@ -408,6 +419,15 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     } catch (e) {
       console.warn('Could not save state:', e);
+    }
+  }
+
+  function loadMasteredMap() {
+    try {
+      const raw = localStorage.getItem(MASTERED_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
     }
   }
 
@@ -446,20 +466,30 @@
       const data = await res.json();
       const incoming = Array.isArray(data) ? data : (Array.isArray(data.decks) ? data.decks : null);
       if (incoming && incoming.length > 0) {
-        state.decks = incoming.map((d, i) => ({
-          id: d.id || `deck-${i}-${Date.now()}`,
-          title: d.title || d.name || `Topic ${i + 1}`,
-          emoji: d.emoji || '📚',
-          category: normalizeCategory(d),
-          group: d.group || d.wordGroup || 'daily-life',
-          cards: Array.isArray(d.cards) ? d.cards.map((c, j) => ({
-            id: c.id || `c-${i}-${j}`,
-            kr: c.kr || c.korean || '',
-            en: c.en || c.english || '',
-            note: c.note || c.pronunciation || '',
-            mastered: Boolean(c.mastered)
-          })) : []
-        }));
+        const masteredMap = loadMasteredMap();
+        state.decks = incoming.map((d, i) => {
+          const deckId = d.id || `deck-${i}-${Date.now()}`;
+          return {
+            id: deckId,
+            title: d.title || d.name || `Topic ${i + 1}`,
+            emoji: d.emoji || '📚',
+            category: normalizeCategory(d),
+            group: d.group || d.wordGroup || 'daily-life',
+            cards: Array.isArray(d.cards) ? d.cards.map((c, j) => {
+              const cardId = c.id || `c-${i}-${j}`;
+              const key = `${deckId}::${cardId}`;
+              return {
+                id: cardId,
+                kr: c.kr || c.korean || '',
+                en: c.en || c.english || '',
+                note: c.note || c.pronunciation || '',
+                mastered: Object.prototype.hasOwnProperty.call(masteredMap, key)
+                  ? Boolean(masteredMap[key])
+                  : Boolean(c.mastered)
+              };
+            }) : []
+          };
+        });
         ensureActiveDeck();
         saveState();
         renderAll();
