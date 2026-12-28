@@ -1468,43 +1468,79 @@
     }
 
     if (els.sbOutputKr) els.sbOutputKr.innerHTML = partsKr.join(' ');
-    if (els.sbOutputEn) els.sbOutputEn.textContent = partsEn.join(' ');
-  }
+    if (els.sbOutputEn) {
+      const subjEn = subj && subj.kr ? subj.en.split('/')[0].replace(/\(.*?\)/g, '').trim() : '';
+      const isThirdSingular = !['I', 'We', 'You'].includes(subjEn);
+      const isI = subjEn === 'I';
+      const baseVerb = verb ? (verb.en || '').split('/')[0].trim() : '';
 
-  // ===== TOPIK =====
-  function renderTopikExam() {
-    const yr = state.activeTopikYear || '2025';
-    if (els.topikActiveYearTitle) els.topikActiveYearTitle.textContent = `TOPIK ${yr}`;
-    const exam = state.topikExams[yr];
-    if (!exam || !exam.questions || exam.questions.length === 0) {
-      if (els.topikQuestionsContainer) {
-        els.topikQuestionsContainer.innerHTML = `
-          <div class="bg-white border border-dashed border-amber-300 rounded-2xl p-10 text-center space-y-2">
-            <p class="text-3xl">📄</p>
-            <p class="text-sm font-extrabold text-slate-800">No PDF uploaded for TOPIK ${escapeHtml(yr)} yet</p>
-            <p class="text-xs text-slate-500">Click <strong>Upload PDF</strong> above to automatically convert your exam PDF into a real interactive test.</p>
-          </div>`;
+      const pastMap = {
+        drink: 'drank', eat: 'ate', study: 'studied', watch: 'watched', meet: 'met',
+        read: 'read', write: 'wrote', listen: 'listened', speak: 'spoke', buy: 'bought',
+        make: 'made', do: 'did', go: 'went', come: 'came', sleep: 'slept',
+        work: 'worked', exercise: 'exercised', learn: 'learned'
+      };
+      const ingMap = {
+        drink: 'drinking', eat: 'eating', study: 'studying', watch: 'watching', meet: 'meeting',
+        read: 'reading', write: 'writing', listen: 'listening', speak: 'speaking', buy: 'buying',
+        make: 'making', do: 'doing', go: 'going', come: 'coming', sleep: 'sleeping',
+        work: 'working', exercise: 'exercising', learn: 'learning'
+      };
+      const thirdMap = {
+        drink: 'drinks', eat: 'eats', study: 'studies', watch: 'watches', meet: 'meets',
+        read: 'reads', write: 'writes', listen: 'listens', speak: 'speaks', buy: 'buys',
+        make: 'makes', do: 'does', go: 'goes', come: 'comes', sleep: 'sleeps',
+        work: 'works', exercise: 'exercises', learn: 'learns'
+      };
+
+      const bePresent = isI ? 'am' : (isThirdSingular ? 'is' : 'are');
+      const bePast = (isI || isThirdSingular) ? 'was' : 'were';
+      const doAux = isThirdSingular ? "doesn't" : "don't";
+
+      let verbPhrase = baseVerb;
+      switch (state.sbTense) {
+        case 'past':
+          verbPhrase = pastMap[baseVerb] || `${baseVerb}ed`;
+          break;
+        case 'future':
+          verbPhrase = `will ${baseVerb}`;
+          break;
+        case 'present-ing':
+          verbPhrase = `${bePresent} ${ingMap[baseVerb] || baseVerb + 'ing'}`;
+          break;
+        case 'past-ing':
+          verbPhrase = `${bePast} ${ingMap[baseVerb] || baseVerb + 'ing'}`;
+          break;
+        case 'future-ing':
+          verbPhrase = `will be ${ingMap[baseVerb] || baseVerb + 'ing'}`;
+          break;
+        case 'negative':
+          verbPhrase = `${doAux} ${baseVerb}`;
+          break;
+        case 'want':
+          verbPhrase = isThirdSingular ? `wants to ${baseVerb}` : `want to ${baseVerb}`;
+          break;
+        case 'can':
+          verbPhrase = `can ${baseVerb}`;
+          break;
+        case 'polite':
+          verbPhrase = `Please ${baseVerb}`;
+          break;
+        default:
+          verbPhrase = isThirdSingular ? (thirdMap[baseVerb] || `${baseVerb}s`) : baseVerb;
       }
-      return;
-    }
 
-    if (els.topikQuestionsContainer) {
-      els.topikQuestionsContainer.innerHTML = exam.questions.map((q, idx) => `
-        <article class="bg-white border border-slate-300 rounded-xl p-4 sm:p-5 space-y-3 shadow-2xs">
-          <div class="flex items-start gap-2">
-            <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(q.number || idx + 1)}.</span>
-            <p class="font-kr text-sm font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(q.prompt)}</p>
-          </div>
-          ${q.box ? `<div class="border border-slate-400 rounded-lg p-3 bg-slate-50 font-kr text-xs sm:text-sm leading-relaxed whitespace-pre-line">${escapeHtml(q.box)}</div>` : ''}
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-            ${(q.options || []).map((opt, oi) => `
-              <button type="button" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:bg-amber-50 font-kr text-xs sm:text-sm cursor-pointer">
-                <span class="font-bold mr-1.5">${['①', '②', '③', '④'][oi] || (oi + 1)}</span>${escapeHtml(opt)}
-              </button>
-            `).join('')}
-          </div>
-        </article>
-      `).join('');
+      const objEn = obj && obj.kr ? obj.en.split('/')[0].trim().toLowerCase() : '';
+      const whomEn = whom && whom.kr ? whom.en.toLowerCase() : '';
+      const whereEn = where && where.kr ? where.en.toLowerCase() : '';
+      const whenEn = when && when.kr ? when.en.toLowerCase() : '';
+
+      const enParts = state.sbTense === 'polite'
+        ? [verbPhrase, objEn, whomEn, whereEn, whenEn]
+        : [subjEn, verbPhrase, objEn, whomEn, whereEn, whenEn];
+
+      const sentence = enParts.filter(Boolean).join(' ');
+      els.sbOutputEn.textContent = sentence ? `${sentence.charAt(0).toUpperCase() + sentence.slice(1)}.` : '';
     }
   }
 
