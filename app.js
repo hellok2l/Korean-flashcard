@@ -1978,6 +1978,19 @@
       els.btnHwMarkRight.addEventListener('click', () => {
         hwState.correct++;
         updateXP(5);
+        hwState.index++;
+        renderHwCard();
+      });
+    }
+  }
+
+  function renderAll() {
+    updateHeaderButtons();
+    renderWordMainGroupsBar();
+    renderTabsBar();
+    renderActiveDeck();
+  }
+
   // ===== DAILY PRACTICE MODAL =====
   function getDailyCardByKey(key) {
     const [deckId, cardId] = String(key || '').split('::');
