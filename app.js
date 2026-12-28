@@ -579,49 +579,49 @@
     if (els.headerUserNameMobile) els.headerUserNameMobile.textContent = state.userName || 'User';
 
     // Reset main nav button styles
+    // Reset main nav button styles (left sidebar on web, bottom bar on mobile)
+    const navBase = 'flex-1 sm:flex-none sm:w-full flex flex-col items-center justify-center gap-1 py-1.5 sm:py-2.5 px-1 rounded-xl text-[10px] font-bold transition cursor-pointer ';
+
     if (els.btnToggleMainCategory) {
-      els.btnToggleMainCategory.className = 'shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold shadow-2xs transition cursor-pointer ';
       const isMainWordsOrGrammar = state.mainCategory === 'words' || state.mainCategory === 'grammar';
-      if (isMainWordsOrGrammar) {
-        els.btnToggleMainCategory.className += 'bg-indigo-600 hover:bg-indigo-700 text-white';
-      } else {
-        els.btnToggleMainCategory.className += 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200';
-      }
+      els.btnToggleMainCategory.className = navBase + (isMainWordsOrGrammar
+        ? 'bg-indigo-50 text-indigo-700'
+        : 'text-slate-500 hover:bg-slate-100');
       if (state.mainCategory === 'grammar') {
-        if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = '📚';
-        if (els.toggleCategoryText) els.toggleCategoryText.textContent = state.uiLang === 'ko' ? '단어 모드로 전환' : 'Switch to Words';
-      } else {
         if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = '📐';
-        if (els.toggleCategoryText) els.toggleCategoryText.textContent = state.uiLang === 'ko' ? '문법 모드로 전환' : 'Switch to Grammar';
+        if (els.toggleCategoryText) els.toggleCategoryText.textContent = state.uiLang === 'ko' ? '문법' : 'Grammar';
+      } else {
+        if (els.toggleCategoryIcon) els.toggleCategoryIcon.textContent = '📚';
+        if (els.toggleCategoryText) els.toggleCategoryText.textContent = state.uiLang === 'ko' ? '단어' : 'Words';
       }
     }
 
     if (els.btnOpenQuizWordsPage) {
       const active = state.mainCategory === 'quiz-words';
-      els.btnOpenQuizWordsPage.className = `shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer ${
-        active ? 'bg-purple-600 text-white' : 'bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200'
-      }`;
+      els.btnOpenQuizWordsPage.className = navBase + (active
+        ? 'bg-purple-50 text-purple-700'
+        : 'text-slate-500 hover:bg-slate-100');
     }
 
     if (els.btnOpenTopikPage) {
       const active = state.mainCategory === 'topik';
-      els.btnOpenTopikPage.className = `hidden shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer ${
-        active ? 'bg-amber-600 text-white' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'
-      }`;
+      els.btnOpenTopikPage.className = 'hidden ' + navBase + (active
+        ? 'bg-amber-50 text-amber-700'
+        : 'text-slate-500 hover:bg-slate-100');
     }
 
     if (els.btnOpenDailyPage) {
       const active = state.mainCategory === 'daily';
-      els.btnOpenDailyPage.className = `shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer ${
-        active ? 'bg-sky-600 text-white' : 'bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200'
-      }`;
+      els.btnOpenDailyPage.className = navBase + (active
+        ? 'bg-sky-50 text-sky-700'
+        : 'text-slate-500 hover:bg-slate-100');
     }
 
     if (els.btnOpenBuilderPage) {
       const active = state.mainCategory === 'builder';
-      els.btnOpenBuilderPage.className = `shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer ${
-        active ? 'bg-emerald-600 text-white' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200'
-      }`;
+      els.btnOpenBuilderPage.className = navBase + (active
+        ? 'bg-emerald-50 text-emerald-700'
+        : 'text-slate-500 hover:bg-slate-100');
     }
 
     if (els.uiLangLabel) {
