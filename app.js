@@ -239,6 +239,15 @@
     penOnly: false
   };
 
+  const dpState = {
+    key: null,
+    krHidden: false,
+    strokes: [],
+    currentStroke: null,
+    drawing: false,
+    penOnly: false
+  };
+
   let topikTimerId = null;
   let topikTimeLeft = 3600;
   let toastTimer = null;
@@ -303,6 +312,10 @@
       'hw-manual-list', 'btn-hw-apply-manual',
       'ranking-modal', 'live-sync-status-text', 'btn-close-ranking-modal',
       'ranking-leaderboard-list', 'btn-force-live-sync',
+      'daily-practice-modal', 'dp-deck-badge', 'dp-mastered-badge', 'dp-word-en', 'dp-word-note',
+      'dp-word-kr', 'btn-dp-close', 'btn-dp-toggle-kr', 'btn-dp-speak',
+      'dp-canvas', 'dp-canvas-placeholder', 'btn-dp-undo', 'btn-dp-clear',
+      'chk-dp-pen-only', 'btn-dp-toggle-mastered',
       'btn-toggle-ui-lang', 'ui-lang-label'
     ];
     ids.forEach((id) => {
@@ -1219,7 +1232,7 @@
     if (!container) return;
 
     const renderRow = (item) => `
-      <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+      <div data-daily-open="${escapeHtml(item.key)}" class="bg-white border border-slate-200 hover:border-sky-300 rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <p class="font-kr text-base font-black text-slate-900 truncate">${escapeHtml(item.card.kr)}</p>
@@ -1607,6 +1620,11 @@
           if (card.mastered) updateXP(5);
           saveState();
           renderDailyView();
+          return;
+        }
+        const row = e.target.closest('[data-daily-open]');
+        if (row) {
+          openDailyPracticeModal(row.dataset.dailyOpen);
         }
       });
     }
@@ -1960,164 +1978,163 @@
       els.btnHwMarkRight.addEventListener('click', () => {
         hwState.correct++;
         updateXP(5);
-        hwState.index++;
-        renderHwCard();
-      });
-    }
-    if (els.btnHwOpenManual && els.hwManualModal) {
-      els.btnHwOpenManual.addEventListener('click', () => {
-        const deck = getActiveDeck();
-        if (!deck || !els.hwManualList) return;
-        els.hwManualList.innerHTML = deck.cards.map((c) => `
-          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-semibold">
-            <input type="checkbox" value="${c.id}" ${hwState.manualIds.has(c.id) ? 'checked' : ''} class="hw-manual-chk rounded border-slate-300 text-indigo-600" />
-            <span class="font-kr font-black text-slate-900">${escapeHtml(c.kr)}</span>
-            <span class="text-slate-500">— ${escapeHtml(c.en)}</span>
-          </label>
-        `).join('');
-        els.hwManualModal.classList.remove('hidden');
-      });
-    }
-    if (els.btnHwCloseManual) els.btnHwCloseManual.addEventListener('click', () => els.hwManualModal?.classList.add('hidden'));
-    if (els.btnHwManualAll) els.btnHwManualAll.addEventListener('click', () => document.querySelectorAll('.hw-manual-chk').forEach((c) => { c.checked = true; }));
-    if (els.btnHwManualNone) els.btnHwManualNone.addEventListener('click', () => document.querySelectorAll('.hw-manual-chk').forEach((c) => { c.checked = false; }));
-    if (els.btnHwApplyManual) {
-      els.btnHwApplyManual.addEventListener('click', () => {
-        hwState.manualIds = new Set([...document.querySelectorAll('.hw-manual-chk:checked')].map((c) => c.value));
-        els.hwManualModal?.classList.add('hidden');
-        const d = getActiveDeck();
-        if (d) startHandwriting(d);
-      });
-    }
-
-    // Manage: Add card
-    if (els.btnAddCard) {
-      els.btnAddCard.addEventListener('click', () => {
-        const deck = getActiveDeck();
-        if (!deck) return;
-        const kr = els.inputNewKr?.value.trim();
-        const en = els.inputNewEn?.value.trim();
-        const note = els.inputNewNote?.value.trim() || '';
-        if (!kr || !en) {
-          showToast('Enter both Korean and English');
-          return;
-        }
-        deck.cards.push({ id: `c-${Date.now()}`, kr, en, note, mastered: false });
-        if (els.inputNewKr) els.inputNewKr.value = '';
-        if (els.inputNewEn) els.inputNewEn.value = '';
-        if (els.inputNewNote) els.inputNewNote.value = '';
-        saveState();
-        renderAll();
-        showToast('Card added!');
-      });
-    }
-
-    // Manage: Bulk import
-    if (els.inputBulkFile) {
-      els.inputBulkFile.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (els.inputBulkList) els.inputBulkList.value = String(reader.result || '');
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
-    }
-    if (els.btnBulkImport) {
-      els.btnBulkImport.addEventListener('click', () => {
-        const deck = getActiveDeck();
-        if (!deck) return;
-        const raw = els.inputBulkList?.value || '';
-        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        let added = 0;
-        lines.forEach((line, i) => {
-          const parts = line.split(/\t|,|\s+-\s+|:/).map((p) => p.trim());
-          if (parts.length >= 2 && parts[0] && parts[1]) {
-            deck.cards.push({ id: `b-${Date.now()}-${i}`, kr: parts[0], en: parts[1], note: parts[2] || '', mastered: false });
-            added++;
-          }
-        });
-        if (els.inputBulkList) els.inputBulkList.value = '';
-        saveState();
-        renderAll();
-        showToast(`Imported ${added} items!`);
-      });
-    }
-
-    if (els.manageCardsList) {
-      els.manageCardsList.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-del-card]');
-        if (!btn) return;
-        const deck = getActiveDeck();
-        if (!deck) return;
-        deck.cards.splice(Number(btn.dataset.delCard), 1);
-        saveState();
-        renderAll();
-      });
-    }
-
-    // Topic Modal (hide category group in grammar & quiz-words)
-    if (els.btnAddTopic && els.topicModal) {
-      els.btnAddTopic.addEventListener('click', () => {
-        if (els.inputTopicName) els.inputTopicName.value = '';
-        if (els.inputTopicEmoji) els.inputTopicEmoji.value = '📚';
-        if (els.topicGroupSelectWrap) {
-          const hideGroup = state.mainCategory === 'grammar' || state.mainCategory === 'quiz-words';
-          els.topicGroupSelectWrap.classList.toggle('hidden', hideGroup);
-        }
-        els.topicModal.classList.remove('hidden');
-      });
-    }
-    if (els.btnCancelTopicModal) els.btnCancelTopicModal.addEventListener('click', () => els.topicModal?.classList.add('hidden'));
-    if (els.btnSaveTopicModal) {
-      els.btnSaveTopicModal.addEventListener('click', () => {
-        const name = els.inputTopicName?.value.trim();
-        if (!name) return;
-        const emoji = els.inputTopicEmoji?.value.trim() || '📚';
-        const group = els.selectTopicWordGroup?.value || 'daily-life';
-        const cat = state.mainCategory === 'grammar'
-          ? 'grammar'
-          : state.mainCategory === 'quiz-words'
-            ? 'quiz-words'
-            : 'words';
-        const newDeck = { id: `deck-${Date.now()}`, title: name, emoji, category: cat, group, cards: [] };
-        state.decks.push(newDeck);
-        state.activeDeckId = newDeck.id;
-        state.mode = 'manage';
-        els.topicModal?.classList.add('hidden');
-        saveState();
-        renderAll();
-        showToast(`Created "${name}"`);
-      });
-    }
-
-    // Delete topic
-    const deleteActiveDeck = () => {
-      const deck = getActiveDeck();
-      if (!deck) return;
-      state.decks = state.decks.filter((d) => d.id !== deck.id);
-      ensureActiveDeck();
-      saveState();
-      renderAll();
-      showToast('Topic deleted');
-    };
-    if (els.btnDeleteDeck) els.btnDeleteDeck.addEventListener('click', deleteActiveDeck);
-    if (els.btnDeleteDeckHeader) els.btnDeleteDeckHeader.addEventListener('click', deleteActiveDeck);
-
-    // Leaderboard modal
-    const openRanking = () => els.rankingModal?.classList.remove('hidden');
-    if (els.btnOpenRanking) els.btnOpenRanking.addEventListener('click', openRanking);
-    if (els.btnOpenRankingMobile) els.btnOpenRankingMobile.addEventListener('click', openRanking);
-    if (els.btnCloseRankingModal) els.btnCloseRankingModal.addEventListener('click', () => els.rankingModal?.classList.add('hidden'));
+  // ===== DAILY PRACTICE MODAL =====
+  function getDailyCardByKey(key) {
+    const [deckId, cardId] = String(key || '').split('::');
+    const deck = state.decks.find((d) => d.id === deckId);
+    const card = deck ? (deck.cards || []).find((c) => c.id === cardId) : null;
+    return deck && card ? { deck, card } : null;
   }
 
-  function renderAll() {
-    updateHeaderButtons();
-    renderWordMainGroupsBar();
-    renderTabsBar();
-    renderActiveDeck();
+  function resizeDpCanvas() {
+    const canvas = els.dpCanvas;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    redrawDpCanvas();
+  }
+
+  function redrawDpCanvas() {
+    const canvas = els.dpCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const isDark = document.documentElement.classList.contains('dark');
+    ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    dpState.strokes.forEach((stroke) => {
+      if (stroke.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(stroke[0].x, stroke[0].y);
+      for (let i = 1; i < stroke.length; i++) {
+        ctx.lineTo(stroke[i].x, stroke[i].y);
+      }
+      ctx.stroke();
+    });
+    if (els.dpCanvasPlaceholder) {
+      els.dpCanvasPlaceholder.classList.toggle('hidden', dpState.strokes.length > 0);
+    }
+  }
+
+  function clearDpCanvas() {
+    dpState.strokes = [];
+    redrawDpCanvas();
+  }
+
+  function updateDpModalUI() {
+    const found = getDailyCardByKey(dpState.key);
+    if (!found) return;
+    const { deck, card } = found;
+    if (els.dpDeckBadge) els.dpDeckBadge.textContent = deck.title;
+    if (els.dpWordEn) els.dpWordEn.textContent = card.en;
+    if (els.dpWordNote) els.dpWordNote.textContent = card.note || '';
+    if (els.dpWordKr) {
+      els.dpWordKr.textContent = dpState.krHidden ? '• • • •' : card.kr;
+    }
+    if (els.btnDpToggleKr) {
+      els.btnDpToggleKr.textContent = dpState.krHidden ? 'Reveal' : 'Hide';
+    }
+    if (els.dpMasteredBadge) {
+      els.dpMasteredBadge.classList.toggle('hidden', !card.mastered);
+    }
+    if (els.btnDpToggleMastered) {
+      els.btnDpToggleMastered.textContent = card.mastered ? '↩ Unmark Mastered' : '✓ Mark Mastered (+5 XP)';
+      els.btnDpToggleMastered.className = card.mastered
+        ? 'w-full py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-extrabold cursor-pointer'
+        : 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer';
+    }
+  }
+
+  function openDailyPracticeModal(key) {
+    if (!getDailyCardByKey(key) || !els.dailyPracticeModal) return;
+    dpState.key = key;
+    dpState.krHidden = false;
+    updateDpModalUI();
+    els.dailyPracticeModal.classList.remove('hidden');
+    clearDpCanvas();
+    setTimeout(resizeDpCanvas, 30);
+  }
+
+  function initDpCanvasEvents() {
+    const canvas = els.dpCanvas;
+    if (!canvas) return;
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      if (dpState.penOnly && e.pointerType === 'touch') return;
+      dpState.drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      dpState.currentStroke = [p];
+      dpState.strokes.push(dpState.currentStroke);
+      redrawDpCanvas();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dpState.drawing || !dpState.currentStroke) return;
+      if (dpState.penOnly && e.pointerType === 'touch') return;
+      dpState.currentStroke.push(getPos(e));
+      redrawDpCanvas();
+    });
+    const endStroke = () => {
+      dpState.drawing = false;
+      dpState.currentStroke = null;
+    };
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+
+    if (els.btnDpClose) {
+      els.btnDpClose.addEventListener('click', () => els.dailyPracticeModal?.classList.add('hidden'));
+    }
+    if (els.dailyPracticeModal) {
+      els.dailyPracticeModal.addEventListener('click', (e) => {
+        if (e.target === els.dailyPracticeModal) els.dailyPracticeModal.classList.add('hidden');
+      });
+    }
+    if (els.btnDpUndo) {
+      els.btnDpUndo.addEventListener('click', () => {
+        dpState.strokes.pop();
+        redrawDpCanvas();
+      });
+    }
+    if (els.btnDpClear) els.btnDpClear.addEventListener('click', clearDpCanvas);
+    if (els.chkDpPenOnly) {
+      els.chkDpPenOnly.addEventListener('change', () => {
+        dpState.penOnly = els.chkDpPenOnly.checked;
+      });
+    }
+    if (els.btnDpToggleKr) {
+      els.btnDpToggleKr.addEventListener('click', () => {
+        dpState.krHidden = !dpState.krHidden;
+        updateDpModalUI();
+      });
+    }
+    if (els.btnDpSpeak) {
+      els.btnDpSpeak.addEventListener('click', () => {
+        const found = getDailyCardByKey(dpState.key);
+        if (found) speakKorean(found.card.kr, 1);
+      });
+    }
+    if (els.btnDpToggleMastered) {
+      els.btnDpToggleMastered.addEventListener('click', () => {
+        const found = getDailyCardByKey(dpState.key);
+        if (!found) return;
+        found.card.mastered = !found.card.mastered;
+        if (found.card.mastered) updateXP(5);
+        saveState();
+        updateDpModalUI();
+        renderDailyView();
+      });
+    }
   }
 
   function init() {
@@ -2125,6 +2142,7 @@
     loadState();
     applyTheme(state.theme);
     initHwCanvasEvents();
+    initDpCanvasEvents();
     initSentenceBuilder();
     initFloatingLangButton();
     bindEvents();
