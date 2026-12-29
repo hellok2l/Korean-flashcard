@@ -2227,29 +2227,6 @@
     dpState.quizIndex = 0;
     openDailyPracticeModal(dpState.quizPool[0], true);
   }
-    if (els.btnDpToggleKr) {
-      els.btnDpToggleKr.textContent = dpState.krHidden ? 'Reveal' : 'Hide';
-    }
-    if (els.dpMasteredBadge) {
-      els.dpMasteredBadge.classList.toggle('hidden', !card.mastered);
-    }
-    if (els.btnDpToggleMastered) {
-      els.btnDpToggleMastered.textContent = card.mastered ? '↩ Unmark Mastered' : '✓ Mark Mastered (+5 XP)';
-      els.btnDpToggleMastered.className = card.mastered
-        ? 'w-full py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-extrabold cursor-pointer'
-        : 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer';
-    }
-  }
-
-  function openDailyPracticeModal(key) {
-    if (!getDailyCardByKey(key) || !els.dailyPracticeModal) return;
-    dpState.key = key;
-    dpState.krHidden = false;
-    updateDpModalUI();
-    els.dailyPracticeModal.classList.remove('hidden');
-    clearDpCanvas();
-    setTimeout(resizeDpCanvas, 30);
-  }
 
   function initDpCanvasEvents() {
     const canvas = els.dpCanvas;
