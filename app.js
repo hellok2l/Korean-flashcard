@@ -728,6 +728,13 @@
         ? `전체 주제 (${decks.length})`
         : `All Topics (${decks.length})`;
     }
+    if (els.btnAddTopic) {
+      if (state.mainCategory === 'quiz-words') {
+        els.btnAddTopic.innerHTML = '<span>+</span> <span class="hidden sm:inline">Add New Week</span>';
+      } else {
+        els.btnAddTopic.innerHTML = `<span>+</span> <span class="hidden sm:inline">${state.uiLang === 'ko' ? '새 주제' : 'New Topic'}</span>`;
+      }
+    }
 
     if (els.allTopicsDropdown) {
       els.allTopicsDropdown.innerHTML = decks.map((d) => `
@@ -1877,6 +1884,68 @@
         els.allTopicsDropdown.classList.add('hidden');
         saveState();
         renderAll();
+      });
+    }
+
+    // Add New Topic / Add New Week modal
+    if (els.btnAddTopic && els.topicModal) {
+      els.btnAddTopic.addEventListener('click', () => {
+        const isQuiz = state.mainCategory === 'quiz-words';
+        const isGrammar = state.mainCategory === 'grammar';
+        if (els.topicModalTitle) {
+          els.topicModalTitle.textContent = isQuiz ? 'Add New Week' : 'New Topic';
+        }
+        if (els.inputTopicEmoji) {
+          els.inputTopicEmoji.value = isQuiz ? '📅' : (isGrammar ? '📐' : '📚');
+        }
+        if (els.inputTopicName) {
+          els.inputTopicName.value = '';
+          els.inputTopicName.placeholder = isQuiz ? 'e.g. Week 6' : 'Topic name...';
+        }
+        if (els.topicGroupSelectWrap) {
+          els.topicGroupSelectWrap.classList.toggle('hidden', isQuiz || isGrammar);
+        }
+        els.topicModal.classList.remove('hidden');
+        setTimeout(() => els.inputTopicName?.focus(), 20);
+      });
+    }
+    if (els.btnCancelTopicModal && els.topicModal) {
+      els.btnCancelTopicModal.addEventListener('click', () => {
+        els.topicModal.classList.add('hidden');
+      });
+    }
+    if (els.topicModal) {
+      els.topicModal.addEventListener('click', (e) => {
+        if (e.target === els.topicModal) els.topicModal.classList.add('hidden');
+      });
+    }
+    if (els.btnSaveTopicModal) {
+      els.btnSaveTopicModal.addEventListener('click', () => {
+        const name = (els.inputTopicName?.value || '').trim();
+        if (!name) {
+          showToast(state.mainCategory === 'quiz-words' ? 'Please enter a week name' : 'Please enter a topic name');
+          return;
+        }
+        const emoji = (els.inputTopicEmoji?.value || '📚').trim() || '📚';
+        const isQuiz = state.mainCategory === 'quiz-words';
+        const isGrammar = state.mainCategory === 'grammar';
+        const newDeck = {
+          id: `deck-${Date.now()}`,
+          title: name,
+          emoji,
+          category: isQuiz ? 'quiz-words' : (isGrammar ? 'grammar' : 'words'),
+          group: (isQuiz || isGrammar) ? 'daily-life' : (els.selectTopicWordGroup?.value || 'daily-life'),
+          cards: []
+        };
+        state.decks.push(newDeck);
+        state.activeDeckId = newDeck.id;
+        state.cardIndex = 0;
+        state.isFlipped = false;
+        state.mode = 'manage';
+        els.topicModal?.classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast(isQuiz ? `Added "${name}"!` : `Created "${name}"!`);
       });
     }
 
