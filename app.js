@@ -2177,6 +2177,123 @@
         renderHwCard();
       });
     }
+
+    // Manage tab: Add single card
+    if (els.btnAddCard) {
+      els.btnAddCard.addEventListener('click', () => {
+        const deck = getActiveDeck();
+        if (!deck) return;
+        const kr = (els.inputNewKr?.value || '').trim();
+        const en = (els.inputNewEn?.value || '').trim();
+        const note = (els.inputNewNote?.value || '').trim();
+        if (!kr || !en) {
+          showToast('Please enter both Korean and English');
+          return;
+        }
+        deck.cards.push({ id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, kr, en, note, mastered: false });
+        if (els.inputNewKr) els.inputNewKr.value = '';
+        if (els.inputNewEn) els.inputNewEn.value = '';
+        if (els.inputNewNote) els.inputNewNote.value = '';
+        saveState();
+        renderAll();
+        showToast(`Added "${kr}"!`);
+      });
+    }
+
+    // Manage tab: Bulk import .txt / .csv file into textarea
+    if (els.inputBulkFile) {
+      els.inputBulkFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (els.inputBulkList) {
+            const existing = els.inputBulkList.value.trim();
+            const incoming = String(reader.result || '').trim();
+            els.inputBulkList.value = existing ? `${existing}\n${incoming}` : incoming;
+          }
+          showToast(`Loaded ${file.name}`);
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // Manage tab: Bulk Import List button
+    if (els.btnBulkImport) {
+      els.btnBulkImport.addEventListener('click', () => {
+        const deck = getActiveDeck();
+        if (!deck) return;
+        const raw = (els.inputBulkList?.value || '').trim();
+        if (!raw) {
+          showToast('Please paste a list or upload a file first');
+          return;
+        }
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        let added = 0;
+        lines.forEach((line, idx) => {
+          let parts = [];
+          if (line.includes('\t')) {
+            parts = line.split('\t');
+          } else if (line.includes(',')) {
+            parts = line.split(',');
+          } else if (line.includes(' - ')) {
+            parts = line.split(' - ');
+          } else {
+            return;
+          }
+          const kr = (parts[0] || '').trim();
+          const en = (parts[1] || '').trim();
+          const note = parts.slice(2).join(', ').trim();
+          if (!kr || !en) return;
+          deck.cards.push({
+            id: `c-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+            kr,
+            en,
+            note,
+            mastered: false
+          });
+          added++;
+        });
+        if (added === 0) {
+          showToast('No valid lines found (use: Korean, English, Note)');
+          return;
+        }
+        if (els.inputBulkList) els.inputBulkList.value = '';
+        saveState();
+        renderAll();
+        showToast(`Imported ${added} item${added === 1 ? '' : 's'}!`);
+      });
+    }
+
+    // Manage tab: Delete single card
+    if (els.manageCardsList) {
+      els.manageCardsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-card]');
+        if (!btn) return;
+        const deck = getActiveDeck();
+        if (!deck) return;
+        const idx = Number(btn.dataset.delCard);
+        if (Number.isNaN(idx) || !deck.cards[idx]) return;
+        deck.cards.splice(idx, 1);
+        saveState();
+        renderAll();
+        showToast('Deleted item');
+      });
+    }
+
+    // Manage tab: Delete topic / week
+    const handleDeleteDeck = () => {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      state.decks = state.decks.filter((d) => d.id !== deck.id);
+      ensureActiveDeck();
+      saveState();
+      renderAll();
+      showToast(`Deleted "${deck.title}"`);
+    };
+    if (els.btnDeleteDeck) els.btnDeleteDeck.addEventListener('click', handleDeleteDeck);
+    if (els.btnDeleteDeckHeader) els.btnDeleteDeckHeader.addEventListener('click', handleDeleteDeck);
   }
 
   function renderAll() {
