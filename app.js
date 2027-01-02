@@ -955,9 +955,12 @@
     const slice = deck.cards.slice(state.sheetPage * perPage, (state.sheetPage + 1) * perPage);
     if (els.sheetCardsGrid) {
       els.sheetCardsGrid.innerHTML = slice.map((c) => `
-        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div data-sheet-open="${escapeHtml(`${deck.id}::${c.id}`)}" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-300 bg-slate-50 flex items-center justify-between gap-2 cursor-pointer transition">
           <div class="min-w-0">
-            <p class="font-kr text-base font-black text-slate-900 truncate">${escapeHtml(c.kr)}</p>
+            <div class="flex items-center gap-1.5">
+              <p class="font-kr text-base font-black text-slate-900 truncate">${escapeHtml(c.kr)}</p>
+              ${c.mastered ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold shrink-0">✓</span>` : ''}
+            </div>
             <p class="text-xs font-semibold text-slate-600 truncate">${escapeHtml(c.en)}</p>
             ${c.note ? `<p class="text-[11px] text-rose-500 truncate">${escapeHtml(c.note)}</p>` : ''}
           </div>
@@ -2064,7 +2067,14 @@
     if (els.sheetCardsGrid) {
       els.sheetCardsGrid.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-sheet-speak]');
-        if (btn) speakKorean(btn.dataset.sheetSpeak, 1);
+        if (btn) {
+          speakKorean(btn.dataset.sheetSpeak, 1);
+          return;
+        }
+        const card = e.target.closest('[data-sheet-open]');
+        if (card) {
+          openDailyPracticeModal(card.dataset.sheetOpen);
+        }
       });
     }
 
@@ -2499,7 +2509,11 @@
         if (found.card.mastered) updateXP(5);
         saveState();
         updateDpModalUI();
-        renderDailyView();
+        if (state.mainCategory === 'daily') {
+          renderDailyView();
+        } else {
+          renderActiveDeck();
+        }
       });
     }
   }
